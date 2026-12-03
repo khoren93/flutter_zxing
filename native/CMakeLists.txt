@@ -33,9 +33,11 @@ add_subdirectory(${ZXING_ROOT}/core ${CMAKE_BINARY_DIR}/zxing)
 
 if (EMSCRIPTEN)
   add_executable(fzx fzx.cpp)
+  # The stack: zint needs over 100 KB of it for Aztec, PDF417 and others, and
+  # past Emscripten's default of 64 KB it overwrites other memory unnoticed.
   target_link_options(fzx PRIVATE
     -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME=createFzx -sENVIRONMENT=web,worker,node
-    -sFILESYSTEM=0 -sALLOW_MEMORY_GROWTH=1 -sDYNAMIC_EXECUTION=0
+    -sFILESYSTEM=0 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1MB -sDYNAMIC_EXECUTION=0
     -sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8,UTF8ToString
     -fwasm-exceptions)
 else()

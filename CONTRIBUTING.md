@@ -158,8 +158,8 @@ fails when it does not match the ARB files.
 ## Updating zxing-cpp
 
 ```bash
-cd third_party/zxing-cpp && git fetch --tags && git checkout <tag> && cd -
-git submodule update --init --recursive   # zxing-cpp's own zint submodule
+cd third_party/zxing-cpp && git fetch --tags && git checkout <tag>
+git submodule update --init && cd -   # zxing-cpp's own zint submodule
 make sources      # regenerate the source lists in hook/build.dart and the GS1 table
 make fixtures     # regenerate the corpus
 UPDATE_CORPUS=1 flutter test test/engine/corpus_test.dart   # record what it reads now
@@ -170,7 +170,7 @@ Look through the change of `example/assets/fixtures/corpus_expected.json`
 before committing it: every difference is a code the new zxing-cpp reads
 differently. Update the version in `zxingCppVersion`
 (`lib/src/engine/barcode_engine.dart`, the engine tests compare it) and in
-the "Engine:" line of `README.md`.
+`website/formats.md`.
 
 ## License
 

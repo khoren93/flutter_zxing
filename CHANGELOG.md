@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* Web: creating Aztec, PDF417, MicroPDF417 and DataBar Expanded codes no
+  longer corrupts the engine's memory.
+
 ## 4.0.0
 
 A new engine and a new API to scan and create barcodes, with a ready-made
