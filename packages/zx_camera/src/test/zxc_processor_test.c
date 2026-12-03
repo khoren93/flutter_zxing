@@ -1,19 +1,9 @@
 // The helpers of zxc_processor.h, and the rule that structs may grow.
-#include <stdio.h>
-#include <stdlib.h>
-
 #include "zxc_processor.h"
 
-static int failures = 0;
-static const double zero = 0;
+#include "check.h"
 
-#define CHECK(condition)                                          \
-  do {                                                            \
-    if (!(condition)) {                                           \
-      fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #condition); \
-      failures++;                                                 \
-    }                                                             \
-  } while (0)
+static const double zero = 0;
 
 enum { WIDTH = 15, HEIGHT = 11, STRIDE = 20 };
 
@@ -114,8 +104,8 @@ static void crops_the_picture(void) {
   static const struct {
     int32_t rotation, mirrored, x, y;
   } cases[] = {
-      {0, 0, 0, 0},   {90, 0, 0, 4},  {180, 0, 8, 4}, {270, 0, 8, 0},
-      {0, 1, 8, 0},   {90, 1, 0, 0},  {180, 1, 0, 4}, {270, 1, 8, 4},
+      {0, 0, 0, 0}, {90, 0, 0, 4}, {180, 0, 8, 4}, {270, 0, 8, 0},
+      {0, 1, 8, 0}, {90, 1, 0, 0}, {180, 1, 0, 4}, {270, 1, 8, 4},
   };
   for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
     zxc_frame frame = nv12();
@@ -130,8 +120,8 @@ static void crops_the_picture(void) {
     CHECK(zxc_frame_crop_picture(&frame, -1, -1, 2, 2, &part));
     CHECK(part.width == 16 && part.height == 8);
     // Fractions without an exact value do not grow the rectangle.
-    CHECK(zxc_frame_crop_picture(&frame, 1 - 0.75, 0.1 + 0.2 - 0.05, 0.75,
-                                 0.75, &part));
+    CHECK(zxc_frame_crop_picture(&frame, 1 - 0.75, 0.1 + 0.2 - 0.05, 0.75, 0.75,
+                                 &part));
     CHECK(part.crop_x == 4 && part.crop_y == 2);
     CHECK(part.width == 8 && part.height == 4);
     CHECK(!zxc_frame_crop_picture(&frame, 0.5, 0, 0.5, 1, &part));
@@ -148,6 +138,5 @@ int main(void) {
   crops_in_place();
   refuses_an_unknown_format();
   crops_the_picture();
-  if (failures == 0) puts("ok");
-  return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+  return finish();
 }

@@ -9,9 +9,9 @@ Pod::Spec.new do |s|
   s.description      = <<-DESC
 A fast camera: frames without copies for native code and background isolates, a smooth preview and full camera control.
                        DESC
-  s.homepage         = 'http://example.com'
+  s.homepage         = 'https://github.com/khoren93/flutter_zxing/tree/main/packages/zx_camera'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Your Company' => 'email@example.com' }
+  s.author           = 'Khoren Markosyan'
   s.source           = { :path => '.' }
   s.source_files = 'zx_camera/Sources/zx_camera/**/*'
 

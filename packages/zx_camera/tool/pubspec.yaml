@@ -1,0 +1,14 @@
+# The generators of zx_camera. A package of its own: they need a newer Dart than
+# zx_camera does, and `dart run` here does not build the core.
+name: zx_camera_tool
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  ffigen: ^23.0.0
+  pigeon: ^29.0.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
