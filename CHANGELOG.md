@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* zxing-cpp 3.2.1 instead of 3.2.0: every PDF417 of several in one image is
+  found, and Micro QR codes with a white bottom-right corner read again.
 * Web: creating Aztec, PDF417, MicroPDF417 and DataBar Expanded codes no
   longer corrupts the engine's memory.
 
