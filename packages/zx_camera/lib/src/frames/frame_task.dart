@@ -5,7 +5,16 @@ import 'package:meta/meta.dart';
 /// A task belongs to the camera object, not to the opened camera: it keeps
 /// running while the camera is closed, opened again or exchanged for another
 /// one, until [cancel] or `ZxCamera.dispose`.
-abstract final class ZxFrameTask<R extends Object> {
+abstract base class ZxFrameTask<R extends Object> {
+  /// For the tasks of this package.
+  @internal
+  ZxFrameTask.base();
+
+  /// Completes when the processor gets frames: at once for a native one, when
+  /// its isolate has started for one in Dart. Also when the task has ended;
+  /// never with an error.
+  Future<void> get started;
+
   /// The results and the errors of the processor, in order; closed when the
   /// task ends.
   ///
@@ -28,7 +37,9 @@ abstract final class ZxFrameTask<R extends Object> {
 
   /// Sends a message to the processor, which gets it between two frames: a
   /// `Uint8List` for a native processor, anything sendable between isolates
-  /// for one in Dart.
+  /// for one in Dart. Throws an [ArgumentError] if it is not, and an
+  /// [UnsupportedError] if a native processor takes no messages. Does nothing
+  /// when the task is cancelled.
   void send(Object? message);
 
   /// What the processor has done so far.

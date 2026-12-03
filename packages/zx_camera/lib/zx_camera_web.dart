@@ -1,27 +1,7 @@
-// In order to *not* need this ignore, consider extracting the "web" version
-// of your plugin as a separate package, instead of inlining it in the same
-// package as the core of your plugin.
-// ignore: avoid_web_libraries_in_flutter
-
 import 'package:flutter_web_plugins/flutter_web_plugins.dart';
-import 'package:web/web.dart' as web;
 
-import 'zx_camera_platform_interface.dart';
-
-/// A web implementation of the ZxCameraPlatform of the ZxCamera plugin.
-class ZxCameraWeb extends ZxCameraPlatform {
-  /// Constructs a ZxCameraWeb
-  ZxCameraWeb();
-
-  /// Registers the implementation.
-  static void registerWith(Registrar registrar) {
-    ZxCameraPlatform.instance = ZxCameraWeb();
-  }
-
-  /// Returns a [String] containing the version of the platform.
-  @override
-  Future<String?> getPlatformVersion() async {
-    final version = web.window.navigator.userAgent;
-    return version;
-  }
+/// The web side of the plugin, which does nothing yet.
+abstract final class ZxCameraWeb {
+  /// Registers the plugin.
+  static void registerWith(Registrar registrar) {}
 }

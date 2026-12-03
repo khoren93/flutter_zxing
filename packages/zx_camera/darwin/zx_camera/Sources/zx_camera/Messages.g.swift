@@ -55,6 +55,10 @@ private func wrapError(_ error: Any) -> [Any?] {
   ]
 }
 
+private func createConnectionError(withChannelName channelName: String) -> PigeonError {
+  return PigeonError(code: "channel-error", message: "Unable to establish connection on channel: '\(channelName)'.", details: "")
+}
+
 enum MessagesPigeonInternal {
   static func isNullish(_ value: Any?) -> Bool {
     guard let innerValue = value else {
@@ -67,6 +71,115 @@ enum MessagesPigeonInternal {
 
     return innerValue is NSNull
   }
+  static func doubleEquals(_ lhs: Double, _ rhs: Double) -> Bool {
+    return (lhs.isNaN && rhs.isNaN) || lhs == rhs
+  }
+
+  static func doubleHash(_ value: Double, _ hasher: inout Hasher) {
+    if value.isNaN {
+      hasher.combine(0x7FF8000000000000)
+    } else {
+      // Normalize -0.0 to 0.0
+      hasher.combine(value == 0 ? 0 : value)
+    }
+  }
+
+  static func deepEquals(_ lhs: Any?, _ rhs: Any?) -> Bool {
+    let cleanLhs = nilOrValue(lhs) as Any?
+    let cleanRhs = nilOrValue(rhs) as Any?
+    switch (cleanLhs, cleanRhs) {
+    case (nil, nil):
+      return true
+
+    case (nil, _), (_, nil):
+      return false
+
+    case (let lhs as AnyObject, let rhs as AnyObject) where lhs === rhs:
+      return true
+
+    case is (Void, Void):
+      return true
+
+    case (let lhsArray, let rhsArray) as ([Double], [Double]):
+      guard lhsArray.count == rhsArray.count else { return false }
+      for (index, element) in lhsArray.enumerated() {
+        if !doubleEquals(element, rhsArray[index]) {
+          return false
+        }
+      }
+      return true
+
+    case (let lhsArray, let rhsArray) as ([Any?], [Any?]):
+      guard lhsArray.count == rhsArray.count else { return false }
+      for (index, element) in lhsArray.enumerated() {
+        if !deepEquals(element, rhsArray[index]) {
+          return false
+        }
+      }
+      return true
+
+    case (let lhsDictionary, let rhsDictionary) as ([AnyHashable: Any?], [AnyHashable: Any?]):
+      guard lhsDictionary.count == rhsDictionary.count else { return false }
+      for (lhsKey, lhsValue) in lhsDictionary {
+        var found = false
+        for (rhsKey, rhsValue) in rhsDictionary {
+          if deepEquals(lhsKey, rhsKey) {
+            if deepEquals(lhsValue, rhsValue) {
+              found = true
+              break
+            } else {
+              return false
+            }
+          }
+        }
+        if !found { return false }
+      }
+      return true
+
+    case (let lhs as Double, let rhs as Double):
+      return doubleEquals(lhs, rhs)
+
+    case (let lhsHashable, let rhsHashable) as (AnyHashable, AnyHashable):
+      return lhsHashable == rhsHashable
+
+    default:
+      return false
+    }
+  }
+
+  static func deepHash(value: Any?, hasher: inout Hasher) {
+    let cleanValue = nilOrValue(value) as Any?
+    if let cleanValue = cleanValue {
+      if let doubleValue = cleanValue as? Double {
+        doubleHash(doubleValue, &hasher)
+      } else if let valueList = cleanValue as? [Any?] {
+        for item in valueList {
+          deepHash(value: item, hasher: &hasher)
+        }
+      } else if let valueList = cleanValue as? [Double] {
+        for item in valueList {
+          doubleHash(item, &hasher)
+        }
+      } else if let valueDict = cleanValue as? [AnyHashable: Any?] {
+        var result = 0
+        for (key, value) in valueDict {
+          var entryKeyHasher = Hasher()
+          deepHash(value: key, hasher: &entryKeyHasher)
+          var entryValueHasher = Hasher()
+          deepHash(value: value, hasher: &entryValueHasher)
+          result = result &+ ((entryKeyHasher.finalize() &* 31) ^ entryValueHasher.finalize())
+        }
+        hasher.combine(result)
+      } else if let hashableValue = cleanValue as? AnyHashable {
+        hasher.combine(hashableValue)
+      } else {
+        hasher.combine(String(describing: cleanValue))
+      }
+    } else {
+      hasher.combine(0)
+    }
+  }
+
 }
 
 private func nilOrValue<T>(_ value: Any?) -> T? {
@@ -75,10 +188,550 @@ private func nilOrValue<T>(_ value: Any?) -> T? {
 }
 
 
+enum FacingMessage: Int, CaseIterable {
+  case back = 0
+  case front = 1
+  case external = 2
+}
+
+enum PermissionMessage: Int, CaseIterable {
+  case granted = 0
+  case denied = 1
+  case blocked = 2
+}
+
+enum MirrorMessage: Int, CaseIterable {
+  case front = 0
+  case always = 1
+  case never = 2
+}
+
+enum InterruptionMessage: Int, CaseIterable {
+  case background = 0
+  case inUse = 1
+  case multitasking = 2
+  case systemPressure = 3
+}
+
+enum ErrorMessage: Int, CaseIterable {
+  case permissionDenied = 0
+  case notFound = 1
+  case disconnected = 2
+  case unsupported = 3
+  case failed = 4
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct ModeMessage: Hashable, CustomStringConvertible {
+  var width: Int64
+  var height: Int64
+  var minFrameRate: Double
+  var maxFrameRate: Double
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> ModeMessage? {
+    let width = pigeonVar_list[0] as! Int64
+    let height = pigeonVar_list[1] as! Int64
+    let minFrameRate = pigeonVar_list[2] as! Double
+    let maxFrameRate = pigeonVar_list[3] as! Double
+
+    return ModeMessage(
+      width: width,
+      height: height,
+      minFrameRate: minFrameRate,
+      maxFrameRate: maxFrameRate
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      width,
+      height,
+      minFrameRate,
+      maxFrameRate,
+    ]
+  }
+  static func == (lhs: ModeMessage, rhs: ModeMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && MessagesPigeonInternal.deepEquals(lhs.height, rhs.height) && MessagesPigeonInternal.deepEquals(lhs.minFrameRate, rhs.minFrameRate) && MessagesPigeonInternal.deepEquals(lhs.maxFrameRate, rhs.maxFrameRate)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("ModeMessage")
+    MessagesPigeonInternal.deepHash(value: width, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: height, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: minFrameRate, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: maxFrameRate, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "ModeMessage(width: \(String(describing: width)), height: \(String(describing: height)), minFrameRate: \(String(describing: minFrameRate)), maxFrameRate: \(String(describing: maxFrameRate)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct DeviceMessage: Hashable, CustomStringConvertible {
+  var id: String
+  var name: String
+  var facing: FacingMessage
+  var modes: [ModeMessage]
+  var minZoom: Double
+  var maxZoom: Double
+  var lensZooms: [Double]
+  var hasTorch: Bool
+  var canFocus: Bool
+  var minExposureOffset: Double
+  var maxExposureOffset: Double
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> DeviceMessage? {
+    let id = pigeonVar_list[0] as! String
+    let name = pigeonVar_list[1] as! String
+    let facing = pigeonVar_list[2] as! FacingMessage
+    let modes = pigeonVar_list[3] as! [ModeMessage]
+    let minZoom = pigeonVar_list[4] as! Double
+    let maxZoom = pigeonVar_list[5] as! Double
+    let lensZooms = pigeonVar_list[6] as! [Double]
+    let hasTorch = pigeonVar_list[7] as! Bool
+    let canFocus = pigeonVar_list[8] as! Bool
+    let minExposureOffset = pigeonVar_list[9] as! Double
+    let maxExposureOffset = pigeonVar_list[10] as! Double
+
+    return DeviceMessage(
+      id: id,
+      name: name,
+      facing: facing,
+      modes: modes,
+      minZoom: minZoom,
+      maxZoom: maxZoom,
+      lensZooms: lensZooms,
+      hasTorch: hasTorch,
+      canFocus: canFocus,
+      minExposureOffset: minExposureOffset,
+      maxExposureOffset: maxExposureOffset
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      id,
+      name,
+      facing,
+      modes,
+      minZoom,
+      maxZoom,
+      lensZooms,
+      hasTorch,
+      canFocus,
+      minExposureOffset,
+      maxExposureOffset,
+    ]
+  }
+  static func == (lhs: DeviceMessage, rhs: DeviceMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.id, rhs.id) && MessagesPigeonInternal.deepEquals(lhs.name, rhs.name) && MessagesPigeonInternal.deepEquals(lhs.facing, rhs.facing) && MessagesPigeonInternal.deepEquals(lhs.modes, rhs.modes) && MessagesPigeonInternal.deepEquals(lhs.minZoom, rhs.minZoom) && MessagesPigeonInternal.deepEquals(lhs.maxZoom, rhs.maxZoom) && MessagesPigeonInternal.deepEquals(lhs.lensZooms, rhs.lensZooms) && MessagesPigeonInternal.deepEquals(lhs.hasTorch, rhs.hasTorch) && MessagesPigeonInternal.deepEquals(lhs.canFocus, rhs.canFocus) && MessagesPigeonInternal.deepEquals(lhs.minExposureOffset, rhs.minExposureOffset) && MessagesPigeonInternal.deepEquals(lhs.maxExposureOffset, rhs.maxExposureOffset)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("DeviceMessage")
+    MessagesPigeonInternal.deepHash(value: id, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: name, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: facing, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: modes, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: minZoom, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: maxZoom, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: lensZooms, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: hasTorch, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: canFocus, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: minExposureOffset, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: maxExposureOffset, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "DeviceMessage(id: \(String(describing: id)), name: \(String(describing: name)), facing: \(String(describing: facing)), modes: \(String(describing: modes)), minZoom: \(String(describing: minZoom)), maxZoom: \(String(describing: maxZoom)), lensZooms: \(String(describing: lensZooms)), hasTorch: \(String(describing: hasTorch)), canFocus: \(String(describing: canFocus)), minExposureOffset: \(String(describing: minExposureOffset)), maxExposureOffset: \(String(describing: maxExposureOffset)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct OpenMessage: Hashable, CustomStringConvertible {
+  /// The address of a zxc_session, which is the platform's if this succeeds.
+  var session: Int64
+  /// One of these two.
+  var facing: FacingMessage? = nil
+  var device: String? = nil
+  var width: Int64
+  var height: Int64
+  var minFrameRate: Double
+  var maxFrameRate: Double
+  var mirror: MirrorMessage
+  var preview: Bool
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> OpenMessage? {
+    let session = pigeonVar_list[0] as! Int64
+    let facing: FacingMessage? = nilOrValue(pigeonVar_list[1])
+    let device: String? = nilOrValue(pigeonVar_list[2])
+    let width = pigeonVar_list[3] as! Int64
+    let height = pigeonVar_list[4] as! Int64
+    let minFrameRate = pigeonVar_list[5] as! Double
+    let maxFrameRate = pigeonVar_list[6] as! Double
+    let mirror = pigeonVar_list[7] as! MirrorMessage
+    let preview = pigeonVar_list[8] as! Bool
+
+    return OpenMessage(
+      session: session,
+      facing: facing,
+      device: device,
+      width: width,
+      height: height,
+      minFrameRate: minFrameRate,
+      maxFrameRate: maxFrameRate,
+      mirror: mirror,
+      preview: preview
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      session,
+      facing,
+      device,
+      width,
+      height,
+      minFrameRate,
+      maxFrameRate,
+      mirror,
+      preview,
+    ]
+  }
+  static func == (lhs: OpenMessage, rhs: OpenMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.session, rhs.session) && MessagesPigeonInternal.deepEquals(lhs.facing, rhs.facing) && MessagesPigeonInternal.deepEquals(lhs.device, rhs.device) && MessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && MessagesPigeonInternal.deepEquals(lhs.height, rhs.height) && MessagesPigeonInternal.deepEquals(lhs.minFrameRate, rhs.minFrameRate) && MessagesPigeonInternal.deepEquals(lhs.maxFrameRate, rhs.maxFrameRate) && MessagesPigeonInternal.deepEquals(lhs.mirror, rhs.mirror) && MessagesPigeonInternal.deepEquals(lhs.preview, rhs.preview)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("OpenMessage")
+    MessagesPigeonInternal.deepHash(value: session, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: facing, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: device, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: width, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: height, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: minFrameRate, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: maxFrameRate, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: mirror, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: preview, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "OpenMessage(session: \(String(describing: session)), facing: \(String(describing: facing)), device: \(String(describing: device)), width: \(String(describing: width)), height: \(String(describing: height)), minFrameRate: \(String(describing: minFrameRate)), maxFrameRate: \(String(describing: maxFrameRate)), mirror: \(String(describing: mirror)), preview: \(String(describing: preview)))"
+  }
+}
+
+/// The frames, and how to show them.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct ViewMessage: Hashable, CustomStringConvertible {
+  /// As in zxc_frame.
+  var width: Int64
+  var height: Int64
+  var rotation: Int64
+  var mirrored: Bool
+  /// The texture of the preview, and how to turn it clockwise, then mirror it,
+  /// to see the picture.
+  var texture: Int64? = nil
+  var textureRotation: Int64
+  var textureMirrored: Bool
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> ViewMessage? {
+    let width = pigeonVar_list[0] as! Int64
+    let height = pigeonVar_list[1] as! Int64
+    let rotation = pigeonVar_list[2] as! Int64
+    let mirrored = pigeonVar_list[3] as! Bool
+    let texture: Int64? = nilOrValue(pigeonVar_list[4])
+    let textureRotation = pigeonVar_list[5] as! Int64
+    let textureMirrored = pigeonVar_list[6] as! Bool
+
+    return ViewMessage(
+      width: width,
+      height: height,
+      rotation: rotation,
+      mirrored: mirrored,
+      texture: texture,
+      textureRotation: textureRotation,
+      textureMirrored: textureMirrored
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      width,
+      height,
+      rotation,
+      mirrored,
+      texture,
+      textureRotation,
+      textureMirrored,
+    ]
+  }
+  static func == (lhs: ViewMessage, rhs: ViewMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && MessagesPigeonInternal.deepEquals(lhs.height, rhs.height) && MessagesPigeonInternal.deepEquals(lhs.rotation, rhs.rotation) && MessagesPigeonInternal.deepEquals(lhs.mirrored, rhs.mirrored) && MessagesPigeonInternal.deepEquals(lhs.texture, rhs.texture) && MessagesPigeonInternal.deepEquals(lhs.textureRotation, rhs.textureRotation) && MessagesPigeonInternal.deepEquals(lhs.textureMirrored, rhs.textureMirrored)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("ViewMessage")
+    MessagesPigeonInternal.deepHash(value: width, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: height, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: rotation, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: mirrored, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: texture, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: textureRotation, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: textureMirrored, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "ViewMessage(width: \(String(describing: width)), height: \(String(describing: height)), rotation: \(String(describing: rotation)), mirrored: \(String(describing: mirrored)), texture: \(String(describing: texture)), textureRotation: \(String(describing: textureRotation)), textureMirrored: \(String(describing: textureMirrored)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct OpenedMessage: Hashable, CustomStringConvertible {
+  /// With the limits of the mode it was opened in.
+  var device: DeviceMessage
+  var view: ViewMessage
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> OpenedMessage? {
+    let device = pigeonVar_list[0] as! DeviceMessage
+    let view = pigeonVar_list[1] as! ViewMessage
+
+    return OpenedMessage(
+      device: device,
+      view: view
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      device,
+      view,
+    ]
+  }
+  static func == (lhs: OpenedMessage, rhs: OpenedMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.device, rhs.device) && MessagesPigeonInternal.deepEquals(lhs.view, rhs.view)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("OpenedMessage")
+    MessagesPigeonInternal.deepHash(value: device, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: view, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "OpenedMessage(device: \(String(describing: device)), view: \(String(describing: view)))"
+  }
+}
+
+/// A point of the frame, in fractions.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct PointMessage: Hashable, CustomStringConvertible {
+  var x: Double
+  var y: Double
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> PointMessage? {
+    let x = pigeonVar_list[0] as! Double
+    let y = pigeonVar_list[1] as! Double
+
+    return PointMessage(
+      x: x,
+      y: y
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      x,
+      y,
+    ]
+  }
+  static func == (lhs: PointMessage, rhs: PointMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.x, rhs.x) && MessagesPigeonInternal.deepEquals(lhs.y, rhs.y)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("PointMessage")
+    MessagesPigeonInternal.deepHash(value: x, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: y, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "PointMessage(x: \(String(describing: x)), y: \(String(describing: y)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct ControlsMessage: Hashable, CustomStringConvertible {
+  var zoom: Double
+  var torch: Bool
+  var exposureOffset: Double
+  /// To focus on once.
+  var focus: PointMessage? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> ControlsMessage? {
+    let zoom = pigeonVar_list[0] as! Double
+    let torch = pigeonVar_list[1] as! Bool
+    let exposureOffset = pigeonVar_list[2] as! Double
+    let focus: PointMessage? = nilOrValue(pigeonVar_list[3])
+
+    return ControlsMessage(
+      zoom: zoom,
+      torch: torch,
+      exposureOffset: exposureOffset,
+      focus: focus
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      zoom,
+      torch,
+      exposureOffset,
+      focus,
+    ]
+  }
+  static func == (lhs: ControlsMessage, rhs: ControlsMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.zoom, rhs.zoom) && MessagesPigeonInternal.deepEquals(lhs.torch, rhs.torch) && MessagesPigeonInternal.deepEquals(lhs.exposureOffset, rhs.exposureOffset) && MessagesPigeonInternal.deepEquals(lhs.focus, rhs.focus)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("ControlsMessage")
+    MessagesPigeonInternal.deepHash(value: zoom, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: torch, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: exposureOffset, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: focus, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "ControlsMessage(zoom: \(String(describing: zoom)), torch: \(String(describing: torch)), exposureOffset: \(String(describing: exposureOffset)), focus: \(String(describing: focus)))"
+  }
+}
+
 private class MessagesPigeonCodecReader: FlutterStandardReader {
+  override func readValue(ofType type: UInt8) -> Any? {
+    switch type {
+    case 129:
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return FacingMessage(rawValue: enumResultAsInt)
+      }
+      return nil
+    case 130:
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return PermissionMessage(rawValue: enumResultAsInt)
+      }
+      return nil
+    case 131:
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return MirrorMessage(rawValue: enumResultAsInt)
+      }
+      return nil
+    case 132:
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return InterruptionMessage(rawValue: enumResultAsInt)
+      }
+      return nil
+    case 133:
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return ErrorMessage(rawValue: enumResultAsInt)
+      }
+      return nil
+    case 134:
+      return ModeMessage.fromList(self.readValue() as! [Any?])
+    case 135:
+      return DeviceMessage.fromList(self.readValue() as! [Any?])
+    case 136:
+      return OpenMessage.fromList(self.readValue() as! [Any?])
+    case 137:
+      return ViewMessage.fromList(self.readValue() as! [Any?])
+    case 138:
+      return OpenedMessage.fromList(self.readValue() as! [Any?])
+    case 139:
+      return PointMessage.fromList(self.readValue() as! [Any?])
+    case 140:
+      return ControlsMessage.fromList(self.readValue() as! [Any?])
+    default:
+      return super.readValue(ofType: type)
+    }
+  }
 }
 
 private class MessagesPigeonCodecWriter: FlutterStandardWriter {
+  override func writeValue(_ value: Any) {
+    if let value = value as? FacingMessage {
+      super.writeByte(129)
+      super.writeValue(value.rawValue)
+    } else if let value = value as? PermissionMessage {
+      super.writeByte(130)
+      super.writeValue(value.rawValue)
+    } else if let value = value as? MirrorMessage {
+      super.writeByte(131)
+      super.writeValue(value.rawValue)
+    } else if let value = value as? InterruptionMessage {
+      super.writeByte(132)
+      super.writeValue(value.rawValue)
+    } else if let value = value as? ErrorMessage {
+      super.writeByte(133)
+      super.writeValue(value.rawValue)
+    } else if let value = value as? ModeMessage {
+      super.writeByte(134)
+      super.writeValue(value.toList())
+    } else if let value = value as? DeviceMessage {
+      super.writeByte(135)
+      super.writeValue(value.toList())
+    } else if let value = value as? OpenMessage {
+      super.writeByte(136)
+      super.writeValue(value.toList())
+    } else if let value = value as? ViewMessage {
+      super.writeByte(137)
+      super.writeValue(value.toList())
+    } else if let value = value as? OpenedMessage {
+      super.writeByte(138)
+      super.writeValue(value.toList())
+    } else if let value = value as? PointMessage {
+      super.writeByte(139)
+      super.writeValue(value.toList())
+    } else if let value = value as? ControlsMessage {
+      super.writeByte(140)
+      super.writeValue(value.toList())
+    } else {
+      super.writeValue(value)
+    }
+  }
 }
 
 private class MessagesPigeonCodecReaderWriter: FlutterStandardReaderWriter {
@@ -95,31 +748,438 @@ class MessagesPigeonCodec: FlutterStandardMessageCodec, @unchecked Sendable {
   static let shared = MessagesPigeonCodec(readerWriter: MessagesPigeonCodecReaderWriter())
 }
 
+
+/// Cameras have numbers, given by Dart. Errors have the name of an
+/// [ErrorMessage] as their code. Only one camera at a time is being opened or
+/// is on.
+///
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
-protocol ZxCameraPluginApi {
-  /// Returns the system version of the host platform.
-  func getPlatformVersion() throws -> String
+protocol ZxCameraHostApi {
+  /// Closes all cameras: those of before a hot restart.
+  func reset() async throws
+  func devices() async throws -> [DeviceMessage]
+  /// Whether to call [ZxCameraFlutterApi.devicesChanged].
+  func watchDevices(watch: Bool) throws
+  func checkPermission() throws -> PermissionMessage
+  func requestPermission() async throws -> PermissionMessage
+  func openSettings() async throws
+  /// Chooses the device and its mode, without turning it on.
+  func open(camera: Int64, message: OpenMessage) async throws -> OpenedMessage
+  /// Turns the camera on. Completes when frames come, or when the system does
+  /// not let it run, which [ZxCameraFlutterApi.interrupted] has told before. If
+  /// this fails, the camera is off.
+  func start(camera: Int64, controls: ControlsMessage) async throws
+  /// Turns the camera off: no frames any more, and no interruption. The texture
+  /// keeps the last frame.
+  func stop(camera: Int64) async throws
+  /// Stops the camera and lets go of everything. Never fails. Calls that have
+  /// not been answered are answered by then.
+  func close(camera: Int64) async throws
+  /// This and the following ones come only while the camera is on and the
+  /// system lets it run. After an interruption they come again: nothing has to
+  /// be kept meanwhile.
+  func setZoom(camera: Int64, zoom: Double) async throws
+  func setTorch(camera: Int64, on: Bool) async throws
+  func setExposureOffset(camera: Int64, offset: Double) async throws
+  func focusAt(camera: Int64, point: PointMessage) async throws
+  func resetFocus(camera: Int64) async throws
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
-class ZxCameraPluginApiSetup {
+class ZxCameraHostApiSetup {
   static var codec: FlutterStandardMessageCodec { MessagesPigeonCodec.shared }
-  /// Sets up an instance of `ZxCameraPluginApi` to handle messages through the `binaryMessenger`.
-  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: ZxCameraPluginApi?, messageChannelSuffix: String = "") {
+  /// Sets up an instance of `ZxCameraHostApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: ZxCameraHostApi?, messageChannelSuffix: String = "") {
     let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
-    /// Returns the system version of the host platform.
-    let getPlatformVersionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraPluginApi.getPlatformVersion\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    /// Closes all cameras: those of before a hot restart.
+    let resetChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.reset\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
-      getPlatformVersionChannel.setMessageHandler { _, reply in
+      resetChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            try await api.reset()
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      resetChannel.setMessageHandler(nil)
+    }
+    let devicesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.devices\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      devicesChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.devices()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      devicesChannel.setMessageHandler(nil)
+    }
+    /// Whether to call [ZxCameraFlutterApi.devicesChanged].
+    let watchDevicesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.watchDevices\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      watchDevicesChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let watchArg = args[0] as! Bool
         do {
-          let result = try api.getPlatformVersion()
+          try api.watchDevices(watch: watchArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      watchDevicesChannel.setMessageHandler(nil)
+    }
+    let checkPermissionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.checkPermission\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      checkPermissionChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.checkPermission()
           reply(wrapResult(result))
         } catch {
           reply(wrapError(error))
         }
       }
     } else {
-      getPlatformVersionChannel.setMessageHandler(nil)
+      checkPermissionChannel.setMessageHandler(nil)
+    }
+    let requestPermissionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.requestPermission\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      requestPermissionChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.requestPermission()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      requestPermissionChannel.setMessageHandler(nil)
+    }
+    let openSettingsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.openSettings\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      openSettingsChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            try await api.openSettings()
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      openSettingsChannel.setMessageHandler(nil)
+    }
+    /// Chooses the device and its mode, without turning it on.
+    let openChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.open\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      openChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let cameraArg = args[0] as! Int64
+        let messageArg = args[1] as! OpenMessage
+        Task { @MainActor in
+          do {
+            let result = try await api.open(camera: cameraArg, message: messageArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      openChannel.setMessageHandler(nil)
+    }
+    /// Turns the camera on. Completes when frames come, or when the system does
+    /// not let it run, which [ZxCameraFlutterApi.interrupted] has told before. If
+    /// this fails, the camera is off.
+    let startChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.start\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      startChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let cameraArg = args[0] as! Int64
+        let controlsArg = args[1] as! ControlsMessage
+        Task { @MainActor in
+          do {
+            try await api.start(camera: cameraArg, controls: controlsArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      startChannel.setMessageHandler(nil)
+    }
+    /// Turns the camera off: no frames any more, and no interruption. The texture
+    /// keeps the last frame.
+    let stopChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.stop\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      stopChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let cameraArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.stop(camera: cameraArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      stopChannel.setMessageHandler(nil)
+    }
+    /// Stops the camera and lets go of everything. Never fails. Calls that have
+    /// not been answered are answered by then.
+    let closeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.close\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      closeChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let cameraArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.close(camera: cameraArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      closeChannel.setMessageHandler(nil)
+    }
+    /// This and the following ones come only while the camera is on and the
+    /// system lets it run. After an interruption they come again: nothing has to
+    /// be kept meanwhile.
+    let setZoomChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.setZoom\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setZoomChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let cameraArg = args[0] as! Int64
+        let zoomArg = args[1] as! Double
+        Task { @MainActor in
+          do {
+            try await api.setZoom(camera: cameraArg, zoom: zoomArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      setZoomChannel.setMessageHandler(nil)
+    }
+    let setTorchChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.setTorch\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setTorchChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let cameraArg = args[0] as! Int64
+        let onArg = args[1] as! Bool
+        Task { @MainActor in
+          do {
+            try await api.setTorch(camera: cameraArg, on: onArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      setTorchChannel.setMessageHandler(nil)
+    }
+    let setExposureOffsetChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.setExposureOffset\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setExposureOffsetChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let cameraArg = args[0] as! Int64
+        let offsetArg = args[1] as! Double
+        Task { @MainActor in
+          do {
+            try await api.setExposureOffset(camera: cameraArg, offset: offsetArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      setExposureOffsetChannel.setMessageHandler(nil)
+    }
+    let focusAtChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.focusAt\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      focusAtChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let cameraArg = args[0] as! Int64
+        let pointArg = args[1] as! PointMessage
+        Task { @MainActor in
+          do {
+            try await api.focusAt(camera: cameraArg, point: pointArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      focusAtChannel.setMessageHandler(nil)
+    }
+    let resetFocusChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.resetFocus\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      resetFocusChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let cameraArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.resetFocus(camera: cameraArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      resetFocusChannel.setMessageHandler(nil)
+    }
+  }
+}
+
+/// Generated protocol from Pigeon that represents Flutter messages that can be called from Swift.
+protocol ZxCameraFlutterApiProtocol {
+  @MainActor func devicesChanged(devices devicesArg: [DeviceMessage]) async throws
+  /// Also while the camera is off.
+  @MainActor func viewChanged(camera cameraArg: Int64, view viewArg: ViewMessage) async throws
+  /// The system does not let the camera run; null: it runs again.
+  @MainActor func interrupted(camera cameraArg: Int64, interruption interruptionArg: InterruptionMessage?) async throws
+  /// The system turned the torch off, or on, while the camera runs: not because
+  /// it is being stopped or interrupted.
+  @MainActor func torchChanged(camera cameraArg: Int64, on onArg: Bool) async throws
+  /// The camera does not run any more; it is going to be closed.
+  @MainActor func failed(camera cameraArg: Int64, error errorArg: ErrorMessage, message messageArg: String?) async throws
+}
+class ZxCameraFlutterApi: ZxCameraFlutterApiProtocol {
+  private let binaryMessenger: FlutterBinaryMessenger
+  private let messageChannelSuffix: String
+  init(binaryMessenger: FlutterBinaryMessenger, messageChannelSuffix: String = "") {
+    self.binaryMessenger = binaryMessenger
+    self.messageChannelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+  }
+  var codec: MessagesPigeonCodec {
+    return MessagesPigeonCodec.shared
+  }
+  @MainActor func devicesChanged(devices devicesArg: [DeviceMessage]) async throws {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.zx_camera.ZxCameraFlutterApi.devicesChanged\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([devicesArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else {
+          continuation.resume()
+        }
+      }
+    }
+  }
+  /// Also while the camera is off.
+  @MainActor func viewChanged(camera cameraArg: Int64, view viewArg: ViewMessage) async throws {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.zx_camera.ZxCameraFlutterApi.viewChanged\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([cameraArg, viewArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else {
+          continuation.resume()
+        }
+      }
+    }
+  }
+  /// The system does not let the camera run; null: it runs again.
+  @MainActor func interrupted(camera cameraArg: Int64, interruption interruptionArg: InterruptionMessage?) async throws {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.zx_camera.ZxCameraFlutterApi.interrupted\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([cameraArg, interruptionArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else {
+          continuation.resume()
+        }
+      }
+    }
+  }
+  /// The system turned the torch off, or on, while the camera runs: not because
+  /// it is being stopped or interrupted.
+  @MainActor func torchChanged(camera cameraArg: Int64, on onArg: Bool) async throws {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.zx_camera.ZxCameraFlutterApi.torchChanged\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([cameraArg, onArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else {
+          continuation.resume()
+        }
+      }
+    }
+  }
+  /// The camera does not run any more; it is going to be closed.
+  @MainActor func failed(camera cameraArg: Int64, error errorArg: ErrorMessage, message messageArg: String?) async throws {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.zx_camera.ZxCameraFlutterApi.failed\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([cameraArg, errorArg, messageArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else {
+          continuation.resume()
+        }
+      }
     }
   }
 }

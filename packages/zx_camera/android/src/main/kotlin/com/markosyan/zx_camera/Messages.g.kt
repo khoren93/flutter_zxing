@@ -13,7 +13,16 @@ import io.flutter.plugin.common.StandardMethodCodec
 import io.flutter.plugin.common.StandardMessageCodec
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 private object MessagesPigeonUtils {
+
+  fun createConnectionError(channelName: String): FlutterError {
+    return FlutterError("channel-error",  "Unable to establish connection on channel: '$channelName'.", "")  }
 
   fun wrapResult(result: Any?): List<Any?> {
     return listOf(result)
@@ -34,6 +43,150 @@ private object MessagesPigeonUtils {
       )
     }
   }
+  fun doubleEquals(a: Double, b: Double): Boolean {
+    // Normalize -0.0 to 0.0 and handle NaN equality.
+    return (if (a == 0.0) 0.0 else a) == (if (b == 0.0) 0.0 else b) || (a.isNaN() && b.isNaN())
+  }
+
+  fun floatEquals(a: Float, b: Float): Boolean {
+    // Normalize -0.0 to 0.0 and handle NaN equality.
+    return (if (a == 0.0f) 0.0f else a) == (if (b == 0.0f) 0.0f else b) || (a.isNaN() && b.isNaN())
+  }
+
+  fun doubleHash(d: Double): Int {
+    // Normalize -0.0 to 0.0 and handle NaN to ensure consistent hash codes.
+    val normalized = if (d == 0.0) 0.0 else d
+    val bits = java.lang.Double.doubleToLongBits(normalized)
+    return (bits xor (bits ushr 32)).toInt()
+  }
+
+  fun floatHash(f: Float): Int {
+    // Normalize -0.0 to 0.0 and handle NaN to ensure consistent hash codes.
+    val normalized = if (f == 0.0f) 0.0f else f
+    return java.lang.Float.floatToIntBits(normalized)
+  }
+
+  fun deepEquals(a: Any?, b: Any?): Boolean {
+    if (a === b) {
+      return true
+    }
+    if (a == null || b == null) {
+      return false
+    }
+    if (a is ByteArray && b is ByteArray) {
+      return a.contentEquals(b)
+    }
+    if (a is IntArray && b is IntArray) {
+      return a.contentEquals(b)
+    }
+    if (a is LongArray && b is LongArray) {
+      return a.contentEquals(b)
+    }
+    if (a is DoubleArray && b is DoubleArray) {
+      if (a.size != b.size) return false
+      for (i in a.indices) {
+        if (!doubleEquals(a[i], b[i])) return false
+      }
+      return true
+    }
+    if (a is FloatArray && b is FloatArray) {
+      if (a.size != b.size) return false
+      for (i in a.indices) {
+        if (!floatEquals(a[i], b[i])) return false
+      }
+      return true
+    }
+    if (a is Array<*> && b is Array<*>) {
+      if (a.size != b.size) return false
+      for (i in a.indices) {
+        if (!deepEquals(a[i], b[i])) return false
+      }
+      return true
+    }
+    if (a is List<*> && b is List<*>) {
+      if (a.size != b.size) return false
+      val iterA = a.iterator()
+      val iterB = b.iterator()
+      while (iterA.hasNext() && iterB.hasNext()) {
+        if (!deepEquals(iterA.next(), iterB.next())) return false
+      }
+      return true
+    }
+    if (a is Map<*, *> && b is Map<*, *>) {
+      if (a.size != b.size) return false
+      for (entry in a) {
+        val key = entry.key
+        var found = false
+        for (bEntry in b) {
+          if (deepEquals(key, bEntry.key)) {
+            if (deepEquals(entry.value, bEntry.value)) {
+              found = true
+              break
+            } else {
+              return false
+            }
+          }
+        }
+        if (!found) return false
+      }
+      return true
+    }
+    if (a is Double && b is Double) {
+      return doubleEquals(a, b)
+    }
+    if (a is Float && b is Float) {
+      return floatEquals(a, b)
+    }
+    return a == b
+  }
+
+  fun deepHash(value: Any?): Int {
+    return when (value) {
+      null -> 0
+      is ByteArray -> value.contentHashCode()
+      is IntArray -> value.contentHashCode()
+      is LongArray -> value.contentHashCode()
+      is DoubleArray -> {
+        var result = 1
+        for (item in value) {
+          result = 31 * result + doubleHash(item)
+        }
+        result
+      }
+      is FloatArray -> {
+        var result = 1
+        for (item in value) {
+          result = 31 * result + floatHash(item)
+        }
+        result
+      }
+      is Array<*> -> {
+        var result = 1
+        for (item in value) {
+          result = 31 * result + deepHash(item)
+        }
+        result
+      }
+      is List<*> -> {
+        var result = 1
+        for (item in value) {
+          result = 31 * result + deepHash(item)
+        }
+        result
+      }
+      is Map<*, *> -> {
+        var result = 0
+        for (entry in value) {
+          result += ((deepHash(entry.key) * 31) xor deepHash(entry.value))
+        }
+        result
+      }
+      is Double -> doubleHash(value)
+      is Float -> floatHash(value)
+      else -> value.hashCode()
+    }
+  }
+
 }
 
 /**
@@ -47,35 +200,703 @@ class FlutterError (
   override val message: String? = null,
   val details: Any? = null
 ) : RuntimeException()
-private open class MessagesPigeonCodec : StandardMessageCodec() {
-  override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
-    return     super.readValueOfType(type, buffer)
-  }
-  override fun writeValue(stream: ByteArrayOutputStream, value: Any?)   {
-    super.writeValue(stream, value)
+
+enum class FacingMessage(val raw: Int) {
+  BACK(0),
+  FRONT(1),
+  EXTERNAL(2);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): FacingMessage? {
+      return pigeonValues.getOrNull(raw)
+    }
   }
 }
 
-/** Generated interface from Pigeon that represents a handler of messages from Flutter. */
-interface ZxCameraPluginApi {
-  /** Returns the system version of the host platform. */
-  fun getPlatformVersion(): String
+enum class PermissionMessage(val raw: Int) {
+  GRANTED(0),
+  DENIED(1),
+  BLOCKED(2);
 
   companion object {
-    /** The codec used by ZxCameraPluginApi. */
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): PermissionMessage? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+enum class MirrorMessage(val raw: Int) {
+  FRONT(0),
+  ALWAYS(1),
+  NEVER(2);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): MirrorMessage? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+enum class InterruptionMessage(val raw: Int) {
+  BACKGROUND(0),
+  IN_USE(1),
+  MULTITASKING(2),
+  SYSTEM_PRESSURE(3);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): InterruptionMessage? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+enum class ErrorMessage(val raw: Int) {
+  PERMISSION_DENIED(0),
+  NOT_FOUND(1),
+  DISCONNECTED(2),
+  UNSUPPORTED(3),
+  FAILED(4);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): ErrorMessage? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class ModeMessage (
+  val width: Long,
+  val height: Long,
+  val minFrameRate: Double,
+  val maxFrameRate: Double
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): ModeMessage {
+      val width = pigeonVar_list[0] as Long
+      val height = pigeonVar_list[1] as Long
+      val minFrameRate = pigeonVar_list[2] as Double
+      val maxFrameRate = pigeonVar_list[3] as Double
+      return ModeMessage(width, height, minFrameRate, maxFrameRate)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      width,
+      height,
+      minFrameRate,
+      maxFrameRate,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as ModeMessage
+    return MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.minFrameRate, other.minFrameRate) && MessagesPigeonUtils.deepEquals(this.maxFrameRate, other.maxFrameRate)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.width)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.height)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.minFrameRate)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.maxFrameRate)
+    return result
+  }
+  override fun toString(): String {
+    return "ModeMessage(width=$width, height=$height, minFrameRate=$minFrameRate, maxFrameRate=$maxFrameRate)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class DeviceMessage (
+  val id: String,
+  val name: String,
+  val facing: FacingMessage,
+  val modes: List<ModeMessage>,
+  val minZoom: Double,
+  val maxZoom: Double,
+  val lensZooms: List<Double>,
+  val hasTorch: Boolean,
+  val canFocus: Boolean,
+  val minExposureOffset: Double,
+  val maxExposureOffset: Double
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): DeviceMessage {
+      val id = pigeonVar_list[0] as String
+      val name = pigeonVar_list[1] as String
+      val facing = pigeonVar_list[2] as FacingMessage
+      val modes = pigeonVar_list[3] as List<ModeMessage>
+      val minZoom = pigeonVar_list[4] as Double
+      val maxZoom = pigeonVar_list[5] as Double
+      val lensZooms = pigeonVar_list[6] as List<Double>
+      val hasTorch = pigeonVar_list[7] as Boolean
+      val canFocus = pigeonVar_list[8] as Boolean
+      val minExposureOffset = pigeonVar_list[9] as Double
+      val maxExposureOffset = pigeonVar_list[10] as Double
+      return DeviceMessage(id, name, facing, modes, minZoom, maxZoom, lensZooms, hasTorch, canFocus, minExposureOffset, maxExposureOffset)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      name,
+      facing,
+      modes,
+      minZoom,
+      maxZoom,
+      lensZooms,
+      hasTorch,
+      canFocus,
+      minExposureOffset,
+      maxExposureOffset,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as DeviceMessage
+    return MessagesPigeonUtils.deepEquals(this.id, other.id) && MessagesPigeonUtils.deepEquals(this.name, other.name) && MessagesPigeonUtils.deepEquals(this.facing, other.facing) && MessagesPigeonUtils.deepEquals(this.modes, other.modes) && MessagesPigeonUtils.deepEquals(this.minZoom, other.minZoom) && MessagesPigeonUtils.deepEquals(this.maxZoom, other.maxZoom) && MessagesPigeonUtils.deepEquals(this.lensZooms, other.lensZooms) && MessagesPigeonUtils.deepEquals(this.hasTorch, other.hasTorch) && MessagesPigeonUtils.deepEquals(this.canFocus, other.canFocus) && MessagesPigeonUtils.deepEquals(this.minExposureOffset, other.minExposureOffset) && MessagesPigeonUtils.deepEquals(this.maxExposureOffset, other.maxExposureOffset)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.id)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.name)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.facing)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.modes)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.minZoom)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.maxZoom)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.lensZooms)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.hasTorch)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.canFocus)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.minExposureOffset)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.maxExposureOffset)
+    return result
+  }
+  override fun toString(): String {
+    return "DeviceMessage(id=$id, name=$name, facing=$facing, modes=$modes, minZoom=$minZoom, maxZoom=$maxZoom, lensZooms=$lensZooms, hasTorch=$hasTorch, canFocus=$canFocus, minExposureOffset=$minExposureOffset, maxExposureOffset=$maxExposureOffset)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class OpenMessage (
+  /** The address of a zxc_session, which is the platform's if this succeeds. */
+  val session: Long,
+  /** One of these two. */
+  val facing: FacingMessage? = null,
+  val device: String? = null,
+  val width: Long,
+  val height: Long,
+  val minFrameRate: Double,
+  val maxFrameRate: Double,
+  val mirror: MirrorMessage,
+  val preview: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): OpenMessage {
+      val session = pigeonVar_list[0] as Long
+      val facing = pigeonVar_list[1] as FacingMessage?
+      val device = pigeonVar_list[2] as String?
+      val width = pigeonVar_list[3] as Long
+      val height = pigeonVar_list[4] as Long
+      val minFrameRate = pigeonVar_list[5] as Double
+      val maxFrameRate = pigeonVar_list[6] as Double
+      val mirror = pigeonVar_list[7] as MirrorMessage
+      val preview = pigeonVar_list[8] as Boolean
+      return OpenMessage(session, facing, device, width, height, minFrameRate, maxFrameRate, mirror, preview)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      session,
+      facing,
+      device,
+      width,
+      height,
+      minFrameRate,
+      maxFrameRate,
+      mirror,
+      preview,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as OpenMessage
+    return MessagesPigeonUtils.deepEquals(this.session, other.session) && MessagesPigeonUtils.deepEquals(this.facing, other.facing) && MessagesPigeonUtils.deepEquals(this.device, other.device) && MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.minFrameRate, other.minFrameRate) && MessagesPigeonUtils.deepEquals(this.maxFrameRate, other.maxFrameRate) && MessagesPigeonUtils.deepEquals(this.mirror, other.mirror) && MessagesPigeonUtils.deepEquals(this.preview, other.preview)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.session)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.facing)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.device)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.width)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.height)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.minFrameRate)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.maxFrameRate)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.mirror)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.preview)
+    return result
+  }
+  override fun toString(): String {
+    return "OpenMessage(session=$session, facing=$facing, device=$device, width=$width, height=$height, minFrameRate=$minFrameRate, maxFrameRate=$maxFrameRate, mirror=$mirror, preview=$preview)"
+  }
+}
+
+/**
+ * The frames, and how to show them.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class ViewMessage (
+  /** As in zxc_frame. */
+  val width: Long,
+  val height: Long,
+  val rotation: Long,
+  val mirrored: Boolean,
+  /**
+   * The texture of the preview, and how to turn it clockwise, then mirror it,
+   * to see the picture.
+   */
+  val texture: Long? = null,
+  val textureRotation: Long,
+  val textureMirrored: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): ViewMessage {
+      val width = pigeonVar_list[0] as Long
+      val height = pigeonVar_list[1] as Long
+      val rotation = pigeonVar_list[2] as Long
+      val mirrored = pigeonVar_list[3] as Boolean
+      val texture = pigeonVar_list[4] as Long?
+      val textureRotation = pigeonVar_list[5] as Long
+      val textureMirrored = pigeonVar_list[6] as Boolean
+      return ViewMessage(width, height, rotation, mirrored, texture, textureRotation, textureMirrored)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      width,
+      height,
+      rotation,
+      mirrored,
+      texture,
+      textureRotation,
+      textureMirrored,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as ViewMessage
+    return MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.rotation, other.rotation) && MessagesPigeonUtils.deepEquals(this.mirrored, other.mirrored) && MessagesPigeonUtils.deepEquals(this.texture, other.texture) && MessagesPigeonUtils.deepEquals(this.textureRotation, other.textureRotation) && MessagesPigeonUtils.deepEquals(this.textureMirrored, other.textureMirrored)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.width)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.height)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.rotation)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.mirrored)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.texture)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.textureRotation)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.textureMirrored)
+    return result
+  }
+  override fun toString(): String {
+    return "ViewMessage(width=$width, height=$height, rotation=$rotation, mirrored=$mirrored, texture=$texture, textureRotation=$textureRotation, textureMirrored=$textureMirrored)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class OpenedMessage (
+  /** With the limits of the mode it was opened in. */
+  val device: DeviceMessage,
+  val view: ViewMessage
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): OpenedMessage {
+      val device = pigeonVar_list[0] as DeviceMessage
+      val view = pigeonVar_list[1] as ViewMessage
+      return OpenedMessage(device, view)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      device,
+      view,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as OpenedMessage
+    return MessagesPigeonUtils.deepEquals(this.device, other.device) && MessagesPigeonUtils.deepEquals(this.view, other.view)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.device)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.view)
+    return result
+  }
+  override fun toString(): String {
+    return "OpenedMessage(device=$device, view=$view)"
+  }
+}
+
+/**
+ * A point of the frame, in fractions.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PointMessage (
+  val x: Double,
+  val y: Double
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PointMessage {
+      val x = pigeonVar_list[0] as Double
+      val y = pigeonVar_list[1] as Double
+      return PointMessage(x, y)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      x,
+      y,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PointMessage
+    return MessagesPigeonUtils.deepEquals(this.x, other.x) && MessagesPigeonUtils.deepEquals(this.y, other.y)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.x)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.y)
+    return result
+  }
+  override fun toString(): String {
+    return "PointMessage(x=$x, y=$y)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class ControlsMessage (
+  val zoom: Double,
+  val torch: Boolean,
+  val exposureOffset: Double,
+  /** To focus on once. */
+  val focus: PointMessage? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): ControlsMessage {
+      val zoom = pigeonVar_list[0] as Double
+      val torch = pigeonVar_list[1] as Boolean
+      val exposureOffset = pigeonVar_list[2] as Double
+      val focus = pigeonVar_list[3] as PointMessage?
+      return ControlsMessage(zoom, torch, exposureOffset, focus)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      zoom,
+      torch,
+      exposureOffset,
+      focus,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as ControlsMessage
+    return MessagesPigeonUtils.deepEquals(this.zoom, other.zoom) && MessagesPigeonUtils.deepEquals(this.torch, other.torch) && MessagesPigeonUtils.deepEquals(this.exposureOffset, other.exposureOffset) && MessagesPigeonUtils.deepEquals(this.focus, other.focus)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.zoom)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.torch)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.exposureOffset)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.focus)
+    return result
+  }
+  override fun toString(): String {
+    return "ControlsMessage(zoom=$zoom, torch=$torch, exposureOffset=$exposureOffset, focus=$focus)"
+  }
+}
+private open class MessagesPigeonCodec : StandardMessageCodec() {
+  override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
+    return when (type) {
+      129.toByte() -> {
+        (readValue(buffer) as Long?)?.let {
+          FacingMessage.ofRaw(it.toInt())
+        }
+      }
+      130.toByte() -> {
+        (readValue(buffer) as Long?)?.let {
+          PermissionMessage.ofRaw(it.toInt())
+        }
+      }
+      131.toByte() -> {
+        (readValue(buffer) as Long?)?.let {
+          MirrorMessage.ofRaw(it.toInt())
+        }
+      }
+      132.toByte() -> {
+        (readValue(buffer) as Long?)?.let {
+          InterruptionMessage.ofRaw(it.toInt())
+        }
+      }
+      133.toByte() -> {
+        (readValue(buffer) as Long?)?.let {
+          ErrorMessage.ofRaw(it.toInt())
+        }
+      }
+      134.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ModeMessage.fromList(it)
+        }
+      }
+      135.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          DeviceMessage.fromList(it)
+        }
+      }
+      136.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          OpenMessage.fromList(it)
+        }
+      }
+      137.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ViewMessage.fromList(it)
+        }
+      }
+      138.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          OpenedMessage.fromList(it)
+        }
+      }
+      139.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PointMessage.fromList(it)
+        }
+      }
+      140.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ControlsMessage.fromList(it)
+        }
+      }
+      else -> super.readValueOfType(type, buffer)
+    }
+  }
+  override fun writeValue(stream: ByteArrayOutputStream, value: Any?)   {
+    when (value) {
+      is FacingMessage -> {
+        stream.write(129)
+        writeValue(stream, value.raw.toLong())
+      }
+      is PermissionMessage -> {
+        stream.write(130)
+        writeValue(stream, value.raw.toLong())
+      }
+      is MirrorMessage -> {
+        stream.write(131)
+        writeValue(stream, value.raw.toLong())
+      }
+      is InterruptionMessage -> {
+        stream.write(132)
+        writeValue(stream, value.raw.toLong())
+      }
+      is ErrorMessage -> {
+        stream.write(133)
+        writeValue(stream, value.raw.toLong())
+      }
+      is ModeMessage -> {
+        stream.write(134)
+        writeValue(stream, value.toList())
+      }
+      is DeviceMessage -> {
+        stream.write(135)
+        writeValue(stream, value.toList())
+      }
+      is OpenMessage -> {
+        stream.write(136)
+        writeValue(stream, value.toList())
+      }
+      is ViewMessage -> {
+        stream.write(137)
+        writeValue(stream, value.toList())
+      }
+      is OpenedMessage -> {
+        stream.write(138)
+        writeValue(stream, value.toList())
+      }
+      is PointMessage -> {
+        stream.write(139)
+        writeValue(stream, value.toList())
+      }
+      is ControlsMessage -> {
+        stream.write(140)
+        writeValue(stream, value.toList())
+      }
+      else -> super.writeValue(stream, value)
+    }
+  }
+}
+
+
+/**
+ * Cameras have numbers, given by Dart. Errors have the name of an
+ * [ErrorMessage] as their code. Only one camera at a time is being opened or
+ * is on.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface ZxCameraHostApi {
+  /** Closes all cameras: those of before a hot restart. */
+  suspend fun reset()
+  suspend fun devices(): List<DeviceMessage>
+  /** Whether to call [ZxCameraFlutterApi.devicesChanged]. */
+  fun watchDevices(watch: Boolean)
+  fun checkPermission(): PermissionMessage
+  suspend fun requestPermission(): PermissionMessage
+  suspend fun openSettings()
+  /** Chooses the device and its mode, without turning it on. */
+  suspend fun open(camera: Long, message: OpenMessage): OpenedMessage
+  /**
+   * Turns the camera on. Completes when frames come, or when the system does
+   * not let it run, which [ZxCameraFlutterApi.interrupted] has told before. If
+   * this fails, the camera is off.
+   */
+  suspend fun start(camera: Long, controls: ControlsMessage)
+  /**
+   * Turns the camera off: no frames any more, and no interruption. The texture
+   * keeps the last frame.
+   */
+  suspend fun stop(camera: Long)
+  /**
+   * Stops the camera and lets go of everything. Never fails. Calls that have
+   * not been answered are answered by then.
+   */
+  suspend fun close(camera: Long)
+  /**
+   * This and the following ones come only while the camera is on and the
+   * system lets it run. After an interruption they come again: nothing has to
+   * be kept meanwhile.
+   */
+  suspend fun setZoom(camera: Long, zoom: Double)
+  suspend fun setTorch(camera: Long, on: Boolean)
+  suspend fun setExposureOffset(camera: Long, offset: Double)
+  suspend fun focusAt(camera: Long, point: PointMessage)
+  suspend fun resetFocus(camera: Long)
+
+  companion object {
+    /** The codec used by ZxCameraHostApi. */
     val codec: MessageCodec<Any?> by lazy {
       MessagesPigeonCodec()
     }
-    /** Sets up an instance of `ZxCameraPluginApi` to handle messages through the `binaryMessenger`. */
+    /** Sets up an instance of `ZxCameraHostApi` to handle messages through the `binaryMessenger`. */
     @JvmOverloads
-    fun setUp(binaryMessenger: BinaryMessenger, api: ZxCameraPluginApi?, messageChannelSuffix: String = "") {
+    fun setUp(binaryMessenger: BinaryMessenger, api: ZxCameraHostApi?, messageChannelSuffix: String = "") {
       val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraPluginApi.getPlatformVersion$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.reset$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.reset()
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.devices$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.devices())
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.watchDevices$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val watchArg = args[0] as Boolean
             val wrapped: List<Any?> = try {
-              listOf(api.getPlatformVersion())
+              api.watchDevices(watchArg)
+              listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
             }
@@ -84,6 +905,352 @@ interface ZxCameraPluginApi {
         } else {
           channel.setMessageHandler(null)
         }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.checkPermission$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.checkPermission())
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.requestPermission$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.requestPermission())
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.openSettings$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.openSettings()
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.open$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val cameraArg = args[0] as Long
+            val messageArg = args[1] as OpenMessage
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.open(cameraArg, messageArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.start$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val cameraArg = args[0] as Long
+            val controlsArg = args[1] as ControlsMessage
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.start(cameraArg, controlsArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.stop$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val cameraArg = args[0] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.stop(cameraArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.close$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val cameraArg = args[0] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.close(cameraArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.setZoom$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val cameraArg = args[0] as Long
+            val zoomArg = args[1] as Double
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.setZoom(cameraArg, zoomArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.setTorch$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val cameraArg = args[0] as Long
+            val onArg = args[1] as Boolean
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.setTorch(cameraArg, onArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.setExposureOffset$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val cameraArg = args[0] as Long
+            val offsetArg = args[1] as Double
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.setExposureOffset(cameraArg, offsetArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.focusAt$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val cameraArg = args[0] as Long
+            val pointArg = args[1] as PointMessage
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.focusAt(cameraArg, pointArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.resetFocus$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val cameraArg = args[0] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.resetFocus(cameraArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/** Generated class from Pigeon that represents Flutter messages that can be called from Kotlin. */
+class ZxCameraFlutterApi(private val binaryMessenger: BinaryMessenger, private val messageChannelSuffix: String = "") {
+  companion object {
+    /** The codec used by ZxCameraFlutterApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      MessagesPigeonCodec()
+    }
+  }
+  suspend fun devicesChanged(devicesArg: List<DeviceMessage>)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.zx_camera.ZxCameraFlutterApi.devicesChanged$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(devicesArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  /** Also while the camera is off. */
+  suspend fun viewChanged(cameraArg: Long, viewArg: ViewMessage)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.zx_camera.ZxCameraFlutterApi.viewChanged$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(cameraArg, viewArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  /** The system does not let the camera run; null: it runs again. */
+  suspend fun interrupted(cameraArg: Long, interruptionArg: InterruptionMessage?)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.zx_camera.ZxCameraFlutterApi.interrupted$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(cameraArg, interruptionArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  /**
+   * The system turned the torch off, or on, while the camera runs: not because
+   * it is being stopped or interrupted.
+   */
+  suspend fun torchChanged(cameraArg: Long, onArg: Boolean)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.zx_camera.ZxCameraFlutterApi.torchChanged$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(cameraArg, onArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  /** The camera does not run any more; it is going to be closed. */
+  suspend fun failed(cameraArg: Long, errorArg: ErrorMessage, messageArg: String?)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.zx_camera.ZxCameraFlutterApi.failed$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(cameraArg, errorArg, messageArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
+        } 
       }
     }
   }

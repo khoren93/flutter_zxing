@@ -11,9 +11,10 @@ environment:
   flutter: '>=3.41.0'
 
 dependencies:
-  # Of the build hook. Flutter 3.41 pins a meta that only the lowest of these
-  # versions accept.
+  # Flutter 3.41 pins a meta that only the lowest of these versions of what the
+  # build hook needs, code_assets, hooks and native_toolchain_c, accept.
   code_assets: '>=1.2.1 <3.0.0'
+  ffi: ^2.1.0
   flutter:
     sdk: flutter
   flutter_web_plugins:
@@ -21,11 +22,8 @@ dependencies:
   hooks: '>=2.0.2 <3.0.0'
   meta: ^1.17.0
   native_toolchain_c: '>=0.19.2 <0.20.0'
-  plugin_platform_interface: ^2.0.2
-  web: ^1.0.0
 
 dev_dependencies:
-  ffi: ^2.1.0
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter

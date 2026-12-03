@@ -70,6 +70,26 @@ external ffi.Pointer<zxc_converter> zxc_converter_create();
 @ffi.Native<ffi.Void Function(ffi.Pointer<zxc_converter>)>()
 external void zxc_converter_free(ffi.Pointer<zxc_converter> converter);
 
+/// zxc_frame_crop, for Dart. Leaf.
+@ffi.Native<
+  ffi.Bool Function(
+    ffi.Pointer<zxc_frame>,
+    ffi.Int32,
+    ffi.Int32,
+    ffi.Int32,
+    ffi.Int32,
+    ffi.Pointer<zxc_frame>,
+  )
+>(isLeaf: true)
+external bool zxc_crop(
+  ffi.Pointer<zxc_frame> frame,
+  int x,
+  int y,
+  int width,
+  int height,
+  ffi.Pointer<zxc_frame> out,
+);
+
 /// A copy of a frame and its pixels in one block, to zxc_free. The planes keep
 /// their strides, and interleaved ones stay interleaved. NULL if out of memory
 /// or the frame is not one of its format.
@@ -148,6 +168,10 @@ external bool zxc_session_submit_copy(
   ffi.Pointer<zxc_session> session,
   ffi.Pointer<zxc_frame> frame,
 );
+
+/// A result of the frames was dropped, for zxc_task_stats.results_lost. Leaf.
+@ffi.Native<ffi.Void Function(ffi.Pointer<zxc_task>)>(isLeaf: true)
+external void zxc_task_add_lost(ffi.Pointer<zxc_task> task);
 
 /// Makes the calling isolate the one that processes the frames of the task.
 /// `port` gets an empty message when there is a frame to take. False if the task
@@ -723,6 +747,12 @@ final class zxc_result extends ffi.Struct {
   @ffi.Int32()
   external int row_stride;
 
+  @ffi.Int32()
+  external int color_matrix;
+
+  @ffi.Int32()
+  external int full_range;
+
   static ffi.Pointer<zxc_result> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<ffi.Uint8> data,
@@ -741,6 +771,8 @@ final class zxc_result extends ffi.Struct {
     required int width,
     required int height,
     required int row_stride,
+    required int color_matrix,
+    required int full_range,
   }) => $allocator<zxc_result>()
     ..ref.data = data
     ..ref.size = size
@@ -757,7 +789,9 @@ final class zxc_result extends ffi.Struct {
     ..ref.format = format
     ..ref.width = width
     ..ref.height = height
-    ..ref.row_stride = row_stride;
+    ..ref.row_stride = row_stride
+    ..ref.color_matrix = color_matrix
+    ..ref.full_range = full_range;
 }
 
 final class zxc_session extends ffi.Opaque {}

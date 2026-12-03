@@ -17,6 +17,8 @@ const _leaf = {
   'zxc_task_expect_isolate',
   'zxc_task_attach',
   'zxc_task_take_frame',
+  'zxc_task_add_lost',
+  'zxc_crop',
 };
 
 const _finalizers = {

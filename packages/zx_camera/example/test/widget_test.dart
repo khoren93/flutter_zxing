@@ -1,27 +1,40 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
+import 'package:zx_camera/testing.dart';
+import 'package:zx_camera/zx_camera.dart';
 import 'package:zx_camera_example/main.dart';
 
 void main() {
-  testWidgets('Verify Platform version', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('shows how bright the picture is', (tester) async {
+    final cameras = ZxFakeCameras()..install();
+    addTearDown(cameras.uninstall);
 
-    // Verify that platform version is retrieved.
-    expect(
-      find.byWidgetPredicate(
-        (Widget widget) =>
-            widget is Text && widget.data!.startsWith('Running on:'),
-      ),
-      findsOneWidget,
+    await tester.pumpWidget(const ExampleApp());
+    await tester.pumpAndSettle();
+    expect(find.text('running'), findsOneWidget);
+    expect(find.text('No frames yet'), findsOneWidget);
+
+    final frame = ZxFrame(
+      format: ZxPixelFormat.gray,
+      geometry: const ZxFrameGeometry(width: 32, height: 32),
+      planes: [
+        ZxPlane(
+          bytes: Uint8List(32 * 32)..fillRange(0, 32 * 32, 102),
+          width: 32,
+          height: 32,
+          bytesPerRow: 32,
+        ),
+      ],
     );
+    final brightness = find.text('Brightness 40 %');
+    for (var i = 0; i < 100 && brightness.evaluate().isEmpty; i++) {
+      cameras.submit(frame);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+    }
+    expect(brightness, findsOneWidget);
   });
 }

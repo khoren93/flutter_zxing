@@ -211,6 +211,8 @@ typedef struct zxc_result {
   int32_t width;
   int32_t height;
   int32_t row_stride; /* Of the first plane. */
+  int32_t color_matrix;
+  int32_t full_range;
 } zxc_result;
 
 /* Leaf, but for the thread it may wake. */
@@ -236,6 +238,9 @@ ZXC_EXPORT bool zxc_task_attach(zxc_task* task, int64_t port);
 /* The waiting frame, valid until zxc_task_finish_frame or zxc_task_detach; NULL
  * if there is none. Leaf. */
 ZXC_EXPORT const zxc_frame* zxc_task_take_frame(zxc_task* task);
+
+/* A result of the frames was dropped, for zxc_task_stats.results_lost. Leaf. */
+ZXC_EXPORT void zxc_task_add_lost(zxc_task* task);
 
 /* Done with the frame. True if the next one waits: no message comes for it, the
  * isolate takes it when it has handled its other messages. */
@@ -288,6 +293,10 @@ ZXC_EXPORT void zxc_converter_free(zxc_converter* converter);
  */
 ZXC_EXPORT bool zxc_convert(zxc_converter* converter, const zxc_frame* frame,
                             const zxc_image_options* options, zxc_result* out);
+
+/* zxc_frame_crop, for Dart. Leaf. */
+ZXC_EXPORT bool zxc_crop(const zxc_frame* frame, int32_t x, int32_t y,
+                         int32_t width, int32_t height, zxc_frame* out);
 
 /* A copy of a frame and its pixels in one block, to zxc_free. The planes keep
  * their strides, and interleaved ones stay interleaved. NULL if out of memory

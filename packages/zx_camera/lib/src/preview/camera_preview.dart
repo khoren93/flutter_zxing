@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../camera/camera.dart';
+import '../platform/camera_platform.dart';
 import 'preview_layout.dart';
 
 /// The preview of a camera.
@@ -39,5 +40,61 @@ class ZxCameraPreview extends StatelessWidget {
   final Widget placeholder;
 
   @override
-  Widget build(BuildContext context) => throw UnimplementedError();
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: camera.view,
+    builder: (context, view, _) => view == null
+        ? placeholder
+        : LayoutBuilder(
+            builder: (context, constraints) =>
+                _build(context, view, constraints.biggest),
+          ),
+  );
+
+  Widget _build(BuildContext context, CameraView view, Size size) {
+    final layout = ZxPreviewLayout(
+      pictureSize: view.geometry.uprightSize,
+      viewSize: size,
+      fit: fit,
+      alignment: alignment,
+    );
+    final texture = view.texture;
+    final overlay = overlayBuilder?.call(context, layout);
+    return Stack(
+      fit: StackFit.expand,
+      clipBehavior: Clip.none,
+      children: [
+        if (texture == null)
+          placeholder
+        else
+          ClipRect(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned.fromRect(
+                  rect: layout.pictureRect,
+                  child: _Picture(texture),
+                ),
+              ],
+            ),
+          ),
+        ?overlay,
+      ],
+    );
+  }
+}
+
+/// A texture turned and mirrored to the picture.
+class _Picture extends StatelessWidget {
+  const _Picture(this.texture);
+
+  final PreviewTexture texture;
+
+  @override
+  Widget build(BuildContext context) => Transform.flip(
+    flipX: texture.mirrored,
+    child: RotatedBox(
+      quarterTurns: texture.rotation ~/ 90,
+      child: Texture(textureId: texture.id),
+    ),
+  );
 }

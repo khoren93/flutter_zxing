@@ -16,6 +16,8 @@ final class ZxImage {
     required this.geometry,
     required this.bytes,
     required this.bytesPerRow,
+    this.colorMatrix = ZxColorMatrix.bt601,
+    this.fullRange = true,
     this.time = Duration.zero,
     this.sequence = 0,
   });
@@ -32,6 +34,13 @@ final class ZxImage {
 
   /// Bytes from a row to the next; of the Y plane in YUV formats.
   final int bytesPerRow;
+
+  /// How the values of YUV formats become colors.
+  final ZxColorMatrix colorMatrix;
+
+  /// Whether YUV and gray values use all of 0 to 255, not the video range of 16
+  /// to 235: as in the frame.
+  final bool fullRange;
 
   /// When the frame was captured, on the clock of `ZxCamera.now`.
   final Duration time;

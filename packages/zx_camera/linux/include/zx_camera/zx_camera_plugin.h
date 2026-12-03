@@ -11,13 +11,6 @@ G_BEGIN_DECLS
 #define FLUTTER_PLUGIN_EXPORT
 #endif
 
-typedef struct _ZxCameraPlugin ZxCameraPlugin;
-typedef struct {
-  GObjectClass parent_class;
-} ZxCameraPluginClass;
-
-FLUTTER_PLUGIN_EXPORT GType zx_camera_plugin_get_type();
-
 FLUTTER_PLUGIN_EXPORT void zx_camera_plugin_register_with_registrar(
     FlPluginRegistrar* registrar);
 

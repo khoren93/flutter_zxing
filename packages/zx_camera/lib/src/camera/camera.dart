@@ -3,15 +3,18 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import '../core/core.dart';
 import '../frames/frame.dart';
 import '../frames/frame_processor.dart';
 import '../frames/frame_task.dart';
 import '../frames/image.dart';
 import '../frames/pixel_format.dart';
+import '../platform/camera_platform.dart';
 import 'camera_config.dart';
 import 'camera_device.dart';
 import 'camera_exception.dart';
 import 'camera_permission.dart';
+import 'camera_runner.dart';
 import 'camera_state.dart';
 
 /// A camera: opens it, controls it and hands out its frames.
@@ -47,56 +50,74 @@ import 'camera_state.dart';
 /// [close] and [dispose], which do nothing.
 final class ZxCamera implements ValueListenable<ZxCameraState> {
   /// Creates a camera, to [open] with [config].
-  ZxCamera([ZxCameraConfig config = const ZxCameraConfig()]) : _config = config;
+  ZxCamera([this._initialConfig = const ZxCameraConfig()]);
 
-  // ignore: prefer_final_fields
-  ZxCameraConfig _config;
+  final ZxCameraConfig _initialConfig;
+
+  late final CameraRunner _runner = CameraRunner(
+    _initialConfig,
+    () => core.createSession(),
+  );
+  CameraCore? _core;
+  bool _disposed = false;
 
   /// Whether there is a camera implementation for this platform: Android, iOS
-  /// and macOS. Elsewhere [devices] is empty and [open] throws
-  /// [ZxCameraErrorCode.unsupported].
-  static bool get isSupported => throw UnimplementedError();
+  /// and macOS. Elsewhere [devices] is empty, and [open] and the calls about
+  /// permissions throw [ZxCameraErrorCode.unsupported]; on the web so do
+  /// [process], [addProcessor] and [images].
+  static bool get isSupported => CameraPlatform.instance.isSupported;
 
   /// The cameras of the device, the system's default one first. Needs no
   /// permission.
-  static Future<List<ZxCameraDevice>> devices() => throw UnimplementedError();
+  static Future<List<ZxCameraDevice>> devices() =>
+      CameraPlatform.instance.devices();
 
   /// The cameras of the device whenever one is connected or disconnected.
   static Stream<List<ZxCameraDevice>> get deviceChanges =>
-      throw UnimplementedError();
+      CameraPlatform.instance.deviceChanges;
 
   /// Whether the app may use the camera, without asking the user.
   static Future<ZxCameraPermission> checkPermission() =>
-      throw UnimplementedError();
+      CameraPlatform.instance.checkPermission();
 
   /// Asks the user for the camera if the system still does, and returns the
   /// answer. [open] does it on its own.
   static Future<ZxCameraPermission> requestPermission() =>
-      throw UnimplementedError();
+      CameraPlatform.instance.requestPermission();
 
   /// Opens the app's page in the system's settings, where a
   /// [ZxCameraPermission.blocked] camera can be allowed.
-  static Future<void> openSettings() => throw UnimplementedError();
+  static Future<void> openSettings() => CameraPlatform.instance.openSettings();
 
   /// The time now on the clock of [ZxFrame.time]: the system's monotonic
   /// clock, shared by all isolates.
-  static Duration get now => throw UnimplementedError();
+  static Duration get now => coreNow();
 
   /// What the camera is, or will be, opened with. Change it with [configure].
-  ZxCameraConfig get config => _config;
+  ZxCameraConfig get config => _runner.config;
 
   /// What the camera does now.
   @override
-  ZxCameraState get value => throw UnimplementedError();
+  ZxCameraState get value => _runner.state.value;
 
   @override
-  void addListener(VoidCallback listener) => throw UnimplementedError();
+  void addListener(VoidCallback listener) =>
+      _runner.state.addListener(listener);
 
   @override
-  void removeListener(VoidCallback listener) => throw UnimplementedError();
+  void removeListener(VoidCallback listener) =>
+      _runner.state.removeListener(listener);
+
+  /// What the preview shows.
+  @internal
+  ValueListenable<CameraView?> get view => _runner.view;
+
+  /// The core, for processors in native code.
+  @internal
+  CameraCore get core => _core ??= CameraCore();
 
   /// The frames so far.
-  ZxCameraStats get stats => throw UnimplementedError();
+  ZxCameraStats get stats => _core?.stats ?? const ZxCameraStats();
 
   /// Opens the camera; asks the user for the permission first if needed.
   ///
@@ -106,29 +127,48 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   ///
   /// Resumes a paused camera, takes over from another `ZxCamera`, and does
   /// nothing if it runs already.
-  Future<void> open() => throw UnimplementedError();
+  Future<void> open() async => _live.open();
 
   /// Changes the [config]. An open camera is opened anew if it has to be; a
   /// paused one stays paused.
   ///
   /// Throws a [ZxCameraException] if the camera cannot be opened with it. It
   /// has failed then, and [config] is the new one.
-  Future<void> configure(ZxCameraConfig config) => throw UnimplementedError();
+  Future<void> configure(ZxCameraConfig config) async =>
+      _live.configure(config);
 
   /// Stops the camera for a while: usually quicker to [resume] than to [open].
   /// The preview keeps the last frame until the app goes to the background.
   /// Processors finish the frame in work and get no other. Does nothing if it
   /// is not open.
-  Future<void> pause() => throw UnimplementedError();
+  Future<void> pause() async => _live.pause();
 
   /// Goes on after [pause]. Does nothing if it is not paused.
-  Future<void> resume() => throw UnimplementedError();
+  Future<void> resume() async => _live.resume();
 
   /// Releases the camera. Can be [open]ed again.
-  Future<void> close() => throw UnimplementedError();
+  Future<void> close() => _runner.close();
 
   /// Closes the camera for good and cancels its tasks.
-  void dispose() => throw UnimplementedError();
+  void dispose() {
+    if (_disposed) {
+      return;
+    }
+    _disposed = true;
+    unawaited(_runner.close());
+    core.dispose();
+  }
+
+  CameraRunner get _live {
+    _checkLive();
+    return _runner;
+  }
+
+  void _checkLive() {
+    if (_disposed) {
+      throw StateError('The camera was disposed of.');
+    }
+  }
 
   /// Zooms, between [ZxCameraDevice.minZoom] and [ZxCameraDevice.maxZoom]:
   /// values outside are cut to them.
@@ -136,19 +176,20 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   /// This goes for every control:
   ///
   ///  * It completes when the camera has accepted it. One replaced by a newer
-  ///    one before that completes as well.
+  ///    one before that completes with the newer one.
   ///  * It works from [open] on, also before the camera runs, while it is
-  ///    paused and while it is interrupted: it takes effect when the camera
-  ///    goes on. The values last until the camera is closed or is another
-  ///    device.
+  ///    paused and while it is interrupted: it completes at once then, and
+  ///    takes effect when the camera goes on. The values last until the camera
+  ///    is closed or is another device.
   ///  * It throws a [ZxCameraException]: [ZxCameraErrorCode.notOpen] if the
   ///    camera is closed or has failed, and [ZxCameraErrorCode.unsupported] if
-  ///    the device cannot do it at all (for zoom and exposure, if the limits
-  ///    are equal).
-  Future<void> setZoom(double zoom) => throw UnimplementedError();
+  ///    the device, once it is known, cannot do it at all (for zoom and
+  ///    exposure, if the limits are equal). Before, what it cannot do is left
+  ///    out.
+  Future<void> setZoom(double zoom) async => _live.setZoom(zoom);
 
   /// Turns the torch on or off.
-  Future<void> setTorch(bool on) => throw UnimplementedError();
+  Future<void> setTorch(bool on) async => _live.setTorch(on);
 
   /// Focuses on a [point] of the picture, in fractions of it, and exposes for
   /// it, as far as the device can. `ZxPreviewLayout.toPicture` gives the point
@@ -156,15 +197,16 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   ///
   /// Lasts until [resetFocus], or until the scene changes or a few seconds have
   /// passed, as the platform does it.
-  Future<void> focusAt(Offset point) => throw UnimplementedError();
+  Future<void> focusAt(Offset point) async => _live.focusAt(point);
 
   /// Goes back to focusing and exposing on its own.
-  Future<void> resetFocus() => throw UnimplementedError();
+  Future<void> resetFocus() async => _live.resetFocus();
 
   /// Makes the picture brighter or darker, in EV, between
   /// [ZxCameraDevice.minExposureOffset] and
   /// [ZxCameraDevice.maxExposureOffset]: values outside are cut to them.
-  Future<void> setExposureOffset(double offset) => throw UnimplementedError();
+  Future<void> setExposureOffset(double offset) async =>
+      _live.setExposureOffset(offset);
 
   /// Runs [function] on the frames, in an isolate of its own.
   ///
@@ -179,7 +221,14 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   ZxFrameTask<R> process<R extends Object>(
     FutureOr<R?> Function(ZxFrame frame) function, {
     double? maxRate,
-  }) => throw UnimplementedError();
+  }) => addProcessor(_processorOf(function), maxRate: maxRate);
+
+  /// Static, so that the closure holds nothing but the function: it is sent to
+  /// another isolate.
+  static ZxFrameProcessor<R> Function() _processorOf<R extends Object>(
+    FutureOr<R?> Function(ZxFrame frame) function,
+  ) =>
+      () => _FunctionProcessor(function);
 
   /// Runs a processor with a state of its own on the frames, in an isolate of
   /// its own, where [create] is called.
@@ -190,7 +239,11 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   ZxFrameTask<R> addProcessor<R extends Object>(
     ZxFrameProcessor<R> Function() create, {
     double? maxRate,
-  }) => throw UnimplementedError();
+  }) {
+    _checkLive();
+    checkRate(maxRate);
+    return core.addProcessor(create, maxRate);
+  }
 
   /// Copies of the frames, converted in native code as [ZxFrame.convert] does,
   /// for this isolate.
@@ -208,5 +261,27 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
     int? height,
     bool upright = false,
     double? maxRate,
-  }) => throw UnimplementedError();
+  }) {
+    _checkLive();
+    checkRate(maxRate);
+    return core.images(
+      ImageRequest(
+        format: format,
+        crop: crop ?? ImageRequest.wholePicture,
+        width: width,
+        height: height,
+        upright: upright,
+      ),
+      maxRate,
+    );
+  }
+}
+
+final class _FunctionProcessor<R extends Object> extends ZxFrameProcessor<R> {
+  _FunctionProcessor(this._function);
+
+  final FutureOr<R?> Function(ZxFrame frame) _function;
+
+  @override
+  FutureOr<R?> process(ZxFrame frame) => _function(frame);
 }

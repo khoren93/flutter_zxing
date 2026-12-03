@@ -1,6 +1,10 @@
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
+import 'package:meta/meta.dart';
+
+import '../core/core.dart';
+import 'finalizable_none.dart' if (dart.library.ffi) 'dart:ffi';
 import 'frame_geometry.dart';
 import 'image.dart';
 import 'pixel_format.dart';
@@ -14,8 +18,11 @@ import 'pixel_format.dart';
 ///
 /// Frames come as the sensor delivers them, usually landscape, and never
 /// mirrored; [geometry] tells how they are shown.
-abstract final class ZxFrame {
+abstract base class ZxFrame implements Finalizable {
   /// Creates a frame of your own pixels, to test a processor without a camera.
+  ///
+  /// The pixels are copied, and stay valid. Throws an [ArgumentError] if the
+  /// planes are not those of the format, and an [UnsupportedError] on the web.
   factory ZxFrame({
     required ZxPixelFormat format,
     required ZxFrameGeometry geometry,
@@ -24,7 +31,19 @@ abstract final class ZxFrame {
     bool fullRange = true,
     Duration time = Duration.zero,
     int sequence = 0,
-  }) => throw UnimplementedError();
+  }) => createFrame(
+    format: format,
+    geometry: geometry,
+    planes: planes,
+    colorMatrix: colorMatrix,
+    fullRange: fullRange,
+    time: time,
+    sequence: sequence,
+  );
+
+  /// For the frames of this package.
+  @internal
+  ZxFrame.base();
 
   /// The layout of the pixels.
   ZxPixelFormat get format;
@@ -66,7 +85,9 @@ abstract final class ZxFrame {
   /// [height] if given; if only one is, the other keeps the shape. [crop] first
   /// to convert only a part.
   ///
-  /// Runs in native code. [format] is any but [ZxPixelFormat.yuv420].
+  /// Runs in native code. [format] is any but [ZxPixelFormat.yuv420]. Throws
+  /// an [ArgumentError] if the image would have a side of more than 16384
+  /// pixels.
   ZxImage convert(
     ZxPixelFormat format, {
     int? width,
@@ -76,15 +97,19 @@ abstract final class ZxFrame {
 }
 
 /// One plane of a [ZxFrame].
-abstract final class ZxPlane {
+abstract base class ZxPlane implements Finalizable {
   /// Creates a plane of your own bytes, to test a processor without a camera.
   factory ZxPlane({
     required Uint8List bytes,
     required int width,
     required int height,
     required int bytesPerRow,
-    int bytesPerPixel = 1,
-  }) => throw UnimplementedError();
+    int bytesPerPixel,
+  }) = _BytesPlane;
+
+  /// For the planes of this package.
+  @internal
+  ZxPlane.base();
 
   /// The bytes of the plane, not copied: see [ZxFrame] for how long they are
   /// valid.
@@ -105,4 +130,29 @@ abstract final class ZxPlane {
 
   /// Bytes from a pixel to the next in a row.
   int get bytesPerPixel;
+}
+
+final class _BytesPlane extends ZxPlane {
+  _BytesPlane({
+    required this.bytes,
+    required this.width,
+    required this.height,
+    required this.bytesPerRow,
+    this.bytesPerPixel = 1,
+  }) : super.base();
+
+  @override
+  final Uint8List bytes;
+
+  @override
+  final int width;
+
+  @override
+  final int height;
+
+  @override
+  final int bytesPerRow;
+
+  @override
+  final int bytesPerPixel;
 }

@@ -1,0 +1,121 @@
+import 'dart:ui' show Rect;
+
+import '../camera/camera_state.dart';
+import '../frames/frame.dart';
+import '../frames/frame_geometry.dart';
+import '../frames/frame_processor.dart';
+import '../frames/frame_task.dart';
+import '../frames/image.dart';
+import '../frames/pixel_format.dart';
+import 'core_none.dart' if (dart.library.ffi) '../ffi/core_native.dart' as core;
+
+/// The core of a camera, which hands the frames of a platform to tasks: in
+/// native code, and nothing on the web.
+abstract interface class CameraCore {
+  factory CameraCore() = core.CameraCoreImpl;
+
+  /// The frames so far.
+  ZxCameraStats get stats;
+
+  /// Creates a session, through which a platform submits frames, and returns
+  /// its address.
+  int createSession();
+
+  /// Runs a processor in an isolate.
+  ZxFrameTask<R> addProcessor<R extends Object>(
+    ZxFrameProcessor<R> Function() create,
+    double? maxRate,
+  );
+
+  /// A stream of images.
+  Stream<ZxImage> images(ImageRequest request, double? maxRate);
+
+  /// Cancels the tasks and takes no frames any more.
+  void dispose();
+}
+
+/// The images to make of frames.
+final class ImageRequest {
+  /// Creates a request, or throws an [ArgumentError] if there is no such image.
+  ImageRequest({
+    required this.format,
+    required this.crop,
+    required this.width,
+    required this.height,
+    required this.upright,
+  }) {
+    if (format == ZxPixelFormat.yuv420) {
+      throw ArgumentError.value(format, 'format', 'only frames come in it');
+    }
+    for (final (name, side) in [('width', width), ('height', height)]) {
+      if (side != null) {
+        RangeError.checkValueInInterval(side, 1, maxImageSide, name);
+      }
+    }
+    if (!crop.isFinite || crop.intersect(wholePicture).isEmpty) {
+      throw ArgumentError.value(crop, 'crop', 'outside of the picture');
+    }
+  }
+
+  /// All of the picture.
+  static const Rect wholePicture = Rect.fromLTWH(0, 0, 1, 1);
+
+  /// The most pixels of a side.
+  static const int maxImageSide = 16384;
+
+  /// The layout of the pixels.
+  final ZxPixelFormat format;
+
+  /// The part of the picture, in fractions.
+  final Rect crop;
+
+  /// The width in pixels, or as the height tells.
+  final int? width;
+
+  /// The height in pixels, or as the width tells.
+  final int? height;
+
+  /// Whether the image is turned upright.
+  final bool upright;
+}
+
+/// The time on the clock of frames.
+Duration coreNow() => core.coreNow();
+
+/// Ends a session that no platform took over.
+void endSession(int session) => core.endSession(session);
+
+/// Submits a copy of a frame.
+void submitCopy(int session, ZxFrame frame) => core.submitCopy(session, frame);
+
+/// Starts and stops a session, for platforms that are written in Dart.
+void startSession(int session) => core.startSession(session);
+
+/// See [startSession].
+void stopSession(int session) => core.stopSession(session);
+
+/// A frame of the pixels of planes.
+ZxFrame createFrame({
+  required ZxPixelFormat format,
+  required ZxFrameGeometry geometry,
+  required List<ZxPlane> planes,
+  required ZxColorMatrix colorMatrix,
+  required bool fullRange,
+  required Duration time,
+  required int sequence,
+}) => core.createFrame(
+  format: format,
+  geometry: geometry,
+  planes: planes,
+  colorMatrix: colorMatrix,
+  fullRange: fullRange,
+  time: time,
+  sequence: sequence,
+);
+
+/// Throws an [ArgumentError] if there is no such rate.
+void checkRate(double? maxRate) {
+  if (maxRate != null && !(maxRate > 0)) {
+    throw ArgumentError.value(maxRate, 'maxRate', 'not positive');
+  }
+}

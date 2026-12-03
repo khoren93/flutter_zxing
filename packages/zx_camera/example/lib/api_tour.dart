@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zx_camera/ffi.dart';
 import 'package:zx_camera/zx_camera.dart';
 
+import 'native_brightness.dart';
+
 void main() => runApp(const MaterialApp(home: CameraPage()));
 
 // 1. A preview.
@@ -186,15 +188,8 @@ Future<void> tuneDetector(ZxCamera camera) async {
 }
 
 // 7. A native processor: no copies and no Dart code per frame.
-@Native<Pointer<ZxcProcessor> Function()>()
-external Pointer<ZxcProcessor> mean_brightness_create(); // ignore: non_constant_identifier_names
-
 ZxFrameTask<double> startNativeBrightness(ZxCamera camera) =>
-    camera.addNativeProcessor(
-      mean_brightness_create(),
-      decode: (result) =>
-          ByteData.sublistView(result.bytes).getFloat64(0, Endian.host),
-    );
+    addNativeBrightness(camera);
 
 // 8. Native libraries from Dart: the pixels by address.
 typedef EdgesNative = Void Function(Pointer<Uint8>, Int32, Int32, Int32);

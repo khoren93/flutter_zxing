@@ -573,6 +573,12 @@ const zxc_frame* zxc_task_take_frame(zxc_task* task) {
   return frame;
 }
 
+void zxc_task_add_lost(zxc_task* task) {
+  zxc_mutex_lock(&task->camera->lock);
+  task->results_lost++;
+  zxc_mutex_unlock(&task->camera->lock);
+}
+
 bool zxc_task_finish_frame(zxc_task* task, bool failed) {
   zxc_returns returns = {0};
   bool more;

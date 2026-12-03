@@ -100,6 +100,7 @@ static void submit_at(zxc_session* session, buffer* b, int64_t time) {
   frame.height = 8;
   frame.rotation = 90;
   frame.mirrored = 1;
+  frame.color_matrix = ZXC_MATRIX_BT709;
   frame.time_ns = time;
   frame.plane_count = 1;
   frame.planes[0] = (zxc_plane){b->pixels, 16, 8, 16, 1};
@@ -730,6 +731,9 @@ static void hands_frames_to_isolates(void) {
   CHECK(messages(2) == 2);
   const zxc_task_stats stats = stats_of(task);
   CHECK(stats.processed == 2 && stats.failed == 1 && stats.skipped == 2);
+  CHECK(stats.results_lost == 0);
+  zxc_task_add_lost(task);
+  CHECK(stats_of(task).results_lost == 1);
 
   // The isolate is killed.
   CHECK(zxc_task_take_frame(task) != NULL);
@@ -1013,6 +1017,7 @@ static void makes_images_one_at_a_time(void) {
   CHECK(result.sequence == 0 && result.size == 4 * 1 * 3);
   CHECK(result.width == 4 && result.height == 1 && result.row_stride == 12);
   CHECK(result.format == ZXC_FORMAT_RGB && result.rotation == 90);
+  CHECK(result.color_matrix == ZXC_MATRIX_BT709 && result.full_range == 0);
   // The left half of a mirrored picture that is turned by 90 degrees.
   CHECK(result.frame_width == 16 && result.frame_height == 8);
   CHECK(result.crop_x == 0 && result.crop_y == 0);

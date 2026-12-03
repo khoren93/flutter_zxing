@@ -843,6 +843,11 @@ static size_t image_size(job* j) {
   }
 }
 
+bool zxc_crop(const zxc_frame* frame, int32_t x, int32_t y, int32_t width,
+              int32_t height, zxc_frame* out) {
+  return zxc_frame_crop(frame, x, y, width, height, out) != 0;
+}
+
 zxc_converter* zxc_converter_create(void) {
   return calloc(1, sizeof(zxc_converter));
 }
@@ -889,6 +894,8 @@ bool zxc_convert(zxc_converter* converter, const zxc_frame* frame,
   out->width = j.width;
   out->height = j.height;
   out->row_stride = j.row_stride;
+  out->color_matrix = frame->color_matrix;
+  out->full_range = is_rgb(frame->format) ? 1 : frame->full_range;
   return true;
 }
 

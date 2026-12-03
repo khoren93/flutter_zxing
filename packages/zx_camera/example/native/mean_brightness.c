@@ -42,6 +42,9 @@ static void message(zxc_processor* self, const void* data, size_t size,
 
 static void destroy(zxc_processor* self) { free(self); }
 
+#ifdef _WIN32
+__declspec(dllexport)
+#endif
 zxc_processor* mean_brightness_create(void);
 
 zxc_processor* mean_brightness_create(void) {
