@@ -31,6 +31,9 @@ build/
 # Ignore ZXScanner folders
 zxscanner/
 
+# Other packages of this repository
+/packages/
+
 # Ignore ZXing-CPP unneeded files 
 third_party/zxing-cpp/*
 !third_party/zxing-cpp/LICENSE

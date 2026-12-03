@@ -28,6 +28,7 @@ analyzer:
   exclude:
     - "example/**"
     - "zxscanner/**"
+    - "packages/**"
     - build/**
     - web/**
     - website/**
