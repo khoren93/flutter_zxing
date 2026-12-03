@@ -112,6 +112,9 @@ Pointer<zxc_session> _session(int address) => Pointer.fromAddress(address);
 Duration coreNow() => durationOfNative(zxc_now());
 
 /// See `core.dart`.
+int platformFunctions() => zxc_platform_functions().address;
+
+/// See `core.dart`.
 void endSession(int session) => zxc_session_end(_session(session));
 
 /// See `core.dart`.

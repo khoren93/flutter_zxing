@@ -123,6 +123,27 @@ ZXC_EXPORT bool zxc_session_submit(zxc_session* session, const zxc_frame* frame,
 ZXC_EXPORT bool zxc_session_submit_copy(zxc_session* session,
                                         const zxc_frame* frame);
 
+/* What a platform's own submit of a frame did. */
+enum {
+  ZXC_SUBMIT_OK = 0,
+  ZXC_SUBMIT_DISPOSED = 1, /* zxc_session_submit returned false. */
+  ZXC_SUBMIT_REFUSED = 2   /* The buffer is not one of a frame. */
+};
+
+/* What the plugin calls where it cannot link the core: Apple platforms. Only
+ * ever pointers, so that it can read them without this header. */
+typedef struct zxc_platform {
+  void (*start)(zxc_session* session, int32_t max_frames);
+  void (*stop)(zxc_session* session);
+  void (*end)(zxc_session* session);
+  /* Submits a CVPixelBuffer, which it retains. Returns ZXC_SUBMIT_... */
+  int32_t (*submit)(zxc_session* session, void* buffer, int64_t time_ns,
+                    int32_t rotation, int32_t mirrored);
+} zxc_platform;
+
+/* NULL where the plugin links the core. Leaf. */
+ZXC_EXPORT const zxc_platform* zxc_platform_functions(void);
+
 /* Tasks, for the isolate of the app. */
 
 enum {

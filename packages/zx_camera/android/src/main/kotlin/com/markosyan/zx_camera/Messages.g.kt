@@ -404,6 +404,11 @@ data class DeviceMessage (
 data class OpenMessage (
   /** The address of a zxc_session, which is the platform's if this succeeds. */
   val session: Long,
+  /**
+   * The address of a zxc_platform, for a plugin that cannot link the core;
+   * otherwise 0.
+   */
+  val functions: Long,
   /** One of these two. */
   val facing: FacingMessage? = null,
   val device: String? = null,
@@ -418,20 +423,22 @@ data class OpenMessage (
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): OpenMessage {
       val session = pigeonVar_list[0] as Long
-      val facing = pigeonVar_list[1] as FacingMessage?
-      val device = pigeonVar_list[2] as String?
-      val width = pigeonVar_list[3] as Long
-      val height = pigeonVar_list[4] as Long
-      val minFrameRate = pigeonVar_list[5] as Double
-      val maxFrameRate = pigeonVar_list[6] as Double
-      val mirror = pigeonVar_list[7] as MirrorMessage
-      val preview = pigeonVar_list[8] as Boolean
-      return OpenMessage(session, facing, device, width, height, minFrameRate, maxFrameRate, mirror, preview)
+      val functions = pigeonVar_list[1] as Long
+      val facing = pigeonVar_list[2] as FacingMessage?
+      val device = pigeonVar_list[3] as String?
+      val width = pigeonVar_list[4] as Long
+      val height = pigeonVar_list[5] as Long
+      val minFrameRate = pigeonVar_list[6] as Double
+      val maxFrameRate = pigeonVar_list[7] as Double
+      val mirror = pigeonVar_list[8] as MirrorMessage
+      val preview = pigeonVar_list[9] as Boolean
+      return OpenMessage(session, functions, facing, device, width, height, minFrameRate, maxFrameRate, mirror, preview)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       session,
+      functions,
       facing,
       device,
       width,
@@ -450,12 +457,13 @@ data class OpenMessage (
       return true
     }
     val other = other as OpenMessage
-    return MessagesPigeonUtils.deepEquals(this.session, other.session) && MessagesPigeonUtils.deepEquals(this.facing, other.facing) && MessagesPigeonUtils.deepEquals(this.device, other.device) && MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.minFrameRate, other.minFrameRate) && MessagesPigeonUtils.deepEquals(this.maxFrameRate, other.maxFrameRate) && MessagesPigeonUtils.deepEquals(this.mirror, other.mirror) && MessagesPigeonUtils.deepEquals(this.preview, other.preview)
+    return MessagesPigeonUtils.deepEquals(this.session, other.session) && MessagesPigeonUtils.deepEquals(this.functions, other.functions) && MessagesPigeonUtils.deepEquals(this.facing, other.facing) && MessagesPigeonUtils.deepEquals(this.device, other.device) && MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.minFrameRate, other.minFrameRate) && MessagesPigeonUtils.deepEquals(this.maxFrameRate, other.maxFrameRate) && MessagesPigeonUtils.deepEquals(this.mirror, other.mirror) && MessagesPigeonUtils.deepEquals(this.preview, other.preview)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + MessagesPigeonUtils.deepHash(this.session)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.functions)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.facing)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.device)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.width)
@@ -467,7 +475,7 @@ data class OpenMessage (
     return result
   }
   override fun toString(): String {
-    return "OpenMessage(session=$session, facing=$facing, device=$device, width=$width, height=$height, minFrameRate=$minFrameRate, maxFrameRate=$maxFrameRate, mirror=$mirror, preview=$preview)"
+    return "OpenMessage(session=$session, functions=$functions, facing=$facing, device=$device, width=$width, height=$height, minFrameRate=$minFrameRate, maxFrameRate=$maxFrameRate, mirror=$mirror, preview=$preview)"
   }
 }
 

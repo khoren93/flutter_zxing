@@ -15,7 +15,9 @@ void main(List<String> args) async {
     await CBuilder.library(
       name: 'zxc',
       assetName: 'src/ffi/bindings.g.dart',
-      sources: const [
+      sources: [
+        if (os == OS.android) 'src/zxc_android.c',
+        'src/zxc_apple.c',
         'src/zxc_camera.c',
         'src/zxc_image.c',
         'src/zxc_os.c',
@@ -27,9 +29,13 @@ void main(List<String> args) async {
         if (!windows) '-fvisibility=hidden',
         // Pages of 16 KB, as Android 15 can have them.
         if (os == OS.android) '-Wl,-z,max-page-size=16384',
-        if (apple)
-          '-Wl,-dead_strip'
-        else if (!windows) ...[
+        if (apple) ...[
+          '-Wl,-dead_strip',
+          '-framework',
+          'CoreFoundation',
+          '-framework',
+          'CoreVideo',
+        ] else if (!windows) ...[
           '-ffunction-sections',
           '-Wl,--gc-sections',
         ],

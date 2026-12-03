@@ -104,6 +104,10 @@ external void zxc_free(ffi.Pointer<ffi.Void> memory);
 @ffi.Native<ffi.Int64 Function()>(isLeaf: true)
 external int zxc_now();
 
+/// NULL where the plugin links the core. Leaf.
+@ffi.Native<ffi.Pointer<zxc_platform> Function()>(isLeaf: true)
+external ffi.Pointer<zxc_platform> zxc_platform_functions();
+
 /// NULL if out of memory.
 @ffi.Native<ffi.Pointer<zxc_session> Function(ffi.Pointer<zxc_camera>)>()
 external ffi.Pointer<zxc_session> zxc_session_create(
@@ -338,6 +342,12 @@ const int ZXC_MAX_FRAMES = 16;
 const int ZXC_MAX_IMAGE_SIDE = 16384;
 
 const int ZXC_OK = 0;
+
+const int ZXC_SUBMIT_DISPOSED = 1;
+
+const int ZXC_SUBMIT_OK = 0;
+
+const int ZXC_SUBMIT_REFUSED = 2;
 
 const int ZXC_TOOK_END = 3;
 
@@ -610,6 +620,78 @@ final class zxc_plane extends ffi.Struct {
     ..ref.height = height
     ..ref.row_stride = row_stride
     ..ref.pixel_stride = pixel_stride;
+}
+
+/// What the plugin calls where it cannot link the core: Apple platforms. Only
+/// ever pointers, so that it can read them without this header.
+final class zxc_platform extends ffi.Struct {
+  external ffi.Pointer<
+    ffi.NativeFunction<
+      ffi.Void Function(ffi.Pointer<zxc_session> session, ffi.Int32 max_frames)
+    >
+  >
+  start;
+
+  external ffi.Pointer<
+    ffi.NativeFunction<ffi.Void Function(ffi.Pointer<zxc_session> session)>
+  >
+  stop;
+
+  external ffi.Pointer<
+    ffi.NativeFunction<ffi.Void Function(ffi.Pointer<zxc_session> session)>
+  >
+  end;
+
+  /// Submits a CVPixelBuffer, which it retains. Returns ZXC_SUBMIT_...
+  external ffi.Pointer<
+    ffi.NativeFunction<
+      ffi.Int32 Function(
+        ffi.Pointer<zxc_session> session,
+        ffi.Pointer<ffi.Void> buffer,
+        ffi.Int64 time_ns,
+        ffi.Int32 rotation,
+        ffi.Int32 mirrored,
+      )
+    >
+  >
+  submit;
+
+  static ffi.Pointer<zxc_platform> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<
+      ffi.NativeFunction<
+        ffi.Void Function(
+          ffi.Pointer<zxc_session> session,
+          ffi.Int32 max_frames,
+        )
+      >
+    >
+    start,
+    required ffi.Pointer<
+      ffi.NativeFunction<ffi.Void Function(ffi.Pointer<zxc_session> session)>
+    >
+    stop,
+    required ffi.Pointer<
+      ffi.NativeFunction<ffi.Void Function(ffi.Pointer<zxc_session> session)>
+    >
+    end,
+    required ffi.Pointer<
+      ffi.NativeFunction<
+        ffi.Int32 Function(
+          ffi.Pointer<zxc_session> session,
+          ffi.Pointer<ffi.Void> buffer,
+          ffi.Int64 time_ns,
+          ffi.Int32 rotation,
+          ffi.Int32 mirrored,
+        )
+      >
+    >
+    submit,
+  }) => $allocator<zxc_platform>()
+    ..ref.start = start
+    ..ref.stop = stop
+    ..ref.end = end
+    ..ref.submit = submit;
 }
 
 final class zxc_processor extends ffi.Struct {

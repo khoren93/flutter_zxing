@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zx_camera/src/core/core.dart';
 import 'package:zx_camera/src/platform/camera_platform.dart';
 import 'package:zx_camera/src/platform/messages.g.dart';
 import 'package:zx_camera/src/platform/pigeon_camera_platform.dart';
@@ -198,6 +199,7 @@ void main() {
         1,
         OpenMessage(
           session: 1234567890123,
+          functions: platformFunctions(),
           facing: FacingMessage.back,
           width: 1280,
           height: 720,

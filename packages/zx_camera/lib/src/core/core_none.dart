@@ -41,6 +41,9 @@ final _clock = Stopwatch()..start();
 Duration coreNow() => _clock.elapsed;
 
 /// See `core.dart`.
+int platformFunctions() => 0;
+
+/// See `core.dart`.
 void endSession(int session) {}
 
 /// See `core.dart`.

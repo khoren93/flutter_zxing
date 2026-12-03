@@ -29,7 +29,8 @@ endif()
 
 find_package(Threads REQUIRED)
 
-add_library(zxc STATIC ../zxc_camera.c ../zxc_image.c ../zxc_os.c ../zxc_task.c)
+add_library(zxc STATIC ../zxc_apple.c ../zxc_camera.c ../zxc_image.c ../zxc_os.c
+                       ../zxc_task.c)
 target_include_directories(zxc PUBLIC .. ../include)
 target_link_libraries(zxc PUBLIC Threads::Threads)
 if(NOT MSVC)
@@ -48,7 +49,13 @@ foreach(header zxc_header_c zxc_header_cpp)
 endforeach()
 
 enable_testing()
-foreach(test processor core image stress)
+set(tests processor core image stress)
+if(APPLE)
+  target_link_libraries(zxc PUBLIC "-framework CoreFoundation"
+                                   "-framework CoreVideo")
+  list(APPEND tests apple)
+endif()
+foreach(test ${tests})
   add_executable(zxc_${test}_test zxc_${test}_test.c)
   target_link_libraries(zxc_${test}_test PRIVATE zxc)
   if(NOT MSVC)

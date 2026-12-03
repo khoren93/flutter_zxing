@@ -8,6 +8,7 @@ import '../camera/camera_device.dart';
 import '../camera/camera_exception.dart';
 import '../camera/camera_permission.dart';
 import '../camera/camera_state.dart';
+import '../core/core.dart';
 import '../frames/frame_geometry.dart';
 import 'camera_platform.dart';
 import 'messages.g.dart';
@@ -70,6 +71,7 @@ final class PigeonCameraPlatform implements CameraPlatform, ZxCameraFlutterApi {
           camera,
           OpenMessage(
             session: session,
+            functions: platformFunctions(),
             facing: switch (config.selector.facing) {
               ZxCameraFacing.back => FacingMessage.back,
               ZxCameraFacing.front => FacingMessage.front,

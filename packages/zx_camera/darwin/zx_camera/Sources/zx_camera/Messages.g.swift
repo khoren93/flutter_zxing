@@ -360,6 +360,9 @@ struct DeviceMessage: Hashable, CustomStringConvertible {
 struct OpenMessage: Hashable, CustomStringConvertible {
   /// The address of a zxc_session, which is the platform's if this succeeds.
   var session: Int64
+  /// The address of a zxc_platform, for a plugin that cannot link the core;
+  /// otherwise 0.
+  var functions: Int64
   /// One of these two.
   var facing: FacingMessage? = nil
   var device: String? = nil
@@ -374,17 +377,19 @@ struct OpenMessage: Hashable, CustomStringConvertible {
   // swift-format-ignore: AlwaysUseLowerCamelCase
   static func fromList(_ pigeonVar_list: [Any?]) -> OpenMessage? {
     let session = pigeonVar_list[0] as! Int64
-    let facing: FacingMessage? = nilOrValue(pigeonVar_list[1])
-    let device: String? = nilOrValue(pigeonVar_list[2])
-    let width = pigeonVar_list[3] as! Int64
-    let height = pigeonVar_list[4] as! Int64
-    let minFrameRate = pigeonVar_list[5] as! Double
-    let maxFrameRate = pigeonVar_list[6] as! Double
-    let mirror = pigeonVar_list[7] as! MirrorMessage
-    let preview = pigeonVar_list[8] as! Bool
+    let functions = pigeonVar_list[1] as! Int64
+    let facing: FacingMessage? = nilOrValue(pigeonVar_list[2])
+    let device: String? = nilOrValue(pigeonVar_list[3])
+    let width = pigeonVar_list[4] as! Int64
+    let height = pigeonVar_list[5] as! Int64
+    let minFrameRate = pigeonVar_list[6] as! Double
+    let maxFrameRate = pigeonVar_list[7] as! Double
+    let mirror = pigeonVar_list[8] as! MirrorMessage
+    let preview = pigeonVar_list[9] as! Bool
 
     return OpenMessage(
       session: session,
+      functions: functions,
       facing: facing,
       device: device,
       width: width,
@@ -398,6 +403,7 @@ struct OpenMessage: Hashable, CustomStringConvertible {
   func toList() -> [Any?] {
     return [
       session,
+      functions,
       facing,
       device,
       width,
@@ -412,12 +418,13 @@ struct OpenMessage: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.session, rhs.session) && MessagesPigeonInternal.deepEquals(lhs.facing, rhs.facing) && MessagesPigeonInternal.deepEquals(lhs.device, rhs.device) && MessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && MessagesPigeonInternal.deepEquals(lhs.height, rhs.height) && MessagesPigeonInternal.deepEquals(lhs.minFrameRate, rhs.minFrameRate) && MessagesPigeonInternal.deepEquals(lhs.maxFrameRate, rhs.maxFrameRate) && MessagesPigeonInternal.deepEquals(lhs.mirror, rhs.mirror) && MessagesPigeonInternal.deepEquals(lhs.preview, rhs.preview)
+    return MessagesPigeonInternal.deepEquals(lhs.session, rhs.session) && MessagesPigeonInternal.deepEquals(lhs.functions, rhs.functions) && MessagesPigeonInternal.deepEquals(lhs.facing, rhs.facing) && MessagesPigeonInternal.deepEquals(lhs.device, rhs.device) && MessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && MessagesPigeonInternal.deepEquals(lhs.height, rhs.height) && MessagesPigeonInternal.deepEquals(lhs.minFrameRate, rhs.minFrameRate) && MessagesPigeonInternal.deepEquals(lhs.maxFrameRate, rhs.maxFrameRate) && MessagesPigeonInternal.deepEquals(lhs.mirror, rhs.mirror) && MessagesPigeonInternal.deepEquals(lhs.preview, rhs.preview)
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine("OpenMessage")
     MessagesPigeonInternal.deepHash(value: session, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: functions, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: facing, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: device, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: width, hasher: &hasher)
@@ -429,7 +436,7 @@ struct OpenMessage: Hashable, CustomStringConvertible {
   }
 
   public var description: String {
-    return "OpenMessage(session: \(String(describing: session)), facing: \(String(describing: facing)), device: \(String(describing: device)), width: \(String(describing: width)), height: \(String(describing: height)), minFrameRate: \(String(describing: minFrameRate)), maxFrameRate: \(String(describing: maxFrameRate)), mirror: \(String(describing: mirror)), preview: \(String(describing: preview)))"
+    return "OpenMessage(session: \(String(describing: session)), functions: \(String(describing: functions)), facing: \(String(describing: facing)), device: \(String(describing: device)), width: \(String(describing: width)), height: \(String(describing: height)), minFrameRate: \(String(describing: minFrameRate)), maxFrameRate: \(String(describing: maxFrameRate)), mirror: \(String(describing: mirror)), preview: \(String(describing: preview)))"
   }
 }
 

@@ -82,6 +82,10 @@ final class ImageRequest {
 /// The time on the clock of frames.
 Duration coreNow() => core.coreNow();
 
+/// The address of the functions with which a platform submits frames, where it
+/// does not link the core; otherwise 0.
+int platformFunctions() => core.platformFunctions();
+
 /// Ends a session that no platform took over.
 void endSession(int session) => core.endSession(session);
 

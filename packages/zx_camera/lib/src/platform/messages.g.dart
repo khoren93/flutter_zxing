@@ -295,6 +295,7 @@ class DeviceMessage {
 class OpenMessage {
   OpenMessage({
     required this.session,
+    required this.functions,
     this.facing,
     this.device,
     required this.width,
@@ -307,6 +308,10 @@ class OpenMessage {
 
   /// The address of a zxc_session, which is the platform's if this succeeds.
   int session;
+
+  /// The address of a zxc_platform, for a plugin that cannot link the core;
+  /// otherwise 0.
+  int functions;
 
   /// One of these two.
   FacingMessage? facing;
@@ -328,6 +333,7 @@ class OpenMessage {
   List<Object?> _toList() {
     return <Object?>[
       session,
+      functions,
       facing,
       device,
       width,
@@ -347,14 +353,15 @@ class OpenMessage {
     result as List<Object?>;
     return OpenMessage(
       session: result[0]! as int,
-      facing: result[1] as FacingMessage?,
-      device: result[2] as String?,
-      width: result[3]! as int,
-      height: result[4]! as int,
-      minFrameRate: result[5]! as double,
-      maxFrameRate: result[6]! as double,
-      mirror: result[7]! as MirrorMessage,
-      preview: result[8]! as bool,
+      functions: result[1]! as int,
+      facing: result[2] as FacingMessage?,
+      device: result[3] as String?,
+      width: result[4]! as int,
+      height: result[5]! as int,
+      minFrameRate: result[6]! as double,
+      maxFrameRate: result[7]! as double,
+      mirror: result[8]! as MirrorMessage,
+      preview: result[9]! as bool,
     );
   }
 
@@ -368,6 +375,7 @@ class OpenMessage {
       return true;
     }
     return _deepEquals(session, other.session) &&
+        _deepEquals(functions, other.functions) &&
         _deepEquals(facing, other.facing) &&
         _deepEquals(device, other.device) &&
         _deepEquals(width, other.width) &&
@@ -384,7 +392,7 @@ class OpenMessage {
 
   @override
   String toString() {
-    return 'OpenMessage(session: $session, facing: $facing, device: $device, width: $width, height: $height, minFrameRate: $minFrameRate, maxFrameRate: $maxFrameRate, mirror: $mirror, preview: $preview)';
+    return 'OpenMessage(session: $session, functions: $functions, facing: $facing, device: $device, width: $width, height: $height, minFrameRate: $minFrameRate, maxFrameRate: $maxFrameRate, mirror: $mirror, preview: $preview)';
   }
 }
 

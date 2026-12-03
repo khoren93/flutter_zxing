@@ -59,6 +59,7 @@ enum MirrorMessage { front, always, never }
 class OpenMessage {
   OpenMessage(
     this.session,
+    this.functions,
     this.facing,
     this.device,
     this.width,
@@ -71,6 +72,10 @@ class OpenMessage {
 
   /// The address of a zxc_session, which is the platform's if this succeeds.
   int session;
+
+  /// The address of a zxc_platform, for a plugin that cannot link the core;
+  /// otherwise 0.
+  int functions;
 
   /// One of these two.
   FacingMessage? facing;

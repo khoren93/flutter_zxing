@@ -9,6 +9,7 @@ import 'package:ffigen/ffigen.dart';
 const _leaf = {
   'zxc_now',
   'zxc_free',
+  'zxc_platform_functions',
   'zxc_camera_get_stats',
   'zxc_task_set_max_rate',
   'zxc_task_send',
