@@ -4,6 +4,6 @@
   "description": "Node tools of flutter_zxing (headless browser tests). Not part of the package.",
   "type": "module",
   "dependencies": {
-    "puppeteer-core": "^25.19.0"
+    "puppeteer-core": "^26.0.0"
   }
 }
