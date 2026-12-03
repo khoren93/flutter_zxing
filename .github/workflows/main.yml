@@ -8,13 +8,19 @@ name: Flutter CI
 # tests on Linux and Android. Pull requests, release tags (v*) and manual
 # runs ("Run workflow", any branch) add the iOS, macOS and Windows
 # integration tests and the example builds.
+#
+# Changes to nothing but packages/ are left to the workflows of the packages.
 on:
   pull_request:
+    paths-ignore:
+      - "packages/**"
   push:
     branches:
       - main
     tags:
       - "v*"
+    paths-ignore:
+      - "packages/**"
   workflow_dispatch:
 
 # A new push or pull request update cancels the run still going for the same

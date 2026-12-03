@@ -1,0 +1,213 @@
+name: zx_camera CI
+
+# packages/zx_camera, a package of its own: runs when it changes, and then only
+# this (main.yml leaves out packages/).
+on:
+  pull_request:
+    paths:
+      - "packages/zx_camera/**"
+      - ".github/workflows/zx_camera.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "packages/zx_camera/**"
+      - ".github/workflows/zx_camera.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+# As in main.yml: a failed job cancels the rest of the run, and actions from
+# outside GitHub are pinned by commit.
+permissions:
+  contents: read
+  actions: write
+
+defaults:
+  run:
+    working-directory: packages/zx_camera
+
+jobs:
+  lint:
+    name: "Lint and format"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Get dependencies
+        run: |
+          flutter pub get
+          (cd example && flutter pub get --enforce-lockfile)
+          (cd tool && dart pub get --enforce-lockfile)
+
+      - name: Format
+        run: dart format --set-exit-if-changed .
+
+      - name: Analyze
+        run: |
+          for dir in . example tool; do
+            (cd "$dir" && flutter analyze --no-pub)
+          done
+
+      # What does not need dart:ffi also runs on the web.
+      - name: Test in Chrome
+        run: flutter test --platform chrome test/*_test.dart
+
+      - name: Test the example
+        run: cd example && flutter test
+
+      - name: Cancel the run
+        if: failure()
+        run: gh run cancel ${{ github.run_id }} --repo ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # The core: its tests in C, also with sanitizers, and the Dart tests, for
+  # which the build hook builds it.
+  core:
+    name: "Core (${{ matrix.os }})"
+    runs-on: ${{ matrix.os }}-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu, macos, windows]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Test in C
+        shell: bash
+        run: |
+          cmake -S src/test -B build/core/plain
+          cmake --build build/core/plain --config Release
+          ctest --test-dir build/core/plain -C Release --output-on-failure
+
+      - name: Test in C with sanitizers
+        if: matrix.os != 'windows'
+        run: |
+          make core SANITIZE=address,undefined
+          make core SANITIZE=thread
+
+      - name: Test in Dart
+        run: |
+          flutter pub get
+          flutter test
+
+      # The same tool on the same system as in development.
+      - name: Check the generated code
+        if: matrix.os == 'macos'
+        run: |
+          make generate
+          git diff --exit-code .
+
+      - name: Cancel the run
+        if: failure()
+        shell: bash
+        run: gh run cancel ${{ github.run_id }} --repo ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # The lowest Flutter the package supports: pub resolves older versions of the
+  # packages the build hook uses there. Without the example and the tools, which
+  # need a newer one.
+  min-sdk:
+    name: "Flutter 3.41.0"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: "3.41.0"
+          channel: "stable"
+          cache: true
+
+      - name: Analyze and test
+        run: |
+          flutter pub get --no-example
+          flutter analyze --no-pub lib test hook
+          flutter test --no-pub
+
+      - name: Cancel the run
+        if: failure()
+        run: gh run cancel ${{ github.run_id }} --repo ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  build:
+    name: "Build the example (${{ matrix.target }})"
+    runs-on: ${{ matrix.os }}-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: android
+            os: ubuntu
+            build: appbundle --debug
+          - target: ios
+            os: macos
+            build: ios --debug --no-codesign
+          - target: macos
+            os: macos
+            build: macos --debug
+          - target: linux
+            os: ubuntu
+            build: linux --debug
+          - target: windows
+            os: windows
+            build: windows --debug
+          - target: web
+            os: ubuntu
+            build: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6.1.0
+        if: matrix.target == 'android'
+        with:
+          java-version: 17
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        if: matrix.target == 'android'
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Install what Flutter needs on Linux
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cmake libgtk-3-dev ninja-build pkg-config
+
+      - name: Build
+        shell: bash
+        run: |
+          flutter pub get
+          cd example
+          flutter pub get --enforce-lockfile
+          flutter build ${{ matrix.build }}
+
+      - name: Cancel the run
+        if: failure()
+        shell: bash
+        run: gh run cancel ${{ github.run_id }} --repo ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}

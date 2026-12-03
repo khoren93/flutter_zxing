@@ -94,6 +94,13 @@ help:
 	@echo "  make sources         Regenerate the source lists in hook/build.dart and the"
 	@echo "                       GS1 table after"
 	@echo "                       a zxing-cpp update"
+	@echo ""
+	@echo "packages/zx_camera:"
+	@echo "  make camera-help     Its own tasks: camera-test, camera-core and others"
+
+# The tasks of packages/zx_camera, for example `make camera-test`.
+camera-%:
+	@$(MAKE) --no-print-directory -C packages/zx_camera $*
 
 publish:
 	./scripts/publish.sh $(ARGS)
