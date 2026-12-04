@@ -1043,8 +1043,38 @@ static void makes_images_one_at_a_time(void) {
   zxc_camera_release(camera);
 }
 
+// Large blocks of results are kept for the next of the same size.
+static void keeps_large_blocks(void) {
+  const size_t large = 1024 * 1024;
+  zxc_pool_trim();
+  uint8_t* first = zxc_alloc(large);
+  CHECK(first != NULL);
+  memset(first, 1, large);
+  zxc_free(first);
+  // The same, or a little smaller.
+  uint8_t* again = zxc_alloc(large - 1000);
+  CHECK(again == first);
+  zxc_free(again);
+  // Not for one much smaller, nor larger.
+  uint8_t* smaller = zxc_alloc(large / 2);
+  CHECK(smaller != first);
+  uint8_t* larger = zxc_alloc(large + 1);
+  CHECK(larger != first);
+  zxc_free(smaller);
+  zxc_free(larger);
+  // Small blocks are left to the system.
+  uint8_t* small = zxc_alloc(100);
+  CHECK(small != NULL);
+  zxc_free(small);
+  zxc_free(NULL);
+  CHECK(zxc_alloc(SIZE_MAX) == NULL);
+  zxc_pool_trim();
+  zxc_pool_trim();
+}
+
 int main(void) {
   zxc_cond_init(&dart_wake);
+  keeps_large_blocks();
   processes_a_frame_without_a_copy();
   replaces_the_waiting_frame();
   keeps_buffers_for_the_camera();

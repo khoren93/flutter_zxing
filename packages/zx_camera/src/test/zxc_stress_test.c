@@ -248,8 +248,46 @@ static void round_of(unsigned* state) {
   }
 }
 
+// Threads take and give back large blocks at once.
+enum { POOL_THREADS = 4, POOL_ROUNDS = 2000 };
+
+static zxc_mutex pool_lock;
+static zxc_cond pool_done;
+static int32_t pool_left;
+
+static void use_the_pool(void* argument) {
+  (void)argument;
+  for (int32_t i = 0; i < POOL_ROUNDS; i++) {
+    const size_t size = (size_t)(256 + (i % 3) * 64) * 1024;
+    uint8_t* block = zxc_alloc(size);
+    CHECK(block != NULL);
+    block[0] = 1;
+    block[size - 1] = 2;
+    zxc_free(block);
+    if (i % 500 == 0) zxc_pool_trim();
+  }
+  zxc_mutex_lock(&pool_lock);
+  pool_left--;
+  zxc_cond_signal(&pool_done);
+  zxc_mutex_unlock(&pool_lock);
+}
+
+static void shares_the_pool(void) {
+  zxc_mutex_init(&pool_lock);
+  zxc_cond_init(&pool_done);
+  pool_left = POOL_THREADS;
+  for (int32_t i = 0; i < POOL_THREADS; i++) {
+    CHECK(zxc_thread_start(use_the_pool, NULL));
+  }
+  zxc_mutex_lock(&pool_lock);
+  while (pool_left > 0) zxc_cond_wait(&pool_done, &pool_lock);
+  zxc_mutex_unlock(&pool_lock);
+  zxc_pool_trim();
+}
+
 int main(void) {
   unsigned state = 1;
+  shares_the_pool();
   for (int32_t i = 0; i < ROUNDS; i++) round_of(&state);
   CHECK(destroyed == created);
   return finish();

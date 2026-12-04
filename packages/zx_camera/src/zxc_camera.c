@@ -5,7 +5,66 @@
 
 static const int64_t second = 1000000000;
 
-void zxc_free(void* memory) { free(memory); }
+/*
+ * Memory of results. The system clears the pages of a new large block when it
+ * is first written, which costs more than filling them: 3.3 ms for the 8 MB of
+ * an RGBA image of 1080p on a Pixel 4a, against 0.7 ms for one that was used.
+ * So a few large blocks are kept when they are freed, for the next result of
+ * the same size: images of a camera come one after another.
+ */
+enum {
+  POOL_SLOTS = 3,
+  POOL_SMALLEST = 256 * 1024,
+  POOL_LARGEST = 64 * 1024 * 1024,
+};
+
+/* Before each block: its size, and the alignment of malloc. */
+typedef union header {
+  size_t size;
+  max_align_t align;
+} header;
+
+static zxc_slot pool[POOL_SLOTS];
+
+void* zxc_alloc(size_t size) {
+  header* h = NULL;
+  int i;
+  if (size > SIZE_MAX - sizeof *h) return NULL;
+  if (size >= POOL_SMALLEST) {
+    for (i = 0; i < POOL_SLOTS && h == NULL; i++) {
+      h = zxc_slot_take(&pool[i]);
+      /* Of this size, or a little larger. */
+      if (h != NULL && (h->size < size || h->size - size > size / 4)) {
+        if (!zxc_slot_put(&pool[i], h)) free(h);
+        h = NULL;
+      }
+    }
+  }
+  if (h == NULL) {
+    h = malloc(sizeof *h + size);
+    if (h == NULL) return NULL;
+    h->size = size;
+  }
+  return h + 1;
+}
+
+void zxc_free(void* memory) {
+  header* h;
+  int i;
+  if (memory == NULL) return;
+  h = (header*)memory - 1;
+  if (h->size >= POOL_SMALLEST && h->size <= POOL_LARGEST) {
+    for (i = 0; i < POOL_SLOTS; i++) {
+      if (zxc_slot_put(&pool[i], h)) return;
+    }
+  }
+  free(h);
+}
+
+void zxc_pool_trim(void) {
+  int i;
+  for (i = 0; i < POOL_SLOTS; i++) free(zxc_slot_take(&pool[i]));
+}
 
 void zxc_window_add(zxc_window* window, zxc_sample sample) {
   window->samples[window->count++ % ZXC_WINDOW] = sample;
@@ -62,6 +121,8 @@ void zxc_camera_unref(zxc_camera* camera) {
   if (!zxc_count_down(&camera->refs)) return;
   zxc_mutex_destroy(&camera->lock);
   free(camera);
+  /* Its images do not come any more. */
+  zxc_pool_trim();
 }
 
 /* No frames from the session of the camera any more. */
@@ -323,7 +384,7 @@ zxc_frame* zxc_frame_copy(const zxc_frame* frame) {
       total += sizes[0] + sizes[1];
     }
   }
-  copy = malloc(sizeof *copy + total);
+  copy = zxc_alloc(sizeof *copy + total);
   if (copy == NULL) return NULL;
   pixels = (uint8_t*)(copy + 1);
   *copy = *frame;

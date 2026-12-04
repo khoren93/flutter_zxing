@@ -93,7 +93,7 @@ static void finish_work(zxc_task* task, bool failed, zxc_returns* returns) {
 /* Results. */
 
 static void free_result(zxc_result_node* node) {
-  free(node->result.data);
+  zxc_free(node->result.data);
   free(node);
 }
 
@@ -156,7 +156,7 @@ static void add_result(task_context* context, int32_t kind,
     if (node != NULL) {
       free_result(node);
     } else {
-      free(info->data);
+      zxc_free(info->data);
     }
     return;
   }
@@ -171,7 +171,7 @@ static void add_result(task_context* context, int32_t kind,
     task->results_lost++;
   }
   zxc_mutex_unlock(&task->camera->lock);
-  if (node == NULL) free(info->data);
+  if (node == NULL) zxc_free(info->data);
 }
 
 static void describe(const zxc_frame* frame, zxc_result* result) {
@@ -191,7 +191,7 @@ static void add_copy(task_context* context, int32_t kind, const void* data,
   zxc_result result = {0};
   if (data == NULL) size = 0;
   if (size > 0) {
-    result.data = malloc(size);
+    result.data = zxc_alloc(size);
     if (result.data == NULL) {
       zxc_mutex_lock(&context->task->camera->lock);
       context->task->results_lost++;

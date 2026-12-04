@@ -1147,7 +1147,7 @@ bool zxc_convert(zxc_converter* converter, const zxc_frame* frame,
   if (!plan(&j, options)) return false;
   size = image_size(&j);
   if (size == 0) return false;
-  j.out = malloc(size);
+  j.out = zxc_alloc(size);
   if (j.out == NULL) return false;
   if (is_rgb(frame->format)) {
     done = from_rgb(&j);
@@ -1157,7 +1157,7 @@ bool zxc_convert(zxc_converter* converter, const zxc_frame* frame,
     done = yuv_to_yuv(&j);
   }
   if (!done) {
-    free(j.out);
+    zxc_free(j.out);
     return false;
   }
   out->data = j.out;

@@ -10,6 +10,12 @@
  * it off to compare. */
 extern bool zxc_image_simd;
 
+/* Memory that callers free with zxc_free. NULL if there is none. */
+void* zxc_alloc(size_t size);
+
+/* Frees the large blocks zxc_free keeps for zxc_alloc. */
+void zxc_pool_trim(void);
+
 /* Times of the last second, for averages. */
 enum { ZXC_WINDOW = 64 };
 

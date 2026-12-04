@@ -37,6 +37,15 @@ static inline bool zxc_count_down(zxc_count* c) {
   return InterlockedDecrement(c) == 0;
 }
 
+/* A place for one pointer, which threads take and put without locks. */
+typedef void* volatile zxc_slot;
+static inline void* zxc_slot_take(zxc_slot* s) {
+  return InterlockedExchangePointer((PVOID volatile*)s, NULL);
+}
+static inline bool zxc_slot_put(zxc_slot* s, void* p) {
+  return InterlockedCompareExchangePointer((PVOID volatile*)s, p, NULL) == NULL;
+}
+
 #else
 
 #include <pthread.h>
@@ -62,6 +71,17 @@ static inline void zxc_count_up(zxc_count* c) {
 }
 static inline bool zxc_count_down(zxc_count* c) {
   return __atomic_sub_fetch(c, 1, __ATOMIC_ACQ_REL) == 0;
+}
+
+/* A place for one pointer, which threads take and put without locks. */
+typedef void* zxc_slot;
+static inline void* zxc_slot_take(zxc_slot* s) {
+  return __atomic_exchange_n(s, NULL, __ATOMIC_ACQUIRE);
+}
+static inline bool zxc_slot_put(zxc_slot* s, void* p) {
+  void* expected = NULL;
+  return __atomic_compare_exchange_n(s, &expected, p, false, __ATOMIC_RELEASE,
+                                     __ATOMIC_RELAXED);
 }
 
 #endif
