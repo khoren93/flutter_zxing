@@ -16,6 +16,10 @@ dependencies:
   code_assets: ^2.0.0
   hooks: ^2.0.2
   native_toolchain_c: ^0.19.2
+  camera: ">=0.12.2 <0.13.0"
+  ffi: ^2.2.0
+  path_provider: ^2.1.6
+  dartcv4: ^2.3.3
 
 dev_dependencies:
   flutter_lints: ^6.0.0
@@ -26,3 +30,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+# OpenCV for the comparison's Canny: its image processing only.
+hooks:
+  user_defines:
+    dartcv4:
+      include_modules:
+        - imgproc

@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help test core generate run
+.PHONY: help test core generate run perf
 
 # The sanitizers of `make core`: none, address,undefined or thread.
 SANITIZE ?=
@@ -16,6 +16,8 @@ help:
 	@echo "make generate   Generate the bindings to the core and the messages to the"
 	@echo "                platforms after a change of src/*.h or tool/messages.dart"
 	@echo "make run        Run the example, on DEVICE=<id>; ARGS=--release and others"
+	@echo "make perf       zx_camera against the camera plugin on DEVICE=<id>: the"
+	@echo "                example's diagnostics PASSES times (3), medians printed"
 
 test:
 	flutter analyze
@@ -32,3 +34,8 @@ generate:
 
 run:
 	cd example && flutter run $(if $(DEVICE),-d "$(DEVICE)",) $(ARGS)
+
+# Reports in build/perf/.
+PASSES ?= 3
+perf:
+	python3 tool/perf.py "$(DEVICE)" $(PASSES)

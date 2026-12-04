@@ -1,78 +1,147 @@
+// The zx_camera example: zx_camera against the camera plugin, the same work
+// on the same frames, with live numbers and diagnostics; and what zx_camera
+// can do besides.
 import 'package:material_ui/material_ui.dart';
-import 'package:zx_camera/zx_camera.dart';
+
+import 'src/camera_page.dart';
+import 'src/devices_page.dart';
+import 'src/hub.dart';
+import 'src/look.dart';
+import 'src/processors_page.dart';
+import 'src/results_page.dart';
+
+/// `--dart-define=ZX_DIAGNOSTICS=true` runs diagnostics at start: `make perf`.
+const _diagnoseAtStart = bool.fromEnvironment('ZX_DIAGNOSTICS');
 
 void main() => runApp(const ExampleApp());
 
 /// The app.
-class ExampleApp extends StatelessWidget {
+class ExampleApp extends StatefulWidget {
   /// Creates the app.
   const ExampleApp({super.key});
 
   @override
-  Widget build(BuildContext context) => const MaterialApp(home: CameraPage());
+  State<ExampleApp> createState() => _ExampleAppState();
 }
 
-/// A camera, what it does, and how bright its picture is.
-class CameraPage extends StatefulWidget {
-  /// Creates the page.
-  const CameraPage({super.key});
-
-  @override
-  State<CameraPage> createState() => _CameraPageState();
-}
-
-class _CameraPageState extends State<CameraPage> {
-  final ZxCamera _camera = ZxCamera();
-  late final ZxFrameTask<double> _brightness = _camera.process(
-    meanBrightness,
-    maxRate: 10,
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    // A failure is shown: it is the error of the state.
-    _camera.open().ignore();
-  }
+class _ExampleAppState extends State<ExampleApp> {
+  final Hub _hub = Hub();
 
   @override
   void dispose() {
-    _camera.dispose();
+    _hub.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.black,
-    body: Column(
-      children: [
-        Expanded(child: ZxCameraPreview(_camera)),
-        SafeArea(
-          top: false,
-          child: ListTile(
-            textColor: Colors.white,
-            title: ValueListenableBuilder(
-              valueListenable: _camera,
-              builder: (context, state, _) => Text(
-                '${state.error ?? state.interruption?.name ?? state.status.name}',
-              ),
-            ),
-            subtitle: StreamBuilder(
-              stream: _brightness.results,
-              builder: (context, result) => Text(switch (result.data) {
-                null => 'No frames yet',
-                final value => 'Brightness ${(value * 100).round()} %',
-              }),
-            ),
-          ),
-        ),
-      ],
+  Widget build(BuildContext context) => HubScope(
+    hub: _hub,
+    child: MaterialApp(
+      title: 'zx_camera',
+      debugShowCheckedModeBanner: false,
+      theme: Look.theme(),
+      home: const _Shell(),
     ),
   );
 }
 
-/// How bright a frame is, from 0 to 1.
-double meanBrightness(ZxFrame frame) {
-  final small = frame.convert(ZxPixelFormat.gray, width: 16, height: 16);
-  return small.bytes.reduce((a, b) => a + b) / small.bytes.length / 255;
+/// A tab of the app.
+enum _Tab {
+  camera('Camera', Icons.photo_camera_outlined, Area.compare),
+  results('Results', Icons.bar_chart, Area.none),
+  processors('Processors', Icons.memory, Area.showcase),
+  devices('Devices', Icons.tune, Area.showcase);
+
+  const _Tab(this.label, this.icon, this.area);
+
+  final String label;
+  final IconData icon;
+
+  /// The camera it needs.
+  final Area area;
+}
+
+class _Shell extends StatefulWidget {
+  const _Shell();
+
+  @override
+  State<_Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<_Shell> {
+  _Tab _tab = _diagnoseAtStart ? _Tab.results : _Tab.camera;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      HubScope.read(context).area = _tab.area;
+      if (_diagnoseAtStart) ResultsPage.diagnose(context);
+    });
+  }
+
+  void _go(_Tab tab) {
+    setState(() => _tab = tab);
+    HubScope.read(context).area = tab.area;
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: switch (_tab) {
+      _Tab.camera => const CameraPage(),
+      _Tab.results => const ResultsPage(),
+      _Tab.processors => const ProcessorsPage(),
+      _Tab.devices => const DevicesPage(),
+    },
+    bottomNavigationBar: DecoratedBox(
+      decoration: const BoxDecoration(
+        color: Look.ground,
+        border: Border(top: BorderSide(color: Look.line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+          child: Row(
+            children: [
+              for (final tab in _Tab.values)
+                Expanded(
+                  child: Semantics(
+                    selected: tab == _tab,
+                    button: true,
+                    label: tab.label,
+                    excludeSemantics: true,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => _go(tab),
+                      child: SizedBox(
+                        height: 52,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              tab.icon,
+                              size: 22,
+                              color: tab == _tab ? Look.zx : Look.muted,
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              tab.label,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: tab == _tab ? Look.zx : Look.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

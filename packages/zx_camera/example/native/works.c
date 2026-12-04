@@ -1,0 +1,247 @@
+// The work the comparison does on every frame, the same code for both camera
+// plugins: zx_camera runs it in a native processor on the frame where it is,
+// the camera plugin calls it through FFI on a copy of the frame's bytes.
+#include "works.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#include <malloc/malloc.h>
+#include <sys/sysctl.h>
+#elif defined(__ANDROID__)
+#include <dlfcn.h>
+#include <malloc.h>
+#include <stdio.h>
+#include <sys/system_properties.h>
+#endif
+
+#ifndef _WIN32
+#include <sys/resource.h>
+#endif
+
+#include "zxc_processor.h"
+
+// The pixels the work writes: one buffer, grown when a frame needs more.
+static uint8_t* room(works_buffer* buffer, size_t size) {
+  if (buffer->size < size) {
+    free(buffer->data);
+    buffer->data = (uint8_t*)malloc(size);
+    buffer->size = buffer->data != NULL ? size : 0;
+  }
+  return buffer->data;
+}
+
+static double brightness(const works_image* image) {
+  uint64_t sum = 0;
+  for (int32_t y = 0; y < image->height; y++) {
+    const uint8_t* row = image->y + (ptrdiff_t)y * image->y_stride;
+    for (int32_t x = 0; x < image->width; x++) sum += row[x];
+  }
+  return (double)sum / ((double)image->width * image->height) / 255;
+}
+
+// Sobel: how strong the edge is at every pixel; the share of strong ones.
+static double edges(const works_image* image, works_buffer* buffer) {
+  const int32_t w = image->width;
+  const int32_t h = image->height;
+  uint8_t* out = room(buffer, (size_t)w * h);
+  if (out == NULL || w < 3 || h < 3) return 0;
+  uint64_t strong = 0;
+  for (int32_t y = 1; y < h - 1; y++) {
+    const uint8_t* up = image->y + (ptrdiff_t)(y - 1) * image->y_stride;
+    const uint8_t* mid = up + image->y_stride;
+    const uint8_t* down = mid + image->y_stride;
+    uint8_t* row = out + (ptrdiff_t)y * w;
+    for (int32_t x = 1; x < w - 1; x++) {
+      const int gx = (up[x + 1] + 2 * mid[x + 1] + down[x + 1]) -
+                     (up[x - 1] + 2 * mid[x - 1] + down[x - 1]);
+      const int gy = (down[x - 1] + 2 * down[x] + down[x + 1]) -
+                     (up[x - 1] + 2 * up[x] + up[x + 1]);
+      int m = (gx < 0 ? -gx : gx) + (gy < 0 ? -gy : gy);
+      if (m > 255) m = 255;
+      row[x] = (uint8_t)m;
+      strong += m > 64;
+    }
+  }
+  return (double)strong / ((double)(w - 2) * (h - 2));
+}
+
+// A 3×3 Gaussian blur, 1 2 1 each way; the mean of the result.
+static double blur(const works_image* image, works_buffer* buffer) {
+  const int32_t w = image->width;
+  const int32_t h = image->height;
+  uint8_t* out = room(buffer, (size_t)w * h);
+  if (out == NULL || w < 3 || h < 3) return 0;
+  uint64_t sum = 0;
+  for (int32_t y = 1; y < h - 1; y++) {
+    const uint8_t* up = image->y + (ptrdiff_t)(y - 1) * image->y_stride;
+    const uint8_t* mid = up + image->y_stride;
+    const uint8_t* down = mid + image->y_stride;
+    uint8_t* row = out + (ptrdiff_t)y * w;
+    for (int32_t x = 1; x < w - 1; x++) {
+      const int v = up[x - 1] + 2 * up[x] + up[x + 1] +
+                    2 * (mid[x - 1] + 2 * mid[x] + mid[x + 1]) +
+                    down[x - 1] + 2 * down[x] + down[x + 1];
+      row[x] = (uint8_t)((v + 8) >> 4);
+      sum += row[x];
+    }
+  }
+  return (double)sum / ((double)(w - 2) * (h - 2)) / 255;
+}
+
+static uint8_t clamp(int v) {
+  return (uint8_t)(v < 0 ? 0 : v > 255 ? 255 : v);
+}
+
+// YUV 4:2:0 to RGBA, BT.601 video range, in plain C.
+static double rgba(const works_image* image, works_buffer* buffer) {
+  const int32_t w = image->width;
+  const int32_t h = image->height;
+  uint8_t* out = room(buffer, (size_t)w * h * 4);
+  if (out == NULL) return 0;
+  for (int32_t y = 0; y < h; y++) {
+    const uint8_t* ys = image->y + (ptrdiff_t)y * image->y_stride;
+    const uint8_t* us = image->u + (ptrdiff_t)(y / 2) * image->uv_stride;
+    const uint8_t* vs = image->v + (ptrdiff_t)(y / 2) * image->uv_stride;
+    uint8_t* row = out + (ptrdiff_t)y * w * 4;
+    for (int32_t x = 0; x < w; x++) {
+      const int c = 298 * (ys[x] - 16);
+      const int d = us[(ptrdiff_t)(x / 2) * image->uv_step] - 128;
+      const int e = vs[(ptrdiff_t)(x / 2) * image->uv_step] - 128;
+      row[x * 4] = clamp((c + 409 * e + 128) >> 8);
+      row[x * 4 + 1] = clamp((c - 100 * d - 208 * e + 128) >> 8);
+      row[x * 4 + 2] = clamp((c + 516 * d + 128) >> 8);
+      row[x * 4 + 3] = 255;
+    }
+  }
+  const uint8_t* middle = out + ((size_t)(h / 2) * w + w / 2) * 4;
+  return (middle[0] + middle[1] + middle[2]) / (3.0 * 255);
+}
+
+double works_run(int32_t work, const works_image* image,
+                 works_buffer* buffer) {
+  switch (work) {
+    case WORKS_BRIGHTNESS:
+      return brightness(image);
+    case WORKS_EDGES:
+      return edges(image, buffer);
+    case WORKS_BLUR:
+      return blur(image, buffer);
+    case WORKS_RGBA:
+      return rgba(image, buffer);
+    default:
+      return 0;
+  }
+}
+
+void works_buffer_free(works_buffer* buffer) {
+  free(buffer->data);
+  buffer->data = NULL;
+  buffer->size = 0;
+}
+
+// The same work as a processor of zx_camera.
+
+typedef struct {
+  zxc_processor base;
+  int32_t work;
+  works_buffer buffer;
+  volatile double last;  // Keeps the result, so the work is not optimized away.
+} processor;
+
+static void process(zxc_processor* self, const zxc_frame* frame,
+                    zxc_context* context) {
+  processor* me = (processor*)self;
+  if (frame->format == ZXC_FORMAT_RGBA || frame->format == ZXC_FORMAT_BGRA ||
+      frame->plane_count < 1) {
+    context->fail(context, "the frame is not YUV");
+    return;
+  }
+  if (me->work == WORKS_NONE) return;
+  const int yuv = frame->plane_count == 3;
+  if (me->work == WORKS_RGBA && !yuv) {
+    context->fail(context, "the frame has no color");
+    return;
+  }
+  const works_image image = {
+      .y = frame->planes[0].data,
+      .u = yuv ? frame->planes[1].data : NULL,
+      .v = yuv ? frame->planes[2].data : NULL,
+      .width = frame->width,
+      .height = frame->height,
+      .y_stride = frame->planes[0].row_stride,
+      .uv_stride = yuv ? frame->planes[1].row_stride : 0,
+      .uv_step = yuv ? frame->planes[1].pixel_stride : 0,
+  };
+  me->last = works_run(me->work, &image, &me->buffer);
+}
+
+static void message(zxc_processor* self, const void* data, size_t size,
+                    zxc_context* context) {
+  (void)self;
+  (void)data;
+  (void)size;
+  context->fail(context, "the processor takes no messages");
+}
+
+static void destroy(zxc_processor* self) {
+  processor* me = (processor*)self;
+  works_buffer_free(&me->buffer);
+  free(me);
+}
+
+zxc_processor* works_processor_create(int32_t work) {
+  processor* me = (processor*)calloc(1, sizeof *me);
+  if (me == NULL) return NULL;
+  me->base.abi_version = ZXC_ABI_VERSION;
+  me->base.struct_size = sizeof me->base;
+  me->base.destroy = destroy;
+  me->base.process = process;
+  me->base.message = message;
+  me->work = work;
+  return &me->base;
+}
+
+// What the comparison measures besides.
+
+double works_cpu_seconds(void) {
+#ifdef _WIN32
+  return 0;
+#else
+  struct rusage usage;
+  if (getrusage(RUSAGE_SELF, &usage) != 0) return 0;
+  return (double)usage.ru_utime.tv_sec + usage.ru_utime.tv_usec / 1e6 +
+         (double)usage.ru_stime.tv_sec + usage.ru_stime.tv_usec / 1e6;
+#endif
+}
+
+void works_trim(void) {
+#if defined(__APPLE__)
+  malloc_zone_pressure_relief(NULL, 0);
+#elif defined(__ANDROID__) && defined(M_PURGE)
+  // mallopt is there from Android 8 (API 26), the example from API 24.
+  int (*option)(int, int) = (int (*)(int, int))dlsym(RTLD_DEFAULT, "mallopt");
+  if (option != NULL) option(M_PURGE, 0);
+#endif
+}
+
+int32_t works_device_model(char* out, int32_t size) {
+  if (size <= 0) return 0;
+  out[0] = 0;
+#if defined(__APPLE__)
+  // A Mac names its model in hw.model ("Mac14,9"), a phone in hw.machine.
+  size_t length = (size_t)size;
+  const char* name = TARGET_OS_OSX ? "hw.model" : "hw.machine";
+  if (sysctlbyname(name, out, &length, NULL, 0) != 0) out[0] = 0;
+#elif defined(__ANDROID__)
+  char maker[PROP_VALUE_MAX] = {0};
+  char model[PROP_VALUE_MAX] = {0};
+  __system_property_get("ro.product.manufacturer", maker);
+  __system_property_get("ro.product.model", model);
+  snprintf(out, (size_t)size, "%s %s", maker, model);
+#endif
+  out[size - 1] = 0;
+  return (int32_t)strlen(out);
+}
