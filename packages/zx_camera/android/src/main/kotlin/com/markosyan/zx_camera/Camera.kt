@@ -36,6 +36,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** An open camera. On the main thread. Does not turn it on yet. */
 internal class Camera(
@@ -405,10 +406,13 @@ internal class Camera(
 
     suspend fun resetFocus() = settle(control.cancelFocusAndMetering())
 
-    /** Waits until the camera has accepted it. A newer value may have taken its place. */
+    /**
+     * Waits until the camera has accepted it, or a while: exposure completes only when the camera
+     * has found it, which may be never. A newer value may have taken its place.
+     */
     private suspend fun settle(future: ListenableFuture<*>) {
         try {
-            future.await()
+            withTimeoutOrNull(SETTLE_MS) { future.await() }
         } catch (error: CameraControl.OperationCanceledException) {
             if (isOn && interruption == null) {
                 android.util.Log.d("zx_camera", "$error")
@@ -420,6 +424,7 @@ internal class Camera(
         /** How long to wait for the first frame. */
         const val PATIENCE_MS = 15_000L
         const val TORCH_DELAY_MS = 500L
+        const val SETTLE_MS = 1_000L
         const val OPENING_DELAY_MS = 1_000L
         const val FOCUS_SECONDS = 5L
     }
