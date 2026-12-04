@@ -5,11 +5,21 @@
  * converted to the format, a row at a time. Steps that change nothing are left
  * out; the last one writes to the image.
  *
- * The loops over pixels are written for the compiler to vectorize.
+ * The loops over pixels are written for the compiler to vectorize. On arm64,
+ * turning and YUV to RGB also have NEON code, which gives the same bytes.
  */
 #include <stdlib.h>
 
 #include "zxc_internal.h"
+
+#if defined(__aarch64__) && defined(__ARM_NEON)
+#include <arm_neon.h>
+#define ZXC_NEON 1
+#else
+#define ZXC_NEON 0
+#endif
+
+bool zxc_image_simd = true;
 
 /* A channel of pixels, or several that are interleaved. */
 typedef struct raster {
@@ -284,6 +294,137 @@ static inline void turn_block(const uint8_t* restrict from, ptrdiff_t dx,
   }
 }
 
+#if ZXC_NEON
+
+/* Rows become columns. */
+static inline void transpose_8x8(uint8x8_t r[8]) {
+  const uint16x4_t a0 = vreinterpret_u16_u8(vtrn1_u8(r[0], r[1]));
+  const uint16x4_t a1 = vreinterpret_u16_u8(vtrn2_u8(r[0], r[1]));
+  const uint16x4_t a2 = vreinterpret_u16_u8(vtrn1_u8(r[2], r[3]));
+  const uint16x4_t a3 = vreinterpret_u16_u8(vtrn2_u8(r[2], r[3]));
+  const uint16x4_t a4 = vreinterpret_u16_u8(vtrn1_u8(r[4], r[5]));
+  const uint16x4_t a5 = vreinterpret_u16_u8(vtrn2_u8(r[4], r[5]));
+  const uint16x4_t a6 = vreinterpret_u16_u8(vtrn1_u8(r[6], r[7]));
+  const uint16x4_t a7 = vreinterpret_u16_u8(vtrn2_u8(r[6], r[7]));
+  const uint32x2_t b0 = vreinterpret_u32_u16(vtrn1_u16(a0, a2));
+  const uint32x2_t b2 = vreinterpret_u32_u16(vtrn2_u16(a0, a2));
+  const uint32x2_t b1 = vreinterpret_u32_u16(vtrn1_u16(a1, a3));
+  const uint32x2_t b3 = vreinterpret_u32_u16(vtrn2_u16(a1, a3));
+  const uint32x2_t b4 = vreinterpret_u32_u16(vtrn1_u16(a4, a6));
+  const uint32x2_t b6 = vreinterpret_u32_u16(vtrn2_u16(a4, a6));
+  const uint32x2_t b5 = vreinterpret_u32_u16(vtrn1_u16(a5, a7));
+  const uint32x2_t b7 = vreinterpret_u32_u16(vtrn2_u16(a5, a7));
+  r[0] = vreinterpret_u8_u32(vtrn1_u32(b0, b4));
+  r[4] = vreinterpret_u8_u32(vtrn2_u32(b0, b4));
+  r[1] = vreinterpret_u8_u32(vtrn1_u32(b1, b5));
+  r[5] = vreinterpret_u8_u32(vtrn2_u32(b1, b5));
+  r[2] = vreinterpret_u8_u32(vtrn1_u32(b2, b6));
+  r[6] = vreinterpret_u8_u32(vtrn2_u32(b2, b6));
+  r[3] = vreinterpret_u8_u32(vtrn1_u32(b3, b7));
+  r[7] = vreinterpret_u8_u32(vtrn2_u32(b3, b7));
+}
+
+/* The same, of pixels of two bytes. */
+static inline void transpose_8x8_wide(uint16x8_t r[8]) {
+  const uint32x4_t a0 = vreinterpretq_u32_u16(vtrn1q_u16(r[0], r[1]));
+  const uint32x4_t a1 = vreinterpretq_u32_u16(vtrn2q_u16(r[0], r[1]));
+  const uint32x4_t a2 = vreinterpretq_u32_u16(vtrn1q_u16(r[2], r[3]));
+  const uint32x4_t a3 = vreinterpretq_u32_u16(vtrn2q_u16(r[2], r[3]));
+  const uint32x4_t a4 = vreinterpretq_u32_u16(vtrn1q_u16(r[4], r[5]));
+  const uint32x4_t a5 = vreinterpretq_u32_u16(vtrn2q_u16(r[4], r[5]));
+  const uint32x4_t a6 = vreinterpretq_u32_u16(vtrn1q_u16(r[6], r[7]));
+  const uint32x4_t a7 = vreinterpretq_u32_u16(vtrn2q_u16(r[6], r[7]));
+  const uint64x2_t b0 = vreinterpretq_u64_u32(vtrn1q_u32(a0, a2));
+  const uint64x2_t b2 = vreinterpretq_u64_u32(vtrn2q_u32(a0, a2));
+  const uint64x2_t b1 = vreinterpretq_u64_u32(vtrn1q_u32(a1, a3));
+  const uint64x2_t b3 = vreinterpretq_u64_u32(vtrn2q_u32(a1, a3));
+  const uint64x2_t b4 = vreinterpretq_u64_u32(vtrn1q_u32(a4, a6));
+  const uint64x2_t b6 = vreinterpretq_u64_u32(vtrn2q_u32(a4, a6));
+  const uint64x2_t b5 = vreinterpretq_u64_u32(vtrn1q_u32(a5, a7));
+  const uint64x2_t b7 = vreinterpretq_u64_u32(vtrn2q_u32(a5, a7));
+  r[0] = vreinterpretq_u16_u64(vtrn1q_u64(b0, b4));
+  r[4] = vreinterpretq_u16_u64(vtrn2q_u64(b0, b4));
+  r[1] = vreinterpretq_u16_u64(vtrn1q_u64(b1, b5));
+  r[5] = vreinterpretq_u16_u64(vtrn2q_u64(b1, b5));
+  r[2] = vreinterpretq_u16_u64(vtrn1q_u64(b2, b6));
+  r[6] = vreinterpretq_u16_u64(vtrn2q_u64(b2, b6));
+  r[3] = vreinterpretq_u16_u64(vtrn1q_u64(b3, b7));
+  r[7] = vreinterpretq_u16_u64(vtrn2q_u64(b3, b7));
+}
+
+/* 8 pixels of one or two bytes that lie `apart` from each other, which is
+ * their size or minus it. */
+static inline uint8x8_t load_8(const uint8_t* first, ptrdiff_t apart) {
+  return apart > 0 ? vld1_u8(first) : vrev64_u8(vld1_u8(first - 7));
+}
+
+static inline uint16x8_t load_8_wide(const uint8_t* first, ptrdiff_t apart) {
+  uint16x8_t v;
+  if (apart > 0) return vreinterpretq_u16_u8(vld1q_u8(first));
+  v = vrev64q_u16(vreinterpretq_u16_u8(vld1q_u8(first - 14)));
+  return vextq_u16(v, v, 4);
+}
+
+/* An 8 by 8 block of turn_block. */
+static inline void turn_8x8(const uint8_t* from, ptrdiff_t dx, ptrdiff_t dy,
+                            uint8_t* to, ptrdiff_t stride, int32_t channels) {
+  int i;
+  if (channels == 1) {
+    uint8x8_t r[8];
+    if (dy == 1 || dy == -1) {
+      /* Columns of the block are rows of the source. */
+      for (i = 0; i < 8; i++) r[i] = load_8(from + i * dx, dy);
+      transpose_8x8(r);
+    } else {
+      for (i = 0; i < 8; i++) r[i] = load_8(from + i * dy, dx);
+    }
+    for (i = 0; i < 8; i++) vst1_u8(to + i * stride, r[i]);
+  } else {
+    uint16x8_t r[8];
+    if (dy == 2 || dy == -2) {
+      for (i = 0; i < 8; i++) r[i] = load_8_wide(from + i * dx, dy);
+      transpose_8x8_wide(r);
+    } else {
+      for (i = 0; i < 8; i++) r[i] = load_8_wide(from + i * dy, dx);
+    }
+    for (i = 0; i < 8; i++) vst1q_u8(to + i * stride, vreinterpretq_u8_u16(r[i]));
+  }
+}
+
+/* turn_block of pixels of one or two bytes, where those of a row or a column
+ * of the source are next to each other. False if they are not. */
+static bool turn_block_neon(const uint8_t* from, ptrdiff_t dx, ptrdiff_t dy,
+                            uint8_t* to, ptrdiff_t stride, int32_t width,
+                            int32_t height, int32_t channels) {
+  const int32_t whole_width = width / 8 * 8;
+  const int32_t whole_height = height / 8 * 8;
+  int32_t x, y;
+  if ((channels != 1 && channels != 2) ||
+      (dx != channels && dx != -channels && dy != channels &&
+       dy != -channels)) {
+    return false;
+  }
+  for (y = 0; y < whole_height; y += 8) {
+    for (x = 0; x < whole_width; x += 8) {
+      turn_8x8(from + x * dx + y * dy, dx, dy,
+               to + y * stride + (ptrdiff_t)x * channels, stride, channels);
+    }
+  }
+  /* The rest, a pixel at a time. */
+  if (whole_width < width) {
+    turn_block(from + whole_width * dx, dx, dy,
+               to + (ptrdiff_t)whole_width * channels, stride,
+               width - whole_width, height, channels);
+  }
+  if (whole_height < height) {
+    turn_block(from + whole_height * dy, dx, dy, to + whole_height * stride,
+               stride, whole_width, height - whole_height, channels);
+  }
+  return true;
+}
+
+#endif
+
 /* Clockwise by 90, 180 or 270, to `out`, or to a buffer if that is NULL. */
 static raster turn(zxc_converter* converter, int which, raster from,
                    int32_t rotation, uint8_t* out) {
@@ -318,6 +459,13 @@ static raster turn(zxc_converter* converter, int which, raster from,
       const int32_t w = width - x < BLOCK ? width - x : BLOCK;
       const uint8_t* source = first + x * dx + y * dy;
       uint8_t* target = out + y * stride + (ptrdiff_t)x * from.channels;
+#if ZXC_NEON
+      if (zxc_image_simd && from.step == from.channels &&
+          turn_block_neon(source, dx, dy, target, stride, w, h,
+                          from.channels)) {
+        continue;
+      }
+#endif
       switch (from.channels) {
         case 1:
           turn_block(source, dx, dy, target, stride, w, h, 1);
@@ -607,6 +755,109 @@ static void yuv_row_to(int32_t format, const to_rgb* t, const uint8_t* y,
   }
 }
 
+#if ZXC_NEON
+
+/* (base + a * by_a + b * by_b) >> RGB_BITS of 8 pixels, clamped. */
+static inline uint8x8_t rgb_channel(int32x4_t low, int32x4_t high,
+                                    int16x8_t a, int16_t by_a, int16x8_t b,
+                                    int16_t by_b) {
+  low = vmlal_n_s16(low, vget_low_s16(a), by_a);
+  high = vmlal_high_n_s16(high, a, by_a);
+  low = vmlal_n_s16(low, vget_low_s16(b), by_b);
+  high = vmlal_high_n_s16(high, b, by_b);
+  /* Below 0 becomes 0, above 255 becomes 255, as clamp() does. */
+  return vqmovn_u16(vcombine_u16(vqshrun_n_s32(low, RGB_BITS),
+                                 vqshrun_n_s32(high, RGB_BITS)));
+}
+
+/* rgb_row of 8 pixels. */
+static inline void rgb_8(const to_rgb* t, uint8x8_t y, uint8x8_t u,
+                         uint8x8_t v, uint8_t* out, int32_t format) {
+  const int16x8_t light =
+      vsubq_s16(vreinterpretq_s16_u16(vmovl_u8(y)), vdupq_n_s16(t->black));
+  const int16x8_t cb =
+      vsubq_s16(vreinterpretq_s16_u16(vmovl_u8(u)), vdupq_n_s16(128));
+  const int16x8_t cr =
+      vsubq_s16(vreinterpretq_s16_u16(vmovl_u8(v)), vdupq_n_s16(128));
+  const int32x4_t half = vdupq_n_s32(1 << (RGB_BITS - 1));
+  const int32x4_t low = vmlal_n_s16(half, vget_low_s16(light), t->y);
+  const int32x4_t high = vmlal_high_n_s16(half, light, t->y);
+  const uint8x8_t red = rgb_channel(low, high, cr, t->red_v, cb, 0);
+  const uint8x8_t green =
+      rgb_channel(low, high, cb, t->green_u, cr, t->green_v);
+  const uint8x8_t blue = rgb_channel(low, high, cb, t->blue_u, cr, 0);
+  if (format == ZXC_FORMAT_RGB) {
+    const uint8x8x3_t p = {{red, green, blue}};
+    vst3_u8(out, p);
+  } else {
+    const bool rgba = format == ZXC_FORMAT_RGBA;
+    const uint8x8x4_t p = {
+        {rgba ? red : blue, green, rgba ? blue : red, vdup_n_u8(255)}};
+    vst4_u8(out, p);
+  }
+}
+
+/* yuv_row_to: as many pixels as it can 8 at a time, the rest one at a time. */
+static void yuv_row_to_neon(int32_t format, const to_rgb* t, const uint8_t* y,
+                            const uint8_t* u, const uint8_t* v, uint8_t* out,
+                            int32_t width) {
+  const int32_t pixel = format == ZXC_FORMAT_RGB ? 3 : 4;
+  int32_t x;
+  for (x = 0; x + 8 <= width; x += 8) {
+    rgb_8(t, vld1_u8(y + x), vld1_u8(u + x), vld1_u8(v + x),
+          out + (ptrdiff_t)x * pixel, format);
+  }
+  if (x < width) {
+    yuv_row_to(format, t, y + x, u + x, v + x, out + (ptrdiff_t)x * pixel,
+               width - x);
+  }
+}
+
+/* A row of colors of half the size, U and V next to each other or each in a
+ * row of its own. */
+typedef struct half_row {
+  const uint8_t* pairs; /* If they are next to each other, else NULL. */
+  int32_t u_at;
+  const uint8_t* u;
+  const uint8_t* v;
+} half_row;
+
+/* yuv_row_to with colors of half the size, without widening them first. */
+static void yuv_half_row_to_neon(int32_t format, const to_rgb* t,
+                                 const uint8_t* y, half_row c, uint8_t* out,
+                                 int32_t width) {
+  const int32_t pixel = format == ZXC_FORMAT_RGB ? 3 : 4;
+  uint8_t us[16], vs[16];
+  int32_t x, i;
+  for (x = 0; x + 16 <= width; x += 16) {
+    uint8x8_t u, v;
+    uint8x8x2_t wide_u, wide_v;
+    if (c.pairs != NULL) {
+      const uint8x8x2_t both = vld2_u8(c.pairs + x);
+      u = both.val[c.u_at];
+      v = both.val[1 - c.u_at];
+    } else {
+      u = vld1_u8(c.u + x / 2);
+      v = vld1_u8(c.v + x / 2);
+    }
+    wide_u = vzip_u8(u, u);
+    wide_v = vzip_u8(v, v);
+    rgb_8(t, vld1_u8(y + x), wide_u.val[0], wide_v.val[0],
+          out + (ptrdiff_t)x * pixel, format);
+    rgb_8(t, vld1_u8(y + x + 8), wide_u.val[1], wide_v.val[1],
+          out + (ptrdiff_t)(x + 8) * pixel, format);
+  }
+  if (x == width) return;
+  for (i = 0; x + i < width; i++) {
+    const int32_t at = (x + i) / 2;
+    us[i] = c.pairs != NULL ? c.pairs[2 * at + c.u_at] : c.u[at];
+    vs[i] = c.pairs != NULL ? c.pairs[2 * at + 1 - c.u_at] : c.v[at];
+  }
+  yuv_row_to(format, t, y + x, us, vs, out + (ptrdiff_t)x * pixel, width - x);
+}
+
+#endif
+
 /* out[x] = the value of the pair of pixels that x is one of */
 static void widen(channel from, uint8_t* restrict out, int32_t width) {
   const int32_t pairs = width / 2;
@@ -646,6 +897,24 @@ static bool yuv_to_rgb(const job* j) {
                          scaled ? j->height : (j->height + 1) / 2)) {
     return false;
   }
+#if ZXC_NEON
+  /* Colors of half the size, as most cameras give them. */
+  if (zxc_image_simd && !c.gray && !scaled && y.step == 1 &&
+      (c.interleaved ? c.u.step == 2 : c.u.step == 1 && c.v.step == 1)) {
+    for (row = 0; row < j->height; row++) {
+      half_row h = {NULL, c.u_at, NULL, NULL};
+      if (c.interleaved) {
+        h.pairs = row_of(&c.u, row / 2);
+      } else {
+        h.u = row_of(&c.u, row / 2);
+        h.v = row_of(&c.v, row / 2);
+      }
+      yuv_half_row_to_neon(j->format, &t, row_of(&y, row), h,
+                           j->out + (ptrdiff_t)row * j->row_stride, size);
+    }
+    return true;
+  }
+#endif
   for (row = 0; row < j->height; row++) {
     const channel light = {row_of(&y, row), y.step};
     if (light.step != 1) spread(light, ys, 1, size);
@@ -658,6 +927,13 @@ static bool yuv_to_rgb(const job* j) {
       widen(u_of(&c, row / 2), us, size);
       widen(v_of(&c, row / 2), vs, size);
     }
+#if ZXC_NEON
+    if (zxc_image_simd) {
+      yuv_row_to_neon(j->format, &t, light.step == 1 ? light.first : ys, us,
+                      vs, j->out + (ptrdiff_t)row * j->row_stride, size);
+      continue;
+    }
+#endif
     yuv_row_to(j->format, &t, light.step == 1 ? light.first : ys, us, vs,
                j->out + (ptrdiff_t)row * j->row_stride, size);
   }

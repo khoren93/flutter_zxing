@@ -502,7 +502,62 @@ static void converts_a_part(void) {
   zxc_converter_free(converter);
 }
 
+// The vector code of the processor gives the same bytes as the plain one.
+static void vectors_change_nothing(void) {
+  static const struct {
+    int32_t width, height, gap, to_width, to_height;
+  } sizes[] = {
+      {64, 48, 0, 0, 0},  {66, 34, 14, 0, 0}, {35, 21, 5, 0, 0},
+      {37, 53, 0, 0, 0},  {130, 70, 6, 0, 0}, {17, 9, 3, 0, 0},
+      {8, 8, 0, 0, 0},    {16, 16, 0, 0, 0},  {24, 40, 1, 0, 0},
+      {1, 1, 0, 0, 0},    {2, 2, 0, 0, 0},    {64, 48, 3, 23, 31},
+      {130, 70, 6, 64, 48}, {34, 22, 2, 70, 11},
+  };
+  zxc_converter* converter = zxc_converter_create();
+  for (size_t i = 0; i < sizeof sizes / sizeof sizes[0]; i++) {
+    for (int32_t f = 0; f < SOURCES; f++) {
+      source s = source_create(sources[f], sizes[i].width, sizes[i].height,
+                               sizes[i].gap);
+      for (int32_t t = 0; t < TARGETS; t++) {
+        for (int32_t rotation = 0; rotation < 360; rotation += 90) {
+          for (int32_t upright = 0; upright < 2; upright++) {
+            const zxc_image_options options = {
+                .format = targets[t],
+                .width = sizes[i].to_width,
+                .height = sizes[i].to_height,
+                .upright = upright,
+            };
+            zxc_result fast = {0}, plain = {0};
+            s.frame.rotation = rotation;
+            s.frame.color_matrix = 1 + (f + t + rotation / 90) % 3;
+            s.frame.full_range = (t + rotation / 90) % 2;
+            zxc_image_simd = true;
+            CHECK(zxc_convert(converter, &s.frame, &options, &fast));
+            zxc_image_simd = false;
+            CHECK(zxc_convert(converter, &s.frame, &options, &plain));
+            zxc_image_simd = true;
+            CHECK(fast.size == plain.size && fast.width == plain.width &&
+                  fast.height == plain.height);
+            if (fast.size == plain.size &&
+                memcmp(fast.data, plain.data, (size_t)fast.size) != 0) {
+              fprintf(stderr, "vectors differ: %dx%d %d to %d, %d, upright %d\n",
+                      sizes[i].width, sizes[i].height, sources[f], targets[t],
+                      rotation, upright);
+              failures++;
+            }
+            zxc_free(fast.data);
+            zxc_free(plain.data);
+          }
+        }
+      }
+      source_free(&s);
+    }
+  }
+  zxc_converter_free(converter);
+}
+
 int main(void) {
+  vectors_change_nothing();
   converts();
   turns_only_if_asked();
   keeps_the_shape();

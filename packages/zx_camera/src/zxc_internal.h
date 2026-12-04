@@ -5,6 +5,11 @@
 #include "zxc.h"
 #include "zxc_os.h"
 
+/* Whether images are made with the vector instructions of the processor, where
+ * there are such code paths: NEON on arm64. They give the same bytes; tests turn
+ * it off to compare. */
+extern bool zxc_image_simd;
+
 /* Times of the last second, for averages. */
 enum { ZXC_WINDOW = 64 };
 
