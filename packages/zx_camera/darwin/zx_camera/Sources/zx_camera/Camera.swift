@@ -88,9 +88,18 @@ final class Camera {
         session.isMultitaskingCameraAccessEnabled = true
       }
     #endif
-    if let connection = frames.output.connection(with: .video), connection.isVideoMirroringSupported {
-      connection.automaticallyAdjustsVideoMirroring = false
-      connection.isVideoMirrored = false
+    // Frames as the sensor gives them.
+    if let connection = frames.output.connection(with: .video) {
+      if connection.isVideoMirroringSupported {
+        connection.automaticallyAdjustsVideoMirroring = false
+        connection.isVideoMirrored = false
+      }
+      // Some turn them by default, as the front camera of the iPhone 17 does.
+      if #available(iOS 17.0, macOS 14.0, *), connection.videoRotationAngle != 0,
+        connection.isVideoRotationAngleSupported(0)
+      {
+        connection.videoRotationAngle = 0
+      }
     }
   }
 
