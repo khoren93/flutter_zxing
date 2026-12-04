@@ -1,6 +1,9 @@
 package com.markosyan.zx_camera
 
 import android.content.Context
+import android.hardware.camera2.CameraManager
+import android.os.Handler
+import android.os.Looper
 import android.hardware.camera2.CaptureRequest
 import android.util.Range
 import android.util.Size
@@ -62,7 +65,12 @@ internal class Camera(
     private val texture = if (message.preview) PreviewTexture(registry, main) else null
     private val analysis: ImageAnalysis
     private val preview: Preview?
-    private val camera: androidx.camera.core.Camera
+    private var camera: androidx.camera.core.Camera
+    private val useCases: Array<UseCase>
+    private val manager = context.getSystemService(CameraManager::class.java)
+
+    /** Watches for the camera to be free, while another user of CameraX in the app has it. */
+    private var watcher: CameraManager.AvailabilityCallback? = null
     private val frames: FrameOutput
     private var size: Size
 
@@ -106,9 +114,8 @@ internal class Camera(
                     .also { it.setSurfaceProvider(main, texture) }
             }
             bound = listOfNotNull(preview, analysis)
-            camera = provider.bindToLifecycle(
-                this, device.info.cameraSelector, *bound.toTypedArray(),
-            )
+            useCases = bound.toTypedArray()
+            camera = provider.bindToLifecycle(this, device.info.cameraSelector, *useCases)
             size = analysis.resolutionInfo?.resolution
                 ?: throw CameraError(ErrorMessage.FAILED, "The camera has no frames.")
             frames = FrameOutput(
@@ -219,6 +226,7 @@ internal class Camera(
         torch = false
         frames.start()
         frames.expect()
+        if (!provider.isBound(analysis)) bindAgain()
         // Not shown at another zoom first, if the camera takes it this early.
         control.setZoomRatio(controls.zoom.toFloat())
         lifecycle.currentState = Lifecycle.State.RESUMED
@@ -262,6 +270,7 @@ internal class Camera(
     }
 
     private fun turnOff() {
+        unwatch()
         isOn = false
         interruption = null
         frames.stop()
@@ -272,11 +281,12 @@ internal class Camera(
         if (isClosed) return
         isClosed = true
         stop()
+        unwatch()
         camera.cameraInfo.cameraState.removeObserver(stateObserver)
         camera.cameraInfo.torchState.removeObserver(torchObserver)
         analysis.clearAnalyzer()
         // Not all: the app may have opened another camera without this plugin.
-        provider.unbind(*listOfNotNull(preview, analysis).toTypedArray())
+        provider.unbind(*useCases)
         lifecycle.currentState = Lifecycle.State.DESTROYED
         frames.end()
         screen.end()
@@ -289,6 +299,7 @@ internal class Camera(
     private fun onFrames() {
         if (!isOn) return
         if (interruption != null) {
+            unwatch()
             interruption = null
             torch = false
             events.interrupted(number, null)
@@ -343,7 +354,46 @@ internal class Camera(
             this.interruption = interruption
             events.interrupted(number, interruption)
         }
+        if (interruption == InterruptionMessage.IN_USE) watch()
         started?.complete(Unit)
+    }
+
+    /**
+     * Another user of CameraX in the app, such as the camera plugin, may unbind all use cases, ours
+     * too: they come back when the camera is free. CameraX itself gives it back in other cases.
+     */
+    private fun watch() {
+        if (watcher != null) return
+        val callback = object : CameraManager.AvailabilityCallback() {
+            override fun onCameraAvailable(cameraId: String) {
+                if (watcher !== this || cameraId != device.id) return
+                if (isOn && !isClosed && !provider.isBound(analysis)) bindAgain()
+            }
+        }
+        watcher = callback
+        manager.registerAvailabilityCallback(callback, Handler(Looper.getMainLooper()))
+    }
+
+    private fun unwatch() {
+        watcher?.let(manager::unregisterAvailabilityCallback)
+        watcher = null
+    }
+
+    private fun bindAgain() {
+        val before = camera
+        try {
+            camera = provider.bindToLifecycle(this, device.info.cameraSelector, *useCases)
+        } catch (error: Exception) {
+            fail(CameraError(ErrorMessage.FAILED, "The camera cannot be bound again: $error"))
+            return
+        }
+        if (camera !== before) {
+            before.cameraInfo.cameraState.removeObserver(stateObserver)
+            before.cameraInfo.torchState.removeObserver(torchObserver)
+            camera.cameraInfo.cameraState.observeForever(stateObserver)
+            camera.cameraInfo.torchState.observeForever(torchObserver)
+        }
+        if (interruption != null) frames.expect()
     }
 
     /** Nothing comes of it any more until Dart closes it. */
