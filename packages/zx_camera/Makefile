@@ -18,6 +18,7 @@ help:
 	@echo "make run        Run the example, on DEVICE=<id>; ARGS=--release and others"
 	@echo "make perf       zx_camera against the camera plugin on DEVICE=<id>: the"
 	@echo "                example's diagnostics PASSES times (3), medians printed"
+	@echo "                and held against tool/perf_budgets.py"
 
 test:
 	flutter analyze

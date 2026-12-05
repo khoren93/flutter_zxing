@@ -11,17 +11,27 @@ the median of the passes for every test.
 DEFINES adds dart-defines, such as DEFINES="ZX_TESTS=none,edges" for some
 tests only. The output of flutter run goes next to each report, as .log.
 
+The medians of zx_camera are held against its budget for the device, in
+tool/perf_budgets.py: it fails if one is missed. With saved reports instead of
+a device:
+
+  python3 tool/perf.py --check REPORT...    prints them and checks the budget
+  python3 tool/perf.py --budget REPORT...   prints a budget for them
+
 Keep the phone on a cable, still, on a stand, at a steady light. Allow the
 camera once in the app before the first run.
 """
 import base64
 import datetime
 import json
+import math
 import os
 import statistics
 import subprocess
 import sys
 import time
+
+from perf_budgets import BUDGETS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAMPLE = os.path.join(ROOT, 'example')
@@ -88,11 +98,16 @@ def frame_cost(report, work, side):
     return max(0.0, (run['cpuPercent'] - preview['cpuPercent']) / 100 / run['framesPerSecond'] * 1000)
 
 
-def show(reports):
+def works_of(reports):
     works = []
     for run in reports[0]['runs']:
         if run['work'] not in works:
             works.append(run['work'])
+    return works
+
+
+def show(reports):
+    works = works_of(reports)
     first = reports[0]
     print('\n%s · %s · %s · %d passes, medians\n' % (first['device'], first['system'], first['build'], len(reports)))
     energy = any('energyMw' in run for report in reports for run in report['runs'])
@@ -125,9 +140,75 @@ def show(reports):
         print('failed: %s on %s: %s' % (work, side, error))
 
 
+# Of every device: the least frames a second of a test with frames, of 30, and
+# the most slow frames of the UI a second.
+LEAST_FRAME_RATE = 27
+MOST_SLOW_FRAMES = 2
+
+
+def budget_of(reports):
+    """A budget over the medians of zx_camera: 20 % more CPU and energy, and 20 %
+    more memory but at least 5 MB."""
+    budget = {}
+    for work in works_of(reports):
+        limits = {}
+        cpu = median(reports, work, 'zx', 'cpuPercent')
+        if cpu is None:
+            continue
+        limits['cpuPercent'] = math.ceil(cpu * 1.2)
+        memory = median(reports, work, 'zx', 'memoryAddedMb')
+        if memory is not None:
+            limits['memoryAddedMb'] = math.ceil(max(memory * 1.2, memory + 5))
+        energy = median(reports, work, 'zx', 'energyMw')
+        if energy is not None:
+            limits['energyMw'] = math.ceil(energy * 1.2)
+        budget[work] = limits
+    return budget
+
+
+def check(reports):
+    """Prints how the medians of zx_camera keep the budget of the device, and
+    returns whether they do."""
+    device = reports[0]['device']
+    budget = BUDGETS.get(device)
+    if budget is None:
+        print('\nno budget for %s: see tool/perf_budgets.py' % device)
+        return True
+    misses = ['%s failed: %s' % (r['work'], r['error'])
+              for report in reports for r in report['runs'] if r['side'] == 'zx' and 'error' in r]
+    for work, limits in budget.items():
+        limits = dict(limits, slowUiFramesPerSecond=MOST_SLOW_FRAMES)
+        if work != 'none':
+            limits['framesPerSecond'] = LEAST_FRAME_RATE
+        for key, limit in limits.items():
+            value = median(reports, work, 'zx', key)
+            if value is None:
+                continue
+            least = key == 'framesPerSecond'
+            if value < limit if least else value > limit:
+                misses.append('%s %s %.1f, budget %s %s' % (work, key, value, 'at least' if least else 'at most', limit))
+    if misses:
+        print('\nbudget of %s missed:\n  %s' % (device, '\n  '.join(misses)))
+    else:
+        print('\nbudget of %s kept' % device)
+    return not misses
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
+    if sys.argv[1] in ('--check', '--budget'):
+        reports = []
+        for path in sys.argv[2:]:
+            with open(path) as f:
+                reports.append(json.load(f))
+        if not reports:
+            sys.exit(__doc__)
+        if sys.argv[1] == '--budget':
+            print(json.dumps({reports[0]['device']: budget_of(reports)}, indent=4))
+            return
+        show(reports)
+        sys.exit(0 if check(reports) else 1)
     device = sys.argv[1]
     passes = int(sys.argv[2]) if len(sys.argv) > 2 else 3
     os.makedirs(OUT, exist_ok=True)
@@ -142,6 +223,8 @@ def main():
         print('  saved %s' % os.path.relpath(path, ROOT))
         reports.append(report)
     show(reports)
+    if not check(reports):
+        sys.exit(1)
 
 
 if __name__ == '__main__':
