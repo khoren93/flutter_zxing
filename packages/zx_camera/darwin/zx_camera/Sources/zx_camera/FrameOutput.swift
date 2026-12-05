@@ -28,6 +28,11 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
   /// Whether a task wants frames: only then they go to the core.
   private var wanted = true
 
+  #if os(macOS)
+    /// Held while tasks are given frames: see `keepPace`.
+    private var activity: NSObjectProtocol?
+  #endif
+
   /// The frames have another size than the format. On the queue, like the next.
   var onSize: ((CMVideoDimensions) -> Void)?
 
@@ -68,6 +73,7 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
       self.onFirst = onFirst
       isOn = true
       core.start(session, maxFrames: FrameOutput.maxFrames)
+      keepPace()
     }
   }
 
@@ -84,6 +90,7 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
         isOn = false
         core.stop(session)
       }
+      keepPace()
     }
   }
 
@@ -97,6 +104,7 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
         isEnded = true
         core.end(session)
       }
+      keepPace()
     }
   }
 
@@ -105,7 +113,28 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
   }
 
   func want(_ wanted: Bool) {
-    queue.async { self.wanted = wanted }
+    queue.async {
+      self.wanted = wanted
+      self.keepPace()
+    }
+  }
+
+  /// A Mac slows down an app whose windows nobody sees, after most of a minute,
+  /// and a third of the frames are lost on their way to it. While tasks are
+  /// given frames, the system is told that they are needed on time. On the
+  /// queue.
+  private func keepPace() {
+    #if os(macOS)
+      let needed = isOn && wanted
+      if needed, activity == nil {
+        activity = ProcessInfo.processInfo.beginActivity(
+          options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical],
+          reason: "A camera gives its frames to the tasks of the app.")
+      } else if !needed, let held = activity {
+        ProcessInfo.processInfo.endActivity(held)
+        activity = nil
+      }
+    #endif
   }
 
   func captureOutput(
@@ -131,6 +160,7 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
     }
     if disposed {
       isOn = false
+      keepPace()
       onDisposed?()
     }
     if let onFirst {
