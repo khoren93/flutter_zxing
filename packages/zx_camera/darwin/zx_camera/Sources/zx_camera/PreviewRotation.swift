@@ -56,14 +56,21 @@ import AVFoundation
     var degrees: Int { last }
 
     func end() {
-      layer.removeFromSuperlayer()
-      if #available(iOS 17.0, *) {
-        // Observations end with themselves.
-      } else {
-        observations.forEach(NotificationCenter.default.removeObserver)
-        UIDevice.current.endGeneratingDeviceOrientationNotifications()
+      // The coordinator takes its own layer out of [layer] when it goes, and
+      // does not keep [layer]: it has to go here, while [layer] is there, and
+      // not in an autorelease pool after this one is gone.
+      autoreleasepool {
+        if #available(iOS 17.0, *) {
+          for case let observation as NSKeyValueObservation in observations {
+            observation.invalidate()
+          }
+        } else {
+          observations.forEach(NotificationCenter.default.removeObserver)
+          UIDevice.current.endGeneratingDeviceOrientationNotifications()
+        }
+        observations = []
       }
-      observations = []
+      layer.removeFromSuperlayer()
     }
 
     private func set(_ degrees: Int) {
