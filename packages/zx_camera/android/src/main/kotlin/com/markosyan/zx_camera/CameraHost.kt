@@ -115,6 +115,10 @@ internal class CameraHost(
         cameras.remove(camera)?.close()
     }
 
+    override fun setFrames(camera: Long, wanted: Boolean) {
+        cameras[camera]?.setFrames(wanted)
+    }
+
     override suspend fun setZoom(camera: Long, zoom: Double) = with(camera) { setZoom(zoom) }
 
     override suspend fun setTorch(camera: Long, on: Boolean) = with(camera) { setTorch(on) }

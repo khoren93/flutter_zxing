@@ -177,6 +177,10 @@ final class ScriptedCamera implements PlatformCamera {
   final PlatformCameraListener listener;
   bool _closed = false;
 
+  /// What it was told about frames, in order: not in the log, which is about
+  /// what the camera does.
+  final List<bool> frames = [];
+
   @override
   final ZxCameraDevice device;
 
@@ -217,6 +221,12 @@ final class ScriptedCamera implements PlatformCamera {
         _platform.running = null;
       }
     }
+  }
+
+  @override
+  Future<void> setFrames(bool wanted) async {
+    _platform.insist(!_closed, 'frames of a closed camera');
+    frames.add(wanted);
   }
 
   @override

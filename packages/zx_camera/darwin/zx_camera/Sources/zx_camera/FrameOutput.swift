@@ -25,6 +25,9 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
   private var isEnded = false
   private var onFirst: (() -> Void)?
 
+  /// Whether a task wants frames: only then they go to the core.
+  private var wanted = true
+
   /// The frames have another size than the format. On the queue, like the next.
   var onSize: ((CMVideoDimensions) -> Void)?
 
@@ -101,6 +104,10 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
     queue.async { self.rotation = degrees }
   }
 
+  func want(_ wanted: Bool) {
+    queue.async { self.wanted = wanted }
+  }
+
   func captureOutput(
     _ output: AVCaptureOutput, didOutput sample: CMSampleBuffer,
     from connection: AVCaptureConnection
@@ -113,9 +120,16 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
       onSize?(now)
     }
     texture?.show(pixels)
-    let result = core.submit(
-      session, pixels, timeNs: time(of: sample), rotation: rotation, mirrored: mirrored)
-    if result == .disposed {
+    let disposed: Bool
+    if wanted {
+      let result = core.submit(
+        session, pixels, timeNs: time(of: sample), rotation: rotation, mirrored: mirrored)
+      disposed = result == .disposed
+    } else {
+      // Nothing for the core, which still tells whether it is gone.
+      disposed = core.isDisposed(session)
+    }
+    if disposed {
       isOn = false
       onDisposed?()
     }

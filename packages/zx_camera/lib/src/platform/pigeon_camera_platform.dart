@@ -176,6 +176,10 @@ final class _PigeonCamera implements PlatformCamera {
   }
 
   @override
+  Future<void> setFrames(bool wanted) =>
+      _guard(() => _host.setFrames(_camera, wanted));
+
+  @override
   Future<void> setZoom(double zoom) =>
       _guard(() => _host.setZoom(_camera, zoom));
 

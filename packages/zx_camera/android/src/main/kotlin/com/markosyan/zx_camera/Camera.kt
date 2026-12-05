@@ -34,6 +34,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -86,6 +87,12 @@ internal class Camera(
 
     /** Completes when there are frames, or when there is something in their way. */
     private var started: CompletableDeferred<Unit>? = null
+
+    /** Whether the frames output has an analyzer. */
+    private var isAnalyzing = false
+
+    /** Looks whether Dart has gone, while there are no frames to tell. */
+    private var disposalCheck: Job? = null
 
     private val control: CameraControl get() = camera.cameraControl
 
@@ -140,7 +147,7 @@ internal class Camera(
             }
         }
         frames.rotation = rotation
-        analysis.setAnalyzer(frames.executor, frames)
+        updateAnalyzer()
         camera.cameraInfo.cameraState.observeForever(stateObserver)
         camera.cameraInfo.torchState.observeForever(torchObserver)
     }
@@ -225,7 +232,7 @@ internal class Camera(
         interruption = null
         torch = false
         frames.start()
-        frames.expect()
+        expectFrames()
         if (!provider.isBound(analysis)) bindAgain()
         // Not shown at another zoom first, if the camera takes it this early.
         control.setZoomRatio(controls.zoom.toFloat())
@@ -274,7 +281,46 @@ internal class Camera(
         isOn = false
         interruption = null
         frames.stop()
+        updateAnalyzer()
         lifecycle.currentState = Lifecycle.State.CREATED
+    }
+
+    fun setFrames(wanted: Boolean) {
+        frames.wanted = wanted
+        updateAnalyzer()
+    }
+
+    private fun expectFrames() {
+        frames.expect()
+        updateAnalyzer()
+    }
+
+    private fun unexpectFrames() {
+        frames.unexpect()
+        updateAnalyzer()
+    }
+
+    /**
+     * The camera fills the frames output only while frames are wanted: by a task, or here, to know
+     * that the camera runs. Without an analyzer CameraX takes the output out of its requests and
+     * leaves the session as it is, so the preview goes on without a pause. Without a preview the
+     * output is all there is: it stays.
+     */
+    private fun updateAnalyzer() {
+        val needed = !isClosed && (frames.wanted || frames.isExpected || preview == null)
+        if (needed != isAnalyzing) {
+            isAnalyzing = needed
+            if (needed) analysis.setAnalyzer(frames.executor, frames) else analysis.clearAnalyzer()
+        }
+        if (needed || isClosed) {
+            disposalCheck?.cancel()
+            disposalCheck = null
+        } else if (disposalCheck == null) {
+            disposalCheck = scope.launch {
+                while (!frames.isDisposed()) delay(DISPOSAL_CHECK_MS)
+                onDisposed()
+            }
+        }
     }
 
     fun close() {
@@ -285,6 +331,7 @@ internal class Camera(
         camera.cameraInfo.cameraState.removeObserver(stateObserver)
         camera.cameraInfo.torchState.removeObserver(torchObserver)
         analysis.clearAnalyzer()
+        isAnalyzing = false
         // Not all: the app may have opened another camera without this plugin.
         provider.unbind(*useCases)
         lifecycle.currentState = Lifecycle.State.DESTROYED
@@ -305,6 +352,7 @@ internal class Camera(
             events.interrupted(number, null)
         }
         started?.complete(Unit)
+        updateAnalyzer()
     }
 
     private fun onState(state: CameraState) {
@@ -318,13 +366,13 @@ internal class Camera(
                 state.type == CameraState.Type.CLOSED && hasOpened ->
                     interrupt(InterruptionMessage.IN_USE)
                 state.type == CameraState.Type.PENDING_OPEN -> awaitOpening()
-                interruption != null && state.type == CameraState.Type.OPEN -> frames.expect()
+                interruption != null && state.type == CameraState.Type.OPEN -> expectFrames()
             }
             CameraState.ERROR_CAMERA_IN_USE, CameraState.ERROR_MAX_CAMERAS_IN_USE ->
                 interrupt(InterruptionMessage.IN_USE)
             // CameraX tries again by itself.
             CameraState.ERROR_OTHER_RECOVERABLE_ERROR ->
-                if (interruption != null) frames.unexpect()
+                if (interruption != null) unexpectFrames()
             CameraState.ERROR_CAMERA_DISABLED ->
                 fail(CameraError(ErrorMessage.PERMISSION_DENIED, "The camera is disabled."))
             CameraState.ERROR_CAMERA_REMOVED ->
@@ -349,7 +397,7 @@ internal class Camera(
 
     private fun interrupt(interruption: InterruptionMessage) {
         // Frames that were on their way do not end it.
-        frames.unexpect()
+        unexpectFrames()
         if (this.interruption != interruption) {
             this.interruption = interruption
             events.interrupted(number, interruption)
@@ -393,7 +441,7 @@ internal class Camera(
             camera.cameraInfo.cameraState.observeForever(stateObserver)
             camera.cameraInfo.torchState.observeForever(torchObserver)
         }
-        if (interruption != null) frames.expect()
+        if (interruption != null) expectFrames()
     }
 
     /** Nothing comes of it any more until Dart closes it. */
@@ -477,5 +525,6 @@ internal class Camera(
         const val SETTLE_MS = 1_000L
         const val OPENING_DELAY_MS = 1_000L
         const val FOCUS_SECONDS = 5L
+        const val DISPOSAL_CHECK_MS = 1_000L
     }
 }

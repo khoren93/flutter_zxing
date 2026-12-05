@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../camera/camera_exception.dart';
 import '../camera/camera_state.dart';
 import '../frames/frame.dart';
@@ -17,6 +19,9 @@ const _unsupported = ZxCameraException(
 final class CameraCoreImpl implements CameraCore {
   @override
   ZxCameraStats get stats => const ZxCameraStats();
+
+  @override
+  final ValueListenable<bool> wantsFrames = ValueNotifier(false);
 
   @override
   int createSession() => 0;

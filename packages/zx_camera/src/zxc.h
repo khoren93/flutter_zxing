@@ -123,6 +123,11 @@ ZXC_EXPORT bool zxc_session_submit(zxc_session* session, const zxc_frame* frame,
 ZXC_EXPORT bool zxc_session_submit_copy(zxc_session* session,
                                         const zxc_frame* frame);
 
+/* Whether the camera has been disposed of, which zxc_session_submit tells by
+ * returning false: for a platform that submits nothing while no task wants
+ * frames. Leaf. */
+ZXC_EXPORT bool zxc_session_is_disposed(zxc_session* session);
+
 /* What a platform's own submit of a frame did. */
 enum {
   ZXC_SUBMIT_OK = 0,
@@ -139,6 +144,7 @@ typedef struct zxc_platform {
   /* Submits a CVPixelBuffer, which it retains. Returns ZXC_SUBMIT_... */
   int32_t (*submit)(zxc_session* session, void* buffer, int64_t time_ns,
                     int32_t rotation, int32_t mirrored);
+  bool (*is_disposed)(zxc_session* session);
 } zxc_platform;
 
 /* NULL where the plugin links the core. Leaf. */

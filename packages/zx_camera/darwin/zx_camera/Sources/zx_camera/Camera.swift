@@ -250,6 +250,12 @@ final class Camera {
     finishStart(.success(()))
   }
 
+  /// The preview needs the frames output: it stays, and only the core gets no
+  /// frames.
+  func setFrames(_ wanted: Bool) {
+    frames.want(wanted)
+  }
+
   private func turnOff() {
     isOn = false
     interruption = nil

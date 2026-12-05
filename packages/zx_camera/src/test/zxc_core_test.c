@@ -804,7 +804,9 @@ static void can_be_asked_when_disposed_of(void) {
   CHECK(zxc_session_submit_copy(s.session, &frame));
   frame.planes[0].row_stride = -16;
   CHECK(zxc_session_submit_copy(s.session, &frame));
+  CHECK(!zxc_session_is_disposed(s.session));
   zxc_camera_dispose(s.camera);
+  CHECK(zxc_session_is_disposed(s.session));
   CHECK(!zxc_session_submit_copy(s.session, &frame));
   frame.planes[0].row_stride = 16;
   CHECK(!zxc_session_submit_copy(s.session, &frame));

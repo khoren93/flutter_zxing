@@ -317,6 +317,15 @@ bool zxc_session_submit_copy(zxc_session* session, const zxc_frame* frame) {
   return !disposed;
 }
 
+bool zxc_session_is_disposed(zxc_session* session) {
+  zxc_camera* camera = session->camera;
+  bool disposed;
+  zxc_mutex_lock(&camera->lock);
+  disposed = camera->disposed;
+  zxc_mutex_unlock(&camera->lock);
+  return disposed;
+}
+
 bool zxc_frame_is_sound(const zxc_frame* frame) {
   const bool packed =
       frame->format == ZXC_FORMAT_RGBA || frame->format == ZXC_FORMAT_BGRA;

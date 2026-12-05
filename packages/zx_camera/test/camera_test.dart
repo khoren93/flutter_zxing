@@ -1738,6 +1738,33 @@ void main() {
     expect(() => camera.process((_) => 1), throwsStateError);
   });
 
+  // There are no tasks on the web.
+  test('the camera is told whether frames are wanted', testOn: 'vm', () async {
+    final early = camera.process((frame) => frame.width);
+    await camera.open();
+    final first = platform.cameras.single;
+    expect(first.frames, [true]);
+    await early.cancel();
+    expect(first.frames, [true, false]);
+    final later = camera.process((frame) => frame.width);
+    expect(first.frames, [true, false, true]);
+    // Another camera is told at once.
+    await camera.configure(
+      const ZxCameraConfig(resolution: ZxCameraResolution.hd),
+    );
+    final second = platform.cameras.single;
+    expect(second, isNot(first));
+    expect(second.frames, [true]);
+    await later.cancel();
+    expect(second.frames, [true, false]);
+    // Also while it is paused.
+    await camera.pause();
+    final images = camera.images().listen((_) {});
+    expect(second.frames, [true, false, true]);
+    await images.cancel();
+    expect(second.frames, [true, false, true, false]);
+  });
+
   test('where there is no implementation', () async {
     CameraPlatform.replacement = const _Nowhere();
     final unsupported = throwsCamera(ZxCameraErrorCode.unsupported);

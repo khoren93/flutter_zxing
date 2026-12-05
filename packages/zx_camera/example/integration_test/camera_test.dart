@@ -159,6 +159,7 @@ void main() {
 
   live('pause and resume', (_) async {
     final camera = create();
+    addNativeBrightness(camera);
     await camera.open();
     await _wait(500);
     await camera.pause();
@@ -170,6 +171,30 @@ void main() {
     expect(camera.value.status, ZxCameraStatus.running);
     await _wait(500);
     expect(camera.stats.delivered, greaterThan(delivered));
+  });
+
+  live('frames only for tasks, and soon for a new one', (_) async {
+    final camera = create();
+    await camera.open();
+    await _wait(1000);
+    expect(camera.stats.delivered, 0);
+    for (var i = 0; i < 3; i++) {
+      final watch = Stopwatch()..start();
+      final task = addNativeBrightness(camera);
+      await task.results.first;
+      final first = watch.elapsedMilliseconds;
+      await task.cancel();
+      await _wait(500);
+      final delivered = camera.stats.delivered;
+      await _wait(1000);
+      debugPrint(
+        'first frame for a task after $first ms, then '
+        '${camera.stats.delivered - delivered} frames without one',
+      );
+      expect(first, lessThan(1000));
+      expect(camera.stats.delivered, delivered);
+    }
+    expect(camera.value.status, ZxCameraStatus.running);
   });
 
   live('a second camera takes over, and gives back', (_) async {

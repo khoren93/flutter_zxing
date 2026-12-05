@@ -931,6 +931,28 @@ class ZxCameraHostApi {
     );
   }
 
+  /// Whether a task wants frames: while none does, frames need not be made for
+  /// the session, only for the preview. Until this comes they are wanted. Any
+  /// time while the camera is open; ignored for one that is not.
+  Future<void> setFrames(int camera, bool wanted) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.zx_camera.ZxCameraHostApi.setFrames$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[camera, wanted],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
   /// This and the following ones come only while the camera is on and the
   /// system lets it run. After an interruption they come again: nothing has to
   /// be kept meanwhile.

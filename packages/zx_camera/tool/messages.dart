@@ -193,6 +193,11 @@ abstract class ZxCameraHostApi {
   @async
   void close(int camera);
 
+  /// Whether a task wants frames: while none does, frames need not be made for
+  /// the session, only for the preview. Until this comes they are wanted. Any
+  /// time while the camera is open; ignored for one that is not.
+  void setFrames(int camera, bool wanted);
+
   /// This and the following ones come only while the camera is on and the
   /// system lets it run. After an interruption they come again: nothing has to
   /// be kept meanwhile.

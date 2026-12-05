@@ -1,5 +1,7 @@
 import 'dart:ui' show Rect;
 
+import 'package:flutter/foundation.dart';
+
 import '../camera/camera_state.dart';
 import '../frames/frame.dart';
 import '../frames/frame_geometry.dart';
@@ -16,6 +18,10 @@ abstract interface class CameraCore {
 
   /// The frames so far.
   ZxCameraStats get stats;
+
+  /// Whether a task wants frames: one that is enabled and has not ended. The
+  /// camera makes frames for the tasks only then.
+  ValueListenable<bool> get wantsFrames;
 
   /// Creates a session, through which a platform submits frames, and returns
   /// its address.

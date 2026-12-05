@@ -21,6 +21,10 @@ internal object Core {
     @JvmStatic
     external fun end(session: Long)
 
+    /** Whether nobody wants frames of the session any more, as [submit] tells with [DISPOSED]. */
+    @JvmStatic
+    external fun isDisposed(session: Long): Boolean
+
     /** Closes [image] when nobody needs its planes any more, whatever it returns. */
     @JvmStatic
     external fun submit(

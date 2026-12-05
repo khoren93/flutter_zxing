@@ -97,7 +97,8 @@ static int32_t submit(zxc_session* session, void* buffer, int64_t time_ns,
 
 const zxc_platform* zxc_platform_functions(void) {
   static const zxc_platform functions = {
-      zxc_session_start, zxc_session_stop, zxc_session_end, submit};
+      zxc_session_start, zxc_session_stop, zxc_session_end, submit,
+      zxc_session_is_disposed};
   return &functions;
 }
 

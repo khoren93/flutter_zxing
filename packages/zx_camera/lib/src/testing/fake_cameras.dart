@@ -110,10 +110,15 @@ final class ZxFakeCameras {
   /// The point of the frame the camera focuses on, in fractions of it.
   Offset? get focus => _running?.controls.focus;
 
-  /// Hands a frame to the processors of the camera that is on, or to nobody.
+  /// Whether the camera that is on makes frames: only while a processor or a
+  /// stream of images wants them. Otherwise it shows only the preview.
+  bool get makesFrames => _running?.frames ?? false;
+
+  /// Hands a frame to the processors of the camera that is on, or to nobody:
+  /// nothing happens unless it [makesFrames].
   void submit(ZxFrame frame) {
     final camera = _running;
-    if (camera != null && camera.interruption == null) {
+    if (camera != null && camera.interruption == null && camera.frames) {
       submitCopy(camera.session, frame);
     }
   }
@@ -253,6 +258,9 @@ final class _FakeCamera implements PlatformCamera {
   );
   ZxCameraInterruption? interruption;
 
+  /// Whether a task wants frames.
+  bool frames = true;
+
   @override
   final ZxCameraDevice device;
 
@@ -315,6 +323,9 @@ final class _FakeCamera implements PlatformCamera {
     _cameras._opened.remove(this);
     endSession(session);
   }
+
+  @override
+  Future<void> setFrames(bool wanted) async => frames = wanted;
 
   @override
   Future<void> setZoom(double zoom) async => set(zoom: zoom);

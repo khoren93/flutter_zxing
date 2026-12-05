@@ -16,6 +16,7 @@ struct Core {
   private typealias Stop = @convention(c) (Session) -> Void
   private typealias Submit =
     @convention(c) (Session, UnsafeMutableRawPointer, Int64, Int32, Int32) -> Int32
+  private typealias IsDisposed = @convention(c) (Session) -> Bool
 
   private let functions: UnsafePointer<UnsafeRawPointer>
 
@@ -50,5 +51,10 @@ struct Core {
       session, Unmanaged.passUnretained(pixels).toOpaque(), timeNs, Int32(rotation),
       mirrored ? 1 : 0)
     return Submitted(rawValue: result) ?? .refused
+  }
+
+  /// Whether nobody wants frames of the session any more, as `submit` tells.
+  func isDisposed(_ session: Session) -> Bool {
+    unsafeBitCast(functions[4], to: IsDisposed.self)(session)
   }
 }

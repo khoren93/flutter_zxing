@@ -24,11 +24,17 @@ internal class FrameOutput(
     @Volatile
     var rotation = 0
 
+    /** Whether a task wants frames: only then they go to the core. */
+    @Volatile
+    var wanted = true
+
     @Volatile
     private var isOn = false
 
+    /** Whether [onFirst] is to be called. */
     @Volatile
-    private var isExpected = false
+    var isExpected = false
+        private set
 
     // Of the thread of frames.
     private val clock = FrameClock(hasRealtimeClock)
@@ -54,6 +60,9 @@ internal class FrameOutput(
         isExpected = false
     }
 
+    /** Whether the core wants no frames any more, for when it is not given any. */
+    fun isDisposed() = Core.isDisposed(session)
+
     /** The last call. */
     fun end() {
         executor.execute {
@@ -73,6 +82,18 @@ internal class FrameOutput(
             height = image.height
             onSize(width, height)
         }
+        if (wanted) {
+            submit(image)
+        } else {
+            image.close()
+        }
+        if (isExpected) {
+            isExpected = false
+            onFirst()
+        }
+    }
+
+    private fun submit(image: ImageProxy) {
         val (y, u, v) = image.planes
         val result = Core.submit(
             session, image, y.buffer, u.buffer, v.buffer, y.rowStride, u.rowStride, v.rowStride,
@@ -84,10 +105,6 @@ internal class FrameOutput(
         if (result == Core.DISPOSED) {
             isOn = false
             onDisposed()
-        }
-        if (isExpected) {
-            isExpected = false
-            onFirst()
         }
     }
 

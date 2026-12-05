@@ -79,6 +79,11 @@ abstract interface class PlatformCamera {
   /// do so by then.
   Future<void> close();
 
+  /// Whether a task wants frames: while none does, the camera may make none
+  /// for the session, and the preview goes on alone. Until this is called they
+  /// are wanted. Any time before [close], whether the camera is on or not.
+  Future<void> setFrames(bool wanted);
+
   /// Like the other controls, only while the camera is on and the system lets
   /// it run. After an interruption it is given all of them again.
   Future<void> setZoom(double zoom);

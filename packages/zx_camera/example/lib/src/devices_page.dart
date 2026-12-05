@@ -3,11 +3,13 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:zx_camera/ffi.dart';
 import 'package:zx_camera/zx_camera.dart';
 
 import 'dropdown.dart';
 import 'hub.dart';
 import 'look.dart';
+import 'works.dart';
 
 /// The Devices tab.
 class DevicesPage extends StatefulWidget {
@@ -23,6 +25,10 @@ class _DevicesPageState extends State<DevicesPage> {
   List<ZxCameraDevice> _devices = const [];
   StreamSubscription<List<ZxCameraDevice>>? _changes;
   late final Timer _tick;
+
+  /// The camera makes frames only for tasks: one that does nothing with them,
+  /// for the frame rate.
+  late final ZxFrameTask<Object> _frames;
 
   static const _resolutions = [
     ZxCameraResolution.vga,
@@ -48,6 +54,10 @@ class _DevicesPageState extends State<DevicesPage> {
       (d) => setState(() => _devices = d),
     );
     _camera.addListener(_changed);
+    _frames = _camera.addNativeProcessor<Object>(
+      worksProcessor(Work.frames.code),
+      decode: (_) => null,
+    );
     // The frame rate.
     _tick = Timer.periodic(const Duration(seconds: 1), (_) => _changed());
   }
@@ -58,6 +68,7 @@ class _DevicesPageState extends State<DevicesPage> {
 
   @override
   void dispose() {
+    unawaited(_frames.cancel());
     _tick.cancel();
     _camera.removeListener(_changed);
     unawaited(_changes?.cancel());

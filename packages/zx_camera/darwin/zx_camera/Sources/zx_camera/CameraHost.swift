@@ -116,6 +116,10 @@ final class CameraHost: ZxCameraHostApi {
     try await onQueue { self.cameras.removeValue(forKey: camera)?.close() }
   }
 
+  func setFrames(camera: Int64, wanted: Bool) throws {
+    Camera.queue.async { self.cameras[camera]?.setFrames(wanted) }
+  }
+
   func setZoom(camera: Int64, zoom: Double) async throws {
     try await with(camera) { try $0.setZoom(zoom) }
   }

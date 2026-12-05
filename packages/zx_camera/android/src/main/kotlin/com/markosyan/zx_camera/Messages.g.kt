@@ -842,6 +842,12 @@ interface ZxCameraHostApi {
    */
   suspend fun close(camera: Long)
   /**
+   * Whether a task wants frames: while none does, frames need not be made for
+   * the session, only for the preview. Until this comes they are wanted. Any
+   * time while the camera is open; ignored for one that is not.
+   */
+  fun setFrames(camera: Long, wanted: Boolean)
+  /**
    * This and the following ones come only while the camera is on and the
    * system lets it run. After an interruption they come again: nothing has to
    * be kept meanwhile.
@@ -1040,6 +1046,25 @@ interface ZxCameraHostApi {
               }
               reply.reply(wrapped)
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.setFrames$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val cameraArg = args[0] as Long
+            val wantedArg = args[1] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setFrames(cameraArg, wantedArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

@@ -143,6 +143,13 @@ static bool describe(JNIEnv* env, jobject const buffers[3],
   return true;
 }
 
+NATIVE(jboolean, isDisposed)(JNIEnv*, jclass, jlong);
+NATIVE(jboolean, isDisposed)(JNIEnv* env, jclass class, jlong session) {
+  (void)env, (void)class;
+  return zxc_session_is_disposed((zxc_session*)(intptr_t)session) ? JNI_TRUE
+                                                                  : JNI_FALSE;
+}
+
 /* Closes `object` when nobody needs it any more. */
 NATIVE(jint, submit)
 (JNIEnv*, jclass, jlong, jobject, jobject, jobject, jobject, jint, jint, jint,

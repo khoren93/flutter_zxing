@@ -100,6 +100,19 @@ final class CameraRunner implements TurnTaker {
   /// The question whose answer matters to this camera, unless it was yes.
   Future<ZxCameraPermission>? _asked;
 
+  /// Whether a task wants frames.
+  bool _framesWanted = false;
+
+  /// Tells the camera whether a task wants frames: it makes them only then.
+  set framesWanted(bool wanted) {
+    if (wanted != _framesWanted) {
+      _framesWanted = wanted;
+      if (_opened case final opened? when !opened.isFinished) {
+        opened.giveFrames(wanted);
+      }
+    }
+  }
+
   /// See `ZxCamera.config`.
   ZxCameraConfig get config => _config;
 
@@ -457,6 +470,7 @@ final class CameraRunner implements TurnTaker {
       }
       rethrow;
     }
+    opened.giveFrames(_framesWanted);
     _opened = opened;
     if (_wish == _Wish.closed || _config != config) {
       opened.isFinished = true;
@@ -643,6 +657,10 @@ final class _Opened implements PlatformCameraListener {
   /// Makes [call] the next one of those about [control].
   Future<void> make(Object control, Future<void> Function() call) =>
       (_calls[control] ??= LatestCall()).make(call);
+
+  /// Tells the camera whether frames are wanted. A camera that is closing
+  /// does not care.
+  void giveFrames(bool wanted) => camera.setFrames(wanted).ignore();
 
   @override
   void onView(CameraView view) {

@@ -782,6 +782,10 @@ protocol ZxCameraHostApi {
   /// Stops the camera and lets go of everything. Never fails. Calls that have
   /// not been answered are answered by then.
   func close(camera: Int64) async throws
+  /// Whether a task wants frames: while none does, frames need not be made for
+  /// the session, only for the preview. Until this comes they are wanted. Any
+  /// time while the camera is open; ignored for one that is not.
+  func setFrames(camera: Int64, wanted: Bool) throws
   /// This and the following ones come only while the camera is on and the
   /// system lets it run. After an interruption they come again: nothing has to
   /// be kept meanwhile.
@@ -965,6 +969,25 @@ class ZxCameraHostApiSetup {
       }
     } else {
       closeChannel.setMessageHandler(nil)
+    }
+    /// Whether a task wants frames: while none does, frames need not be made for
+    /// the session, only for the preview. Until this comes they are wanted. Any
+    /// time while the camera is open; ignored for one that is not.
+    let setFramesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.setFrames\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setFramesChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let cameraArg = args[0] as! Int64
+        let wantedArg = args[1] as! Bool
+        do {
+          try api.setFrames(camera: cameraArg, wanted: wantedArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setFramesChannel.setMessageHandler(nil)
     }
     /// This and the following ones come only while the camera is on and the
     /// system lets it run. After an interruption they come again: nothing has to

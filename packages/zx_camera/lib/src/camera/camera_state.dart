@@ -97,7 +97,8 @@ final class ZxCameraState {
   /// The error, while [ZxCameraStatus.failed].
   final ZxCameraException? error;
 
-  /// Whether frames are delivered.
+  /// Whether the camera runs: it shows the preview, and delivers frames to
+  /// those that want them.
   bool get isRunning => status == ZxCameraStatus.running;
 
   @override
@@ -142,7 +143,9 @@ final class ZxCameraStats {
     this.frameRate = 0,
   });
 
-  /// Frames the camera delivered.
+  /// Frames the camera delivered to processors and streams of images. It makes
+  /// none while there are none, or all are turned off: then only the preview
+  /// runs.
   final int delivered;
 
   /// Frames lost because processors held too many buffers of the camera: the
@@ -152,6 +155,6 @@ final class ZxCameraStats {
   /// Frames processors hold right now.
   final int held;
 
-  /// Frames per second, over the last second.
+  /// Frames per second delivered, over the last second.
   final double frameRate;
 }

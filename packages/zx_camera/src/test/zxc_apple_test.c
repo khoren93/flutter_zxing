@@ -108,6 +108,9 @@ static void test_refused(const zxc_platform* functions) {
   CHECK(CFGetRetainCount(pixels) == count);
   zxc_camera_get_stats(camera, &stats);
   CHECK(stats.delivered == 0);
+  CHECK(!functions->is_disposed(session));
+  zxc_camera_dispose(camera);
+  CHECK(functions->is_disposed(session));
   functions->end(session);
   zxc_camera_release(camera);
   CVPixelBufferRelease(pixels);

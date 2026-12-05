@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
+import 'package:flutter/foundation.dart';
 
 import '../camera/camera_state.dart';
 import '../core/core.dart';
@@ -37,6 +38,15 @@ final class CameraCoreImpl implements CameraCore, Finalizable {
 
   /// Those that have not ended.
   final Set<NativeTask<Object>> tasks = {};
+
+  final ValueNotifier<bool> _wantsFrames = ValueNotifier(false);
+
+  @override
+  ValueListenable<bool> get wantsFrames => _wantsFrames;
+
+  /// A task began, ended, or was turned on or off.
+  void tasksChanged() =>
+      _wantsFrames.value = tasks.any((task) => task.enabled && !task.cancelled);
 
   /// Creates a task, whose messages go to [port].
   Pointer<zxc_task> createTask(int port) =>

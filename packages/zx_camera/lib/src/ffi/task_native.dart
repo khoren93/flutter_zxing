@@ -25,7 +25,9 @@ abstract base class NativeTask<R extends Object> extends ZxFrameTask<R>
       super.base() {
     _finalizer.attach(this, pointer.cast());
     zxc_task_set_max_rate(pointer, _maxRate ?? 0);
-    core.tasks.add(this);
+    core
+      ..tasks.add(this)
+      ..tasksChanged();
   }
 
   static final NativeFinalizer _finalizer = NativeFinalizer(
@@ -63,6 +65,7 @@ abstract base class NativeTask<R extends Object> extends ZxFrameTask<R>
   set enabled(bool value) {
     _enabled = value;
     since = zxc_task_set_enabled(pointer, value);
+    core.tasksChanged();
   }
 
   @override
@@ -100,6 +103,7 @@ abstract base class NativeTask<R extends Object> extends ZxFrameTask<R>
     if (!cancelled) {
       cancelled = true;
       zxc_task_cancel(pointer);
+      core.tasksChanged();
       onCancel();
     }
     // An error is for those who listen to `done`.
@@ -137,7 +141,9 @@ abstract base class NativeTask<R extends Object> extends ZxFrameTask<R>
     }
     cancelled = true;
     zxc_task_cancel(pointer);
-    core.tasks.remove(this);
+    core
+      ..tasks.remove(this)
+      ..tasksChanged();
     start();
     if (error == null) {
       _done.complete();

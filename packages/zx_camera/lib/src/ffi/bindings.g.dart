@@ -119,6 +119,12 @@ external ffi.Pointer<zxc_session> zxc_session_create(
 @ffi.Native<ffi.Void Function(ffi.Pointer<zxc_session>)>()
 external void zxc_session_end(ffi.Pointer<zxc_session> session);
 
+/// Whether the camera has been disposed of, which zxc_session_submit tells by
+/// returning false: for a platform that submits nothing while no task wants
+/// frames. Leaf.
+@ffi.Native<ffi.Bool Function(ffi.Pointer<zxc_session>)>()
+external bool zxc_session_is_disposed(ffi.Pointer<zxc_session> session);
+
 /// Takes frames from here on; a session of the camera that did before stops.
 /// Tasks together hold no more than `max_frames` of them, 1 to ZXC_MAX_FRAMES:
 /// as many as the platform can do without.
@@ -656,6 +662,11 @@ final class zxc_platform extends ffi.Struct {
   >
   submit;
 
+  external ffi.Pointer<
+    ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<zxc_session> session)>
+  >
+  is_disposed;
+
   static ffi.Pointer<zxc_platform> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<
@@ -687,11 +698,16 @@ final class zxc_platform extends ffi.Struct {
       >
     >
     submit,
+    required ffi.Pointer<
+      ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<zxc_session> session)>
+    >
+    is_disposed,
   }) => $allocator<zxc_platform>()
     ..ref.start = start
     ..ref.stop = stop
     ..ref.end = end
-    ..ref.submit = submit;
+    ..ref.submit = submit
+    ..ref.is_disposed = is_disposed;
 }
 
 final class zxc_processor extends ffi.Struct {

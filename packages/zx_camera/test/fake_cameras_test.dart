@@ -154,6 +154,26 @@ void main() {
     expect(camera.value.isRunning, isTrue);
   });
 
+  // There are no tasks on the web.
+  test('makes frames only while a task wants them', testOn: 'vm', () async {
+    await camera.open();
+    expect(cameras.makesFrames, isFalse);
+    final task = camera.process((frame) => frame.width);
+    expect(cameras.makesFrames, isTrue);
+    task.enabled = false;
+    expect(cameras.makesFrames, isFalse);
+    task.enabled = true;
+    final images = camera.images(format: ZxPixelFormat.gray).listen((_) {});
+    await task.cancel();
+    expect(cameras.makesFrames, isTrue);
+    images.pause();
+    expect(cameras.makesFrames, isFalse);
+    images.resume();
+    expect(cameras.makesFrames, isTrue);
+    await images.cancel();
+    expect(cameras.makesFrames, isFalse);
+  });
+
   test('has controls', () async {
     expect(cameras.zoom, isNull);
     expect(cameras.torch, isFalse);

@@ -37,6 +37,8 @@ import 'camera_state.dart';
 /// each at its own speed: a slow one skips frames and slows down neither the
 /// camera nor the preview. Frames they hold come out of a few buffers, so many
 /// slow ones at a time take frames from each other; see [ZxCameraStats.lost].
+/// While none of them wants frames, the camera makes none for them: the preview
+/// alone costs less.
 ///
 /// The camera follows the app: it stops in the background and goes on when the
 /// app is back. [value] tells what it does.
@@ -114,7 +116,11 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
 
   /// The core, for processors in native code.
   @internal
-  CameraCore get core => _core ??= CameraCore();
+  CameraCore get core =>
+      _core ??= CameraCore()..wantsFrames.addListener(_onFramesWanted);
+
+  void _onFramesWanted() =>
+      _runner.framesWanted = _core?.wantsFrames.value ?? false;
 
   /// The frames so far.
   ZxCameraStats get stats => _core?.stats ?? const ZxCameraStats();
