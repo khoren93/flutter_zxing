@@ -1,3 +1,15 @@
-## 0.0.1
+## 0.1.0
 
-* In development.
+The first release, for Android, iOS and macOS.
+
+* **A camera that follows the app:** `ZxCamera` stops in the background and
+  comes back on its own, also after a call or another app took the camera. What
+  it does is a `ValueListenable`.
+* **Frames without copies:** processors in native code on a thread of their
+  own, processors in Dart in background isolates, and a stream of converted
+  copies, each at its own pace.
+* **A preview** that is upright however the device is held, with an overlay
+  that knows where the pixels of a frame are on the screen.
+* **Controls:** the camera, the size and the rate of the frames, zoom with the
+  points where lenses switch, torch, focus on a point, exposure.
+* **Cameras for tests** in `package:zx_camera/testing.dart`.
