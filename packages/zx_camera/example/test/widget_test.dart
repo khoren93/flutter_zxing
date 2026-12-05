@@ -63,6 +63,10 @@ void main() {
     }
     expect(lane.done, greaterThanOrEqualTo(3));
     expect(lane.error.value, isNull);
+    // Flat gray has no edges, and the screen says so.
+    expect(lane.result, 0);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('strong edges at 0.0 % of the pixels'), findsOneWidget);
   });
 
   testWidgets('Results offer diagnostics until there is a report', (

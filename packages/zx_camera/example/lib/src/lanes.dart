@@ -110,6 +110,10 @@ abstract class Lane {
   /// The camera's frames, once it has given one.
   CameraFacts? get facts;
 
+  /// The work's last number of a frame, at least once a second; null before
+  /// the first.
+  double? get result;
+
   /// Why the lane failed, if it did.
   ValueListenable<Object?> get error;
 }
@@ -127,6 +131,7 @@ class ZxLane extends Lane {
   );
   ZxFrameTask<Object>? _task;
   final ValueNotifier<Object?> _error = ValueNotifier(null);
+  double? _opencvResult;
 
   @override
   Side get side => Side.zx;
@@ -141,10 +146,9 @@ class ZxLane extends Lane {
               decode: (_) => null,
             )
           : camera.addProcessor<Object>(_CannyProcessor.new);
-      task.results.listen(
-        null,
-        onError: (Object error) => _error.value = error,
-      );
+      task.results.listen((result) {
+        if (result is double) _opencvResult = result;
+      }, onError: (Object error) => _error.value = error);
       _task = task;
     }
     await camera.open();
@@ -169,6 +173,13 @@ class ZxLane extends Lane {
   int get done => _task?.stats.processed ?? 0;
 
   @override
+  double? get result => !work.hasResult
+      ? null
+      : work.inC
+      ? lastResult(work)
+      : _opencvResult;
+
+  @override
   Duration get workTime => _task?.stats.processingTime ?? Duration.zero;
 
   @override
@@ -188,12 +199,14 @@ class ZxLane extends Lane {
 /// OpenCV in zx_camera's isolate, over the frame where it is.
 final class _CannyProcessor extends ZxFrameProcessor<Object> {
   final Canny _canny = Canny();
+  int _frames = 0;
 
   @override
   Object? process(ZxFrame frame) {
     final y = frame.planes.first;
-    _canny.run(y.pointer, y.width, y.height, y.bytesPerRow);
-    return null;
+    final result = _canny.run(y.pointer, y.width, y.height, y.bytesPerRow);
+    // The app shows it once a second: one message, not one a frame.
+    return _frames++ % 30 == 0 ? result : null;
   }
 
   @override
@@ -213,6 +226,7 @@ class PluginLane extends Lane {
   Canny? _canny;
   bool _closed = false;
   int _done = 0;
+  double? _result;
   CameraFacts? _facts;
   final ValueNotifier<Object?> _error = ValueNotifier(null);
   final _Average _work = _Average();
@@ -277,7 +291,7 @@ class PluginLane extends Lane {
           : Pointer<Uint8>.fromAddress(u!.address + 1);
       final copied = watch.elapsedMicroseconds;
       if (work.inC) {
-        _worker.run(
+        _result = _worker.run(
           work,
           y: y,
           u: u,
@@ -293,7 +307,12 @@ class PluginLane extends Lane {
               : 2,
         );
       } else {
-        _canny?.run(y, image.width, image.height, planes[0].bytesPerRow);
+        _result = _canny?.run(
+          y,
+          image.width,
+          image.height,
+          planes[0].bytesPerRow,
+        );
       }
       _copy.add(copied);
       _work.add(watch.elapsedMicroseconds - copied);
@@ -348,6 +367,9 @@ class PluginLane extends Lane {
 
   @override
   int get done => _done;
+
+  @override
+  double? get result => _result;
 
   @override
   Duration get workTime => _work.last;

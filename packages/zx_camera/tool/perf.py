@@ -8,6 +8,9 @@ the median of the passes for every test.
 
   python3 tool/perf.py DEVICE [PASSES]
 
+DEFINES adds dart-defines, such as DEFINES="ZX_TESTS=none,edges" for some
+tests only. The output of flutter run goes next to each report, as .log.
+
 Keep the phone on a cable, still, on a stand, at a steady light. Allow the
 camera once in the app before the first run.
 """
@@ -27,20 +30,24 @@ APP_ID = 'com.markosyan.zx_camera_example'
 PASS_TIMEOUT = 25 * 60
 
 
-def one_pass(device):
-    """Runs diagnostics once and returns its report."""
+def one_pass(device, log_path):
+    """Runs diagnostics once and returns its report; the output of flutter run
+    goes to [log_path]."""
     # Android keeps the permission over a reinstall: give it, if the app is
     # there already.
     subprocess.run(['adb', '-s', device, 'shell', 'pm', 'grant', APP_ID, 'android.permission.CAMERA'],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    defines = ['--dart-define=' + d for d in os.environ.get('DEFINES', '').split()]
     run = subprocess.Popen(
-        ['flutter', 'run', '--profile', '-d', device, '--dart-define=ZX_DIAGNOSTICS=true'],
+        ['flutter', 'run', '--profile', '-d', device, '--dart-define=ZX_DIAGNOSTICS=true'] + defines,
         cwd=EXAMPLE, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         text=True, bufsize=1)
     chunks = []
     started = time.time()
+    log = open(log_path, 'w')
     try:
         for line in run.stdout:
+            log.write(line)
             if 'ZXREPORT ' in line:
                 part = line.split('ZXREPORT ', 1)[1].strip()
                 if part == 'END':
@@ -51,8 +58,9 @@ def one_pass(device):
             if time.time() - started > PASS_TIMEOUT:
                 raise TimeoutError('no report in %d minutes' % (PASS_TIMEOUT // 60))
         else:
-            raise RuntimeError('flutter run ended without a report')
+            raise RuntimeError('flutter run ended without a report, see ' + os.path.relpath(log_path, ROOT))
     finally:
+        log.close()
         try:
             run.stdin.write('q\n')
             run.stdin.flush()
@@ -87,8 +95,11 @@ def show(reports):
             works.append(run['work'])
     first = reports[0]
     print('\n%s · %s · %s · %d passes, medians\n' % (first['device'], first['system'], first['build'], len(reports)))
-    print('%-11s %17s %17s %15s %19s' % ('test', 'CPU %', 'frames/s', '+memory MB', 'ms a frame'))
-    print('%-11s %17s %17s %15s %19s' % ('', 'zx · camera', 'zx · camera', 'zx · camera', 'zx · camera'))
+    energy = any('energyMw' in run for report in reports for run in report['runs'])
+    print('%-11s %17s %17s %15s %19s' % ('test', 'CPU %', 'frames/s', '+memory MB', 'ms a frame')
+          + (' %17s' % 'energy mW' if energy else ''))
+    print('%-11s %17s %17s %15s %19s' % ('', 'zx · camera', 'zx · camera', 'zx · camera', 'zx · camera')
+          + (' %17s' % 'zx · camera' if energy else ''))
 
     def pair(a, b, digits=0):
         f = lambda v: '—' if v is None else ('%.*f' % (digits, v))
@@ -103,8 +114,12 @@ def show(reports):
             pair(median(reports, work, 'zx', 'cpuPercent'), median(reports, work, 'plugin', 'cpuPercent')),
             pair(median(reports, work, 'zx', 'framesPerSecond'), median(reports, work, 'plugin', 'framesPerSecond')),
             pair(median(reports, work, 'zx', 'memoryAddedMb'), median(reports, work, 'plugin', 'memoryAddedMb')),
-            pair(cost['zx'], cost['plugin'], 2)))
+            pair(cost['zx'], cost['plugin'], 2))
+            + (' %17s' % pair(median(reports, work, 'zx', 'energyMw'), median(reports, work, 'plugin', 'energyMw'))
+               if energy else ''))
     print('\n+memory: what the run adds to the memory the app had before its camera opened')
+    if energy:
+        print('energy: the app as the system estimates it, which counts the kind of core and the clock')
     errors = [(r['work'], r['side'], r['error']) for rep in reports for r in rep['runs'] if 'error' in r]
     for work, side, error in errors:
         print('failed: %s on %s: %s' % (work, side, error))
@@ -120,8 +135,8 @@ def main():
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     for n in range(passes):
         print('pass %d of %d …' % (n + 1, passes), flush=True)
-        report = one_pass(device)
         path = os.path.join(OUT, '%s-%s-%d.json' % (device, stamp, n + 1))
+        report = one_pass(device, path[:-len('.json')] + '.log')
         with open(path, 'w') as f:
             json.dump(report, f, indent=1)
         print('  saved %s' % os.path.relpath(path, ROOT))

@@ -43,11 +43,18 @@ WORKS_EXPORT double works_run(int32_t work, const works_image* image,
                               works_buffer* buffer);
 WORKS_EXPORT void works_buffer_free(works_buffer* buffer);
 
+// The last result of [work], on either side; -1 before the first.
+WORKS_EXPORT double works_last(int32_t work);
+
 // The same work as a zx_camera processor (a zxc_processor*).
 WORKS_EXPORT struct zxc_processor* works_processor_create(int32_t work);
 
 // The CPU time of the process so far, user and system, in seconds.
 WORKS_EXPORT double works_cpu_seconds(void);
+
+// The energy the app has used so far, as the system counts it, in joules;
+// -1 where the system does not count it (it does on Apple's arm64 chips).
+WORKS_EXPORT double works_energy_joules(void);
 
 // Gives the free memory of the C heap back to the system, where it can.
 WORKS_EXPORT void works_trim(void);

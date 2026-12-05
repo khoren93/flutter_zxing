@@ -19,15 +19,19 @@ enum Phase { freeing, opening, settling, measuring }
 /// Keeps the screen on, and frees the Java heap: MainActivity and AppDelegate.
 const screen = MethodChannel('zx_camera_example/screen');
 
+/// Only the tests named here, such as `edges,rgba`; all by default.
+const _tests = String.fromEnvironment('ZX_TESTS');
+
 /// A diagnostics in progress.
 class Diagnostics extends ChangeNotifier {
   /// Plans every test on every plugin this platform has.
   Diagnostics()
     : plan = [
         for (final (i, work) in Work.values.indexed)
-          for (final side
-              in i.isEven ? Side.available : Side.available.reversed)
-            (work, side),
+          if (_tests.isEmpty || _tests.split(',').contains(work.name))
+            for (final side
+                in i.isEven ? Side.available : Side.available.reversed)
+              (work, side),
       ];
 
   /// Time to settle, not measured.

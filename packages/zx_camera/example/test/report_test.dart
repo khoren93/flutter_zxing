@@ -13,6 +13,7 @@ Run run(
   int seconds = 25,
   double copy = 0,
   int beforeMb = 90,
+  double? milliwatts,
 }) => Run(
   work: work,
   side: side,
@@ -26,6 +27,7 @@ Run run(
         slowFrames: 0,
         workTime: 1,
         copyTime: copy,
+        energy: milliwatts == null ? null : milliwatts * s / 1000,
       ),
   ],
   before: beforeMb * 1024 * 1024,
@@ -41,10 +43,17 @@ void main() {
     runs: [
       run(Work.none, Side.zx, cpu: 0.10),
       run(Work.frames, Side.zx, cpu: 0.13, rate: 30),
-      run(Work.edges, Side.zx, cpu: 0.25, rate: 30),
+      run(Work.edges, Side.zx, cpu: 0.25, rate: 30, milliwatts: 47),
       run(Work.none, Side.plugin, cpu: 0.11),
       run(Work.frames, Side.plugin, cpu: 0.41, rate: 30),
-      run(Work.edges, Side.plugin, cpu: 0.80, rate: 20, copy: 4),
+      run(
+        Work.edges,
+        Side.plugin,
+        cpu: 0.80,
+        rate: 20,
+        copy: 4,
+        milliwatts: 108,
+      ),
       const Run(
         work: Work.blur,
         side: Side.plugin,
@@ -71,6 +80,15 @@ void main() {
     expect(report.frameCost(Work.edges, Side.plugin), closeTo(34.5, 1e-9));
     expect(report.delivery(Side.zx), closeTo(1, 1e-9));
     expect(report.delivery(Side.plugin), closeTo(10, 1e-9));
+  });
+
+  test('a run gives the power the system counted', () {
+    expect(report.hasEnergy, isTrue);
+    expect(report.run(Work.edges, Side.zx)!.energy, closeTo(47, 1e-9));
+    expect(report.run(Work.none, Side.zx)!.energy, isNull);
+    final back = Report.fromJson(report.toJson());
+    expect(back.run(Work.edges, Side.plugin)!.energy, closeTo(108, 1e-9));
+    expect(back.run(Work.none, Side.plugin)!.energy, isNull);
   });
 
   test('a failed run has no numbers', () {

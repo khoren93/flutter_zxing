@@ -81,6 +81,38 @@ class _OnlyOne extends StatelessWidget {
 }
 
 /// The live numbers of the open plugin.
+/// What the work found in the last frame: proof that it runs, and that both
+/// plugins get the same from the same picture.
+class _Result extends StatelessWidget {
+  const _Result({required this.work, required this.value, required this.color});
+
+  final Work work;
+  final double? value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: 'Result: ${value == null ? 'none yet' : work.describe(value!)}',
+    excludeSemantics: true,
+    child: Row(
+      children: [
+        const Text('Result', style: Txt.small),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            value == null ? '—' : work.describe(value!),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.end,
+            style: Txt.number(12, color: color, weight: FontWeight.w500),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class _Numbers extends StatelessWidget {
   const _Numbers({required this.hub});
 
@@ -143,8 +175,16 @@ class _Numbers extends StatelessWidget {
                   '/s',
                   color,
                 ),
+                if (energyCounted) ...[
+                  const SizedBox(width: 6),
+                  _Tile('Energy', number(reading?.energy, 0), 'mW', color),
+                ],
               ],
             ),
+            if (hub.work.hasResult) ...[
+              const SizedBox(height: 8),
+              _Result(work: hub.work, value: hub.lane?.result, color: color),
+            ],
           ],
         );
       },

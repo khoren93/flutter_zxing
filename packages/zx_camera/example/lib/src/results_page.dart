@@ -178,6 +178,7 @@ class _Bars extends StatelessWidget {
 /// What a measure shows of a run.
 enum Measure {
   cpu('CPU'),
+  energy('Energy'),
   memory('Memory'),
   frames('Frames done');
 
@@ -189,12 +190,14 @@ enum Measure {
       ? null
       : switch (this) {
           cpu => run.cpu,
+          energy => run.energy,
           memory => run.memoryAdded,
           frames => run.work.takesFrames ? run.rate : null,
         };
 
   String format(double value) => switch (this) {
     cpu => '${value.round()}%',
+    energy => '${value.round()} mW',
     memory => '${value.round()} MB',
     frames => '${value.round()}/s',
   };
@@ -250,7 +253,10 @@ class _FoundState extends State<_Found> {
         const SizedBox(height: 12),
         Segments<Measure>(
           label: 'Measure shown',
-          values: Measure.values,
+          values: [
+            for (final m in Measure.values)
+              if (m != Measure.energy || report.hasEnergy) m,
+          ],
           selected: _measure,
           text: (m) => m.label,
           mono: false,
@@ -263,6 +269,7 @@ class _FoundState extends State<_Found> {
         Text(switch (_measure) {
           Measure.cpu =>
             'CPU of the app, where 100 % is one core busy all the time.',
+          Measure.energy => 'Power of the app, as the system estimates it: it counts which cores the work ran on and at what clock, which CPU time does not.',
           Measure.memory => 'Memory the plugin and the work add to the app: the median of a run beyond what the app had before the camera opened.',
           Measure.frames =>
             'Frames the work finished a second; the camera gives 30.',
@@ -337,14 +344,7 @@ class _Summary extends StatelessWidget {
               Expanded(
                 child: ratio(zx?.cpu, plugin?.cpu, 'less CPU', 'more CPU'),
               ),
-              Expanded(
-                child: ratio(
-                  zx?.memory,
-                  plugin?.memory,
-                  'less memory',
-                  'more memory',
-                ),
-              ),
+              Expanded(child: _memory(zx, plugin)),
             ],
           ),
           const SizedBox(height: 12),
@@ -359,12 +359,19 @@ class _Summary extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: _Big(
-                  value: zx == null ? '—' : '${zx.rate.round()}/s',
-                  label: plugin == null
-                      ? 'frames done'
-                      : 'frames done, camera ${plugin.rate.round()}',
-                ),
+                child: report.hasEnergy
+                    ? ratio(
+                        zx?.energy,
+                        plugin?.energy,
+                        'less energy',
+                        'more energy',
+                      )
+                    : _Big(
+                        value: zx == null ? '—' : '${zx.rate.round()}/s',
+                        label: plugin == null
+                            ? 'frames done'
+                            : 'frames done, camera ${plugin.rate.round()}',
+                      ),
               ),
             ],
           ),
@@ -377,6 +384,19 @@ class _Summary extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The memory zx_camera saves: a difference, as what it adds may be nothing.
+Widget _memory(Run? zx, Run? plugin) {
+  if (zx == null || plugin == null) {
+    return const _Big(value: '—', label: 'less memory');
+  }
+  final saved = plugin.memoryAdded - zx.memoryAdded;
+  return _Big(
+    value: '${saved.abs().round()} MB',
+    label: saved >= 0 ? 'less memory' : 'more memory',
+    color: saved >= 0 ? Look.zx : Look.worse,
+  );
 }
 
 class _Big extends StatelessWidget {

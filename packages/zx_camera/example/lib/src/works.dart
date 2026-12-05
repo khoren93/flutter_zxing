@@ -37,6 +37,22 @@ enum Work {
 
   /// Whether works.c does it, rather than OpenCV.
   bool get inC => this != opencv;
+
+  /// Whether it gives a number of every frame.
+  bool get hasResult => this != none && this != frames;
+
+  /// Its [result] of a frame, in words.
+  String describe(double result) {
+    final percent = (result * 100).toStringAsFixed(result < 0.1 ? 1 : 0);
+    return switch (this) {
+      brightness => 'mean brightness $percent %',
+      edges => 'strong edges at $percent % of the pixels',
+      blur => 'mean brightness after blur $percent %',
+      rgba => 'middle pixel $percent % bright',
+      opencv => 'edges at $percent % of the pixels',
+      none || frames => '',
+    };
+  }
 }
 
 /// A YUV 4:2:0 picture for works.c.
@@ -73,6 +89,15 @@ external double _run(
   Pointer<WorksBuffer> buffer,
 );
 
+@Native<Double Function(Int32)>(symbol: 'works_last', isLeaf: true)
+external double _last(int work);
+
+/// The last result of [work] in C, on either side; null before the first.
+double? lastResult(Work work) {
+  final result = _last(work.code);
+  return result < 0 ? null : result;
+}
+
 @Native<Void Function(Pointer<WorksBuffer>)>(
   symbol: 'works_buffer_free',
   isLeaf: true,
@@ -96,6 +121,19 @@ external void _trim();
 
 /// Gives the free memory of the C heap back to the system, where it can.
 void trimMemory() => _trim();
+
+@Native<Double Function()>(symbol: 'works_energy_joules', isLeaf: true)
+external double _energyJoules();
+
+/// The energy the app has used so far, as the system counts it, in joules;
+/// null where it does not (it does on iPhone, iPad and Mac with Apple chips).
+double? energyJoules() {
+  final joules = _energyJoules();
+  return joules < 0 ? null : joules;
+}
+
+/// Whether [energyJoules] counts here.
+final bool energyCounted = energyJoules() != null;
 
 /// The CPU time the app has used so far, all its threads, in seconds.
 double cpuSeconds() => _cpuSeconds();

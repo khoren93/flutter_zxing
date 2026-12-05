@@ -20,6 +20,7 @@ class Sample {
     required this.slowFrames,
     required this.workTime,
     required this.copyTime,
+    this.energy,
   });
 
   /// Takes a reading of [lane] now.
@@ -31,6 +32,7 @@ class Sample {
     slowFrames: SlowFrames.count,
     workTime: (lane?.workTime.inMicroseconds ?? 0) / 1000,
     copyTime: (lane?.copyTime.inMicroseconds ?? 0) / 1000,
+    energy: energyJoules(),
   );
 
   /// Seconds since the clock started.
@@ -54,6 +56,10 @@ class Sample {
   /// Milliseconds the copy to native memory took, likewise.
   final double copyTime;
 
+  /// Energy the app has used so far, as the system counts it, in joules;
+  /// null where it does not.
+  final double? energy;
+
   /// As JSON.
   List<num> toJson() => [
     time,
@@ -63,6 +69,7 @@ class Sample {
     slowFrames,
     workTime,
     copyTime,
+    energy ?? -1,
   ];
 
   /// From JSON.
@@ -76,6 +83,7 @@ class Sample {
       slowFrames: v[4].toInt(),
       workTime: v[5].toDouble(),
       copyTime: v[6].toDouble(),
+      energy: v.length > 7 && v[7] >= 0 ? v[7].toDouble() : null,
     );
   }
 }
@@ -88,6 +96,7 @@ class Reading {
     required this.memory,
     required this.rate,
     required this.frameCost,
+    this.energy,
   });
 
   /// The numbers from [from] to [to].
@@ -100,6 +109,10 @@ class Reading {
       memory: to.memory / (1024 * 1024),
       rate: seconds <= 0 ? 0 : done / seconds,
       frameCost: done <= 0 ? null : (to.cpu - from.cpu) / done * 1000,
+      energy: switch ((from.energy, to.energy)) {
+        (final a?, final b?) when seconds > 0 => (b - a) / seconds * 1000,
+        _ => null,
+      },
     );
   }
 
@@ -114,6 +127,9 @@ class Reading {
 
   /// CPU milliseconds the app spends on a frame, or null with no frames.
   final double? frameCost;
+
+  /// The app's power, as the system counts it, in mW; null where it does not.
+  final double? energy;
 }
 
 /// Counts UI frames slower than 60 Hz.

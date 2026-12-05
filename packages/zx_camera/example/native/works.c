@@ -8,6 +8,7 @@
 
 #if defined(__APPLE__)
 #include <TargetConditionals.h>
+#include <mach/mach.h>
 #include <malloc/malloc.h>
 #include <sys/sysctl.h>
 #elif defined(__ANDROID__)
@@ -120,20 +121,36 @@ static double rgba(const works_image* image, works_buffer* buffer) {
   return (middle[0] + middle[1] + middle[2]) / (3.0 * 255);
 }
 
+// The last result, of either plugin's side: the app shows it.
+static volatile int32_t last_work = -1;
+static volatile double last_result;
+
 double works_run(int32_t work, const works_image* image,
                  works_buffer* buffer) {
+  double result;
   switch (work) {
     case WORKS_BRIGHTNESS:
-      return brightness(image);
+      result = brightness(image);
+      break;
     case WORKS_EDGES:
-      return edges(image, buffer);
+      result = edges(image, buffer);
+      break;
     case WORKS_BLUR:
-      return blur(image, buffer);
+      result = blur(image, buffer);
+      break;
     case WORKS_RGBA:
-      return rgba(image, buffer);
+      result = rgba(image, buffer);
+      break;
     default:
       return 0;
   }
+  last_result = result;
+  last_work = work;
+  return result;
+}
+
+double works_last(int32_t work) {
+  return last_work == work ? last_result : -1;
 }
 
 void works_buffer_free(works_buffer* buffer) {
@@ -214,6 +231,22 @@ double works_cpu_seconds(void) {
   if (getrusage(RUSAGE_SELF, &usage) != 0) return 0;
   return (double)usage.ru_utime.tv_sec + usage.ru_utime.tv_usec / 1e6 +
          (double)usage.ru_stime.tv_sec + usage.ru_stime.tv_usec / 1e6;
+#endif
+}
+
+double works_energy_joules(void) {
+#if defined(__APPLE__) && defined(__arm64__)
+  // The system's estimate for the app, which counts what kind of core and
+  // what clock its work ran on.
+  task_power_info_v2_data_t info;
+  mach_msg_type_number_t count = TASK_POWER_INFO_V2_COUNT;
+  if (task_info(mach_task_self(), TASK_POWER_INFO_V2, (task_info_t)&info,
+                &count) != KERN_SUCCESS) {
+    return -1;
+  }
+  return (double)info.task_energy / 1e9;
+#else
+  return -1;
 #endif
 }
 

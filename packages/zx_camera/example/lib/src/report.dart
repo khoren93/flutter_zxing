@@ -53,6 +53,9 @@ class Run {
   /// Frames the work finished a second.
   double get rate => _all.rate;
 
+  /// The app's power, as the system counts it, in mW; null where it does not.
+  double? get energy => _all.energy;
+
   /// The app's memory, the median of the readings, in MB.
   double get memory {
     final values = [for (final s in samples) s.memory]..sort();
@@ -101,6 +104,7 @@ class Run {
       'slowUiFramesPerSecond': _round(slowFrames),
       'workMs': _round(workTime),
       'copyMs': _round(copyTime),
+      if (energy case final energy?) 'energyMw': _round(energy),
     },
     'samples': [for (final s in samples) s.toJson()],
   };
@@ -172,6 +176,7 @@ class Report {
     'build': build,
     'warmSeconds': 5,
     'measuredSeconds': 25,
+    'energy': 'energyMw: the app as the system estimates it (Apple: task_energy, which counts the kind of core and the clock); not the camera hardware',
     'memory': 'memoryAddedMb: the median of a run beyond memoryBeforeMb, taken after freeing what the run before left',
     'sampleColumns': [
       'seconds',
@@ -181,9 +186,13 @@ class Report {
       'slowUiFrames',
       'workMs',
       'copyMs',
+      'energyJoules (-1: not counted)',
     ],
     'runs': [for (final run in runs) run.toJson()],
   };
+
+  /// Whether the system counted energy.
+  bool get hasEnergy => runs.any((run) => run.ok && run.energy != null);
 
   /// From JSON.
   static Report fromJson(Map<String, Object?> json) => Report(
