@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help test core generate run perf
+.PHONY: help test core generate run perf stability
 
 # The sanitizers of `make core`: none, address,undefined or thread.
 SANITIZE ?=
@@ -19,6 +19,9 @@ help:
 	@echo "make perf       zx_camera against the camera plugin on DEVICE=<id>: the"
 	@echo "                example's diagnostics PASSES times (3), medians printed"
 	@echo "                and held against tool/perf_budgets.py"
+	@echo "make stability  How it holds out on DEVICE=<id>: 100 openings, 10 minutes,"
+	@echo "                leaving the app, a refused camera, a hidden window;"
+	@echo "                SCENARIOS=cycles soak leaves permission hidden"
 
 test:
 	flutter analyze
@@ -40,3 +43,8 @@ run:
 PASSES ?= 3
 perf:
 	python3 tool/perf.py "$(DEVICE)" $(PASSES)
+
+# Logs in build/stability/.
+SCENARIOS ?=
+stability:
+	python3 tool/stability.py "$(DEVICE)" $(SCENARIOS)

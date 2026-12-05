@@ -17,6 +17,7 @@ import 'works.dart';
 enum Phase { freeing, opening, settling, measuring }
 
 /// Keeps the screen on, and frees the Java heap: MainActivity and AppDelegate.
+/// On a Mac it hides the app and shows it again: MainFlutterWindow.
 const screen = MethodChannel('zx_camera_example/screen');
 
 /// Only the tests named here, such as `edges,rgba`; all by default.
