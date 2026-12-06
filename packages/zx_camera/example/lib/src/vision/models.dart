@@ -27,7 +27,12 @@ enum Model {
   static List<Model> of(Work work) => switch (work) {
     Work.faces => const [faces],
     Work.objects => const [objects],
-    Work.codes => const [qrDetector, qrDetectorWeights, qrScale, qrScaleWeights],
+    Work.codes => const [
+      qrDetector,
+      qrDetectorWeights,
+      qrScale,
+      qrScaleWeights,
+    ],
     _ => const [],
   };
 }

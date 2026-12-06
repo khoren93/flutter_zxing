@@ -172,7 +172,8 @@ class _SetCard extends StatelessWidget {
       button: true,
       inMutuallyExclusiveGroup: true,
       checked: selected,
-      label: '${set.label}, ${set.works.length} tests, about $minutes minutes. '
+      label:
+          '${set.label}, ${set.works.length} tests, about $minutes minutes. '
           '${set.description}',
       excludeSemantics: true,
       child: Material(
@@ -400,9 +401,11 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final work = [Work.edges, Work.faces, ...report.works].firstWhere(
-      report.works.contains,
-    );
+    final work = [
+      Work.edges,
+      Work.faces,
+      ...report.works,
+    ].firstWhere(report.works.contains);
     final zx = report.run(work, Side.zx);
     final plugin = report.run(work, Side.plugin);
     final zxCost = report.frameCost(work, Side.zx);

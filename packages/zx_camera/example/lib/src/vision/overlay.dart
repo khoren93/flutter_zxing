@@ -94,7 +94,12 @@ class _Painter extends CustomPainter {
           final c = layout.toView(center);
           final r = radius * layout.pictureRect.width;
           canvas.drawCircle(c, r, line);
-          for (final d in const [Offset(0, -1), Offset(0, 1), Offset(-1, 0), Offset(1, 0)]) {
+          for (final d in const [
+            Offset(0, -1),
+            Offset(0, 1),
+            Offset(-1, 0),
+            Offset(1, 0),
+          ]) {
             canvas.drawLine(c + d * (r + 4), c + d * (r + 16), line);
           }
           if (label != null) {
@@ -109,7 +114,10 @@ class _Painter extends CustomPainter {
                 Rect.fromLTWH(c / columns, r / rows, 1 / columns, 1 / rows),
               );
               canvas.drawRRect(
-                RRect.fromRectAndRadius(box.deflate(1), const Radius.circular(3)),
+                RRect.fromRectAndRadius(
+                  box.deflate(1),
+                  const Radius.circular(3),
+                ),
                 cell,
               );
             }
@@ -171,7 +179,8 @@ class SeenPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final seen = this.seen;
     final children = <Widget>[
-      if (onHue != null) _Hues(hue: hue ?? Hue.red, color: color, onHue: onHue!),
+      if (onHue != null)
+        _Hues(hue: hue ?? Hue.red, color: color, onHue: onHue!),
       if (seen?.text case final text?) _Code(text: text, color: color),
       if (seen?.page case final page?) _Page(page: page, color: color),
       if (seen?.level case final level?) _Focus(level: level, color: color),

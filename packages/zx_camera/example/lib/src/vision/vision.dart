@@ -54,12 +54,10 @@ String _count(int n, String one, [String? many]) =>
 /// Faces with YuNet, on a small upright color picture.
 class Faces extends Vision {
   Faces(Models models)
-    : _detector = cv.FaceDetectorYN.fromFile(
-        models.path(Model.faces),
-        '',
-        (_width, _width),
-        scoreThreshold: 0.75,
-      );
+    : _detector = cv.FaceDetectorYN.fromFile(models.path(Model.faces), '', (
+        _width,
+        _width,
+      ), scoreThreshold: 0.75);
 
   static const _width = 320;
   final cv.FaceDetectorYN _detector;
@@ -215,9 +213,7 @@ class Document extends Vision {
 
     // The corners in the order the screen shows them: from the top left,
     // clockwise.
-    final pixels = [
-      for (final p in best) Offset(p.x * scale, p.y * scale),
-    ];
+    final pixels = [for (final p in best) Offset(p.x * scale, p.y * scale)];
     final places = [for (final p in pixels) picture.toPicture(p.dx, p.dy)];
     final middle = places.reduce((a, b) => a + b) / 4;
     final order = List.generate(4, (i) => i)
@@ -272,8 +268,7 @@ class Document extends Vision {
 
 /// Things of 80 kinds with NanoDet, on an upright color picture 416 high.
 class Objects extends Vision {
-  Objects(Models models)
-    : _net = cv.Net.fromFile(models.path(Model.objects)) {
+  Objects(Models models) : _net = cv.Net.fromFile(models.path(Model.objects)) {
     _outputs = _net.getUnconnectedOutLayersNames();
   }
 
@@ -317,7 +312,8 @@ class Objects extends Vision {
     final boxes = <int, Float32List>{};
     for (final out in outs) {
       final values = _floats(out);
-      if (values.length % 80 == 0 && values.length ~/ 80 > 0 &&
+      if (values.length % 80 == 0 &&
+          values.length ~/ 80 > 0 &&
           !_isBoxes(values.length)) {
         scores[values.length ~/ 80] = values;
       } else {
@@ -375,15 +371,12 @@ class Objects extends Vision {
           : {for (final t in kept) _coco[t.kind]}.join(', '),
       marks: [
         for (final t in kept)
-          Outline(
-            [
-              picture.uprightToPicture(t.left, t.top, width, h),
-              picture.uprightToPicture(t.right, t.top, width, h),
-              picture.uprightToPicture(t.right, t.bottom, width, h),
-              picture.uprightToPicture(t.left, t.bottom, width, h),
-            ],
-            label: '${_coco[t.kind]} ${t.score.toStringAsFixed(2)}',
-          ),
+          Outline([
+            picture.uprightToPicture(t.left, t.top, width, h),
+            picture.uprightToPicture(t.right, t.top, width, h),
+            picture.uprightToPicture(t.right, t.bottom, width, h),
+            picture.uprightToPicture(t.left, t.bottom, width, h),
+          ], label: '${_coco[t.kind]} ${t.score.toStringAsFixed(2)}'),
       ],
     );
   }
@@ -574,7 +567,9 @@ class Tracking extends Vision {
     if (n == 0) {
       return Seen(
         keep.isEmpty ? 'nothing to follow' : 'found ${keep.length} points',
-        marks: [Tracks(const [], [for (final p in keep) at(p.x, p.y)])],
+        marks: [
+          Tracks(const [], [for (final p in keep) at(p.x, p.y)]),
+        ],
       );
     }
     // In pixels of the picture as large as the frame.
@@ -588,8 +583,10 @@ class Tracking extends Vision {
     return Seen(
       '$n points, $where',
       marks: [Tracks(from, to)],
-      direction: Offset(mx / picture.uprightSize.width, my /
-          picture.uprightSize.height),
+      direction: Offset(
+        mx / picture.uprightSize.width,
+        my / picture.uprightSize.height,
+      ),
     );
   }
 
@@ -783,7 +780,9 @@ class ColorPatch extends Vision {
         : p.dx < 2 / 3
         ? 'center'
         : 'right';
-    return row == 'middle' && column == 'center' ? 'in the middle' : '$row $column';
+    return row == 'middle' && column == 'center'
+        ? 'in the middle'
+        : '$row $column';
   }
 
   @override

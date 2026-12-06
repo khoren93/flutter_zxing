@@ -319,52 +319,52 @@ class _Works extends StatelessWidget {
       ...CameraPage.shortcuts,
     ];
     return Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (lane != null && hub.work.isReal)
-          _TaskPanel(key: ValueKey(lane), lane: lane),
-        const Padding(
-          padding: EdgeInsets.fromLTRB(14, 0, 14, 8),
-          child: Text(
-            'Work on every frame, the same code for both',
-            style: TextStyle(
-              fontSize: 11,
-              color: Look.soft,
-              shadows: [Shadow(blurRadius: 6)],
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (lane != null && hub.work.isReal)
+            _TaskPanel(key: ValueKey(lane), lane: lane),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(14, 0, 14, 8),
+            child: Text(
+              'Work on every frame, the same code for both',
+              style: TextStyle(
+                fontSize: 11,
+                color: Look.soft,
+                shadows: [Shadow(blurRadius: 6)],
+              ),
             ),
           ),
-        ),
-        Semantics(
-          label: 'Work on every frame',
-          container: true,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: _AllWorks(hub: hub),
-                ),
-                for (final work in shown)
+          Semantics(
+            label: 'Work on every frame',
+            container: true,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
-                    child: _Chip(
-                      text: work.label,
-                      selected: work == hub.work,
-                      onTap: () => hub.choose(work: work),
-                    ),
+                    child: _AllWorks(hub: hub),
                   ),
-              ],
+                  for (final work in shown)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: _Chip(
+                        text: work.label,
+                        selected: work == hub.work,
+                        onTap: () => hub.choose(work: work),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
   }
 }
 

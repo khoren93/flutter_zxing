@@ -7,8 +7,11 @@ import 'package:zx_camera/ffi.dart';
 
 /// The kinds of work: on pixels, or a task with a result on the screen.
 enum WorkGroup {
-  real('Real tasks', 'Faces, codes, document, objects, motion, tracking, '
-      'markers, sharpness, color'),
+  real(
+    'Real tasks',
+    'Faces, codes, document, objects, motion, tracking, '
+        'markers, sharpness, color',
+  ),
   pixel('Pixel work', 'Preview, frames, brightness, edges, blur, RGBA, Canny');
 
   const WorkGroup(this.label, this.description);
@@ -40,8 +43,11 @@ enum Work {
   document('Document', 'The page, its corners, straightened', 'OpenCV'),
   objects('Objects', '80 kinds of things, named', 'OpenCV · NanoDet'),
   motion('Motion', 'What moves against the background', 'OpenCV · MOG2'),
-  tracking('Tracking', 'Points followed from frame to frame',
-      'OpenCV · optical flow'),
+  tracking(
+    'Tracking',
+    'Points followed from frame to frame',
+    'OpenCV · optical flow',
+  ),
   markers('Markers', 'Printed markers, their ids', 'OpenCV · ArUco'),
   sharpness('Sharpness', 'Whether the picture is in focus', 'OpenCV'),
   color('Color', 'The largest patch of one color', 'OpenCV');
@@ -58,7 +64,8 @@ enum Work {
   final String engine;
 
   /// Its kind.
-  WorkGroup get group => index >= faces.index ? WorkGroup.real : WorkGroup.pixel;
+  WorkGroup get group =>
+      index >= faces.index ? WorkGroup.real : WorkGroup.pixel;
 
   /// Whether it is a real task: OpenCV with a result drawn over the preview.
   bool get isReal => group == WorkGroup.real;
@@ -79,8 +86,8 @@ enum Work {
   bool get inC => this != opencv && !isReal;
 
   /// Whether it needs the colors of the frame, not only Y.
-  bool get needsColor => this == rgba || this == faces || this == objects ||
-      this == color;
+  bool get needsColor =>
+      this == rgba || this == faces || this == objects || this == color;
 
   /// Whether it gives a number of every frame.
   bool get hasResult => this != none && this != frames;
