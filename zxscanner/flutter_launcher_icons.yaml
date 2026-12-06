@@ -1,0 +1,28 @@
+# Run through tool/icons.py: it renders the masters into build/icons/ first.
+# Web and Windows icons are written by tool/icons.py itself.
+flutter_launcher_icons:
+  image_path: build/icons/ios.png
+
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#1a1e25"
+  image_path_ios_dark_transparent: build/icons/ios-dark.png
+  image_path_ios_tinted_grayscale: build/icons/ios-tinted.png
+  desaturate_tinted_to_grayscale_ios: true
+
+  android: true
+  image_path_android: build/icons/android.png
+  min_sdk_android: 24
+  adaptive_icon_background: "#1a1e25"
+  adaptive_icon_foreground: build/icons/android-fg.png
+  adaptive_icon_foreground_inset: 0
+  adaptive_icon_monochrome: build/icons/android-mono.png
+
+  macos:
+    generate: true
+    image_path: build/icons/macos.png
+
+  web:
+    generate: false
+  windows:
+    generate: false
