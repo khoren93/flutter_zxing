@@ -1,8 +1,8 @@
 // The first tab: one camera plugin, its live numbers, and the work on every
 // frame. Switch the plugin and watch the numbers change.
 import 'package:material_ui/material_ui.dart';
-import 'package:zx_camera/zx_camera.dart';
 
+import 'camera_problem.dart';
 import 'hub.dart';
 import 'lanes.dart';
 import 'look.dart';
@@ -470,7 +470,7 @@ class _Chip extends StatelessWidget {
   );
 }
 
-/// Why there is no picture: opening, or what went wrong.
+/// Why there is no picture, and what the person can do.
 class _Problem extends StatelessWidget {
   const _Problem({required this.hub});
 
@@ -479,39 +479,16 @@ class _Problem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lane = hub.lane;
-    return ValueListenableBuilder<Object?>(
-      valueListenable: lane?.error ?? ValueNotifier(null),
-      builder: (context, error, _) {
-        final problem = error ?? hub.laneError;
+    return ListenableBuilder(
+      listenable: Listenable.merge([?lane?.error, ?lane?.interruption]),
+      builder: (context, _) {
+        final error = lane?.error.value ?? hub.laneError;
+        final problem = CameraProblem.of(error, lane?.interruption.value);
         if (problem == null) return const SizedBox.shrink();
-        final denied =
-            problem is ZxCameraException &&
-                problem.code == ZxCameraErrorCode.permissionDenied ||
-            problem.toString().contains('AccessDenied');
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Glass(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    denied ? 'The app may not use the camera.' : '$problem',
-                    textAlign: TextAlign.center,
-                    style: Txt.body,
-                  ),
-                  if (denied) ...[
-                    const SizedBox(height: 10),
-                    const TextButton(
-                      onPressed: ZxCamera.openSettings,
-                      child: Text('Open the settings'),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
+        return ProblemCard(
+          problem: problem,
+          details: error?.toString(),
+          onRetry: hub.retry,
         );
       },
     );

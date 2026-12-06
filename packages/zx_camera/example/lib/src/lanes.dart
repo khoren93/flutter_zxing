@@ -129,6 +129,12 @@ abstract class Lane {
   /// Why the lane failed, if it did.
   ValueListenable<Object?> get error;
 
+  /// Why its camera pauses, while it does: only zx_camera tells.
+  ValueListenable<ZxCameraInterruption?> get interruption => _never;
+  static final ValueNotifier<ZxCameraInterruption?> _never = ValueNotifier(
+    null,
+  );
+
   /// What a real task found in the last frame it finished.
   ValueListenable<Seen?> get seen => _seen;
   final ValueNotifier<Seen?> _seen = ValueNotifier(null);
@@ -158,6 +164,9 @@ class ZxLane extends Lane {
   late final ZxCamera camera = ZxCamera(config);
   ZxFrameTask<Object>? _task;
   final ValueNotifier<Object?> _error = ValueNotifier(null);
+  final ValueNotifier<ZxCameraInterruption?> _interruption = ValueNotifier(
+    null,
+  );
   double? _opencvResult;
 
   @override
@@ -195,7 +204,16 @@ class ZxLane extends Lane {
   }
 
   void _watch() {
-    if (camera.value.error case final error?) _error.value = error;
+    final state = camera.value;
+    _interruption.value = state.status == ZxCameraStatus.interrupted
+        ? state.interruption
+        : null;
+    if (state.error case final error?) {
+      _error.value = error;
+    } else if (_error.value is ZxCameraException) {
+      // The camera came back by itself, as when the user allowed it.
+      _error.value = null;
+    }
   }
 
   @override
@@ -242,6 +260,9 @@ class ZxLane extends Lane {
 
   @override
   ValueListenable<Object?> get error => _error;
+
+  @override
+  ValueListenable<ZxCameraInterruption?> get interruption => _interruption;
 }
 
 /// OpenCV in zx_camera's isolate, over the frame where it is.
@@ -366,7 +387,9 @@ class PluginLane extends Lane {
     ZxCameraSelector selector,
   ) async {
     final cameras = await plugin.availableCameras();
-    if (cameras.isEmpty) throw StateError('No camera');
+    if (cameras.isEmpty) {
+      throw const ZxCameraException(ZxCameraErrorCode.notFound, 'No camera');
+    }
     var facing = selector.facing;
     if (selector.id case final id?) {
       for (final camera in cameras) {

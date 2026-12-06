@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:zx_camera/zx_camera.dart';
 
+import 'camera_problem.dart';
 import 'lanes.dart';
 import 'meter.dart';
 import 'report.dart';
@@ -73,6 +74,14 @@ class Hub extends ChangeNotifier with WidgetsBindingObserver {
     _settle();
   }
 
+  /// Opens the Camera tab's camera anew, after it failed.
+  void retry() {
+    _again = true;
+    _settle();
+  }
+
+  bool _again = false;
+
   /// Done when the cameras are as the screen needs them.
   Future<void> get settled => _queue;
 
@@ -86,8 +95,11 @@ class Hub extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _apply() async {
     final compare = _visible && _area == Area.compare;
     final current = lane;
+    final again = _again;
+    _again = false;
     if (current != null &&
         (!compare ||
+            again ||
             current.side != side ||
             current.work != work ||
             current.config != showcase.config)) {
@@ -110,7 +122,8 @@ class Hub extends ChangeNotifier with WidgetsBindingObserver {
       try {
         await next.open();
       } catch (error) {
-        laneError = error;
+        // Unless the lane tells it itself, and when it is over.
+        laneError = next.error.value == null ? error : null;
         notifyListeners();
       }
     }
@@ -123,6 +136,15 @@ class Hub extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // zx_camera opens by itself when the camera is allowed; the camera
+    // plugin is opened anew on the way back from the settings.
+    final current = lane;
+    if (state == AppLifecycleState.resumed &&
+        current?.side == Side.plugin &&
+        CameraProblem.of(current?.error.value ?? laneError, null) ==
+            CameraProblem.permission) {
+      retry();
+    }
     final visible =
         state == AppLifecycleState.resumed ||
         state == AppLifecycleState.inactive;
