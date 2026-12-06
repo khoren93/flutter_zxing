@@ -19,13 +19,22 @@ Version 2.0 is being rebuilt from scratch.
   - Light, dark and both Increase Contrast themes. The theme follows the system, and Settings can override it.
   - Fonts are bundled, not downloaded: Sora, Instrument Sans and JetBrains Mono, all under OFL. The first two cover Latin script only, so languages in other scripts use the system font for every style.
   - Glass is the library's (`ScannerTheme`): one grouped blur per frame, and only where the camera or scrolling content moves behind it. Debug builds have a page with every component (Settings → Components).
+- **Database:** drift over SQLite, on the web through `sqlite3.wasm` in a worker (OPFS or IndexedDB, whichever the browser has).
+  - Rows are ready for sync: a UUID, `createdAt`, `updatedAt` and a deletion mark. Deleting only marks the row, so lists and search hide it and a later sync can carry the deletion.
+  - Search is SQLite FTS5 with the trigram tokenizer: any part of 3 characters or more, in any script, ignoring case and accents, over the title, payload, note and tags. Shorter words are matched without the index.
+  - The schema of every released version is kept in `drift_schemas/`, and the migration tests open each one. After a schema change: raise `schemaVersion`, run `dart run drift_dev make-migrations`, and write the step.
 - **Analysis:** the library's lint rules, plus strict casts, inference and raw types, `unawaited_futures` and `riverpod_lint`.
 
 ```sh
 flutter analyze
 flutter test
 flutter test test_screens --update-goldens   # renders the screens into build/screens/ to compare with the canvas
+dart run build_runner build                  # after changing the database tables
+tool/web_db_assets.sh                        # before running on the web: downloads sqlite3.wasm and drift_worker.js into web/
+tool/web_db_check.sh                         # checks the database in Chrome, Firefox and Safari
 ```
+
+The web database files are not kept in git: `tool/web_db_assets.sh` downloads the versions that `pubspec.lock` names.
 
 The icons in `lib/ui/icons.dart` are generated from the canvas by `progress/zxscanner/canvas/gen_dart_icons.py` (a local folder, not in git).
 

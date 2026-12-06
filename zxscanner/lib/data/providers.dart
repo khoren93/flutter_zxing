@@ -1,0 +1,23 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'db/connection.dart';
+import 'db/database.dart';
+import 'history.dart';
+import 'library.dart';
+
+/// The app's one database; tests override it with one in memory.
+final Provider<AppDatabase> databaseProvider = Provider<AppDatabase>((Ref ref) {
+  final AppDatabase db = AppDatabase(openAppDatabase());
+  ref.onDispose(db.close);
+  return db;
+});
+
+/// History: codes, folders, tags, search.
+final Provider<HistoryRepository> historyProvider = Provider<HistoryRepository>(
+  (Ref ref) => HistoryRepository(ref.watch(databaseProvider)),
+);
+
+/// Styles and My codes.
+final Provider<LibraryRepository> libraryProvider = Provider<LibraryRepository>(
+  (Ref ref) => LibraryRepository(ref.watch(databaseProvider)),
+);

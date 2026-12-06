@@ -1,0 +1,81 @@
+import 'package:drift/drift.dart';
+import 'package:drift_dev/api/migrations_native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zxscanner/data/db/database.dart';
+import 'package:zxscanner/data/history.dart';
+
+import 'generated/schema.dart';
+import 'generated/schema_v1.dart' as v1;
+import 'support.dart';
+
+// The schema of every released version is kept in drift_schemas/app/. When
+// the schema changes: raise AppDatabase.schemaVersion, run
+// `dart run drift_dev make-migrations`, write the step, and add the new
+// version to `versions` below.
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  late SchemaVerifier verifier;
+
+  setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
+
+  const List<int> versions = <int>[1];
+
+  test('the code makes the schema of its version', () async {
+    final AppDatabase db = testDatabase(
+      (await verifier.schemaAt(versions.last)).newConnection(),
+    );
+    await verifier.migrateAndValidate(db, versions.last);
+    await db.close();
+  });
+
+  for (final int from in versions) {
+    test('opens a database of schema v$from and keeps its rows', () async {
+      final InitializedSchema schema = await verifier.schemaAt(from);
+      final v1.DatabaseAtV1 old = v1.DatabaseAtV1(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO codes (id, created_at, updated_at, origin, format, '
+        "payload, title) VALUES ('c1', 1, 1, 'camera', 'qrCode', "
+        "'https://example.com', 'example.com')",
+      );
+      await old.close();
+
+      final AppDatabase db = testDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, versions.last);
+      final CodeRow code = (await db.select(db.codes).get()).single;
+      expect(code.payload, 'https://example.com');
+      // drift_dev 2.35 leaves the triggers on `codes` that write the search
+      // index out of the generated schema_v1.dart (they are in the JSON
+      // dump and in real databases), so the old database here has no index
+      // rows: write them as a migration that touches search would.
+      await HistoryRepository(db).rebuildSearch();
+      final List<CodeRow> found = await HistoryRepository(db)
+          .list(const HistoryFilter(query: 'example'));
+      expect(found.single.id, 'c1');
+      await db.close();
+    });
+  }
+
+  test('a database the app made has every search trigger', () async {
+    final AppDatabase db = testDatabase();
+    final List<String> triggers = <String>[
+      for (final QueryRow r
+          in await db
+              .customSelect(
+                "SELECT name FROM sqlite_master WHERE type = 'trigger' "
+                'ORDER BY name',
+              )
+              .get())
+        r.read<String>('name'),
+    ];
+    expect(triggers, <String>[
+      'code_tags_search_delete',
+      'code_tags_search_insert',
+      'code_tags_search_update',
+      'codes_search_delete',
+      'codes_search_insert',
+      'codes_search_update',
+      'tags_search_update',
+    ]);
+    await db.close();
+  });
+}

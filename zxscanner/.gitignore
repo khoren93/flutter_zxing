@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# The database on the web: downloaded by tool/web_db_assets.sh, not kept in git
+/web/sqlite3.wasm
+/web/drift_worker.js
+/web/.db_assets

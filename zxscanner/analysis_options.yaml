@@ -13,6 +13,7 @@ analyzer:
   exclude:
     - build/**
     - "**/*.g.dart"
+    - test/data/generated/**
     - android/**
     - ios/**
     - web/**
