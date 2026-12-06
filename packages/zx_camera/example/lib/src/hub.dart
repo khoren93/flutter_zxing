@@ -1,6 +1,6 @@
 // The app's cameras: one open at a time. The Camera tab opens a lane of the
-// plugin it compares; Processors and Devices open the showcase camera, with
-// the settings chosen on Devices; Results opens none.
+// plugin it compares; Processors and Devices open the showcase camera. Both
+// use the settings chosen on Devices; Results opens none.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -87,7 +87,10 @@ class Hub extends ChangeNotifier with WidgetsBindingObserver {
     final compare = _visible && _area == Area.compare;
     final current = lane;
     if (current != null &&
-        (!compare || current.side != side || current.work != work)) {
+        (!compare ||
+            current.side != side ||
+            current.work != work ||
+            current.config != showcase.config)) {
       lane = null;
       meter.lane = null;
       notifyListeners();
@@ -98,7 +101,8 @@ class Hub extends ChangeNotifier with WidgetsBindingObserver {
       await showcase.close();
     }
     if (compare && lane == null) {
-      final next = side.lane(work);
+      // The camera, resolution and frame rate chosen on Devices.
+      final next = side.lane(work, showcase.config);
       laneError = null;
       lane = next;
       meter.lane = next;

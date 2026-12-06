@@ -1,12 +1,14 @@
 // One camera plugin with one work on its frames: a lane. The comparison opens
-// one lane at a time, with the same settings for both plugins: the back
-// camera, 1080p, 30 frames a second, YUV 4:2:0.
+// one lane at a time, with the same settings for both plugins: those chosen on
+// Devices on the Camera tab, and the back camera, 1080p and 30 frames a second
+// in diagnostics. Frames are YUV 4:2:0.
 import 'dart:async';
 import 'dart:ffi';
 import 'dart:io';
 
 import 'package:camera/camera.dart' as plugin;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:material_ui/material_ui.dart';
 import 'package:zx_camera/ffi.dart';
 import 'package:zx_camera/zx_camera.dart';
@@ -40,11 +42,12 @@ enum Side {
     if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) plugin,
   ];
 
-  /// A lane of this plugin with [work].
-  Lane lane(Work work) => switch (this) {
-    zx => ZxLane(work),
-    plugin => PluginLane(work),
-  };
+  /// A lane of this plugin with [work], its camera opened with [config].
+  Lane lane(Work work, [ZxCameraConfig config = const ZxCameraConfig()]) =>
+      switch (this) {
+        zx => ZxLane(work, config),
+        plugin => PluginLane(work, config),
+      };
 }
 
 /// What a lane's camera gives.
@@ -85,10 +88,14 @@ class CameraFacts {
 
 /// One plugin, open, with one work on its frames.
 abstract class Lane {
-  Lane(this.work);
+  Lane(this.work, this.config);
 
   /// What is done with every frame.
   final Work work;
+
+  /// The camera, its resolution and frame rate: the camera plugin takes the
+  /// closest of its presets.
+  final ZxCameraConfig config;
 
   /// The plugin.
   Side get side;
@@ -146,14 +153,9 @@ abstract class Lane {
 /// zx_camera: the work in a native processor on the frame where it is, or
 /// OpenCV in a Dart processor over the frame's pixels.
 class ZxLane extends Lane {
-  ZxLane(super.work);
+  ZxLane(super.work, super.config);
 
-  final ZxCamera camera = ZxCamera(
-    const ZxCameraConfig(
-      resolution: ZxCameraResolution.fullHd,
-      frameRate: ZxFrameRate(30),
-    ),
-  );
+  late final ZxCamera camera = ZxCamera(config);
   ZxFrameTask<Object>? _task;
   final ValueNotifier<Object?> _error = ValueNotifier(null);
   double? _opencvResult;
@@ -305,7 +307,7 @@ final class _VisionProcessor extends ZxFrameProcessor<Object> {
 /// The camera plugin: frames come to the main isolate as Dart bytes. Work in
 /// C needs them in native memory first; OpenCV too.
 class PluginLane extends Lane {
-  PluginLane(super.work);
+  PluginLane(super.work, super.config);
 
   /// The controller once it is initialized: the preview waits for it.
   final ValueNotifier<plugin.CameraController?> _controller = ValueNotifier(
@@ -314,7 +316,7 @@ class PluginLane extends Lane {
   final CopyingWorker _worker = CopyingWorker();
   Canny? _canny;
   Vision? _vision;
-  int _rotation = 0;
+  plugin.CameraDescription? _description;
   bool _closed = false;
   int _done = 0;
   double? _result;
@@ -330,17 +332,13 @@ class PluginLane extends Lane {
   Future<void> open() async {
     try {
       final models = work.isReal ? await Models.of(work) : Models.none;
-      final cameras = await plugin.availableCameras();
-      final back = cameras.firstWhere(
-        (c) => c.lensDirection == plugin.CameraLensDirection.back,
-        orElse: () => cameras.first,
-      );
-      _rotation = back.sensorOrientation;
+      final description = await _choose(config.selector);
+      _description = description;
       final controller = plugin.CameraController(
-        back,
-        plugin.ResolutionPreset.veryHigh,
+        description,
+        _preset(config.resolution),
         enableAudio: false,
-        fps: 30,
+        fps: config.frameRate.max.round(),
         imageFormatGroup: plugin.ImageFormatGroup.yuv420,
       );
       await controller.initialize();
@@ -351,13 +349,76 @@ class PluginLane extends Lane {
       _controller.value = controller;
       if (work.takesFrames) {
         if (work == Work.opencv) _canny = Canny();
-        if (work.isReal) _vision = Vision.create(work, models)..receive(hue.name);
+        if (work.isReal) {
+          _vision = Vision.create(work, models)..receive(hue.name);
+        }
         await controller.startImageStream(_frame);
       }
     } catch (error) {
       _error.value = error;
       rethrow;
     }
+  }
+
+  /// The camera of [selector]: both plugins name a camera by the platform's
+  /// identifier.
+  static Future<plugin.CameraDescription> _choose(
+    ZxCameraSelector selector,
+  ) async {
+    final cameras = await plugin.availableCameras();
+    if (cameras.isEmpty) throw StateError('No camera');
+    var facing = selector.facing;
+    if (selector.id case final id?) {
+      for (final camera in cameras) {
+        if (camera.name == id) {
+          return camera;
+        }
+      }
+      final devices = await ZxCamera.devices();
+      facing = devices.where((d) => d.id == id).firstOrNull?.facing;
+    }
+    final direction = switch (facing) {
+      ZxCameraFacing.front => plugin.CameraLensDirection.front,
+      ZxCameraFacing.external => plugin.CameraLensDirection.external,
+      _ => plugin.CameraLensDirection.back,
+    };
+    return cameras.firstWhere(
+      (c) => c.lensDirection == direction,
+      orElse: () => cameras.first,
+    );
+  }
+
+  /// The camera plugin's preset nearest to [resolution].
+  static plugin.ResolutionPreset _preset(ZxCameraResolution resolution) =>
+      switch (resolution.height) {
+        <= 480 => plugin.ResolutionPreset.medium,
+        <= 720 => plugin.ResolutionPreset.high,
+        <= 1080 => plugin.ResolutionPreset.veryHigh,
+        _ => plugin.ResolutionPreset.ultraHigh,
+      };
+
+  /// How [image] stands on the screen. iOS turns the frames to the device's
+  /// orientation itself, and mirrors those of a front camera as the preview;
+  /// Android gives them as the sensor does, and mirrors only the preview.
+  ZxFrameGeometry _geometry(plugin.CameraImage image) {
+    final description = _description;
+    if (Platform.isIOS || description == null) {
+      return ZxFrameGeometry(width: image.width, height: image.height);
+    }
+    final front = description.lensDirection == plugin.CameraLensDirection.front;
+    final turned = switch (_controller.value?.value.deviceOrientation) {
+      DeviceOrientation.landscapeLeft => 90,
+      DeviceOrientation.portraitDown => 180,
+      DeviceOrientation.landscapeRight => 270,
+      _ => 0,
+    };
+    final sensor = description.sensorOrientation;
+    return ZxFrameGeometry(
+      width: image.width,
+      height: image.height,
+      rotation: front ? (sensor + turned) % 360 : (sensor - turned + 360) % 360,
+      mirrored: front,
+    );
   }
 
   void _frame(plugin.CameraImage image) {
@@ -400,11 +461,7 @@ class PluginLane extends Lane {
             yStride: planes[0].bytesPerRow,
             uvStride: color ? planes[1].bytesPerRow : 0,
             uvStep: uvStep,
-            geometry: ZxFrameGeometry(
-              width: image.width,
-              height: image.height,
-              rotation: _rotation,
-            ),
+            geometry: _geometry(image),
           ),
         );
       } else if (work.inC) {
