@@ -128,6 +128,16 @@ dependencies:
   <true/>
   ```
 
+  An iPhone nearby is a camera too (Continuity Camera) when `Info.plist` has
+
+  ```xml
+  <key>NSCameraUseContinuityCameraDeviceType</key>
+  <true/>
+  ```
+
+  Without it, macOS still gives the iPhone, as a camera of an older kind, and
+  logs a warning.
+
 The core of the package is C, compiled by a build hook when the app is built:
 it needs Flutter 3.41 or newer, and nothing beyond what Flutter itself needs to
 build for the platform.
