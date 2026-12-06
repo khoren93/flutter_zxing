@@ -1,0 +1,10 @@
+# Files that Flutter, pigeon and other generators write with LF on every
+# platform. Without this, git on Windows (core.autocrlf=true) shows them as
+# changed after each build, though only the line endings differ.
+**/flutter/generated_plugin_registrant.* text eol=lf
+**/flutter/generated_plugins.cmake text eol=lf
+*.g.dart text eol=lf
+*.g.cpp text eol=lf
+*.g.h text eol=lf
+*.g.kt text eol=lf
+*.g.swift text eol=lf
