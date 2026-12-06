@@ -19,10 +19,15 @@ enum {
   POOL_LARGEST = 64 * 1024 * 1024,
 };
 
-/* Before each block: its size, and the alignment of malloc. */
+/* Before each block: its size, and the alignment of malloc. The C of MSVC has
+ * no max_align_t; its malloc aligns to 16 bytes. */
 typedef union header {
   size_t size;
+#ifdef _MSC_VER
+  char align[16];
+#else
   max_align_t align;
+#endif
 } header;
 
 static zxc_slot pool[POOL_SLOTS];
