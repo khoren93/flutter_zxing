@@ -33,6 +33,7 @@ void main(List<String> args) async {
     if (!input.config.buildCodeAssets) {
       return;
     }
+    _checkZxingCpp(input.packageRoot);
     final Logger logger = Logger('')
       ..level = Level.INFO
       // stdout: Flutter labels every stderr line of a hook as an error.
@@ -170,6 +171,68 @@ void main(List<String> args) async {
             f.uri,
     ]);
   });
+}
+
+/// Stops the build when zxing-cpp is missing, or when the submodule is checked
+/// out at another commit than the one the repository records.
+///
+/// `git pull` and `git checkout` move the recorded commit but leave the
+/// submodule where it was (unless submodule.recurse is set), so the engine
+/// would be built from another zxing-cpp than the code expects. The recorded
+/// commit is read from the index, not HEAD: while updating zxing-cpp,
+/// `git add third_party/zxing-cpp` makes the new commit the expected one.
+///
+/// A package from pub.dev has the sources and no git repository: only the
+/// first check applies there. Without git on the PATH the second is skipped.
+void _checkZxingCpp(Uri packageRoot) {
+  const String path = 'third_party/zxing-cpp';
+  final String root = packageRoot.toFilePath();
+  if (!File.fromUri(
+    packageRoot.resolve('$path/core/src/ReadBarcode.cpp'),
+  ).existsSync()) {
+    throw StateError(
+      'flutter_zxing: zxing-cpp is missing from $root$path. '
+      'Run `git submodule update --init` in $root '
+      '(or clone with `git clone --recursive`).',
+    );
+  }
+  if (!FileSystemEntity.isDirectorySync('$root.git') &&
+      !FileSystemEntity.isFileSync('$root.git')) {
+    return;
+  }
+  final String? recorded = _git(root, <String>['ls-files', '-s', path]);
+  // "160000 <commit> 0\tthird_party/zxing-cpp" for a submodule.
+  if (recorded == null || !recorded.startsWith('160000 ')) {
+    return;
+  }
+  final String expected = recorded.split(RegExp(r'\s+'))[1];
+  final String? actual = _git('$root$path', <String>['rev-parse', 'HEAD']);
+  if (actual == null || actual == expected) {
+    return;
+  }
+  throw StateError(
+    'flutter_zxing: $path is checked out at ${actual.substring(0, 12)}, '
+    'but the repository expects ${expected.substring(0, 12)}. '
+    'Run `git submodule update` in $root, or '
+    '`git config submodule.recurse true` once so that pull and checkout '
+    'keep it in step. Updating zxing-cpp on purpose? '
+    '`git add $path` first.',
+  );
+}
+
+/// The trimmed output of `git <args>` in [dir], or null when git is missing
+/// or fails.
+String? _git(String dir, List<String> args) {
+  try {
+    final ProcessResult r = Process.runSync('git', <String>[
+      '-C',
+      dir,
+      ...args,
+    ]);
+    return r.exitCode == 0 ? (r.stdout as String).trim() : null;
+  } on ProcessException {
+    return null;
+  }
 }
 
 /// `NAME` or `NAME=VALUE` as a C builder define.

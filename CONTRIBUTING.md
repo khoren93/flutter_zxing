@@ -29,6 +29,19 @@ flutter pub get
 
 If you already cloned without `--recursive`: `git submodule update --init --recursive`.
 
+The repository records the exact zxing-cpp commit (not `.gitmodules`, which
+only names the URL). `git pull` and `git checkout` move that record but leave
+the submodule where it was, so run once:
+
+```bash
+git config submodule.recurse true
+```
+
+The build hook stops with a message when the submodule is at another commit
+than the recorded one (`git submodule update` fixes it). To update zxing-cpp,
+check out the new commit in `third_party/zxing-cpp` and `git add` it before
+building.
+
 The package's build hook (`hook/build.dart`) compiles zxing-cpp for Android,
 iOS, macOS, Linux and Windows: nothing else to install. The first build takes
 a minute or two; later builds are cached.
