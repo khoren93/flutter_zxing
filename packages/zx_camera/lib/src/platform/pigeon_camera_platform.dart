@@ -13,7 +13,7 @@ import '../frames/frame_geometry.dart';
 import 'camera_platform.dart';
 import 'messages.g.dart';
 
-/// The cameras of Android, iOS and macOS.
+/// The cameras of Android, iOS, macOS and Windows.
 final class PigeonCameraPlatform implements CameraPlatform, ZxCameraFlutterApi {
   final ZxCameraHostApi _host = ZxCameraHostApi();
   final Map<int, PlatformCameraListener> _listeners = {};
@@ -35,7 +35,10 @@ final class PigeonCameraPlatform implements CameraPlatform, ZxCameraFlutterApi {
   bool get isSupported => true;
 
   @override
-  bool get stopsInBackground => defaultTargetPlatform != TargetPlatform.macOS;
+  bool get stopsInBackground => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS || TargetPlatform.windows => false,
+    _ => true,
+  };
 
   @override
   Future<List<ZxCameraDevice>> devices() async =>

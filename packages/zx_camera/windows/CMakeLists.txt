@@ -18,9 +18,35 @@ set(PLUGIN_NAME "zx_camera_plugin")
 
 # Any new source files that you add to the plugin should be added here.
 list(APPEND PLUGIN_SOURCES
+  "camera.cpp"
+  "camera.h"
+  "camera_error.cpp"
+  "camera_error.h"
+  "camera_events.cpp"
+  "camera_events.h"
+  "camera_host.cpp"
+  "camera_host.h"
+  "core.cpp"
+  "core.h"
+  "devices.cpp"
+  "devices.h"
+  "frame_output.cpp"
+  "frame_output.h"
   "messages.g.cpp"
   "messages.g.h"
+  "mode_choice.cpp"
+  "mode_choice.h"
+  "nv12.cpp"
+  "nv12.h"
+  "permission.cpp"
+  "permission.h"
+  "preview_texture.cpp"
+  "preview_texture.h"
+  "threads.cpp"
+  "threads.h"
   "include/zx_camera/zx_camera_plugin_c_api.h"
+  "zx_camera_plugin.cpp"
+  "zx_camera_plugin.h"
   "zx_camera_plugin_c_api.cpp"
 )
 
@@ -40,13 +66,18 @@ apply_standard_settings(${PLUGIN_NAME})
 # exported should be explicitly exported with the FLUTTER_PLUGIN_EXPORT macro.
 set_target_properties(${PLUGIN_NAME} PROPERTIES
   CXX_VISIBILITY_PRESET hidden)
-target_compile_definitions(${PLUGIN_NAME} PRIVATE FLUTTER_PLUGIN_IMPL)
+target_compile_definitions(${PLUGIN_NAME} PRIVATE FLUTTER_PLUGIN_IMPL
+  WIN32_LEAN_AND_MEAN NOMINMAX)
 
 # Source include directories and library dependencies. Add any plugin-specific
-# dependencies here.
+# dependencies here. The core, which a build hook builds into zxc.dll, is not
+# linked: only its header of frames is shared.
 target_include_directories(${PLUGIN_NAME} INTERFACE
   "${CMAKE_CURRENT_SOURCE_DIR}/include")
-target_link_libraries(${PLUGIN_NAME} PRIVATE flutter flutter_wrapper_plugin)
+target_include_directories(${PLUGIN_NAME} PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../src/include")
+target_link_libraries(${PLUGIN_NAME} PRIVATE flutter flutter_wrapper_plugin
+  mf mfplat mfreadwrite mfuuid d3d11 cfgmgr32 shell32 advapi32)
 
 # List of absolute paths to libraries that should be bundled with the plugin.
 # This list could contain prebuilt libraries, or libraries created by an

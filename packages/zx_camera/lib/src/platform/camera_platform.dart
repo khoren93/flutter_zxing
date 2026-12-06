@@ -14,7 +14,8 @@ abstract interface class CameraPlatform {
   static final CameraPlatform _default = switch (defaultTargetPlatform) {
     TargetPlatform.android ||
     TargetPlatform.iOS ||
-    TargetPlatform.macOS when !kIsWeb => PigeonCameraPlatform(),
+    TargetPlatform.macOS ||
+    TargetPlatform.windows when !kIsWeb => PigeonCameraPlatform(),
     _ => const _NoCameraPlatform(),
   };
 

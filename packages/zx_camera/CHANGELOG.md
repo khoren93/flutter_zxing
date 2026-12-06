@@ -1,6 +1,6 @@
 ## 0.1.0
 
-The first release, for Android, iOS and macOS.
+The first release, for Android, iOS, macOS and Windows.
 
 * **A camera that follows the app:** `ZxCamera` stops in the background and
   comes back on its own, also after a call or another app took the camera. What

@@ -11,6 +11,9 @@ import 'package:pigeon/pigeon.dart';
     kotlinOut: 'android/src/main/kotlin/com/markosyan/zx_camera/Messages.g.kt',
     kotlinOptions: KotlinOptions(package: 'com.markosyan.zx_camera'),
     swiftOut: 'darwin/zx_camera/Sources/zx_camera/Messages.g.swift',
+    cppHeaderOut: 'windows/messages.g.h',
+    cppSourceOut: 'windows/messages.g.cpp',
+    cppOptions: CppOptions(namespace: 'zx_camera'),
   ),
 )
 enum FacingMessage { back, front, external }

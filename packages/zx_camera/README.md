@@ -17,15 +17,15 @@ final task = camera.process(meanBrightness);
 task.results.listen(print);
 ```
 
-| | Android | iOS | macOS |
-|---|---|---|---|
-| Needs | Android 7 (API 24) | iOS 15 | macOS 12 |
-| Preview, frames, camera choice, resolution, frame rate | yes | yes | yes |
-| Zoom, torch, exposure | yes | yes | no |
-| Focus on a point | yes | yes | where the camera can |
-| Lenses as one camera, with the zooms where they switch | where the device tells | yes | — |
+| | Android | iOS | macOS | Windows |
+|---|---|---|---|---|
+| Needs | Android 7 (API 24) | iOS 15 | macOS 12 | Windows 10 |
+| Preview, frames, camera choice, resolution, frame rate | yes | yes | yes | yes |
+| Zoom, torch, exposure | yes | yes | no | no |
+| Focus on a point | yes | yes | where the camera can | no |
+| Lenses as one camera, with the zooms where they switch | where the device tells | yes | — | — |
 
-Windows, Linux and the web are planned; there `ZxCamera.isSupported` is false.
+Linux and the web are planned; there `ZxCamera.isSupported` is false.
 Photos come in 0.2, video recording later. There is no audio.
 
 ## Why another camera
@@ -174,6 +174,10 @@ dependencies:
 
   Without it, macOS still gives the iPhone, as a camera of an older kind, and
   logs a warning.
+
+- **Windows:** nothing. Where the privacy settings keep the camera from
+  desktop apps, the camera fails with `permissionDenied`, and
+  `ZxCamera.openSettings` opens that page.
 
 The core of the package is C, compiled by a build hook when the app is built:
 it needs Flutter 3.41 or newer, and nothing beyond what Flutter itself needs to
