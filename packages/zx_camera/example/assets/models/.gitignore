@@ -1,0 +1,4 @@
+# The networks are downloaded by `make camera-models`, not kept in git.
+*
+!.gitignore
+!README.md

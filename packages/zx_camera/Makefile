@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help test core generate run perf stability package
+.PHONY: help test core generate run perf stability package models
 
 # The sanitizers of `make core`: none, address,undefined or thread.
 SANITIZE ?=
@@ -18,10 +18,13 @@ help:
 	@echo "make run        Run the example, on DEVICE=<id>; ARGS=--release and others"
 	@echo "make perf       zx_camera against the camera plugin on DEVICE=<id>: the"
 	@echo "                example's diagnostics PASSES times (3), medians printed"
-	@echo "                and held against tool/perf_budgets.py"
+	@echo "                and held against tool/perf_budgets.py; SET=real for the"
+	@echo "                real tasks (after make models), SET=all for every test"
 	@echo "make stability  How it holds out on DEVICE=<id>: 100 openings, 10 minutes,"
 	@echo "                leaving the app, a refused camera, a hidden window, an app"
 	@echo "                that exits; SCENARIOS=cycles soak leaves permission hidden exit"
+	@echo "make models     The networks of the example's real tasks (faces, codes,"
+	@echo "                objects), into example/assets/models/"
 	@echo "make package    What pub would publish, and what it says about it: in a"
 	@echo "                copy of the files, for the rules of the repository hide"
 	@echo "                packages/ from pub. The package is published from there"
@@ -54,3 +57,6 @@ stability:
 
 package:
 	python3 tool/package.py
+
+models:
+	python3 tool/models.py

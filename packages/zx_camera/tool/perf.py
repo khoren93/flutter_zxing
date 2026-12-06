@@ -8,8 +8,10 @@ the median of the passes for every test.
 
   python3 tool/perf.py DEVICE [PASSES]
 
-DEFINES adds dart-defines, such as DEFINES="ZX_TESTS=none,edges" for some
-tests only. The output of flutter run goes next to each report, as .log.
+SET picks the tests: pixel (the default, the work the budgets hold), real
+(the real tasks: faces, codes, a document and others; run `make models`
+first) or all. DEFINES adds dart-defines, such as DEFINES="ZX_TESTS=none,edges"
+for some tests only. The output of flutter run goes next to each report, as .log.
 
 The medians of zx_camera are held against its budget for the device, in
 tool/perf_budgets.py: it fails if one is missed. With saved reports instead of
@@ -47,7 +49,8 @@ def one_pass(device, log_path):
     # there already.
     subprocess.run(['adb', '-s', device, 'shell', 'pm', 'grant', APP_ID, 'android.permission.CAMERA'],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    defines = ['--dart-define=' + d for d in os.environ.get('DEFINES', '').split()]
+    defines = ['--dart-define=ZX_SET=' + os.environ.get('SET', 'pixel')]
+    defines += ['--dart-define=' + d for d in os.environ.get('DEFINES', '').split()]
     run = subprocess.Popen(
         ['flutter', 'run', '--profile', '-d', device, '--dart-define=ZX_DIAGNOSTICS=true'] + defines,
         cwd=EXAMPLE, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,

@@ -477,6 +477,10 @@ of a `testWidgets` stands still: wait for results in `tester.runAsync` there.
 [`example/`](example) is a camera app that shows all of it: the preview and the
 controls, three processors at once at their own paces, a window on the screen
 that frames are cropped to, the cameras of the device, and the measurements
-above, against the `camera` plugin, on your own device.
+above, against the `camera` plugin, on your own device. Besides the pixel work
+of the tables it does nine real tasks with OpenCV on both plugins, each with
+what it found drawn over the preview: faces, QR codes, a document, objects,
+motion, tracked points, ArUco markers, sharpness and a color. Their networks
+are not in the package: `make camera-models` in the repository downloads them.
 [`example/lib/api_tour.dart`](example/lib/api_tour.dart) is the API in nine
 short scenarios.

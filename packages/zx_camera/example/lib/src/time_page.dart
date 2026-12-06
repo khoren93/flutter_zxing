@@ -38,10 +38,10 @@ class TimePage extends StatefulWidget {
 }
 
 class _TimePageState extends State<TimePage> {
-  Work _work = Work.edges;
+  late Work _work = _works.contains(Work.edges) ? Work.edges : _works.first;
 
-  static final _works = [
-    for (final w in Work.values)
+  late final _works = [
+    for (final w in widget.report.works)
       if (w.takesFrames) w,
   ];
 

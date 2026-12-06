@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'diagnostics.dart';
 import 'diagnostics_page.dart';
 import 'hub.dart';
 import 'lanes.dart';
@@ -17,12 +18,15 @@ class ResultsPage extends StatelessWidget {
   /// Creates the tab.
   const ResultsPage({super.key});
 
-  /// Runs diagnostics, and keeps their report.
-  static Future<void> diagnose(BuildContext context) async {
+  /// Runs the diagnostics of [set], and keeps their report.
+  static Future<void> diagnose(
+    BuildContext context, [
+    TestSet set = TestSet.all,
+  ]) async {
     final hub = HubScope.read(context);
     final report = await Navigator.of(context).push<Report>(
       MaterialPageRoute(
-        builder: (_) => const DiagnosticsPage(),
+        builder: (_) => DiagnosticsPage(set: set),
         fullscreenDialog: true,
       ),
     );
@@ -39,8 +43,15 @@ class ResultsPage extends StatelessWidget {
   }
 }
 
-class _Empty extends StatelessWidget {
+class _Empty extends StatefulWidget {
   const _Empty();
+
+  @override
+  State<_Empty> createState() => _EmptyState();
+}
+
+class _EmptyState extends State<_Empty> {
+  TestSet _set = TestSet.real;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -54,11 +65,13 @@ class _Empty extends StatelessWidget {
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const _Bars(),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 18),
                   const Text(
-                    'No results yet',
+                    'What to test',
+                    textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
@@ -70,9 +83,7 @@ class _Empty extends StatelessWidget {
                         height: 1.5,
                       ),
                       children: [
-                        const TextSpan(
-                          text: 'Diagnostics runs the same tests on ',
-                        ),
+                        const TextSpan(text: 'Each test runs on '),
                         TextSpan(
                           text: Side.zx.label,
                           style: const TextStyle(color: Look.zx),
@@ -83,41 +94,36 @@ class _Empty extends StatelessWidget {
                             text: Side.plugin.label,
                             style: const TextStyle(color: Look.plugin),
                           ),
-                        ],
-                        const TextSpan(
-                          text: ', and shows how much CPU, memory and time each one takes.',
-                        ),
+                          const TextSpan(text: ', 30 s each, in turns.'),
+                        ] else
+                          const TextSpan(text: ', 30 s each.'),
                       ],
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 20),
-                  Panel(
+                  const SizedBox(height: 16),
+                  Semantics(
+                    label: 'Tests to run',
+                    container: true,
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 8,
                       children: [
-                        Text(
-                          '· ${Work.values.length} tests on each plugin, 30 s each',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Look.soft,
+                        for (final set in TestSet.values)
+                          _SetCard(
+                            set: set,
+                            selected: set == _set,
+                            onTap: () => setState(() => _set = set),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          '· about ${(Work.values.length * Side.available.length * 32 / 60).ceil()} minutes',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Look.soft,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          '· keep the phone still, the screen stays on',
-                          style: TextStyle(fontSize: 13, color: Look.soft),
-                        ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Keep the phone still; the screen stays on. Faces and '
+                    'objects need people and things in view.',
+                    textAlign: TextAlign.center,
+                    style: Txt.note,
                   ),
                 ],
               ),
@@ -138,13 +144,92 @@ class _Empty extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          onPressed: () => ResultsPage.diagnose(context),
+          onPressed: () => ResultsPage.diagnose(context, _set),
           icon: const Icon(Icons.monitor_heart_outlined),
-          label: const Text('Run diagnostics'),
+          label: Text('Run ${_set.works.length} tests'),
         ),
       ],
     ),
   );
+}
+
+/// A set of tests to pick.
+class _SetCard extends StatelessWidget {
+  const _SetCard({
+    required this.set,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final TestSet set;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final minutes = (set.length.inSeconds / 60).ceil();
+    return Semantics(
+      button: true,
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      label: '${set.label}, ${set.works.length} tests, about $minutes minutes. '
+          '${set.description}',
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? Look.zx.withValues(alpha: 0.08) : Look.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: selected ? Look.zx : Look.line,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        set.label,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Look.text,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${set.works.length} tests · $minutes min',
+                      style: Txt.number(
+                        12,
+                        color: Look.muted,
+                        weight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  set.description,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Look.soft,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// A picture of what is to come: pairs of bars.
@@ -203,6 +288,16 @@ enum Measure {
   };
 }
 
+/// The set of tests [report] ran, to run them again.
+TestSet _setOf(Report report) {
+  final groups = {for (final work in report.works) work.group};
+  return groups.length != 1
+      ? TestSet.all
+      : groups.single == WorkGroup.real
+      ? TestSet.real
+      : TestSet.pixel;
+}
+
 /// The name of a test in the results.
 String testName(Work work) => switch (work) {
   Work.none => 'Only preview',
@@ -243,7 +338,7 @@ class _FoundState extends State<_Found> {
                 side: const BorderSide(color: Look.edge),
                 shape: const StadiumBorder(),
               ),
-              onPressed: () => ResultsPage.diagnose(context),
+              onPressed: () => ResultsPage.diagnose(context, _setOf(report)),
               child: const Text('Run again'),
             ),
           ],
@@ -296,7 +391,8 @@ class _FoundState extends State<_Found> {
   }
 }
 
-/// The four numbers of the test that shows the most: edges.
+/// The four numbers of the test that shows the most: edges, or faces among
+/// the real tasks.
 class _Summary extends StatelessWidget {
   const _Summary(this.report);
 
@@ -304,7 +400,9 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const work = Work.edges;
+    final work = [Work.edges, Work.faces, ...report.works].firstWhere(
+      report.works.contains,
+    );
     final zx = report.run(work, Side.zx);
     final plugin = report.run(work, Side.plugin);
     final zxCost = report.frameCost(work, Side.zx);
@@ -339,6 +437,8 @@ class _Summary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text('${testName(work)}, on every frame', style: Txt.small),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
@@ -433,7 +533,7 @@ class _Tests extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final works = [
-      for (final work in Work.values)
+      for (final work in report.works)
         if (measure != Measure.frames || work.takesFrames) work,
     ];
     final top = [

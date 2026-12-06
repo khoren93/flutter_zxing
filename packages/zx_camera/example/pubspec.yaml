@@ -30,10 +30,18 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # The networks of the real tasks: `make camera-models` downloads them.
+  assets:
+    - assets/models/
 
-# OpenCV for the comparison's Canny: its image processing only.
+# OpenCV for the comparison: Canny and the real tasks.
 hooks:
   user_defines:
     dartcv4:
       include_modules:
         - imgproc
+        - objdetect
+        - dnn
+        - video
+        - aruco
+        - wechat_qrcode

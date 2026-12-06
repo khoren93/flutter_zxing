@@ -148,6 +148,12 @@ class Report {
   /// Every test on every plugin.
   final List<Run> runs;
 
+  /// The tests it has, in the order they ran.
+  List<Work> get works => [
+    for (final work in Work.values)
+      if (runs.any((run) => run.work == work)) work,
+  ];
+
   /// The run of [work] on [side], if it has numbers.
   Run? run(Work work, Side side) {
     for (final run in runs) {

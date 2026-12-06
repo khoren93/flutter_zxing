@@ -13,6 +13,11 @@ import 'package:zx_camera/zx_camera.dart';
 
 import 'canny.dart';
 import 'look.dart';
+import 'vision/models.dart';
+import 'vision/overlay.dart';
+import 'vision/picture.dart';
+import 'vision/seen.dart';
+import 'vision/vision.dart';
 import 'works.dart';
 
 /// A camera plugin.
@@ -116,6 +121,26 @@ abstract class Lane {
 
   /// Why the lane failed, if it did.
   ValueListenable<Object?> get error;
+
+  /// What a real task found in the last frame it finished.
+  ValueListenable<Seen?> get seen => _seen;
+  final ValueNotifier<Seen?> _seen = ValueNotifier(null);
+
+  /// The color the color task looks for.
+  Hue get hue => _hue;
+  Hue _hue = Hue.red;
+
+  /// Looks for [hue] from the next frame on.
+  void chooseHue(Hue hue) {
+    _hue = hue;
+    _tellHue(hue);
+  }
+
+  void _tellHue(Hue hue);
+
+  /// [seen] over the picture of [layout].
+  Widget _overlay(ZxPreviewLayout layout) =>
+      SeenOverlay(seen: seen, layout: layout, color: side.color);
 }
 
 /// zx_camera: the work in a native processor on the frame where it is, or
@@ -140,14 +165,27 @@ class ZxLane extends Lane {
   Future<void> open() async {
     camera.addListener(_watch);
     if (work.takesFrames) {
-      final task = work.inC
-          ? camera.addNativeProcessor<Object>(
-              worksProcessor(work.code),
-              decode: (_) => null,
-            )
-          : camera.addProcessor<Object>(_CannyProcessor.new);
+      final ZxFrameTask<Object> task;
+      if (work.isReal) {
+        final Models models;
+        try {
+          models = await Models.of(work);
+        } catch (error) {
+          _error.value = error;
+          rethrow;
+        }
+        task = camera.addProcessor<Object>(_VisionProcessor.of(work, models));
+      } else {
+        task = work.inC
+            ? camera.addNativeProcessor<Object>(
+                worksProcessor(work.code),
+                decode: (_) => null,
+              )
+            : camera.addProcessor<Object>(_CannyProcessor.new);
+      }
       task.results.listen((result) {
         if (result is double) _opencvResult = result;
+        if (result is Seen) _seen.value = result;
       }, onError: (Object error) => _error.value = error);
       _task = task;
     }
@@ -167,7 +205,15 @@ class ZxLane extends Lane {
   }
 
   @override
-  Widget preview(BuildContext context) => ZxCameraPreview(camera);
+  void _tellHue(Hue hue) {
+    if (work == Work.color) _task?.send(hue.name);
+  }
+
+  @override
+  Widget preview(BuildContext context) => ZxCameraPreview(
+    camera,
+    overlayBuilder: work.isReal ? (context, layout) => _overlay(layout) : null,
+  );
 
   @override
   int get done => _task?.stats.processed ?? 0;
@@ -213,6 +259,49 @@ final class _CannyProcessor extends ZxFrameProcessor<Object> {
   void stop() => _canny.dispose();
 }
 
+/// A real task in zx_camera's isolate, over the frame where it is.
+final class _VisionProcessor extends ZxFrameProcessor<Object> {
+  _VisionProcessor(this.work, this.models);
+
+  /// Makes one in the isolate. Static: a closure made in a method would take
+  /// its `this` along, and a camera cannot go to another isolate.
+  static _VisionProcessor Function() of(Work work, Models models) =>
+      () => _VisionProcessor(work, models);
+
+  final Work work;
+  final Models models;
+  Vision? _vision;
+
+  @override
+  void start() => _vision = Vision.create(work, models);
+
+  @override
+  Object? process(ZxFrame frame) {
+    final planes = frame.planes;
+    // YUV from the camera; gray alone from the fake cameras of the tests.
+    final color = planes.length == 3;
+    return _vision!.run(
+      Picture(
+        y: planes[0].pointer,
+        u: color ? planes[1].pointer : null,
+        v: color ? planes[2].pointer : null,
+        width: frame.width,
+        height: frame.height,
+        yStride: planes[0].bytesPerRow,
+        uvStride: color ? planes[1].bytesPerRow : 0,
+        uvStep: color ? planes[1].bytesPerPixel : 0,
+        geometry: frame.geometry,
+      ),
+    );
+  }
+
+  @override
+  void receive(Object? message) => _vision?.receive(message);
+
+  @override
+  void stop() => _vision?.dispose();
+}
+
 /// The camera plugin: frames come to the main isolate as Dart bytes. Work in
 /// C needs them in native memory first; OpenCV too.
 class PluginLane extends Lane {
@@ -224,6 +313,8 @@ class PluginLane extends Lane {
   );
   final CopyingWorker _worker = CopyingWorker();
   Canny? _canny;
+  Vision? _vision;
+  int _rotation = 0;
   bool _closed = false;
   int _done = 0;
   double? _result;
@@ -238,11 +329,13 @@ class PluginLane extends Lane {
   @override
   Future<void> open() async {
     try {
+      final models = work.isReal ? await Models.of(work) : Models.none;
       final cameras = await plugin.availableCameras();
       final back = cameras.firstWhere(
         (c) => c.lensDirection == plugin.CameraLensDirection.back,
         orElse: () => cameras.first,
       );
+      _rotation = back.sensorOrientation;
       final controller = plugin.CameraController(
         back,
         plugin.ResolutionPreset.veryHigh,
@@ -258,6 +351,7 @@ class PluginLane extends Lane {
       _controller.value = controller;
       if (work.takesFrames) {
         if (work == Work.opencv) _canny = Canny();
+        if (work.isReal) _vision = Vision.create(work, models)..receive(hue.name);
         await controller.startImageStream(_frame);
       }
     } catch (error) {
@@ -281,7 +375,7 @@ class PluginLane extends Lane {
       final watch = Stopwatch()..start();
       final planes = image.planes;
       final y = _worker.copy(0, planes[0].bytes);
-      final color = work == Work.rgba && planes.length >= 2;
+      final color = work.needsColor && planes.length >= 2;
       final u = color ? _worker.copy(1, planes[1].bytes) : null;
       // Android: U and V; iOS: one plane, U and V in turn.
       final v = !color
@@ -290,7 +384,30 @@ class PluginLane extends Lane {
           ? _worker.copy(2, planes[2].bytes)
           : Pointer<Uint8>.fromAddress(u!.address + 1);
       final copied = watch.elapsedMicroseconds;
-      if (work.inC) {
+      final uvStep = !color
+          ? 0
+          : planes.length >= 3
+          ? planes[1].bytesPerPixel ?? 1
+          : 2;
+      if (_vision case final vision?) {
+        _seen.value = vision.run(
+          Picture(
+            y: y,
+            u: u,
+            v: v,
+            width: image.width,
+            height: image.height,
+            yStride: planes[0].bytesPerRow,
+            uvStride: color ? planes[1].bytesPerRow : 0,
+            uvStep: uvStep,
+            geometry: ZxFrameGeometry(
+              width: image.width,
+              height: image.height,
+              rotation: _rotation,
+            ),
+          ),
+        );
+      } else if (work.inC) {
         _result = _worker.run(
           work,
           y: y,
@@ -300,11 +417,7 @@ class PluginLane extends Lane {
           height: image.height,
           yStride: planes[0].bytesPerRow,
           uvStride: color ? planes[1].bytesPerRow : 0,
-          uvStep: !color
-              ? 0
-              : planes.length >= 3
-              ? planes[1].bytesPerPixel ?? 1
-              : 2,
+          uvStep: uvStep,
         );
       } else {
         _result = _canny?.run(
@@ -333,7 +446,11 @@ class PluginLane extends Lane {
     }
     _worker.dispose();
     _canny?.dispose();
+    _vision?.dispose();
   }
+
+  @override
+  void _tellHue(Hue hue) => _vision?.receive(hue.name);
 
   @override
   Widget preview(BuildContext context) => ValueListenableBuilder(
@@ -349,17 +466,33 @@ class PluginLane extends Lane {
               }
               final portrait =
                   MediaQuery.orientationOf(context) == Orientation.portrait;
-              return ClipRect(
+              final picture = portrait ? size.flipped : size;
+              final preview = ClipRect(
                 child: SizedBox.expand(
                   child: FittedBox(
                     fit: BoxFit.cover,
                     child: SizedBox(
-                      width: portrait ? size.height : size.width,
-                      height: portrait ? size.width : size.height,
+                      width: picture.width,
+                      height: picture.height,
                       child: plugin.CameraPreview(controller),
                     ),
                   ),
                 ),
+              );
+              if (!work.isReal) return preview;
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  preview,
+                  LayoutBuilder(
+                    builder: (context, constraints) => _overlay(
+                      ZxPreviewLayout(
+                        pictureSize: picture,
+                        viewSize: constraints.biggest,
+                      ),
+                    ),
+                  ),
+                ],
               );
             },
           ),

@@ -43,6 +43,15 @@ WORKS_EXPORT double works_run(int32_t work, const works_image* image,
                               works_buffer* buffer);
 WORKS_EXPORT void works_buffer_free(works_buffer* buffer);
 
+// [image] made smaller and turned upright, for the works of OpenCV: turned
+// [rotation] degrees clockwise (0, 90, 180 or 270), then [out_width] by
+// [out_height] pixels, each the nearest of the turned picture. [channels] is
+// 1 for gray (Y alone, U and V may be NULL) or 3 for BGR, BT.601 video range.
+// Writes [out_width] * [channels] bytes a row to [out].
+WORKS_EXPORT void works_upright(const works_image* image, int32_t rotation,
+                                int32_t channels, uint8_t* out,
+                                int32_t out_width, int32_t out_height);
+
 // The last result of [work], on either side; -1 before the first.
 WORKS_EXPORT double works_last(int32_t work);
 

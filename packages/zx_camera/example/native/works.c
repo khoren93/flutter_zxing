@@ -121,6 +121,46 @@ static double rgba(const works_image* image, works_buffer* buffer) {
   return (middle[0] + middle[1] + middle[2]) / (3.0 * 255);
 }
 
+void works_upright(const works_image* image, int32_t rotation,
+                   int32_t channels, uint8_t* out, int32_t out_width,
+                   int32_t out_height) {
+  const int32_t w = image->width;
+  const int32_t h = image->height;
+  const int turned = rotation == 90 || rotation == 270;
+  // The size of the picture upright.
+  const int32_t uw = turned ? h : w;
+  const int32_t uh = turned ? w : h;
+  for (int32_t oy = 0; oy < out_height; oy++) {
+    const int32_t py = (int32_t)(((int64_t)oy * 2 + 1) * uh / (2 * out_height));
+    uint8_t* row = out + (ptrdiff_t)oy * out_width * channels;
+    for (int32_t ox = 0; ox < out_width; ox++) {
+      const int32_t px =
+          (int32_t)(((int64_t)ox * 2 + 1) * uw / (2 * out_width));
+      // The pixel of the frame at (px, py) of the upright picture.
+      int32_t x, y;
+      switch (rotation) {
+        case 90: x = py; y = h - 1 - px; break;
+        case 180: x = w - 1 - px; y = h - 1 - py; break;
+        case 270: x = w - 1 - py; y = px; break;
+        default: x = px; y = py; break;
+      }
+      const uint8_t luma = image->y[(ptrdiff_t)y * image->y_stride + x];
+      if (channels == 1) {
+        row[ox] = luma;
+        continue;
+      }
+      const ptrdiff_t uv =
+          (ptrdiff_t)(y / 2) * image->uv_stride + (ptrdiff_t)(x / 2) * image->uv_step;
+      const int c = 298 * (luma - 16);
+      const int d = image->u[uv] - 128;
+      const int e = image->v[uv] - 128;
+      row[ox * 3] = clamp((c + 516 * d + 128) >> 8);
+      row[ox * 3 + 1] = clamp((c - 100 * d - 208 * e + 128) >> 8);
+      row[ox * 3 + 2] = clamp((c + 409 * e + 128) >> 8);
+    }
+  }
+}
+
 // The last result, of either plugin's side: the app shows it.
 static volatile int32_t last_work = -1;
 static volatile double last_result;

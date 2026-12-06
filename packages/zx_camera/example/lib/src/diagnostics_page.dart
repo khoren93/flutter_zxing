@@ -14,7 +14,10 @@ import 'works.dart';
 /// Runs diagnostics and returns their report.
 class DiagnosticsPage extends StatefulWidget {
   /// Creates the page.
-  const DiagnosticsPage({super.key});
+  const DiagnosticsPage({super.key, this.set = TestSet.all});
+
+  /// The tests to run.
+  final TestSet set;
 
   @override
   State<DiagnosticsPage> createState() => _DiagnosticsPageState();
@@ -22,7 +25,7 @@ class DiagnosticsPage extends StatefulWidget {
 
 class _DiagnosticsPageState extends State<DiagnosticsPage>
     with WidgetsBindingObserver {
-  final Diagnostics _run = Diagnostics();
+  late final Diagnostics _run = Diagnostics(widget.set);
   String? _stopped;
 
   @override
@@ -237,6 +240,7 @@ class _Table extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sides = Side.available;
+    final works = run.works;
     final current = run.cancelled || run.index >= run.plan.length
         ? null
         : run.plan[run.index];
@@ -261,19 +265,20 @@ class _Table extends StatelessWidget {
               ],
               last: false,
             ),
-            for (final (i, work) in Work.values.indexed)
+            if (works.length <= _fitting)
+              for (final (i, work) in works.indexed)
+                Expanded(child: _test(i, work, works, sides, current))
+            else
               Expanded(
-                child: _row(
-                  _mark(work, current),
-                  Text(
-                    testName(work),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13),
-                  ),
-                  [for (final side in sides) _value(work, side, current)],
-                  last: i == Work.values.length - 1,
-                  lit: current?.$1 == work,
+                child: ListView(
+                  padding: EdgeInsets.zero,
+                  children: [
+                    for (final (i, work) in works.indexed)
+                      SizedBox(
+                        height: 36,
+                        child: _test(i, work, works, sides, current),
+                      ),
+                  ],
                 ),
               ),
           ],
@@ -281,6 +286,28 @@ class _Table extends StatelessWidget {
       ),
     );
   }
+
+  /// Rows that share the height; more scroll.
+  static const _fitting = 9;
+
+  Widget _test(
+    int i,
+    Work work,
+    List<Work> works,
+    List<Side> sides,
+    (Work, Side)? current,
+  ) => _row(
+    _mark(work, current),
+    Text(
+      testName(work),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(fontSize: 13),
+    ),
+    [for (final side in sides) _value(work, side, current)],
+    last: i == works.length - 1,
+    lit: current?.$1 == work,
+  );
 
   Widget _row(
     Widget mark,

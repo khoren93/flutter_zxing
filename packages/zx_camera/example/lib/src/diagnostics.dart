@@ -20,20 +20,67 @@ enum Phase { freeing, opening, settling, measuring }
 /// On a Mac it hides the app and shows it again: MainFlutterWindow.
 const screen = MethodChannel('zx_camera_example/screen');
 
-/// Only the tests named here, such as `edges,rgba`; all by default.
+/// Only the tests named here, such as `edges,rgba`; all of the set by
+/// default.
 const _tests = String.fromEnvironment('ZX_TESTS');
+
+/// The set of tests diagnostics runs at start, `make perf`: pixel, real or
+/// all.
+const startSet = String.fromEnvironment('ZX_SET', defaultValue: 'pixel');
+
+/// Which tests to run.
+enum TestSet {
+  real('Real tasks'),
+  pixel('Pixel work'),
+  all('Everything');
+
+  const TestSet(this.label);
+
+  /// Its name.
+  final String label;
+
+  /// Its tests, in order.
+  List<Work> get works => switch (this) {
+    // The preview alone too: what a frame costs beyond it.
+    real => [Work.none, ...WorkGroup.real.works],
+    pixel => WorkGroup.pixel.works,
+    all => [...WorkGroup.pixel.works, ...WorkGroup.real.works],
+  };
+
+  /// What its tests are, in words.
+  String get description => switch (this) {
+    real => WorkGroup.real.description,
+    pixel => WorkGroup.pixel.description,
+    all => 'Both sets, one after the other',
+  };
+
+  /// About how long it takes, with every plugin of this platform.
+  Duration get length => Diagnostics.perRun * (works.length * Side.available.length);
+}
 
 /// A diagnostics in progress.
 class Diagnostics extends ChangeNotifier {
-  /// Plans every test on every plugin this platform has.
-  Diagnostics()
+  /// Plans every test of [set] on every plugin this platform has.
+  Diagnostics([this.set = TestSet.all])
     : plan = [
-        for (final (i, work) in Work.values.indexed)
+        for (final (i, work) in set.works.indexed)
           if (_tests.isEmpty || _tests.split(',').contains(work.name))
             for (final side
                 in i.isEven ? Side.available : Side.available.reversed)
               (work, side),
       ];
+
+  /// The tests it runs.
+  final TestSet set;
+
+  /// Its tests, in order.
+  List<Work> get works => [
+    for (final (work, side) in plan)
+      if (side == plan.first.$2) work,
+  ];
+
+  /// About how long one run takes, all told.
+  static const perRun = Duration(seconds: 34);
 
   /// Time to settle, not measured.
   static const settle = Duration(seconds: 5);
@@ -74,7 +121,7 @@ class Diagnostics extends ChangeNotifier {
 
   /// About how long it still takes.
   Duration get left {
-    final perRun = free + settle + measure + const Duration(seconds: 2);
+    const perRun = Diagnostics.perRun;
     final rest = plan.length - index - 1;
     final now = switch (phase) {
       Phase.freeing || Phase.opening => perRun,

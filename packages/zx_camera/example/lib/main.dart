@@ -8,6 +8,7 @@ import 'src/devices_page.dart';
 import 'src/hub.dart';
 import 'src/look.dart';
 import 'src/processors_page.dart';
+import 'src/diagnostics.dart';
 import 'src/results_page.dart';
 
 /// `--dart-define=ZX_DIAGNOSTICS=true` runs diagnostics at start: `make perf`.
@@ -76,7 +77,9 @@ class _ShellState extends State<_Shell> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       HubScope.read(context).area = _tab.area;
-      if (_diagnoseAtStart) ResultsPage.diagnose(context);
+      if (_diagnoseAtStart) {
+        ResultsPage.diagnose(context, TestSet.values.byName(startSet));
+      }
     });
   }
 
