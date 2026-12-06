@@ -240,13 +240,12 @@ int32_t zxc_task_take_result(zxc_task* task, zxc_result* out) {
   if (task->first_result != NULL) {
     node = pop_result(task);
     took = node->kind;
-    if (task->one_at_a_time && task->first_result == NULL) {
-      zxc_cond_signal(&task->wake);
-    }
   } else if (task->ended) {
     took = ZXC_TOOK_END;
   } else {
     task->owner_woken = false;
+    /* It has come for the next one. */
+    if (task->one_at_a_time) zxc_cond_signal(&task->wake);
   }
   zxc_mutex_unlock(&task->camera->lock);
   if (node != NULL) {
@@ -432,8 +431,10 @@ static zxc_message* pop_message(zxc_task* task) {
 
 /* Under the lock, like the two below, which let go of it for the processor. */
 static bool can_process(const zxc_task* task) {
+  /* One at a time: not before the owner has taken what there was and has come
+   * for more, so that it gets the frame that is the last one then. */
   return task->waiting != NULL &&
-         !(task->one_at_a_time && task->first_result != NULL);
+         !(task->one_at_a_time && task->owner_woken);
 }
 
 static void deliver_message(zxc_task* task) {
@@ -556,10 +557,15 @@ bool zxc_task_send(zxc_task* task, const void* data, size_t size) {
 /* Isolates. */
 
 void zxc_task_expect_isolate(zxc_task* task) {
+  bool expected;
   zxc_mutex_lock(&claim_lock);
   task->assigned = true;
   zxc_mutex_unlock(&claim_lock);
-  zxc_count_up(&task->refs);
+  zxc_mutex_lock(&task->camera->lock);
+  expected = task->expected;
+  task->expected = true;
+  zxc_mutex_unlock(&task->camera->lock);
+  if (!expected) zxc_count_up(&task->refs);
 }
 
 bool zxc_task_attach(zxc_task* task, int64_t port) { return start(task, port); }
@@ -591,4 +597,11 @@ bool zxc_task_finish_frame(zxc_task* task, bool failed) {
   return more;
 }
 
-void zxc_task_detach(zxc_task* task) { detach(task); }
+void zxc_task_detach(zxc_task* task) {
+  bool expected;
+  zxc_mutex_lock(&task->camera->lock);
+  expected = task->expected;
+  task->expected = false;
+  zxc_mutex_unlock(&task->camera->lock);
+  if (expected) detach(task);
+}

@@ -208,11 +208,13 @@ external ffi.Pointer<zxc_task> zxc_task_create(
 
 /// The isolate processes no more frames: the task has ended. Lets go of it.
 /// Finalizer, which takes the frame in work from an isolate that was killed.
+/// Does nothing the second time: only for a caller that keeps the task itself,
+/// as the isolate of the app does.
 @ffi.Native<ffi.Void Function(ffi.Pointer<zxc_task>)>()
 external void zxc_task_detach(ffi.Pointer<zxc_task> task);
 
-/// Keeps the task for an isolate that is to start: it, or whoever could not
-/// start it, calls zxc_task_detach, once. Leaf.
+/// Keeps the task for an isolate that is to start, until zxc_task_detach.
+/// Leaf.
 @ffi.Native<ffi.Void Function(ffi.Pointer<zxc_task>)>(isLeaf: true)
 external void zxc_task_expect_isolate(ffi.Pointer<zxc_task> task);
 
@@ -245,7 +247,9 @@ external int zxc_task_run(
 );
 
 /// Runs the conversion of frames to images: results with the image fields set.
-/// The next frame is converted when the last image has been taken.
+/// The next image is made when the last one has been taken and
+/// zxc_task_take_result has found nothing more: of the last frame then. Nothing
+/// is made for an owner that does not come for it.
 @ffi.Native<
   ffi.Int32 Function(ffi.Pointer<zxc_task>, ffi.Pointer<zxc_image_options>)
 >()
@@ -523,9 +527,9 @@ final class zxc_frame extends ffi.Struct {
   external int sequence;
 
   /// The buffer behind the planes, for the GPU and the platform's own
-  /// frameworks: a CVPixelBufferRef on Apple platforms (locked for reading),
-  /// an AHardwareBuffer* on Android where available, otherwise NULL. NULL in a
-  /// cropped frame. Not to be retained past process().
+  /// frameworks: a CVPixelBufferRef on Apple platforms (locked for reading).
+  /// NULL on Android for now, and in a cropped frame. Not to be retained past
+  /// process().
   external ffi.Pointer<ffi.Void> native_buffer;
 
   /// 1 to 3
@@ -597,11 +601,11 @@ final class zxc_image_options extends ffi.Struct {
 final class zxc_plane extends ffi.Struct {
   external ffi.Pointer<ffi.Uint8> data;
 
-  /// Pixels in a row; half the frame's for U and V.
+  /// Pixels in a row; for U and V half the frame's,
   @ffi.Int32()
   external int width;
 
-  /// Rows; half the frame's for U and V.
+  /// rounded up. Rows: the same.
   @ffi.Int32()
   external int height;
 

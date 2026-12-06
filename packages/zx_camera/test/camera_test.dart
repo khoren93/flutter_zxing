@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zx_camera/src/camera/app_visibility.dart';
+import 'package:zx_camera/src/camera/camera.dart';
 import 'package:zx_camera/src/platform/camera_platform.dart';
 import 'package:zx_camera/zx_camera.dart';
 
@@ -73,13 +74,13 @@ void main() {
         ),
       );
       expect(camera.value.isRunning, isTrue);
-      expect(camera.view.value, const CameraView(geometry, texture));
+      expect(cameraView(camera).value, const CameraView(geometry, texture));
     });
 
     test('is opening right after the call', () async {
       final opened = camera.open();
       expect(camera.value.status, ZxCameraStatus.opening);
-      expect(camera.view.value, isNull);
+      expect(cameraView(camera).value, isNull);
       await opened;
     });
 
@@ -89,9 +90,9 @@ void main() {
       expect(camera.value.status, ZxCameraStatus.opening);
       expect(camera.value.device, back);
       expect(camera.value.geometry, geometry);
-      expect(camera.view.value, const CameraView(geometry));
+      expect(cameraView(camera).value, const CameraView(geometry));
       await platform.release('start');
-      expect(camera.view.value, const CameraView(geometry, texture));
+      expect(cameraView(camera).value, const CameraView(geometry, texture));
     });
 
     test('opens once', () async {
@@ -105,7 +106,7 @@ void main() {
       await camera.close();
       expect(platform.log, ['open back', 'start', 'close back']);
       expect(camera.value, const ZxCameraState());
-      expect(camera.view.value, isNull);
+      expect(cameraView(camera).value, isNull);
       await camera.close();
       expect(platform.log, hasLength(3));
     });
@@ -114,7 +115,7 @@ void main() {
       await camera.open();
       final closed = camera.close();
       expect(camera.value, const ZxCameraState());
-      expect(camera.view.value, isNull);
+      expect(cameraView(camera).value, isNull);
       await closed;
     });
 
@@ -261,14 +262,14 @@ void main() {
     test('keeps the picture until the app goes to the background', () async {
       await camera.open();
       await camera.pause();
-      expect(camera.view.value!.texture, texture);
+      expect(cameraView(camera).value!.texture, texture);
       await leaveApp();
-      expect(camera.view.value, const CameraView(geometry));
+      expect(cameraView(camera).value, const CameraView(geometry));
       await returnToApp();
-      expect(camera.view.value, const CameraView(geometry));
+      expect(cameraView(camera).value, const CameraView(geometry));
       expect(camera.value.status, ZxCameraStatus.paused);
       await camera.resume();
-      expect(camera.view.value!.texture, texture);
+      expect(cameraView(camera).value!.texture, texture);
     });
 
     test('open resumes', () async {
@@ -295,7 +296,7 @@ void main() {
       await Future.wait([opened, paused]);
       expect(platform.log, ['open back']);
       expect(camera.value.status, ZxCameraStatus.paused);
-      expect(camera.view.value, const CameraView(geometry));
+      expect(cameraView(camera).value, const CameraView(geometry));
       await camera.resume();
       expect(platform.log, ['open back', 'start']);
     });
@@ -368,7 +369,7 @@ void main() {
       expect(platform.log, ['close back', 'open front']);
       expect(camera.value.status, ZxCameraStatus.paused);
       expect(camera.value.device, front);
-      expect(camera.view.value, const CameraView(geometry));
+      expect(cameraView(camera).value, const CameraView(geometry));
     });
 
     test('the last one counts', () async {
@@ -666,7 +667,7 @@ void main() {
       expect(camera.value.status, ZxCameraStatus.failed);
       expect(camera.value.error!.code, ZxCameraErrorCode.disconnected);
       expect(camera.value.device, isNull);
-      expect(camera.view.value, isNull);
+      expect(cameraView(camera).value, isNull);
       await pumpEventQueue();
       expect(platform.takeLog().last, 'close back');
       expect(() => camera.setZoom(2), throwsCamera(ZxCameraErrorCode.notOpen));
@@ -751,12 +752,12 @@ void main() {
       await leaveApp();
       expect(camera.value.status, ZxCameraStatus.interrupted);
       expect(camera.value.interruption, ZxCameraInterruption.background);
-      expect(camera.view.value, const CameraView(geometry));
+      expect(cameraView(camera).value, const CameraView(geometry));
       expect(platform.takeLog(), ['stop back']);
       await returnToApp();
       expect(camera.value.isRunning, isTrue);
       expect(platform.log, ['start']);
-      expect(camera.view.value!.texture, texture);
+      expect(cameraView(camera).value!.texture, texture);
     });
 
     test('not when the app only loses the focus', () async {
@@ -892,7 +893,7 @@ void main() {
       platform.running!.listener.onInterruption(ZxCameraInterruption.inUse);
       expect(camera.value.status, ZxCameraStatus.interrupted);
       expect(camera.value.interruption, ZxCameraInterruption.inUse);
-      expect(camera.view.value, const CameraView(geometry));
+      expect(cameraView(camera).value, const CameraView(geometry));
       platform.running!.listener.onInterruption(null);
       expect(camera.value.isRunning, isTrue);
       await pumpEventQueue();
@@ -1694,17 +1695,17 @@ void main() {
     );
     platform.running!.listener.onView(turned);
     expect(camera.value.geometry, turned.geometry);
-    expect(camera.view.value, turned);
+    expect(cameraView(camera).value, turned);
     // It is still turned when it goes on.
     await camera.pause();
     await camera.resume();
-    expect(camera.view.value, turned);
+    expect(cameraView(camera).value, turned);
   });
 
   test('a control does not change the view', () async {
     await camera.open();
     var changes = 0;
-    camera.view.addListener(() => changes++);
+    cameraView(camera).addListener(() => changes++);
     await camera.setZoom(2);
     await camera.setTorch(true);
     expect(changes, 0);

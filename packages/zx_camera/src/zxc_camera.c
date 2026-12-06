@@ -10,7 +10,8 @@ static const int64_t second = 1000000000;
  * is first written, which costs more than filling them: 3.3 ms for the 8 MB of
  * an RGBA image of 1080p on a Pixel 4a, against 0.7 ms for one that was used.
  * So a few large blocks are kept when they are freed, for the next result of
- * the same size: images of a camera come one after another.
+ * the same size: images of a camera come one after another. Only while there is
+ * a camera: the last one to go frees them.
  */
 enum {
   POOL_SLOTS = 3,
@@ -25,6 +26,9 @@ typedef union header {
 } header;
 
 static zxc_slot pool[POOL_SLOTS];
+
+/* The cameras that have not been freed. */
+static zxc_count cameras;
 
 void* zxc_alloc(size_t size) {
   header* h = NULL;
@@ -55,7 +59,10 @@ void zxc_free(void* memory) {
   h = (header*)memory - 1;
   if (h->size >= POOL_SMALLEST && h->size <= POOL_LARGEST) {
     for (i = 0; i < POOL_SLOTS; i++) {
-      if (zxc_slot_put(&pool[i], h)) return;
+      if (!zxc_slot_put(&pool[i], h)) continue;
+      /* The last camera may have gone, now or long ago. */
+      if (zxc_count_is_zero(&cameras)) zxc_pool_trim();
+      return;
     }
   }
   free(h);
@@ -114,6 +121,7 @@ zxc_camera* zxc_camera_create(zxc_post post) {
   camera->post = post;
   camera->refs = 1;
   zxc_mutex_init(&camera->lock);
+  zxc_count_up(&cameras);
   return camera;
 }
 
@@ -121,6 +129,7 @@ void zxc_camera_unref(zxc_camera* camera) {
   if (!zxc_count_down(&camera->refs)) return;
   zxc_mutex_destroy(&camera->lock);
   free(camera);
+  zxc_count_down(&cameras);
   /* Its images do not come any more. */
   zxc_pool_trim();
 }
@@ -343,9 +352,13 @@ bool zxc_frame_is_sound(const zxc_frame* frame) {
     const int32_t half = i == 0 ? 1 : 2;
     const int32_t width = (frame->width + half - 1) / half;
     const int32_t height = (frame->height + half - 1) / half;
+    /* A packed pixel is 4 bytes, and those of a row do not reach into the
+     * next one. */
     if (plane->data == NULL || plane->width != width ||
-        plane->height != height || plane->pixel_stride < (packed ? 4 : 1) ||
-        plane->row_stride <= (int64_t)(width - 1) * plane->pixel_stride) {
+        plane->height != height ||
+        (packed ? plane->pixel_stride != 4 : plane->pixel_stride < 1) ||
+        plane->row_stride < (int64_t)(width - 1) * plane->pixel_stride +
+                                (packed ? 4 : 1)) {
       return false;
     }
   }
@@ -371,6 +384,7 @@ zxc_frame* zxc_frame_copy(const zxc_frame* frame) {
   size_t sizes[2] = {0, 0}; /* Of U and V. */
   size_t starts[2];
   size_t first, total;
+  bool interleaved = false;
   uint8_t* pixels;
   zxc_frame* copy;
   int32_t i;
@@ -381,10 +395,11 @@ zxc_frame* zxc_frame_copy(const zxc_frame* frame) {
     const ptrdiff_t apart = planes[2].data - planes[1].data;
     sizes[0] = plane_size(&planes[1]);
     sizes[1] = plane_size(&planes[2]);
-    if (planes[1].pixel_stride == 2 && planes[2].pixel_stride == 2 &&
-        planes[1].row_stride == planes[2].row_stride &&
-        (apart == 1 || apart == -1)) {
-      /* Interleaved: one block. */
+    interleaved = planes[1].pixel_stride == 2 && planes[2].pixel_stride == 2 &&
+                  planes[1].row_stride == planes[2].row_stride &&
+                  (apart == 1 || apart == -1);
+    if (interleaved) {
+      /* One block, which the one that comes first begins. */
       starts[0] += apart < 0 ? 1 : 0;
       starts[1] += apart < 0 ? 0 : 1;
       total += sizes[0] + 1;
@@ -401,8 +416,14 @@ zxc_frame* zxc_frame_copy(const zxc_frame* frame) {
   copy->native_buffer = NULL;
   memcpy(pixels, planes[0].data, first);
   copy->planes[0].data = pixels;
+  if (interleaved) {
+    const zxc_plane* earlier = &planes[starts[0] < starts[1] ? 1 : 2];
+    memcpy(pixels + first, earlier->data, sizes[0] + 1);
+  }
   for (i = 1; i < frame->plane_count; i++) {
-    memcpy(pixels + starts[i - 1], planes[i].data, sizes[i - 1]);
+    if (!interleaved) {
+      memcpy(pixels + starts[i - 1], planes[i].data, sizes[i - 1]);
+    }
     copy->planes[i].data = pixels + starts[i - 1];
   }
   return copy;

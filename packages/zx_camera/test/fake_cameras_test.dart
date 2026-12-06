@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zx_camera/src/camera/camera.dart';
 import 'package:zx_camera/src/platform/camera_platform.dart';
 import 'package:zx_camera/testing.dart';
 import 'package:zx_camera/zx_camera.dart';
@@ -89,12 +90,12 @@ void main() {
       mirrored: true,
     );
     expect(camera.value.geometry, geometry);
-    expect(camera.view.value, const CameraView(geometry));
+    expect(cameraView(camera).value, const CameraView(geometry));
     cameras.rotate(0);
     expect(camera.value.geometry!.rotation, 0);
     await camera.configure(const ZxCameraConfig(mirror: ZxMirror.never));
     expect(camera.value.geometry!.mirrored, isFalse);
-    expect(camera.view.value!.texture, isNotNull);
+    expect(cameraView(camera).value!.texture, isNotNull);
   });
 
   test('is turned while it is paused', () async {
@@ -166,8 +167,9 @@ void main() {
     final images = camera.images(format: ZxPixelFormat.gray).listen((_) {});
     await task.cancel();
     expect(cameras.makesFrames, isTrue);
+    // A stream that is paused may go on in a moment.
     images.pause();
-    expect(cameras.makesFrames, isFalse);
+    expect(cameras.makesFrames, isTrue);
     images.resume();
     expect(cameras.makesFrames, isTrue);
     await images.cancel();

@@ -212,10 +212,20 @@ abstract base class _ProcessorTask<R extends Object> extends NativeTask<R> {
     super.end(error, stackTrace);
   }
 
+  /// Whether the results stay in the core for now.
+  bool get _leavesResults => false;
+
+  /// Whether the core was asked for the next result, and has not given it.
+  bool _asked = false;
+
   /// One at a time: others have their turn before the next one.
   void _takeResult() => using((arena) {
+    if (_leavesResults) {
+      return;
+    }
     final result = arena<zxc_result>();
     final took = zxc_task_take_result(pointer, result);
+    _asked = took == ZXC_TOOK_NOTHING;
     if (took == ZXC_TOOK_NOTHING) {
       // The core tells when there is something again.
       return;
@@ -253,15 +263,16 @@ final class ProcessorTask<R extends Object> extends _ProcessorTask<R> {
 
   @override
   void send(Object? message) {
+    if (cancelled) {
+      return;
+    }
     if (!_takesMessages) {
       throw UnsupportedError('The processor takes no messages.');
     }
     if (message is! Uint8List) {
       throw ArgumentError.value(message, 'message', 'not a Uint8List');
     }
-    if (!cancelled) {
-      zxc_task_send(pointer, message.address.cast(), message.length);
-    }
+    zxc_task_send(pointer, message.address.cast(), message.length);
   }
 
   @override
@@ -303,7 +314,64 @@ final class ImageTask extends _ProcessorTask<ZxImage> {
     );
   }
 
+  /// How long the listener may be away before no frames are asked for.
+  static const _patience = Duration(seconds: 1);
+
   final ImageRequest _request;
+
+  bool _held = false;
+  Timer? _away;
+
+  @override
+  bool get _leavesResults => _held;
+
+  /// The listener takes no images for now. None is made for it: the core makes
+  /// the next one when it is asked for. The camera goes on making frames for a
+  /// while, for a listener that stops at each image comes back soon.
+  void hold() {
+    if (_held || cancelled) {
+      return;
+    }
+    _held = true;
+    _away = Timer(_patience, () => enabled = false);
+  }
+
+  /// The listener takes images again: the next one is of the last frame.
+  void resume() {
+    if (!_held) {
+      return;
+    }
+    _letGo();
+    if (!enabled) {
+      enabled = true;
+    } else if (_asked) {
+      // It stopped while the core was to make an image: that one is old now.
+      zxc_task_set_enabled(pointer, false);
+      since = zxc_task_set_enabled(pointer, true);
+    }
+    _takeResult();
+  }
+
+  void _letGo() {
+    _held = false;
+    _away?.cancel();
+    _away = null;
+  }
+
+  @override
+  void onCancel() {
+    if (_held) {
+      // To take the end.
+      _letGo();
+      _takeResult();
+    }
+  }
+
+  @override
+  void end([Object? error, StackTrace? stackTrace]) {
+    _letGo();
+    super.end(error, stackTrace);
+  }
 
   @override
   void send(Object? message) =>

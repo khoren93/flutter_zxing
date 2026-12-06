@@ -56,7 +56,10 @@ Widget status(ZxCamera camera) => ValueListenableBuilder(
         onPressed: ZxCamera.openSettings,
         child: Text('Allow the camera in the settings'),
       ),
-      _ => TextButton(onPressed: camera.open, child: const Text('Try again')),
+      _ => TextButton(
+        onPressed: () => camera.open().ignore(),
+        child: const Text('Try again'),
+      ),
     },
   },
 );
@@ -77,13 +80,16 @@ Widget controls(ZxCamera camera) => ValueListenableBuilder(
           icon: Icon(state.torch ? Icons.flash_on : Icons.flash_off),
         ),
       IconButton(
-        onPressed: () => camera.configure(
-          camera.config.copyWith(
-            selector: state.device?.facing == ZxCameraFacing.front
-                ? ZxCameraSelector.back
-                : ZxCameraSelector.front,
-          ),
-        ),
+        // What goes wrong is in the state, which `status` above shows.
+        onPressed: () => camera
+            .configure(
+              camera.config.copyWith(
+                selector: state.device?.facing == ZxCameraFacing.front
+                    ? ZxCameraSelector.back
+                    : ZxCameraSelector.front,
+              ),
+            )
+            .ignore(),
         icon: const Icon(Icons.cameraswitch),
       ),
     ],

@@ -8,6 +8,7 @@ import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zx_camera/ffi.dart';
+import 'package:zx_camera/src/camera/camera.dart';
 import 'package:zx_camera/src/ffi/bindings.g.dart';
 import 'package:zx_camera/src/ffi/core_native.dart';
 import 'package:zx_camera/testing.dart';
@@ -94,7 +95,7 @@ void main() {
     await until(() => processor.destroyed > 0);
     await aWhile();
     expect(processor.destroyed, 1);
-    expect((camera.core as CameraCoreImpl).tasks, isEmpty);
+    expect((cameraCore(camera) as CameraCoreImpl).tasks, isEmpty);
   }
 
   test('runs, and is destroyed when it is cancelled', () async {
@@ -122,6 +123,8 @@ void main() {
     expect(() => task.send(null), throwsUnsupportedError);
     await task.cancel();
     await expectDestroyed();
+    // Nothing is sent to one that was cancelled, whatever it is.
+    task.send(null);
   });
 
   test('is refused, if it is null', () {
@@ -161,6 +164,18 @@ void main() {
   test('is refused, if the camera was disposed of', () async {
     camera.dispose();
     expect(add, throwsStateError);
+    await expectDestroyed();
+  });
+
+  test('is refused by a camera that never had a task', () async {
+    final unused = ZxCamera()..dispose();
+    expect(
+      () => unused.addNativeProcessor(
+        processor.pointer,
+        decode: (result) => result.bytes.length,
+      ),
+      throwsStateError,
+    );
     await expectDestroyed();
   });
 

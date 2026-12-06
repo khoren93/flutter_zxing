@@ -198,6 +198,16 @@ void main() {
         _plane([10, 99, 11], bytesPerRow: 4, bytesPerPixel: 2),
         _plane([20, 99, 21], bytesPerRow: 6, bytesPerPixel: 2),
       ]);
+      // The last pixel of a row would reach into the next one.
+      refused(ZxPixelFormat.rgba, [
+        _plane(
+          List.filled(32, 1),
+          width: 4,
+          height: 2,
+          bytesPerRow: 15,
+          bytesPerPixel: 4,
+        ),
+      ]);
       // Lengths.
       refused(ZxPixelFormat.gray, [
         _plane(List.filled(7, 1), width: 4, height: 2),
@@ -410,6 +420,9 @@ void main() {
         expect(image.fullRange, fullRange);
         expect(image.colorMatrix, ZxColorMatrix.bt2020);
         expect(image.bytes, [1, 2, 3, 4, 5, 6, 7, 8, 10, 20, 11, 21]);
+        // Colors have the full range, whatever the YUV they are made of.
+        final colors = frame(fullRange: fullRange).convert(ZxPixelFormat.rgba);
+        expect(colors.fullRange, isTrue);
       }
     });
 

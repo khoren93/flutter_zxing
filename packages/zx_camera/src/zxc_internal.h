@@ -119,9 +119,10 @@ struct zxc_task {
   zxc_cond wake;
   zxc_message* first_message;
   zxc_message* last_message;
-  bool one_at_a_time; /* Waits until its result has been taken. */
+  bool one_at_a_time; /* Waits until the owner comes for the next result. */
 
   /* An isolate. */
+  bool expected; /* It is to detach, and has not. */
   int64_t worker_port;
   bool worker_woken; /* It is going to look for a frame. */
 

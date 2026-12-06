@@ -89,12 +89,7 @@ class _WindowPageState extends State<WindowPage> {
   Widget build(BuildContext context) {
     final layout = _layout;
     final geometry = widget.camera.value.geometry;
-    final view = layout == null
-        ? null
-        : Rect.fromPoints(
-            layout.toView(_window.topLeft),
-            layout.toView(_window.bottomRight),
-          );
+    final view = layout?.pictureRectToView(_window);
     final pixels = geometry?.rectFromPicture(_window);
     String f(double v) => v.toStringAsFixed(2);
     return Scaffold(
@@ -105,21 +100,15 @@ class _WindowPageState extends State<WindowPage> {
             color: const Color(0xFF20262C),
             child: ZxCameraPreview(
               widget.camera,
-              overlayBuilder: (context, layout) {
-                if (_layout != layout) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted) setState(() => _layout = layout);
-                  });
-                }
-                return _Window(
-                  layout: layout,
-                  window: _window,
-                  onChanged: _set,
-                  onEnd: _listen,
-                  label:
-                      '${f(_window.left)}, ${f(_window.top)} → ${f(_window.right)}, ${f(_window.bottom)}',
-                );
-              },
+              onLayout: (layout) => setState(() => _layout = layout),
+              overlayBuilder: (context, layout) => _Window(
+                layout: layout,
+                window: _window,
+                onChanged: _set,
+                onEnd: _listen,
+                label:
+                    '${f(_window.left)}, ${f(_window.top)} → ${f(_window.right)}, ${f(_window.bottom)}',
+              ),
             ),
           ),
           SafeArea(

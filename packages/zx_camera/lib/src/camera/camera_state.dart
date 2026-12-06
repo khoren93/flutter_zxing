@@ -73,10 +73,12 @@ final class ZxCameraState {
   /// What the camera does.
   final ZxCameraStatus status;
 
-  /// The camera that is open, and what it can do; `null` while closed.
+  /// The camera that is open, and what it can do; `null` while none is: closed
+  /// or failed, and also while it opens, the first time or anew after
+  /// `ZxCamera.configure`.
   final ZxCameraDevice? device;
 
-  /// Size of the frames now, and how they are shown; `null` while not known.
+  /// Size of the frames now, and how they are shown; `null` while [device] is.
   /// Changes when the screen turns: a result with another
   /// [ZxFrameGeometry.rotation] is from before.
   final ZxFrameGeometry? geometry;
@@ -157,4 +159,20 @@ final class ZxCameraStats {
 
   /// Frames per second delivered, over the last second.
   final double frameRate;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ZxCameraStats &&
+      other.delivered == delivered &&
+      other.lost == lost &&
+      other.held == held &&
+      other.frameRate == frameRate;
+
+  @override
+  int get hashCode => Object.hash(delivered, lost, held, frameRate);
+
+  @override
+  String toString() =>
+      'ZxCameraStats(delivered: $delivered, lost: $lost, held: $held, '
+      'frameRate: ${frameRate.toStringAsFixed(1)})';
 }

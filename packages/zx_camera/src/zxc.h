@@ -249,12 +249,13 @@ ZXC_EXPORT int32_t zxc_task_take_result(zxc_task* task, zxc_result* out);
  * Tasks, for an isolate that processes frames. The isolate of the app expects
  * it, then starts it with the address of the task. The one started lets go of
  * the task with zxc_task_detach, as a finalizer too, which it sets up before it
- * attaches; the one of the app does if the other did not start. It is for Dart
- * to tell the isolate that the task was cancelled, or that the app is gone.
+ * attaches; the one of the app does when the other has ended, or did not start,
+ * for it may have ended before it set up anything. It is for Dart to tell the
+ * isolate that the task was cancelled, or that the app is gone.
  */
 
-/* Keeps the task for an isolate that is to start: it, or whoever could not
- * start it, calls zxc_task_detach, once. Leaf. */
+/* Keeps the task for an isolate that is to start, until zxc_task_detach.
+ * Leaf. */
 ZXC_EXPORT void zxc_task_expect_isolate(zxc_task* task);
 
 /* Makes the calling isolate the one that processes the frames of the task.
@@ -274,7 +275,9 @@ ZXC_EXPORT void zxc_task_add_lost(zxc_task* task);
 ZXC_EXPORT bool zxc_task_finish_frame(zxc_task* task, bool failed);
 
 /* The isolate processes no more frames: the task has ended. Lets go of it.
- * Finalizer, which takes the frame in work from an isolate that was killed. */
+ * Finalizer, which takes the frame in work from an isolate that was killed.
+ * Does nothing the second time: only for a caller that keeps the task itself,
+ * as the isolate of the app does. */
 ZXC_EXPORT void zxc_task_detach(zxc_task* task);
 
 /* Images. */
@@ -298,7 +301,9 @@ typedef struct zxc_image_options {
 } zxc_image_options;
 
 /* Runs the conversion of frames to images: results with the image fields set.
- * The next frame is converted when the last image has been taken. */
+ * The next image is made when the last one has been taken and
+ * zxc_task_take_result has found nothing more: of the last frame then. Nothing
+ * is made for an owner that does not come for it. */
 ZXC_EXPORT int32_t zxc_task_run_images(zxc_task* task,
                                        const zxc_image_options* options);
 

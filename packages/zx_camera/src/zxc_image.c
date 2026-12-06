@@ -1171,7 +1171,8 @@ bool zxc_convert(zxc_converter* converter, const zxc_frame* frame,
   out->height = j.height;
   out->row_stride = j.row_stride;
   out->color_matrix = frame->color_matrix;
-  out->full_range = is_rgb(frame->format) ? 1 : frame->full_range;
+  out->full_range =
+      is_rgb(frame->format) || is_rgb(j.format) ? 1 : frame->full_range;
   return true;
 }
 

@@ -87,4 +87,30 @@ final class ZxTaskStats {
   /// Time from the capture of a frame to the end of its processing, averaged
   /// over the last second.
   final Duration latency;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ZxTaskStats &&
+      other.processed == processed &&
+      other.skipped == skipped &&
+      other.failed == failed &&
+      other.resultsLost == resultsLost &&
+      other.processingTime == processingTime &&
+      other.latency == latency;
+
+  @override
+  int get hashCode => Object.hash(
+    processed,
+    skipped,
+    failed,
+    resultsLost,
+    processingTime,
+    latency,
+  );
+
+  @override
+  String toString() =>
+      'ZxTaskStats(processed: $processed, skipped: $skipped, failed: $failed, '
+      'resultsLost: $resultsLost, processingTime: $processingTime, '
+      'latency: $latency)';
 }

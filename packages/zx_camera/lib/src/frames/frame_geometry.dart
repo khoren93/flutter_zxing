@@ -88,7 +88,7 @@ final class ZxFrameGeometry {
   /// as YUV 4:2:0 needs, and cut to the size; throws an [ArgumentError] if
   /// nothing is left.
   ZxFrameGeometry cropped(Rect pixels) {
-    final part = evenPixels(pixels);
+    final part = evenPixels(this, pixels);
     if (part == null) {
       throw ArgumentError.value(pixels, 'pixels', 'outside of $size');
     }
@@ -104,21 +104,6 @@ final class ZxFrameGeometry {
         part.height / height * region.height,
       ),
     );
-  }
-
-  /// [pixels] as they are cropped: grown to even coordinates and cut to the
-  /// size; `null` if nothing is left.
-  Rect? evenPixels(Rect pixels) {
-    if (!pixels.isFinite || pixels.isEmpty) {
-      return null;
-    }
-    final part = Rect.fromLTRB(
-      (pixels.left / 2).floor() * 2,
-      (pixels.top / 2).floor() * 2,
-      (pixels.right / 2).ceil() * 2,
-      (pixels.bottom / 2).ceil() * 2,
-    ).intersect(Offset.zero & size);
-    return part.isEmpty ? null : part;
   }
 
   /// The geometry of these pixels scaled to [width] x [height].
@@ -168,4 +153,19 @@ final class ZxFrameGeometry {
   String toString() =>
       'ZxFrameGeometry(${width}x$height, rotation: $rotation, '
       'mirrored: $mirrored, region: $region)';
+}
+
+/// [pixels] of a frame as they are cropped: grown to even coordinates and cut
+/// to its size; `null` if nothing is left.
+Rect? evenPixels(ZxFrameGeometry geometry, Rect pixels) {
+  if (!pixels.isFinite || pixels.isEmpty) {
+    return null;
+  }
+  final part = Rect.fromLTRB(
+    (pixels.left / 2).floor() * 2,
+    (pixels.top / 2).floor() * 2,
+    (pixels.right / 2).ceil() * 2,
+    (pixels.bottom / 2).ceil() * 2,
+  ).intersect(Offset.zero & geometry.size);
+  return part.isEmpty ? null : part;
 }

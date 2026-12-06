@@ -6,8 +6,12 @@ import '../frames/frame_geometry.dart';
 /// Where the preview draws the picture in its widget: turns places in the
 /// picture, and pixels of frames, into places in the view and back.
 ///
-/// `ZxCameraPreview` hands it to its overlay; see [ZxFrameGeometry] for the
-/// coordinate spaces.
+/// `ZxCameraPreview` hands it to its overlay and to its `onLayout`; see
+/// [ZxFrameGeometry] for the coordinate spaces.
+///
+/// Places and the rectangles of the picture and of frames are turned as they
+/// are, also those outside of the view. What starts from a rectangle of the
+/// view is cut to the picture or the frame, and is `null` if nothing is left.
 @immutable
 final class ZxPreviewLayout {
   /// The layout of a picture of [pictureSize], of which only the shape matters,
@@ -80,6 +84,11 @@ final class ZxPreviewLayout {
           (view.dx - pictureRect.left) / pictureRect.width,
           (view.dy - pictureRect.top) / pictureRect.height,
         );
+
+  /// The place in the view of a part of the picture: of a window given in
+  /// fractions of it, for example.
+  Rect pictureRectToView(Rect picture) =>
+      Rect.fromPoints(toView(picture.topLeft), toView(picture.bottomRight));
 
   /// The part of the picture behind a rectangle of the view, cut to the
   /// picture; `null` if there is none. A window on the screen, for a processor

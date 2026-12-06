@@ -7,6 +7,7 @@ import 'dart:isolate';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zx_camera/src/camera/camera.dart';
 import 'package:zx_camera/src/core/core.dart';
 import 'package:zx_camera/testing.dart';
 import 'package:zx_camera/zx_camera.dart';
@@ -84,28 +85,102 @@ void main() {
     await images.cancel();
   });
 
-  test('nothing is done before and while it is paused', () async {
+  test('nothing is done before it is listened to', () async {
     final stream = camera.images(format: ZxPixelFormat.gray);
     cameras.submit(grayFrame(1));
     expect(camera.stats.held, 0);
-
-    final values = <int>[];
-    final subscription = stream.listen(
-      (image) => values.add(image.bytes.first),
-    );
-    cameras.submit(grayFrame(2));
-    await until(() => values.length == 1);
-    subscription.pause();
-    cameras.submit(grayFrame(3));
-    expect(camera.stats.held, 0);
-    subscription.resume();
-    cameras.submit(grayFrame(4));
-    await until(() => values.length == 2);
-    expect(values, [2, 4]);
+    expect(cameras.makesFrames, isFalse);
+    final subscription = stream.listen((_) {});
+    expect(cameras.makesFrames, isTrue);
     await subscription.cancel();
-    cameras.submit(grayFrame(5));
+    cameras.submit(grayFrame(2));
     expect(camera.stats.held, 0);
   });
+
+  // As `await for` with a body that waits does.
+  test('a listener that stops at each image gets the newest frame', () async {
+    final values = <int>[];
+    late final StreamSubscription<ZxImage> subscription;
+    subscription = camera.images(format: ZxPixelFormat.gray).listen((image) {
+      values.add(image.bytes.first);
+      subscription.pause();
+    });
+    cameras.submit(grayFrame(1));
+    await until(() => values.length == 1);
+    cameras
+      ..submit(grayFrame(2))
+      ..submit(grayFrame(3));
+    await aWhile();
+    // No image is made of the frame that waits, and the camera goes on.
+    expect(values, [1]);
+    expect(camera.stats.held, 1);
+    expect(cameras.makesFrames, isTrue);
+    subscription.resume();
+    await until(() => values.length == 2);
+    expect(values, [1, 3]);
+    expect(camera.stats.held, 0);
+    await subscription.cancel();
+  });
+
+  test('a listener that stops between images gets no old one', () async {
+    final values = <int>[];
+    final subscription = camera
+        .images(format: ZxPixelFormat.gray)
+        .listen((image) => values.add(image.bytes.first));
+    cameras.submit(grayFrame(1));
+    await until(() => values.length == 1);
+    // It has asked for the next image by now.
+    await aWhile();
+    subscription.pause();
+    cameras.submit(grayFrame(2));
+    await aWhile();
+    subscription.resume();
+    await aWhile();
+    expect(values, [1]);
+    cameras.submit(grayFrame(3));
+    await until(() => values.length == 2);
+    expect(values, [1, 3]);
+    await subscription.cancel();
+  });
+
+  test('a listener that stays away asks for no frames', () async {
+    final values = <int>[];
+    final subscription = camera
+        .images(format: ZxPixelFormat.gray)
+        .listen((image) => values.add(image.bytes.first));
+    subscription.pause();
+    expect(cameras.makesFrames, isTrue);
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    expect(cameras.makesFrames, isFalse);
+    cameras.submit(grayFrame(1));
+    expect(camera.stats.held, 0);
+    subscription.resume();
+    expect(cameras.makesFrames, isTrue);
+    cameras.submit(grayFrame(2));
+    await until(() => values.length == 1);
+    expect(values, [2]);
+    await subscription.cancel();
+  });
+
+  test(
+    'a listener that stopped can cancel, and ends with the camera',
+    () async {
+      final subscription = camera.images().listen((_) {})..pause();
+      await subscription.cancel();
+      expect(cameras.makesFrames, isFalse);
+
+      var isDone = false;
+      camera.images().listen((_) {}, onDone: () => isDone = true)
+        ..pause()
+        ..resume()
+        ..pause();
+      camera.dispose();
+      await aWhile();
+      // A stream that is paused keeps its end until it is listened to again.
+      expect(isDone, isFalse);
+      expect(cameras.makesFrames, isFalse);
+    },
+  );
 
   test('for one listener', () async {
     final stream = camera.images();
@@ -128,7 +203,7 @@ void main() {
   });
 
   test('leave others their turn when they come fast', () async {
-    final session = camera.core.createSession();
+    final session = cameraCore(camera).createSession();
     startSession(session);
     final done = ReceivePort();
     await Isolate.spawn(_submit, (session, done.sendPort));

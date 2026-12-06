@@ -742,6 +742,9 @@ static void hands_frames_to_isolates(void) {
   CHECK(released(&b[0]) == 1 && released(&b[1]) == 1);
   CHECK(zxc_task_take_result(task, &result) == ZXC_TOOK_END);
   CHECK(messages(1) == 0);
+  // Whoever started it may let go of it too, not knowing that it has.
+  zxc_task_detach(task);
+  CHECK(stats_of(task).processed == 2);
   zxc_task_release(task);
   zxc_session_end(session);
   zxc_camera_release(camera);
@@ -978,6 +981,20 @@ static void refuses_frames_that_are_not_sound(void) {
     CHECK(!zxc_frame_is_sound(&f));
     CHECK(zxc_frame_copy(&f) == NULL);
   }
+  // Packed pixels are 4 bytes each, and a row has room for the last of them.
+  zxc_frame packed = {0};
+  packed.format = ZXC_FORMAT_BGRA;
+  packed.width = 8;
+  packed.height = 4;
+  packed.plane_count = 1;
+  packed.planes[0] = (zxc_plane){memory, 8, 4, 32, 4};
+  CHECK(zxc_frame_is_sound(&packed));
+  packed.planes[0] = (zxc_plane){memory, 8, 4, 64, 8};
+  CHECK(!zxc_frame_is_sound(&packed));
+  packed.planes[0] = (zxc_plane){memory, 8, 4, 32, 3};
+  CHECK(!zxc_frame_is_sound(&packed));
+  packed.planes[0] = (zxc_plane){memory, 8, 4, 31, 4};
+  CHECK(!zxc_frame_is_sound(&packed));
 }
 
 static void submits_copies(void) {
@@ -998,7 +1015,7 @@ static void submits_copies(void) {
   stop(&s);
 }
 
-// Images wait until the last one has been taken.
+// An image is made when the last one has been taken and the next is asked for.
 static void makes_images_one_at_a_time(void) {
   zxc_camera* camera = zxc_camera_create(post);
   zxc_session* session = zxc_session_create(camera);
@@ -1019,15 +1036,19 @@ static void makes_images_one_at_a_time(void) {
   CHECK(result.sequence == 0 && result.size == 4 * 1 * 3);
   CHECK(result.width == 4 && result.height == 1 && result.row_stride == 12);
   CHECK(result.format == ZXC_FORMAT_RGB && result.rotation == 90);
-  CHECK(result.color_matrix == ZXC_MATRIX_BT709 && result.full_range == 0);
+  // RGB has the full range, whatever that of the frame's YUV.
+  CHECK(result.color_matrix == ZXC_MATRIX_BT709 && result.full_range == 1);
   // The left half of a mirrored picture that is turned by 90 degrees.
   CHECK(result.frame_width == 16 && result.frame_height == 8);
   CHECK(result.crop_x == 0 && result.crop_y == 0);
   CHECK(result.crop_width == 16 && result.crop_height == 4);
   zxc_free(result.data);
-  CHECK(took_sequence(task) == 2);
+  // The next one is made when it is asked for, of the last frame then.
   submit(session, &b[3]);
+  CHECK(released(&b[2]) == 1);
   CHECK(took_sequence(task) == 3);
+  submit(session, &b[0]);
+  CHECK(took_sequence(task) == 4);
   zxc_task_cancel(task);
   CHECK(took_end(task));
   zxc_task_release(task);
@@ -1045,10 +1066,11 @@ static void makes_images_one_at_a_time(void) {
   zxc_camera_release(camera);
 }
 
-// Large blocks of results are kept for the next of the same size.
+// Large blocks of results are kept for the next of the same size, while there
+// is a camera.
 static void keeps_large_blocks(void) {
   const size_t large = 1024 * 1024;
-  zxc_pool_trim();
+  zxc_camera* camera = zxc_camera_create(post);
   uint8_t* first = zxc_alloc(large);
   CHECK(first != NULL);
   memset(first, 1, large);
@@ -1070,8 +1092,15 @@ static void keeps_large_blocks(void) {
   zxc_free(small);
   zxc_free(NULL);
   CHECK(zxc_alloc(SIZE_MAX) == NULL);
-  zxc_pool_trim();
-  zxc_pool_trim();
+  zxc_camera_release(camera);
+}
+
+// What is freed when the last camera has gone is not kept. The last test: the
+// sanitizer of leaks tells.
+static void keeps_no_blocks_without_a_camera(void) {
+  uint8_t* block = zxc_alloc(1024 * 1024);
+  CHECK(block != NULL);
+  zxc_free(block);
 }
 
 int main(void) {
@@ -1104,5 +1133,6 @@ int main(void) {
   refuses_frames_that_are_not_sound();
   submits_copies();
   makes_images_one_at_a_time();
+  keeps_no_blocks_without_a_camera();
   return finish();
 }

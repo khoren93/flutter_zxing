@@ -87,8 +87,8 @@ enum {
  */
 typedef struct zxc_plane {
   const uint8_t* data;
-  int32_t width;        /* Pixels in a row; half the frame's for U and V. */
-  int32_t height;       /* Rows; half the frame's for U and V. */
+  int32_t width;        /* Pixels in a row; for U and V half the frame's, */
+  int32_t height;       /* rounded up. Rows: the same. */
   int32_t row_stride;   /* Bytes from a row to the next. */
   int32_t pixel_stride; /* Bytes from a pixel to the next in a row. */
 } zxc_plane;
@@ -120,9 +120,9 @@ typedef struct zxc_frame {
    * Goes on when the camera is closed and opened again. */
   uint64_t sequence;
   /* The buffer behind the planes, for the GPU and the platform's own
-   * frameworks: a CVPixelBufferRef on Apple platforms (locked for reading),
-   * an AHardwareBuffer* on Android where available, otherwise NULL. NULL in a
-   * cropped frame. Not to be retained past process(). */
+   * frameworks: a CVPixelBufferRef on Apple platforms (locked for reading).
+   * NULL on Android for now, and in a cropped frame. Not to be retained past
+   * process(). */
   void* native_buffer;
   int32_t plane_count; /* 1 to 3 */
   int32_t reserved;
@@ -153,7 +153,8 @@ struct zxc_context {
  * processor skips frames and slows down neither the camera nor the preview.
  *
  * Passing a processor to the camera hands it over: the camera destroys it, also
- * if it refuses it.
+ * if it refuses it. Only one that it has already, and has not destroyed yet, is
+ * refused and left alone.
  */
 typedef struct zxc_processor zxc_processor;
 struct zxc_processor {

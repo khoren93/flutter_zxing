@@ -100,6 +100,8 @@ final class IsolateTask<R extends Object> extends NativeTask<R> {
   }
 
   void _exited() {
+    // It may have been killed before it set up anything that lets go.
+    zxc_task_detach(pointer);
     if (_failure case (final error, final stackTrace)?) {
       end(error, stackTrace);
     } else if (cancelled) {

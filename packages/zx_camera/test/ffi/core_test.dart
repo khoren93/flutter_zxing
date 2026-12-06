@@ -239,6 +239,9 @@ void main() {
     isolate.kill(priority: Isolate.immediate);
     await exit.first;
     await until(() => source.held == 0);
+    // Whoever started it lets go of the task as well, for it may have been
+    // killed before it could: only the first one counts.
+    zxc_task_detach(task);
 
     // The task has ended, and no frame is kept for it.
     source.submit(3);

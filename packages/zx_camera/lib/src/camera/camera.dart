@@ -58,10 +58,23 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
 
   late final CameraRunner _runner = CameraRunner(
     _initialConfig,
-    () => core.createSession(),
+    () => _tasks.createSession(),
   );
   CameraCore? _core;
   bool _disposed = false;
+
+  /// The core, made when something needs it: a camera that only shows a preview
+  /// has none. That of a camera that was disposed of takes no tasks.
+  CameraCore get _tasks {
+    var core = _core;
+    if (core == null) {
+      core = _core = CameraCore()..wantsFrames.addListener(_onFramesWanted);
+      if (_disposed) {
+        core.dispose();
+      }
+    }
+    return core;
+  }
 
   /// Whether there is a camera implementation for this platform: Android, iOS
   /// and macOS. Elsewhere [devices] is empty, and [open] and the calls about
@@ -74,7 +87,9 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   static Future<List<ZxCameraDevice>> devices() =>
       CameraPlatform.instance.devices();
 
-  /// The cameras of the device whenever one is connected or disconnected.
+  /// The cameras of the device whenever one is connected or disconnected. A
+  /// broadcast stream, which does not begin with the cameras there are: see
+  /// [devices] for them.
   static Stream<List<ZxCameraDevice>> get deviceChanges =>
       CameraPlatform.instance.deviceChanges;
 
@@ -110,15 +125,6 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   void removeListener(VoidCallback listener) =>
       _runner.state.removeListener(listener);
 
-  /// What the preview shows.
-  @internal
-  ValueListenable<CameraView?> get view => _runner.view;
-
-  /// The core, for processors in native code.
-  @internal
-  CameraCore get core =>
-      _core ??= CameraCore()..wantsFrames.addListener(_onFramesWanted);
-
   void _onFramesWanted() =>
       _runner.framesWanted = _core?.wantsFrames.value ?? false;
 
@@ -129,7 +135,8 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   ///
   /// Completes when the camera runs, or the system does not let it run yet, or
   /// it was closed meanwhile. Throws a [ZxCameraException] if it cannot be
-  /// opened, which is also the [ZxCameraState.error].
+  /// opened, which is also the [ZxCameraState.error]: where the state is shown,
+  /// the error of the future can be ignored, as `camera.open().ignore()` does.
   ///
   /// Resumes a paused camera, takes over from another `ZxCamera`, and does
   /// nothing if it runs already.
@@ -139,7 +146,8 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   /// paused one stays paused.
   ///
   /// Throws a [ZxCameraException] if the camera cannot be opened with it. It
-  /// has failed then, and [config] is the new one.
+  /// has failed then, with that as the [ZxCameraState.error], and [config] is
+  /// the new one.
   Future<void> configure(ZxCameraConfig config) async =>
       _live.configure(config);
 
@@ -162,7 +170,7 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
     }
     _disposed = true;
     unawaited(_runner.close());
-    core.dispose();
+    _core?.dispose();
   }
 
   CameraRunner get _live {
@@ -248,15 +256,21 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   }) {
     _checkLive();
     checkRate(maxRate);
-    return core.addProcessor(create, maxRate);
+    return _tasks.addProcessor(create, maxRate);
   }
 
   /// Copies of the frames, converted in native code as [ZxFrame.convert] does,
   /// for this isolate.
   ///
   /// Simple, but a full HD color image is 8 MB: ask for what you need. Frames
-  /// are skipped while the isolate is busy. A single-subscription stream:
-  /// nothing is done before it is listened to, and while it is paused.
+  /// are skipped while the isolate is busy.
+  ///
+  /// A single-subscription stream: nothing is done before it is listened to.
+  /// While it is paused no image is made, and the first one after is of the
+  /// newest frame: so `await for` with a body that waits gets each image when
+  /// it is ready for it. Paused for more than a second, it asks the camera for
+  /// no frames either. An image that cannot be made comes as an error of the
+  /// stream, which goes on; it is closed when the camera is disposed of.
   ///
   /// [crop] is in fractions of the picture, for example
   /// `ZxPreviewLayout.visible`.
@@ -270,7 +284,7 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   }) {
     _checkLive();
     checkRate(maxRate);
-    return core.images(
+    return _tasks.images(
       ImageRequest(
         format: format,
         crop: crop ?? ImageRequest.wholePicture,
@@ -282,6 +296,12 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
     );
   }
 }
+
+/// What the preview of [camera] shows.
+ValueListenable<CameraView?> cameraView(ZxCamera camera) => camera._runner.view;
+
+/// The core of [camera], for processors in native code.
+CameraCore cameraCore(ZxCamera camera) => camera._tasks;
 
 final class _FunctionProcessor<R extends Object> extends ZxFrameProcessor<R> {
   _FunctionProcessor(this._function);

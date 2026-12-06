@@ -1,4 +1,7 @@
+import 'package:meta/meta.dart';
+
 /// An error of the camera.
+@immutable
 final class ZxCameraException implements Exception {
   /// Creates an exception.
   const ZxCameraException(this.code, [this.message]);
@@ -8,6 +11,15 @@ final class ZxCameraException implements Exception {
 
   /// What the platform says about it, for logs: not meant for users.
   final String? message;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ZxCameraException &&
+      other.code == code &&
+      other.message == message;
+
+  @override
+  int get hashCode => Object.hash(code, message);
 
   @override
   String toString() => message == null

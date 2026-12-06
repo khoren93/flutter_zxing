@@ -171,6 +171,111 @@ void main() {
     expect(layouts.last.pictureRect.size.aspectRatio, closeTo(16 / 9, 1e-9));
   });
 
+  testWidgets('tells the layout when it is known, and when it changes', (
+    tester,
+  ) async {
+    final told = <ZxPreviewLayout>[];
+    await show(tester, ZxCameraPreview(camera, onLayout: told.add));
+    expect(told, isEmpty);
+    await open(tester);
+    expect(told, hasLength(1));
+    expect(told.last.viewSize, const Size(800, 600));
+    expect(told.last.pictureRect.size.aspectRatio, closeTo(9 / 16, 1e-9));
+
+    // Not again for the same one.
+    await camera.setZoom(2);
+    await tester.pump();
+    await show(tester, ZxCameraPreview(camera, onLayout: told.add));
+    await tester.pump();
+    expect(told, hasLength(1));
+
+    platform.running!.listener.onView(
+      const CameraView(ZxFrameGeometry(width: 1920, height: 1080)),
+    );
+    await tester.pump();
+    expect(told, hasLength(2));
+    expect(told.last.pictureRect.size.aspectRatio, closeTo(16 / 9, 1e-9));
+
+    // Another camera has its own.
+    final other = ZxCamera();
+    addTearDown(other.dispose);
+    await show(tester, ZxCameraPreview(other, onLayout: told.add));
+    await tester.pump();
+    expect(told, hasLength(2));
+  });
+
+  testWidgets('takes the shape of the picture where the space has no end', (
+    tester,
+  ) async {
+    Size size() => tester.getSize(find.byType(ZxCameraPreview));
+
+    // Before a camera is open, the shape that was asked for.
+    await show(
+      tester,
+      ListView(children: [ZxCameraPreview(camera), const Text('under')]),
+    );
+    expect(tester.takeException(), isNull);
+    expect(size(), const Size(800, 450));
+    await show(
+      tester,
+      MediaQuery(
+        data: const MediaQueryData(size: Size(600, 800)),
+        child: ListView(children: [ZxCameraPreview(camera)]),
+      ),
+    );
+    expect(size().height, closeTo(800 * 16 / 9, 1e-6));
+
+    await open(tester);
+    await show(tester, ListView(children: [ZxCameraPreview(camera)]));
+    expect(size().height, closeTo(800 * 16 / 9, 1e-6));
+    expect(pictureRect(tester).size, size());
+
+    // The other way round, and the shape stays that of the last picture.
+    await show(tester, Row(children: [ZxCameraPreview(camera)]));
+    expect(size().width, closeTo(600 * 9 / 16, 1e-6));
+    expect(size().height, 600);
+    await camera.close();
+    await tester.pump();
+    expect(find.byType(Texture), findsNothing);
+    expect(size().width, closeTo(600 * 9 / 16, 1e-6));
+
+    // No end either way: the size of the picture, here of the one asked for,
+    // as the preview is a new one.
+    await show(
+      tester,
+      UnconstrainedBox(
+        clipBehavior: Clip.hardEdge,
+        child: ZxCameraPreview(camera),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(size(), const Size(1920, 1080));
+  });
+
+  testWidgets('is at the start of the line, where the text runs', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: ZxCameraPreview(
+          camera,
+          fit: BoxFit.contain,
+          alignment: AlignmentDirectional.centerStart,
+        ),
+      ),
+    );
+    await open(tester);
+    const width = 600 * 9 / 16;
+    expect(
+      pictureRect(tester),
+      within(
+        distance: 1e-6,
+        from: const Rect.fromLTWH(800 - width, 0, width, 600),
+      ),
+    );
+  });
+
   testWidgets('a camera without a preview has a layout', (tester) async {
     await camera.configure(const ZxCameraConfig(preview: false));
     await show(

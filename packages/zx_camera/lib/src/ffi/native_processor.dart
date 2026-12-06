@@ -42,15 +42,28 @@ final class ZxNativeResult {
 
   /// Number of the frame.
   final int sequence;
+
+  @override
+  String toString() =>
+      'ZxNativeResult(${bytes.length} bytes, frame $sequence at $time, '
+      '$geometry)';
 }
 
 /// An error that a native processor reported with `fail`.
+@immutable
 final class ZxNativeException implements Exception {
   /// Creates an exception.
   const ZxNativeException(this.message);
 
   /// What the processor said.
   final String message;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ZxNativeException && other.message == message;
+
+  @override
+  int get hashCode => message.hashCode;
 
   @override
   String toString() => 'ZxNativeException: $message';
@@ -76,21 +89,27 @@ extension ZxCameraNative on ZxCamera {
   /// ```
   ///
   /// From here on it belongs to the camera, which destroys it when the task
-  /// ends, or here if this throws. Each result is turned by [decode] into what
-  /// [ZxFrameTask.results] emits; `null` emits nothing, an error is emitted as
-  /// one, and so is a [ZxNativeException] for what the processor reports with
-  /// `fail`.
+  /// ends, or here if this throws: but for one that was added before and has
+  /// not been destroyed yet, which stays that of its task. Each result is
+  /// turned by [decode] into what [ZxFrameTask.results] emits; `null` emits
+  /// nothing, an error is emitted as one, and so is a [ZxNativeException] for
+  /// what the processor reports with `fail`.
   ///
-  /// Throws a [ZxCameraException] with [ZxCameraErrorCode.unsupported] if it
-  /// was made for a version of the interface the camera does not support, and
-  /// an [ArgumentError] if it is null, lacks functions or was added before.
+  /// Throws:
+  ///
+  ///  * an [ArgumentError] if it is null, lacks functions or was added before,
+  ///    or if [maxRate] is not a rate;
+  ///  * a [ZxCameraException] with [ZxCameraErrorCode.unsupported] if it was
+  ///    made for a version of the interface the camera does not support, and
+  ///    with [ZxCameraErrorCode.failed] if there is no memory or thread for it;
+  ///  * a [StateError] if the camera was disposed of.
   ZxFrameTask<R> addNativeProcessor<R extends Object>(
     Pointer<ZxcProcessor> processor, {
     required R? Function(ZxNativeResult result) decode,
     double? maxRate,
   }) {
     final native = processor.cast<zxc_processor>();
-    final core = this.core as CameraCoreImpl;
+    final core = cameraCore(this) as CameraCoreImpl;
     try {
       checkRate(maxRate);
     } on ArgumentError {

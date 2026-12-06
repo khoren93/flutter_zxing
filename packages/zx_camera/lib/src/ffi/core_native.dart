@@ -100,8 +100,8 @@ final class CameraCoreImpl implements CameraCore, Finalizable {
           unawaited(controller.close());
         }
       },
-      onPause: () => task?.enabled = false,
-      onResume: () => task?.enabled = true,
+      onPause: () => task?.hold(),
+      onResume: () => task?.resume(),
       onCancel: () => task?.cancel(),
     );
     return controller.stream;

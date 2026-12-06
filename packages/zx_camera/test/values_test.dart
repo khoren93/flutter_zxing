@@ -164,6 +164,50 @@ void main() {
     );
   });
 
+  test('stats', () {
+    expectDistinct(
+      () => [
+        ZxCameraStats(delivered: one - 1),
+        ZxCameraStats(delivered: one),
+        ZxCameraStats(lost: one),
+        ZxCameraStats(held: one),
+        ZxCameraStats(frameRate: one * 30),
+      ],
+    );
+    expectDistinct(
+      () => [
+        ZxTaskStats(processed: one - 1),
+        ZxTaskStats(processed: one),
+        ZxTaskStats(skipped: one),
+        ZxTaskStats(failed: one),
+        ZxTaskStats(resultsLost: one),
+        ZxTaskStats(processingTime: Duration(milliseconds: one)),
+        ZxTaskStats(latency: Duration(milliseconds: one)),
+      ],
+    );
+    expect('${ZxTaskStats(processed: one)}', contains('processed: 1'));
+    expect('${ZxCameraStats(frameRate: one * 30)}', contains('30.0'));
+  });
+
+  test('errors', () {
+    expectDistinct(
+      () => [
+        ZxCameraException(ZxCameraErrorCode.values[one]),
+        ZxCameraException(ZxCameraErrorCode.values[one], 'why $one'),
+        ZxCameraException(ZxCameraErrorCode.values[one + 1]),
+      ],
+    );
+  });
+
+  test('what cannot be is refused where it is made', () {
+    expect(() => ZxCameraResolution(one - 1, 480), throwsAssertionError);
+    expect(() => ZxCameraResolution(640, -one), throwsAssertionError);
+    expect(() => ZxFrameRate(one - 1), throwsAssertionError);
+    expect(() => ZxFrameRate.range(one * 30, 15), throwsAssertionError);
+    expect(() => ZxFrameRate.range(one - 1, 15), throwsAssertionError);
+    expect(ZxFrameRate.range(one * 15, 30).min, 15);
+  });
+
   test('layouts', () {
     ZxPreviewLayout layout({double width = 100, BoxFit fit = BoxFit.cover}) =>
         ZxPreviewLayout(

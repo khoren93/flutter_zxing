@@ -39,7 +39,7 @@ final class ZxImage {
   final ZxColorMatrix colorMatrix;
 
   /// Whether YUV and gray values use all of 0 to 255, not the video range of 16
-  /// to 235: as in the frame.
+  /// to 235: as in the frame. True of an image in RGB, whose values always do.
   final bool fullRange;
 
   /// When the frame was captured, on the clock of `ZxCamera.now`.

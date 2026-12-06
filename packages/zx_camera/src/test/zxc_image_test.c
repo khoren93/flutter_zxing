@@ -381,6 +381,11 @@ static void converts(void) {
           CHECK(image.size == size_of(targets[t], image.width, image.height));
           CHECK(image.time_ns == 5 && image.sequence == 6);
           CHECK(image.rotation == rotation);
+          // The range is that of the YUV of the frame, if the image has it yet.
+          CHECK(image.full_range ==
+                (is_rgb(sources[f]) || is_rgb(targets[t])
+                     ? 1
+                     : s.frame.full_range));
           worst = 0;
           compare_image(&s, &options, &image);
           // Rounded once for the pixel, and once more for a color that is made

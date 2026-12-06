@@ -1,4 +1,5 @@
-/// The layout of pixels in memory.
+/// The layout of pixels in memory. More may be added, as cameras come to
+/// deliver them: handle those you do not know with `_`.
 enum ZxPixelFormat {
   /// 8 bits of brightness per pixel. The brightness of a camera frame is its
   /// first plane, so this costs nothing to read.
@@ -27,7 +28,8 @@ enum ZxPixelFormat {
   bgra,
 }
 
-/// How YUV values become colors.
+/// How YUV values become colors. More may be added: handle those you do not
+/// know with `_`.
 enum ZxColorMatrix {
   /// ITU-R BT.601.
   bt601,

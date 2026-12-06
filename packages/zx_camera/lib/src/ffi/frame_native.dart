@@ -193,7 +193,7 @@ final class NativeFrame extends ZxFrame implements Finalizable {
   ZxFrame crop(Rect pixels) {
     final from = pointer;
     final part = geometry.cropped(pixels);
-    final even = geometry.evenPixels(pixels)!;
+    final even = evenPixels(geometry, pixels)!;
     final out = calloc<zxc_frame>();
     final frame = NativeFrame._(out, part, _life, this);
     _finalizer.attach(frame, out.cast());
@@ -247,7 +247,9 @@ final class _Life {
   final bool borrowed;
   bool ended = false;
 
-  /// Those that were cropped, so that their pointers are valid as long.
+  /// Those that were cropped, so that their pointers are valid as long: also
+  /// those of a frame of its own pixels, which a processor under test crops as
+  /// it does a frame of the camera. They add up for as long as that one lives.
   final List<NativeFrame> parts = [];
 
   void end() {
@@ -367,8 +369,10 @@ void _checkPlanes(
       plane.bytesPerPixel >= 1 && (step == null || plane.bytesPerPixel == step),
       '${plane.bytesPerPixel} bytes per pixel',
     );
+    // The pixels of a row do not reach into the next one.
     check(
-      plane.bytesPerRow > (width - 1) * plane.bytesPerPixel,
+      plane.bytesPerRow >=
+          (width - 1) * plane.bytesPerPixel + (_isPacked(format) ? 4 : 1),
       '${plane.bytesPerRow} bytes per row',
     );
     final length = _length(format, plane);

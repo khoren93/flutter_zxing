@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zx_camera/zx_camera.dart';
+import 'package:zx_camera/src/frames/frame_geometry.dart';
 
 Matcher _near(Offset p) => within<Offset>(distance: 1e-9, from: p);
 
@@ -25,22 +25,22 @@ void main() {
 
     test('grows to even coordinates', () {
       expect(
-        g.evenPixels(const Rect.fromLTWH(3, 5, 4, 2)),
+        evenPixels(g, const Rect.fromLTWH(3, 5, 4, 2)),
         const Rect.fromLTRB(2, 4, 8, 8),
       );
       expect(
-        g.evenPixels(const Rect.fromLTRB(2.5, 4, 7.2, 7.9)),
+        evenPixels(g, const Rect.fromLTRB(2.5, 4, 7.2, 7.9)),
         const Rect.fromLTRB(2, 4, 8, 8),
       );
     });
 
     test('cuts to the size', () {
       expect(
-        g.evenPixels(const Rect.fromLTRB(-10, -10, 99, 99)),
+        evenPixels(g, const Rect.fromLTRB(-10, -10, 99, 99)),
         const Rect.fromLTRB(0, 0, 15, 11),
       );
-      expect(g.evenPixels(const Rect.fromLTRB(16, 0, 18, 2)), isNull);
-      expect(g.evenPixels(const Rect.fromLTRB(4, 4, 4, 8)), isNull);
+      expect(evenPixels(g, const Rect.fromLTRB(16, 0, 18, 2)), isNull);
+      expect(evenPixels(g, const Rect.fromLTRB(4, 4, 4, 8)), isNull);
       expect(
         () => g.cropped(const Rect.fromLTRB(16, 0, 18, 2)),
         throwsArgumentError,

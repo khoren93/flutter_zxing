@@ -12,17 +12,21 @@ import 'pixel_format.dart';
 /// A camera frame, where it is in memory: nothing is copied.
 ///
 /// Valid until the processing function it was given to completes, its future
-/// included. Afterwards the memory belongs to the camera again: using the
-/// frame throws a [StateError], and a [ZxPlane.bytes] kept from it shows
-/// another frame, or crashes. Keep a [convert]ed copy instead.
+/// included. Afterwards the memory belongs to the camera again: whatever reads
+/// it or tells where it is throws a [StateError], as [format], [planes],
+/// [crop] and [convert] do, and a [ZxPlane.bytes] kept from it shows another
+/// frame, or crashes. Only the [geometry], and with it the size, stay known.
+/// Keep a [convert]ed copy instead.
 ///
 /// Frames come as the sensor delivers them, usually landscape, and never
 /// mirrored; [geometry] tells how they are shown.
 abstract base class ZxFrame implements Finalizable {
   /// Creates a frame of your own pixels, to test a processor without a camera.
   ///
-  /// The pixels are copied, and stay valid. Throws an [ArgumentError] if the
-  /// planes are not those of the format, and an [UnsupportedError] on the web.
+  /// The pixels are copied, and stay valid, and so does every part cropped from
+  /// it for as long as it lives: make another one for a long run of crops.
+  /// Throws an [ArgumentError] if the planes are not those of the format, and
+  /// an [UnsupportedError] on the web.
   factory ZxFrame({
     required ZxPixelFormat format,
     required ZxFrameGeometry geometry,

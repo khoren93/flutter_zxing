@@ -108,8 +108,9 @@ final class ZxCameraSelector {
 /// preview always show the same view.
 @immutable
 final class ZxCameraResolution {
-  /// Creates a resolution.
-  const ZxCameraResolution(this.width, this.height);
+  /// Creates a resolution, of a positive width and height.
+  const ZxCameraResolution(this.width, this.height)
+    : assert(width > 0 && height > 0, 'the size is positive');
 
   /// 640 x 480.
   static const ZxCameraResolution vga = ZxCameraResolution(640, 480);
@@ -146,11 +147,16 @@ final class ZxCameraResolution {
 /// resolution.
 @immutable
 final class ZxFrameRate {
-  /// A steady rate, also in the dark, where the picture gets darker.
-  const ZxFrameRate(this.max) : min = max;
+  /// A steady rate, also in the dark, where the picture gets darker. More than
+  /// 0.
+  const ZxFrameRate(this.max)
+    : min = max,
+      assert(max > 0, 'the rate is positive');
 
-  /// Up to [max], and down to [min] in the dark, for a brighter picture.
-  const ZxFrameRate.range(this.min, this.max);
+  /// Up to [max], and down to [min] in the dark, for a brighter picture. [min]
+  /// is more than 0 and not more than [max].
+  const ZxFrameRate.range(this.min, this.max)
+    : assert(min > 0 && min <= max, 'the rates are positive, and in order');
 
   /// The fewest frames per second.
   final double min;

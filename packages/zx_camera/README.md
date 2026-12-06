@@ -85,8 +85,8 @@ How it was measured:
   With `zx_camera` it runs in a native processor on the frame where it is
   (OpenCV: in a Dart processor in a background isolate). With `camera` the frame
   arrives in the main isolate as Dart bytes, is copied to native memory, which
-  the function needs (0.6 to 1.2 ms of the time), and the function is called
-  there.
+  the function needs, and the function is called there. The example times that
+  copy: 0.6 to 1.2 ms a frame on the Pixel.
 - CPU is the processor time of the whole app over 25 seconds, after 5 seconds of
   warm-up, in percent of one core. Energy is what iOS itself counts for the app;
   Android has no such counter. Memory is how much the app holds during a run
@@ -99,9 +99,11 @@ How it was measured:
   DEVICE=<id>` in the repository runs them on a connected device and prints
   the table.
 
-Size, measured on three minimal release apps (empty, with `zx_camera`, with
-`camera`): the arm64 APK grows by 0.73 MB with `zx_camera` and by 1.04 MB with
-`camera`; the zipped iOS app by 0.22 MB and 0.18 MB.
+Size is not in the tables. It was measured apart, on three apps made with
+`flutter create --empty` and built for release: an empty one, one with
+`zx_camera` and one with `camera`. The arm64 APK grows by 0.73 MB with
+`zx_camera` and by 1.04 MB with `camera`; the zipped `Runner.app` of iOS by
+0.22 MB and 0.18 MB.
 
 ## Setting up
 
@@ -160,13 +162,17 @@ class _CameraPageState extends State<CameraPage> {
 }
 ```
 
-`open` asks the user for the camera if it has to. That is all there is to do:
+`open` asks the user for the camera if it has to. If the camera cannot be
+opened it throws what `camera.value.error` tells as well: where the state is
+shown, as below, `camera.open().ignore()` is enough. That is all there is to do:
 
 - **The camera follows the app.** It stops when the app goes to the background
   and goes on when the app is back; so it does when a call or another app takes
   the camera. Nothing to do in `didChangeAppLifecycleState`.
 - **The preview is upright** however the device is held, fills the space it is
-  given (`fit`, `alignment`), and is a mirror image for a front camera.
+  given (`fit`, `alignment`), and is a mirror image for a front camera. In a
+  column or a list, where the space has no end, it takes the shape of the
+  picture.
 - **One camera runs at a time.** Opening a second `ZxCamera`, on a page pushed
   over the first, interrupts the first, which goes on when the second closes.
 
@@ -206,7 +212,10 @@ ValueListenableBuilder(
         onPressed: ZxCamera.openSettings,
         child: Text('Allow the camera in the settings'),
       ),
-      _ => TextButton(onPressed: camera.open, child: const Text('Try again')),
+      _ => TextButton(
+        onPressed: () => camera.open().ignore(),
+        child: const Text('Try again'),
+      ),
     },
   },
 );
@@ -319,7 +328,9 @@ exchanged for another one.
 
 A native processor is a struct of C functions, described by one header,
 [`src/include/zxc_processor.h`](src/include/zxc_processor.h): copy it into your
-package, there is nothing to link.
+package, there is nothing to link. Your package builds its own C code, with a
+build hook like [`example/hook/build.dart`](example/hook/build.dart), which
+also names the library that `@Native` finds the function in.
 
 ```c
 static void process(zxc_processor* self, const zxc_frame* frame,
@@ -357,7 +368,9 @@ camera
 ```
 
 Converted, cropped and scaled in native code before anything is copied to Dart.
-A full HD color image is 8 MB: ask for what you need.
+A full HD color image is 8 MB: ask for what you need. No image is made while
+the subscription is paused, so `await for` with a body that waits gets the
+newest frame each time it comes back.
 
 ### Where a result is on the screen
 
@@ -385,7 +398,9 @@ ZxCameraPreview(
 ```
 
 And back: `layout.viewRectToPicture(window)` is the part of the picture behind
-a window on the screen, to crop frames to.
+a window on the screen, to crop frames to. Outside of the widgets, where a
+stream of images or a processor needs it, `onLayout` of the preview tells the
+layout whenever it changes.
 
 ## Coming from `camera`
 
@@ -419,10 +434,12 @@ the device's: they open, fail, get interrupted and deliver the frames a test
 gives them, through the real core, to the real processors.
 
 ```dart
+TestWidgetsFlutterBinding.ensureInitialized();
 final cameras = ZxFakeCameras()..install();
 addTearDown(cameras.uninstall);
 
 final camera = ZxCamera();
+addTearDown(camera.dispose);
 await camera.open();
 final task = camera.process(meanBrightness);
 await task.started;
@@ -430,6 +447,9 @@ final brightness = task.results.first;
 cameras.submit(frame);
 expect(await brightness, closeTo(0.5, 0.01));
 ```
+
+Frames are processed in native code and in other isolates, for which the time
+of a `testWidgets` stands still: wait for results in `tester.runAsync` there.
 
 ## What to know
 

@@ -36,6 +36,9 @@ static inline void zxc_count_up(zxc_count* c) { InterlockedIncrement(c); }
 static inline bool zxc_count_down(zxc_count* c) {
   return InterlockedDecrement(c) == 0;
 }
+static inline bool zxc_count_is_zero(zxc_count* c) {
+  return InterlockedCompareExchange(c, 0, 0) == 0;
+}
 
 /* A place for one pointer, which threads take and put without locks. */
 typedef void* volatile zxc_slot;
@@ -71,6 +74,9 @@ static inline void zxc_count_up(zxc_count* c) {
 }
 static inline bool zxc_count_down(zxc_count* c) {
   return __atomic_sub_fetch(c, 1, __ATOMIC_ACQ_REL) == 0;
+}
+static inline bool zxc_count_is_zero(zxc_count* c) {
+  return __atomic_load_n(c, __ATOMIC_ACQUIRE) == 0;
 }
 
 /* A place for one pointer, which threads take and put without locks. */

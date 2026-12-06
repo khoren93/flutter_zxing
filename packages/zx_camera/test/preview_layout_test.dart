@@ -79,6 +79,22 @@ void main() {
     expect(l.viewRectToPicture(const Rect.fromLTWH(0, 0, 80, 80)), isNull);
   });
 
+  test('a part of the picture in the view', () {
+    const part = Rect.fromLTRB(0.5, 0.25, 1, 0.75);
+    for (final fit in [BoxFit.contain, BoxFit.cover]) {
+      final l = layout(fit);
+      final inView = l.pictureRectToView(part);
+      expect(inView.topLeft, _near(l.toView(part.topLeft)));
+      expect(inView.bottomRight, _near(l.toView(part.bottomRight)));
+    }
+    expect(
+      layout(
+        BoxFit.contain,
+      ).viewRectToPicture(layout(BoxFit.contain).pictureRectToView(part)),
+      _nearRect(part),
+    );
+  });
+
   test('a rectangle of the view is cut to the frame', () {
     final l = layout(BoxFit.contain);
     expect(
