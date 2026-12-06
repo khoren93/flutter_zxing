@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""What pub would publish, and what it says about it.
+
+The rules of the repository hide packages/ from pub, so that the package in its
+root is published without them. This one is therefore checked, and published,
+from a copy of its files outside of the repository: those git knows and those
+it would take, as they are now.
+
+    tool/package.py
+
+Prints where the copy is: `dart pub publish` there publishes it.
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+PACKAGE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def main():
+    listed = subprocess.run(
+        ['git', 'ls-files', '-co', '--exclude-standard', '-z', '--', '.'],
+        cwd=PACKAGE, check=True, capture_output=True).stdout
+    copy = tempfile.mkdtemp(prefix='zx_camera-')
+    for name in listed.decode().split('\0'):
+        source = os.path.join(PACKAGE, name)
+        # A file that was deleted and not committed yet is still listed.
+        if not name or not os.path.isfile(source):
+            continue
+        target = os.path.join(copy, name)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copy2(source, target)
+    print(f'The copy: {copy}', flush=True)
+    return subprocess.run(['dart', 'pub', 'publish', '--dry-run'],
+                          cwd=copy).returncode
+
+
+if __name__ == '__main__':
+    sys.exit(main())

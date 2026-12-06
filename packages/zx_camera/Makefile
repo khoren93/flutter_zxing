@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help test core generate run perf stability
+.PHONY: help test core generate run perf stability package
 
 # The sanitizers of `make core`: none, address,undefined or thread.
 SANITIZE ?=
@@ -20,8 +20,11 @@ help:
 	@echo "                example's diagnostics PASSES times (3), medians printed"
 	@echo "                and held against tool/perf_budgets.py"
 	@echo "make stability  How it holds out on DEVICE=<id>: 100 openings, 10 minutes,"
-	@echo "                leaving the app, a refused camera, a hidden window;"
-	@echo "                SCENARIOS=cycles soak leaves permission hidden"
+	@echo "                leaving the app, a refused camera, a hidden window, an app"
+	@echo "                that exits; SCENARIOS=cycles soak leaves permission hidden exit"
+	@echo "make package    What pub would publish, and what it says about it: in a"
+	@echo "                copy of the files, for the rules of the repository hide"
+	@echo "                packages/ from pub. The package is published from there"
 
 test:
 	flutter analyze
@@ -48,3 +51,6 @@ perf:
 SCENARIOS ?=
 stability:
 	python3 tool/stability.py "$(DEVICE)" $(SCENARIOS)
+
+package:
+	python3 tool/package.py
