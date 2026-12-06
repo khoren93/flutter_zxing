@@ -1,0 +1,17 @@
+{
+  "@@locale": "ru",
+  "sectionScan": "Скан",
+  "sectionHistory": "История",
+  "sectionCreate": "Создать",
+  "settings": "Настройки",
+  "scanCamera": "Камера",
+  "scanDesktopHint": "Перетащите, вставьте, откройте файл, область экрана или веб-камеру",
+  "scanDesktopHintNoScreen": "Перетащите, вставьте, откройте файл или веб-камеру",
+  "resultTitle": "Результат",
+  "settingsAppearance": "Оформление",
+  "settingsLanguage": "Язык",
+  "languageSystem": "Как в системе · {language}",
+  "settingsDebug": "Отладка",
+  "settingsComponents": "Компоненты",
+  "settingsComponentsDetail": "Все компоненты, для сверки с макетом"
+}

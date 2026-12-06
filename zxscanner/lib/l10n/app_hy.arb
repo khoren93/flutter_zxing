@@ -1,0 +1,17 @@
+{
+  "@@locale": "hy",
+  "sectionScan": "Սկան",
+  "sectionHistory": "Պատմություն",
+  "sectionCreate": "Ստեղծել",
+  "settings": "Կարգավորումներ",
+  "scanCamera": "Տեսախցիկ",
+  "scanDesktopHint": "Քաշեք, տեղադրեք, բացեք ֆայլ, էկրանի հատված կամ վեբ-տեսախցիկ",
+  "scanDesktopHintNoScreen": "Քաշեք, տեղադրեք, բացեք ֆայլ կամ վեբ-տեսախցիկ",
+  "resultTitle": "Արդյունք",
+  "settingsAppearance": "Արտաքին տեսք",
+  "settingsLanguage": "Լեզու",
+  "languageSystem": "Ինչպես համակարգում · {language}",
+  "settingsDebug": "Վրիպազերծում",
+  "settingsComponents": "Բաղադրիչներ",
+  "settingsComponentsDetail": "Բոլոր բաղադրիչները՝ մակետի հետ համեմատելու համար"
+}

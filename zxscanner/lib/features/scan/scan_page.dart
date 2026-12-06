@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/l10n.dart';
 import '../../app/shell.dart';
 import '../../platform/capabilities.dart';
 import '../../ui/page.dart';
@@ -30,7 +31,7 @@ class ScanPage extends ConsumerWidget {
               ),
               Center(
                 child: Text(
-                  'Camera',
+                  context.l10n.scanCamera,
                   style: zx.text.hint.copyWith(color: const Color(0xE0FFFFFF)),
                 ),
               ),
@@ -40,13 +41,13 @@ class ScanPage extends ConsumerWidget {
       );
     }
     return ZxPage(
-      title: 'Scan',
+      title: context.l10n.sectionScan,
       actions: sectionActions(context),
       child: Center(
         child: Text(
           capabilities.canScanScreenArea
-              ? 'Drop, paste, open files, screen area or webcam'
-              : 'Drop, paste, open files or webcam',
+              ? context.l10n.scanDesktopHint
+              : context.l10n.scanDesktopHintNoScreen,
           style: zx.text.body.copyWith(color: zx.colors.inkMuted),
         ),
       ),

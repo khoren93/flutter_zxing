@@ -115,35 +115,42 @@ class ZxRow extends StatelessWidget {
           ? c.ink.withValues(alpha: state.pressed ? 0.06 : 0.03)
           : null,
       padding: const EdgeInsets.symmetric(horizontal: space4, vertical: space2),
-      child: Row(
-        children: <Widget>[
-          if (leading != null) ...<Widget>[
-            leading!,
-            const SizedBox(width: space3),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(title, style: zx.text.row.copyWith(color: c.ink)),
-                if (detail != null)
-                  Text(
-                    detail!,
-                    style: zx.text.rowDetail.copyWith(color: c.inkMuted),
-                  ),
-              ],
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints box) => Row(
+          children: <Widget>[
+            if (leading != null) ...<Widget>[
+              leading!,
+              const SizedBox(width: space3),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(title, style: zx.text.row.copyWith(color: c.ink)),
+                  if (detail != null)
+                    Text(
+                      detail!,
+                      style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+                    ),
+                ],
+              ),
             ),
-          ),
-          if (trailing != null) ...<Widget>[
-            const SizedBox(width: space3),
-            trailing!,
+            if (trailing != null) ...<Widget>[
+              const SizedBox(width: space3),
+              // A long value, such as a language with the system's, gives
+              // way to the title and ends with an ellipsis.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth * 0.6),
+                child: trailing,
+              ),
+            ],
+            if (chevron) ...<Widget>[
+              const SizedBox(width: space2),
+              ScannerIcon(ZxIcons.chev, size: 20, color: c.inkMuted),
+            ],
           ],
-          if (chevron) ...<Widget>[
-            const SizedBox(width: space2),
-            ScannerIcon(ZxIcons.chev, size: 20, color: c.inkMuted),
-          ],
-        ],
+        ),
       ),
     );
     if (onTap == null) {

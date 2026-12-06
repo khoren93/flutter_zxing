@@ -23,6 +23,7 @@ Version 2.0 is being rebuilt from scratch.
   - Rows are ready for sync: a UUID, `createdAt`, `updatedAt` and a deletion mark. Deleting only marks the row, so lists and search hide it and a later sync can carry the deletion.
   - Search is SQLite FTS5 with the trigram tokenizer: any part of 3 characters or more, in any script, ignoring case and accents, over the title, payload, note and tags. Shorter words are matched without the index.
   - The schema of every released version is kept in `drift_schemas/`, and the migration tests open each one. After a schema change: raise `schemaVersion`, run `dart run drift_dev make-migrations`, and write the step.
+- **Languages:** English, Russian and Armenian, from `lib/l10n/app_*.arb` (gen-l10n, `app_en.arb` is the template and describes every message). The language follows the system, or the one picked in Settings, and changes at once. The scanner's own texts come from the library's `ScannerLocalizations` and are not repeated here; for a language the library lacks it speaks English. A test checks that every language has every message with the same placeholders.
 - **Analysis:** the library's lint rules, plus strict casts, inference and raw types, `unawaited_futures` and `riverpod_lint`.
 
 ```sh

@@ -12,6 +12,7 @@ import '../ui/icons.dart';
 import '../ui/tappable.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
+import 'l10n.dart';
 import 'layout.dart';
 import 'routes.dart';
 
@@ -224,7 +225,7 @@ class _Tab extends StatelessWidget {
       onTap: onTap,
       role: SemanticsRole.tab,
       selected: current,
-      semanticLabel: sectionLabel(section),
+      semanticLabel: sectionLabel(context, section),
       excludeChildSemantics: true,
       builder: (BuildContext context, TapState state) => AnimatedContainer(
         duration: motion(context, motionFast),
@@ -243,7 +244,9 @@ class _Tab extends StatelessWidget {
             ScannerIcon(sectionIcon(section), color: ink),
             const SizedBox(height: 2),
             Text(
-              sectionLabel(section),
+              sectionLabel(context, section),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: zx.text.tab.copyWith(color: ink),
             ),
           ],
@@ -311,7 +314,7 @@ class _WideShell extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 4),
                           child: _SideItem(
                             icon: sectionIcon(section),
-                            label: sectionLabel(section),
+                            label: sectionLabel(context, section),
                             current: section.index == shell.currentIndex,
                             shortcut: keyboard
                                 ? '$mod${section.index + 1}'
@@ -322,7 +325,7 @@ class _WideShell extends StatelessWidget {
                       const Spacer(),
                       _SideItem(
                         icon: ZxIcons.settings,
-                        label: 'Settings',
+                        label: context.l10n.settings,
                         current: false,
                         shortcut: keyboard ? '$mod,' : null,
                         onTap: () => context.push(settingsPath),
@@ -416,13 +419,13 @@ class SettingsButton extends StatelessWidget {
     if (!overCamera) {
       return ZxIconButton(
         icon: ZxIcons.settings,
-        tooltip: 'Settings',
+        tooltip: context.l10n.settings,
         onPressed: open,
       );
     }
     return Tappable(
       onTap: open,
-      tooltip: 'Settings',
+      tooltip: context.l10n.settings,
       builder: (BuildContext context, TapState state) => PressFade(
         state: state,
         child: const ZxGlass(
@@ -454,9 +457,10 @@ ScannerIconData sectionIcon(AppSection section) => switch (section) {
   AppSection.create => ZxIcons.create,
 };
 
-/// The name of [section]. Translated in C0-05.
-String sectionLabel(AppSection section) => switch (section) {
-  AppSection.scan => 'Scan',
-  AppSection.history => 'History',
-  AppSection.create => 'Create',
-};
+/// The name of [section] in the app's language.
+String sectionLabel(BuildContext context, AppSection section) =>
+    switch (section) {
+      AppSection.scan => context.l10n.sectionScan,
+      AppSection.history => context.l10n.sectionHistory,
+      AppSection.create => context.l10n.sectionCreate,
+    };

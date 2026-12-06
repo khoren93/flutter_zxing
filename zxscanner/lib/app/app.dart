@@ -4,10 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
+import 'l10n.dart';
 import 'preferences.dart';
 import 'router.dart';
 
-/// The app: theme and routes.
+/// The app: theme, language and routes.
 class ZxScannerApp extends ConsumerWidget {
   const ZxScannerApp({super.key});
 
@@ -18,6 +19,17 @@ class ZxScannerApp extends ConsumerWidget {
       title: 'ZXScanner',
       debugShowCheckedModeBanner: false,
       themeMode: ref.watch(themeModeProvider),
+      // `null` follows the system; a language the app lacks gives English.
+      locale: ref.watch(languageProvider).locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const <LocalizationsDelegate<Object?>>[
+        AppLocalizations.delegate,
+        // Material, Cupertino and widgets texts from material_ui: the list
+        // gen-l10n writes still names flutter_localizations' deprecated ones.
+        ...GlobalMaterialLocalizations.delegates,
+        // The scanner's texts need no delegate: ScannerLocalizations.of
+        // takes the app's language, English for one the library lacks.
+      ],
       theme: buildTheme(brightness: Brightness.light),
       darkTheme: buildTheme(brightness: Brightness.dark),
       highContrastTheme: buildTheme(

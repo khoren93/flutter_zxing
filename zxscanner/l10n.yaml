@@ -1,0 +1,9 @@
+# gen-l10n: lib/l10n/app_*.arb -> lib/l10n/app_localizations*.dart
+# The texts of the library's scanner come from its ScannerLocalizations;
+# they are not repeated here.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+required-resource-attributes: true

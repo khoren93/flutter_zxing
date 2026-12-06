@@ -68,7 +68,7 @@ void main() {
 
       container.read(routerProvider).go(resultPath('abc'));
       await tester.pumpAndSettle();
-      expect(find.text('Result abc'), findsOneWidget);
+      expect(find.text('abc'), findsOneWidget);
     });
   });
 

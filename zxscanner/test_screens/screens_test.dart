@@ -3,6 +3,9 @@
 //
 //   flutter test test_screens --update-goldens
 //
+// Text in Cyrillic, Armenian and other scripts uses the system font, which
+// tests do not have: it shows as boxes, wider than real letters.
+//
 // The pictures are not kept in git.
 import 'dart:io';
 
@@ -16,6 +19,7 @@ import 'package:zxscanner/app/preferences.dart';
 import 'package:zxscanner/app/router.dart';
 import 'package:zxscanner/app/routes.dart';
 import 'package:zxscanner/platform/capabilities.dart';
+import 'package:zxscanner/ui/dropdown.dart';
 
 import '../test/support/fake_capabilities.dart';
 
@@ -43,6 +47,7 @@ Future<void> _shot(
   ThemeMode mode = ThemeMode.light,
   bool highContrast = false,
   bool camera = true,
+  AppLanguage language = AppLanguage.en,
   Future<void> Function()? then,
 }) async {
   tester.view
@@ -61,6 +66,7 @@ Future<void> _shot(
   );
   addTearDown(container.dispose);
   container.read(themeModeProvider.notifier).choose(mode);
+  container.read(languageProvider.notifier).choose(language);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
@@ -148,4 +154,41 @@ void main() {
       },
     ),
   );
+  for (final AppLanguage l in <AppLanguage>[AppLanguage.ru, AppLanguage.hy]) {
+    testWidgets(
+      'settings ${l.name}',
+      (WidgetTester t) => _shot(
+        t,
+        'settings-${l.name}',
+        size: phone,
+        location: settingsPath,
+        language: l,
+        then: () async {
+          await t.tap(find.byType(ZxDropdown<AppLanguage>));
+          await t.pumpAndSettle();
+        },
+      ),
+    );
+    testWidgets(
+      'phone history ${l.name}',
+      (WidgetTester t) => _shot(
+        t,
+        'phone-history-${l.name}',
+        size: phone,
+        location: AppSection.history.path,
+        language: l,
+      ),
+    );
+    testWidgets(
+      'tablet history ${l.name}',
+      (WidgetTester t) => _shot(
+        t,
+        'tablet-history-${l.name}',
+        size: tablet,
+        mode: ThemeMode.dark,
+        location: AppSection.history.path,
+        language: l,
+      ),
+    );
+  }
 }

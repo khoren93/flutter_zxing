@@ -1,0 +1,65 @@
+{
+  "@@locale": "en",
+  "sectionScan": "Scan",
+  "@sectionScan": {
+    "description": "The Scan section: tab and side bar."
+  },
+  "sectionHistory": "History",
+  "@sectionHistory": {
+    "description": "The History section: scanned and created codes."
+  },
+  "sectionCreate": "Create",
+  "@sectionCreate": {
+    "description": "The Create section, where codes are made."
+  },
+  "settings": "Settings",
+  "@settings": {
+    "description": "The Settings page, its button and side bar item."
+  },
+  "scanCamera": "Camera",
+  "@scanCamera": {
+    "description": "Stands where the camera preview will be."
+  },
+  "scanDesktopHint": "Drop, paste, open files, screen area or webcam",
+  "@scanDesktopHint": {
+    "description": "The ways to scan on a computer that can read an area of the screen."
+  },
+  "scanDesktopHintNoScreen": "Drop, paste, open files or webcam",
+  "@scanDesktopHintNoScreen": {
+    "description": "The ways to scan on a computer without the screen area."
+  },
+  "resultTitle": "Result",
+  "@resultTitle": {
+    "description": "The title of the page of one code."
+  },
+  "settingsAppearance": "Appearance",
+  "@settingsAppearance": {
+    "description": "Settings section: language, theme and accent."
+  },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Settings row that picks the app's language."
+  },
+  "languageSystem": "System · {language}",
+  "@languageSystem": {
+    "description": "The language choice that follows the system, with the language it gives now in its own name, such as 'English'.",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "English"
+      }
+    }
+  },
+  "settingsDebug": "Debug",
+  "@settingsDebug": {
+    "description": "Settings section seen only in debug builds."
+  },
+  "settingsComponents": "Components",
+  "@settingsComponents": {
+    "description": "Debug page with every component of the app."
+  },
+  "settingsComponentsDetail": "Every component, to check against the canvas",
+  "@settingsComponentsDetail": {
+    "description": "Second line of the Components row."
+  }
+}

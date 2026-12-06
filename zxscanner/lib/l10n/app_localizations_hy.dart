@@ -1,0 +1,58 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Armenian (`hy`).
+class AppLocalizationsHy extends AppLocalizations {
+  AppLocalizationsHy([String locale = 'hy']) : super(locale);
+
+  @override
+  String get sectionScan => 'Սկան';
+
+  @override
+  String get sectionHistory => 'Պատմություն';
+
+  @override
+  String get sectionCreate => 'Ստեղծել';
+
+  @override
+  String get settings => 'Կարգավորումներ';
+
+  @override
+  String get scanCamera => 'Տեսախցիկ';
+
+  @override
+  String get scanDesktopHint =>
+      'Քաշեք, տեղադրեք, բացեք ֆայլ, էկրանի հատված կամ վեբ-տեսախցիկ';
+
+  @override
+  String get scanDesktopHintNoScreen =>
+      'Քաշեք, տեղադրեք, բացեք ֆայլ կամ վեբ-տեսախցիկ';
+
+  @override
+  String get resultTitle => 'Արդյունք';
+
+  @override
+  String get settingsAppearance => 'Արտաքին տեսք';
+
+  @override
+  String get settingsLanguage => 'Լեզու';
+
+  @override
+  String languageSystem(String language) {
+    return 'Ինչպես համակարգում · $language';
+  }
+
+  @override
+  String get settingsDebug => 'Վրիպազերծում';
+
+  @override
+  String get settingsComponents => 'Բաղադրիչներ';
+
+  @override
+  String get settingsComponentsDetail =>
+      'Բոլոր բաղադրիչները՝ մակետի հետ համեմատելու համար';
+}

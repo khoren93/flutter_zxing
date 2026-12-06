@@ -39,6 +39,9 @@ dependencies:
   drift: ^2.35.4
   drift_flutter: ^0.3.1
   uuid: ^4.6.0
+  flutter_localizations:
+    sdk: flutter
+  intl: any
 
 dev_dependencies:
   flutter_test:
@@ -61,6 +64,7 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
+  generate: true
 
   # The canvas fonts, variable (weight axis), under the SIL Open Font
   # License (assets/fonts/OFL-*.txt). Latin only, except JetBrains Mono,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/l10n.dart';
 import '../../app/shell.dart';
 import '../../ui/page.dart';
 import '../../ui/theme.dart';
@@ -10,11 +11,11 @@ class HistoryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ZxPage(
-    title: 'History',
+    title: context.l10n.sectionHistory,
     actions: sectionActions(context),
     child: Center(
       child: Text(
-        'History',
+        context.l10n.sectionHistory,
         style: ZxTheme.of(context).text.body
             .copyWith(color: ZxTheme.of(context).colors.inkMuted),
       ),
