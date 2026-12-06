@@ -15,3 +15,6 @@ const String settingsPath = '/settings';
 
 /// The result page of one code, wherever it was opened from.
 String resultPath(String id) => '/result/$id';
+
+/// Every component on one page; debug builds only.
+const String componentsPath = '/debug/components';

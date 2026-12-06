@@ -1,0 +1,310 @@
+import 'dart:ui' show SemanticsRole;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'tappable.dart';
+import 'theme.dart';
+import 'tokens.dart';
+
+/// An on/off switch, 52 × 32: mint when on.
+class ZxSwitch extends StatelessWidget {
+  const ZxSwitch({
+    required this.value,
+    required this.onChanged,
+    required this.semanticLabel,
+    super.key,
+  });
+
+  final bool value;
+
+  /// `null` disables it.
+  final ValueChanged<bool>? onChanged;
+
+  /// What it turns on; the switch is usually inside a row that says it, so
+  /// give the same words.
+  final String semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final Duration d = motion(context, motionFast);
+    return Tappable(
+      onTap: onChanged == null ? null : () => onChanged!(!value),
+      semanticLabel: semanticLabel,
+      toggled: value,
+      excludeChildSemantics: true,
+      builder: (BuildContext context, TapState state) => PressFade(
+        state: state.enabled ? const TapState() : state,
+        child: AnimatedContainer(
+          duration: d,
+          curve: easeStandard,
+          width: 52,
+          height: 32,
+          padding: const EdgeInsets.all(3),
+          decoration: ShapeDecoration(
+            color: value ? c.primaryFill : c.line,
+            shape: StadiumBorder(
+              side: zx.highContrast && !value
+                  ? BorderSide(color: c.ink, width: zx.edgeWidth)
+                  : BorderSide.none,
+            ),
+          ),
+          child: AnimatedAlign(
+            duration: d,
+            curve: easeStandard,
+            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              width: 26,
+              height: 26,
+              decoration: const BoxDecoration(
+                color: Color(0xFFFFFFFF),
+                shape: BoxShape.circle,
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Color(0x40000000),
+                    blurRadius: 3,
+                    offset: Offset(0, 1),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One choice of a [ZxSegmented].
+@immutable
+final class ZxSegment<T> {
+  const ZxSegment(this.value, this.label);
+
+  final T value;
+  final String label;
+}
+
+/// A few choices side by side in a pill: the current one is ink.
+class ZxSegmented<T> extends StatelessWidget {
+  const ZxSegmented({
+    required this.segments,
+    required this.value,
+    required this.onChanged,
+    super.key,
+  });
+
+  final List<ZxSegment<T>> segments;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    return Semantics(
+      role: SemanticsRole.radioGroup,
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: ShapeDecoration(
+          color: c.raised,
+          shape: StadiumBorder(
+            side: BorderSide(color: c.line, width: zx.edgeWidth),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (final ZxSegment<T> s in segments)
+              Flexible(
+                child: Tappable(
+                  onTap: () => onChanged(s.value),
+                  selected: s.value == value,
+                  semanticLabel: s.label,
+                  excludeChildSemantics: true,
+                  builder: (BuildContext context, TapState state) {
+                    final bool on = s.value == value;
+                    return AnimatedContainer(
+                      duration: motion(context, motionFast),
+                      curve: easeStandard,
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: space3),
+                      alignment: Alignment.center,
+                      decoration: ShapeDecoration(
+                        color: on
+                            ? c.ink
+                            : (state.hovered
+                                  ? c.ink.withValues(alpha: 0.05)
+                                  : c.raised.withValues(alpha: 0)),
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Text(
+                        s.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: zx.text.row.copyWith(
+                          fontSize: 14,
+                          color: on ? c.raised : c.ink,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A filter chip, 34 high: ink when selected, with an optional count.
+class ZxChip extends StatelessWidget {
+  const ZxChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.count,
+    super.key,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    return Tappable(
+      onTap: onTap,
+      toggled: selected,
+      semanticLabel: count == null ? label : '$label, $count',
+      excludeChildSemantics: true,
+      builder: (BuildContext context, TapState state) {
+        final Color ink = selected ? c.raised : c.ink;
+        return PressFade(
+          state: state,
+          child: AnimatedContainer(
+            duration: motion(context, motionFast),
+            curve: easeStandard,
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: space3),
+            decoration: ShapeDecoration(
+              color: selected ? c.ink : c.raised,
+              shape: StadiumBorder(
+                side: selected
+                    ? BorderSide.none
+                    : BorderSide(color: c.line, width: zx.edgeWidth),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  label,
+                  style: zx.text.label.copyWith(letterSpacing: 0, color: ink),
+                ),
+                if (count != null) ...<Widget>[
+                  const SizedBox(width: 6),
+                  Text(
+                    '$count',
+                    style: zx.text.mono.copyWith(
+                      fontSize: 11,
+                      letterSpacing: 0,
+                      color: ink.withValues(alpha: 0.7),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A round check mark for selecting rows: mint with a tick when on.
+class ZxCheck extends StatelessWidget {
+  const ZxCheck({required this.value, super.key});
+
+  final bool value;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    return Semantics(
+      checked: value,
+      child: AnimatedContainer(
+        duration: motion(context, motionFast),
+        width: 24,
+        height: 24,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: value ? c.primaryFill : null,
+          border: value ? null : Border.all(color: c.line, width: 2),
+        ),
+        child: value
+            ? CustomPaint(painter: _TickPainter(c.onPrimaryFill))
+            : null,
+      ),
+    );
+  }
+}
+
+class _TickPainter extends CustomPainter {
+  const _TickPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double s = size.width / 24;
+    canvas.drawPath(
+      Path()
+        ..moveTo(7 * s, 12.5 * s)
+        ..lineTo(10.5 * s, 16 * s)
+        ..lineTo(17 * s, 8.5 * s),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2 * s
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TickPainter oldDelegate) => oldDelegate.color != color;
+}
+
+/// A radio mark: a thick mint ring when on.
+class ZxRadio extends StatelessWidget {
+  const ZxRadio({required this.value, super.key});
+
+  final bool value;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxColors c = ZxTheme.of(context).colors;
+    return Semantics(
+      checked: value,
+      inMutuallyExclusiveGroup: true,
+      child: AnimatedContainer(
+        duration: motion(context, motionFast),
+        width: 22,
+        height: 22,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: value ? c.primaryFill : c.line,
+            width: value ? 7 : 2,
+          ),
+        ),
+      ),
+    );
+  }
+}

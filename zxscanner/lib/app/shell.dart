@@ -1,11 +1,29 @@
+import 'dart:ui' show SemanticsRole;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_zxing/scanner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/buttons.dart';
+import '../ui/glass.dart';
+import '../ui/icons.dart';
+import '../ui/tappable.dart';
+import '../ui/theme.dart';
+import '../ui/tokens.dart';
 import 'layout.dart';
 import 'routes.dart';
 
-/// Tabs on a phone, a side bar from [wideLayoutMinWidth]. The look comes in
-/// C0-03.
+/// The tab bar's height and its distance from the bottom edge.
+const double _tabBarHeight = 68;
+const double _tabBarMargin = 16;
+
+/// Width of the side bar.
+const double sideBarWidth = 240;
+
+/// Tabs on a phone, a side bar from [wideLayoutMinWidth]; ⌘1–3 (Ctrl on
+/// other systems) open the sections and ⌘, opens Settings.
 class AppShell extends StatelessWidget {
   const AppShell({required this.shell, super.key});
 
@@ -17,43 +35,304 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!isWideLayout(context)) {
-      return Scaffold(
-        body: shell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: _open,
-          destinations: <Widget>[
-            for (final AppSection section in AppSection.values)
-              NavigationDestination(
-                icon: Icon(_icon(section)),
-                label: _label(section),
+    final bool apple =
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+    final Map<ShortcutActivator, VoidCallback> keys =
+        <ShortcutActivator, VoidCallback>{
+          for (int i = 0; i < AppSection.values.length; i++)
+            SingleActivator(
+              <LogicalKeyboardKey>[
+                LogicalKeyboardKey.digit1,
+                LogicalKeyboardKey.digit2,
+                LogicalKeyboardKey.digit3,
+              ][i],
+              meta: apple,
+              control: !apple,
+            ): () =>
+                _open(i),
+          SingleActivator(
+            LogicalKeyboardKey.comma,
+            meta: apple,
+            control: !apple,
+          ): () =>
+              context.push(settingsPath),
+        };
+    final Widget body = isWideLayout(context)
+        ? _WideShell(shell: shell, onOpen: _open, apple: apple)
+        : _PhoneShell(shell: shell, onOpen: _open);
+    return CallbackShortcuts(
+      bindings: keys,
+      // Keeps keyboard shortcuts working when nothing else has focus.
+      child: Focus(autofocus: true, child: BackdropGroup(child: body)),
+    );
+  }
+}
+
+class _PhoneShell extends StatelessWidget {
+  const _PhoneShell({required this.shell, required this.onOpen});
+
+  final StatefulNavigationShell shell;
+  final ValueChanged<int> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final MediaQueryData media = MediaQuery.of(context);
+    final ZxColors c = ZxTheme.of(context).colors;
+    final bool overCamera =
+        AppSection.values[shell.currentIndex] == AppSection.scan;
+    final double bottom = media.padding.bottom > 0
+        ? media.padding.bottom
+        : _tabBarMargin;
+    return Scaffold(
+      body: Stack(
+        children: <Widget>[
+          // Pages lay their content out above the floating tab bar.
+          MediaQuery(
+            data: media.copyWith(
+              padding: media.padding.copyWith(
+                bottom: bottom + _tabBarHeight + space3,
               ),
+            ),
+            child: shell,
+          ),
+          if (!overCamera)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: bottom + _tabBarHeight + 36,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: <Color>[
+                        c.surface.withValues(alpha: 0),
+                        c.surface,
+                      ],
+                      stops: const <double>[0, 0.7],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          Positioned(
+            left: _tabBarMargin,
+            right: _tabBarMargin,
+            bottom: bottom,
+            height: _tabBarHeight,
+            child: _TabBar(
+              current: shell.currentIndex,
+              onOpen: onOpen,
+              overCamera: overCamera,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The phone's tab bar: dark glass over the camera, raised on pages.
+class _TabBar extends StatelessWidget {
+  const _TabBar({
+    required this.current,
+    required this.onOpen,
+    required this.overCamera,
+  });
+
+  final int current;
+  final ValueChanged<int> onOpen;
+  final bool overCamera;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final Widget tabs = Padding(
+      padding: const EdgeInsets.all(6),
+      child: Row(
+        children: <Widget>[
+          for (final AppSection section in AppSection.values)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: _Tab(
+                  section: section,
+                  current: section.index == current,
+                  overCamera: overCamera,
+                  onTap: () => onOpen(section.index),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    final Widget bar = overCamera
+        ? ZxGlass(child: tabs)
+        : DecoratedBox(
+            decoration: ShapeDecoration(
+              color: c.raised,
+              shape: StadiumBorder(
+                side: BorderSide(color: c.line, width: zx.edgeWidth),
+              ),
+              shadows: <BoxShadow>[
+                BoxShadow(
+                  color: c.shadow,
+                  blurRadius: 30,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: tabs,
+          );
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      role: SemanticsRole.tabBar,
+      child: bar,
+    );
+  }
+}
+
+class _Tab extends StatelessWidget {
+  const _Tab({
+    required this.section,
+    required this.current,
+    required this.overCamera,
+    required this.onTap,
+  });
+
+  final AppSection section;
+  final bool current;
+  final bool overCamera;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final Color ink = overCamera
+        ? (current ? lockColor : const Color(0x9EFFFFFF))
+        : (current ? c.lockInk : c.inkMuted);
+    final Color? fill = current
+        ? (overCamera ? const Color(0x292EE6B5) : c.lockSoft)
+        : null;
+    return Tappable(
+      onTap: onTap,
+      role: SemanticsRole.tab,
+      selected: current,
+      semanticLabel: sectionLabel(section),
+      excludeChildSemantics: true,
+      builder: (BuildContext context, TapState state) => AnimatedContainer(
+        duration: motion(context, motionFast),
+        curve: easeStandard,
+        decoration: ShapeDecoration(
+          color: fill,
+          shape: StadiumBorder(
+            side: current && zx.highContrast && !overCamera
+                ? BorderSide(color: c.lockInk, width: 2)
+                : BorderSide.none,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            ScannerIcon(sectionIcon(section), color: ink),
+            const SizedBox(height: 2),
+            Text(
+              sectionLabel(section),
+              style: zx.text.tab.copyWith(color: ink),
+            ),
           ],
         ),
-      );
-    }
+      ),
+    );
+  }
+}
+
+class _WideShell extends StatelessWidget {
+  const _WideShell({
+    required this.shell,
+    required this.onOpen,
+    required this.apple,
+  });
+
+  final StatefulNavigationShell shell;
+  final ValueChanged<int> onOpen;
+  final bool apple;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    // Shortcuts are shown where there is usually a keyboard.
+    final bool keyboard =
+        kIsWeb ||
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.linux;
+    final String mod = apple ? '⌘' : 'Ctrl+';
     return Scaffold(
       body: Row(
         children: <Widget>[
-          NavigationRail(
-            selectedIndex: shell.currentIndex,
-            onDestinationSelected: _open,
-            labelType: NavigationRailLabelType.all,
-            destinations: <NavigationRailDestination>[
-              for (final AppSection section in AppSection.values)
-                NavigationRailDestination(
-                  icon: Icon(_icon(section)),
-                  label: Text(_label(section)),
+          Container(
+            width: sideBarWidth,
+            decoration: BoxDecoration(
+              border: Border(
+                right: BorderSide(color: c.line, width: zx.edgeWidth),
+              ),
+            ),
+            child: SafeArea(
+              right: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 28, 12, 20),
+                child: Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  role: SemanticsRole.navigation,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Text(
+                          'ZXScanner',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: zx.text.heading.copyWith(color: c.ink),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      for (final AppSection section in AppSection.values)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: _SideItem(
+                            icon: sectionIcon(section),
+                            label: sectionLabel(section),
+                            current: section.index == shell.currentIndex,
+                            shortcut: keyboard
+                                ? '$mod${section.index + 1}'
+                                : null,
+                            onTap: () => onOpen(section.index),
+                          ),
+                        ),
+                      const Spacer(),
+                      _SideItem(
+                        icon: ZxIcons.settings,
+                        label: 'Settings',
+                        current: false,
+                        shortcut: keyboard ? '$mod,' : null,
+                        onTap: () => context.push(settingsPath),
+                      ),
+                    ],
+                  ),
                 ),
-            ],
-            trailingAtBottom: true,
-            trailing: const Padding(
-              padding: EdgeInsets.only(bottom: 16),
-              child: SettingsButton(),
+              ),
             ),
           ),
-          const VerticalDivider(width: 1),
           Expanded(child: shell),
         ],
       ),
@@ -61,31 +340,122 @@ class AppShell extends StatelessWidget {
   }
 }
 
-/// Opens Settings: top right of every section on a phone, bottom of the side
-/// bar on a tablet and a desktop.
-class SettingsButton extends StatelessWidget {
-  const SettingsButton({super.key});
+class _SideItem extends StatelessWidget {
+  const _SideItem({
+    required this.icon,
+    required this.label,
+    required this.current,
+    required this.onTap,
+    this.shortcut,
+  });
+
+  final ScannerIconData icon;
+  final String label;
+  final bool current;
+  final String? shortcut;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: 'Settings',
-    icon: const Icon(Icons.settings_outlined),
-    onPressed: () => context.push(settingsPath),
-  );
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final Color ink = current ? c.lockInk : c.ink;
+    return Tappable(
+      onTap: onTap,
+      selected: current,
+      semanticLabel: label,
+      excludeChildSemantics: true,
+      focusRadius: BorderRadius.circular(radiusMd),
+      builder: (BuildContext context, TapState state) => AnimatedContainer(
+        duration: motion(context, motionFast),
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: ShapeDecoration(
+          color: current
+              ? c.lockSoft
+              : (state.hovered ? c.ink.withValues(alpha: 0.04) : null),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(radiusMd),
+            side: current && zx.highContrast
+                ? BorderSide(color: c.lockInk, width: 2)
+                : BorderSide.none,
+          ),
+        ),
+        child: Row(
+          children: <Widget>[
+            ScannerIcon(icon, color: ink),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: zx.text.row.copyWith(color: ink),
+              ),
+            ),
+            if (shortcut != null)
+              Text(shortcut!, style: zx.text.mono.copyWith(color: c.inkMuted)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens Settings: top right of every section on a phone; on a tablet and a
+/// desktop it is at the bottom of the side bar.
+class SettingsButton extends StatelessWidget {
+  const SettingsButton({this.overCamera = false, super.key});
+
+  /// Dark glass over the camera.
+  final bool overCamera;
+
+  @override
+  Widget build(BuildContext context) {
+    void open() => context.push(settingsPath);
+    if (!overCamera) {
+      return ZxIconButton(
+        icon: ZxIcons.settings,
+        tooltip: 'Settings',
+        onPressed: open,
+      );
+    }
+    return Tappable(
+      onTap: open,
+      tooltip: 'Settings',
+      builder: (BuildContext context, TapState state) => PressFade(
+        state: state,
+        child: const ZxGlass(
+          shape: CircleBorder(),
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Center(
+              child: ScannerIcon(ZxIcons.settings, color: Color(0xFFFFFFFF)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The [SettingsButton] for a section's top bar: only where there is no side
 /// bar.
-List<Widget> sectionActions(BuildContext context) =>
-    isWideLayout(context) ? const <Widget>[] : const <Widget>[SettingsButton()];
+List<Widget> sectionActions(BuildContext context, {bool overCamera = false}) =>
+    isWideLayout(context)
+    ? const <Widget>[]
+    : <Widget>[SettingsButton(overCamera: overCamera)];
 
-IconData _icon(AppSection section) => switch (section) {
-  AppSection.scan => Icons.qr_code_scanner,
-  AppSection.history => Icons.history,
-  AppSection.create => Icons.add_box_outlined,
+/// The icon of [section] in the tab bar and the side bar.
+ScannerIconData sectionIcon(AppSection section) => switch (section) {
+  AppSection.scan => ZxIcons.scan,
+  AppSection.history => ZxIcons.history,
+  AppSection.create => ZxIcons.create,
 };
 
-String _label(AppSection section) => switch (section) {
+/// The name of [section]. Translated in C0-05.
+String sectionLabel(AppSection section) => switch (section) {
   AppSection.scan => 'Scan',
   AppSection.history => 'History',
   AppSection.create => 'Create',

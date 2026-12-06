@@ -1,0 +1,151 @@
+// Renders the app's screens with the real fonts into build/screens/, to
+// compare them with the canvas. Not part of `flutter test`:
+//
+//   flutter test test_screens --update-goldens
+//
+// The pictures are not kept in git.
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zxscanner/app/app.dart';
+import 'package:zxscanner/app/preferences.dart';
+import 'package:zxscanner/app/router.dart';
+import 'package:zxscanner/app/routes.dart';
+import 'package:zxscanner/platform/capabilities.dart';
+
+import '../test/support/fake_capabilities.dart';
+
+Future<void> _loadFonts() async {
+  for (final (String family, String file) in <(String, String)>[
+    ('Sora', 'Sora.ttf'),
+    ('Instrument Sans', 'InstrumentSans.ttf'),
+    ('JetBrains Mono', 'JetBrainsMono.ttf'),
+  ]) {
+    final FontLoader loader = FontLoader(family)
+      ..addFont(
+        Future<ByteData>.value(
+          ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync()),
+        ),
+      );
+    await loader.load();
+  }
+}
+
+Future<void> _shot(
+  WidgetTester tester,
+  String name, {
+  required Size size,
+  String location = '/scan',
+  ThemeMode mode = ThemeMode.light,
+  bool highContrast = false,
+  bool camera = true,
+  Future<void> Function()? then,
+}) async {
+  tester.view
+    ..physicalSize = size * 2
+    ..devicePixelRatio = 2;
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      FakeAccessibilityFeatures(highContrast: highContrast);
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  final ProviderContainer container = ProviderContainer(
+    overrides: <Override>[
+      capabilitiesProvider.overrideWithValue(
+        FakeCapabilities(startsOnCamera: camera, canScanScreenArea: !camera),
+      ),
+    ],
+  );
+  addTearDown(container.dispose);
+  container.read(themeModeProvider.notifier).choose(mode);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const ZxScannerApp(),
+    ),
+  );
+  container.read(routerProvider).go(location);
+  await tester.pumpAndSettle();
+  await then?.call();
+  await expectLater(
+    find.byType(ZxScannerApp),
+    matchesGoldenFile('../build/screens/$name.png'),
+  );
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  const Size phone = Size(390, 844);
+  const Size tablet = Size(1194, 834);
+  const Size desktop = Size(1280, 800);
+
+  for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+    final String m = mode.name;
+    testWidgets(
+      'phone scan $m',
+      (WidgetTester t) => _shot(t, 'phone-scan-$m', size: phone, mode: mode),
+    );
+    testWidgets(
+      'phone history $m',
+      (WidgetTester t) => _shot(
+        t,
+        'phone-history-$m',
+        size: phone,
+        mode: mode,
+        location: AppSection.history.path,
+      ),
+    );
+    testWidgets(
+      'components $m',
+      (WidgetTester t) => _shot(
+        t,
+        'components-$m',
+        size: const Size(390, 3300),
+        mode: mode,
+        location: componentsPath,
+      ),
+    );
+    testWidgets(
+      'tablet history $m',
+      (WidgetTester t) => _shot(
+        t,
+        'tablet-history-$m',
+        size: tablet,
+        mode: mode,
+        location: AppSection.history.path,
+      ),
+    );
+    testWidgets(
+      'desktop scan $m',
+      (WidgetTester t) =>
+          _shot(t, 'desktop-scan-$m', size: desktop, mode: mode, camera: false),
+    );
+  }
+  testWidgets(
+    'components high contrast',
+    (WidgetTester t) => _shot(
+      t,
+      'components-hc',
+      size: const Size(390, 3300),
+      location: componentsPath,
+      highContrast: true,
+    ),
+  );
+  testWidgets(
+    'dropdown open',
+    (WidgetTester t) => _shot(
+      t,
+      'dropdown-open',
+      size: const Size(390, 3300),
+      location: componentsPath,
+      then: () async {
+        await t.tap(find.bySemanticsLabel('Folder'));
+        await t.pumpAndSettle();
+      },
+    ),
+  );
+}

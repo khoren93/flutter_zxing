@@ -1,0 +1,258 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_zxing/scanner.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'icons.dart';
+import 'tappable.dart';
+import 'theme.dart';
+import 'tokens.dart';
+
+/// Draws a field's box: raised with an edge, a mint ring while it is being
+/// edited.
+class FieldBox extends StatelessWidget {
+  const FieldBox({
+    required this.active,
+    required this.child,
+    this.height = 48,
+    this.padding = const EdgeInsets.symmetric(horizontal: 14),
+    super.key,
+  });
+
+  final bool active;
+  final Widget child;
+  final double? height;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    return AnimatedContainer(
+      duration: motion(context, motionFast),
+      curve: easeStandard,
+      height: height,
+      padding: padding,
+      alignment: Alignment.centerLeft,
+      decoration: ShapeDecoration(
+        color: c.raised,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusMd),
+          side: active
+              ? BorderSide(
+                  color: zx.highContrast ? c.lockInk : lockColor,
+                  width: 2,
+                )
+              : BorderSide(color: c.line, width: zx.edgeWidth),
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// A text field with its label above.
+class ZxTextField extends StatefulWidget {
+  const ZxTextField({
+    required this.label,
+    this.controller,
+    this.hint,
+    this.mono = false,
+    this.obscure = false,
+    this.keyboardType,
+    this.textInputAction,
+    this.onChanged,
+    this.onSubmitted,
+    this.error,
+    super.key,
+  });
+
+  final String label;
+  final TextEditingController? controller;
+  final String? hint;
+
+  /// Payloads, keys, numbers as they are: in mono.
+  final bool mono;
+  final bool obscure;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+
+  /// A problem with the value, shown under the field.
+  final String? error;
+
+  @override
+  State<ZxTextField> createState() => _ZxTextFieldState();
+}
+
+class _ZxTextFieldState extends State<ZxTextField> {
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final TextStyle style = (widget.mono ? zx.text.payload : zx.text.body)
+        .copyWith(color: c.ink, fontWeight: FontWeight.w500);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+            widget.label,
+            style: zx.text.label.copyWith(letterSpacing: 0, color: c.inkMuted),
+          ),
+        ),
+        FieldBox(
+          active: _focus.hasFocus,
+          child: TextField(
+            controller: widget.controller,
+            focusNode: _focus,
+            obscureText: widget.obscure,
+            keyboardType: widget.keyboardType,
+            textInputAction: widget.textInputAction,
+            onChanged: widget.onChanged,
+            onSubmitted: widget.onSubmitted,
+            style: style,
+            decoration: InputDecoration.collapsed(
+              hintText: widget.hint,
+              hintStyle: style.copyWith(color: c.inkMuted),
+            ),
+          ),
+        ),
+        if (widget.error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                widget.error!,
+                style: zx.text.rowDetail.copyWith(color: c.danger),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The search field of History and the kind lists: an icon, the query and
+/// a clear button.
+class ZxSearchField extends StatefulWidget {
+  const ZxSearchField({
+    required this.hint,
+    required this.clearLabel,
+    this.controller,
+    this.onChanged,
+    super.key,
+  });
+
+  final String hint;
+
+  /// The clear button's label.
+  final String clearLabel;
+  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  State<ZxSearchField> createState() => _ZxSearchFieldState();
+}
+
+class _ZxSearchFieldState extends State<ZxSearchField> {
+  final FocusNode _focus = FocusNode();
+  TextEditingController? _own;
+
+  TextEditingController get _controller =>
+      widget.controller ?? (_own ??= TextEditingController());
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+    _controller.addListener(_changed);
+  }
+
+  void _changed() => setState(() {});
+
+  @override
+  void dispose() {
+    _controller.removeListener(_changed);
+    _own?.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _clear() {
+    _controller.clear();
+    widget.onChanged?.call('');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final TextStyle style = zx.text.row.copyWith(
+      color: c.ink,
+      fontWeight: FontWeight.w500,
+    );
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): _clear,
+      },
+      child: FieldBox(
+        active: _focus.hasFocus,
+        height: 44,
+        padding: const EdgeInsets.only(left: 12, right: 4),
+        child: Row(
+          children: <Widget>[
+            ScannerIcon(ZxIcons.search, size: 20, color: c.inkMuted),
+            const SizedBox(width: space2),
+            Expanded(
+              child: TextField(
+                controller: _controller,
+                focusNode: _focus,
+                onChanged: widget.onChanged,
+                textInputAction: TextInputAction.search,
+                style: style,
+                decoration: InputDecoration.collapsed(
+                  hintText: widget.hint,
+                  hintStyle: style.copyWith(color: c.inkMuted),
+                ),
+              ),
+            ),
+            if (_controller.text.isNotEmpty)
+              Tappable(
+                onTap: _clear,
+                tooltip: widget.clearLabel,
+                builder: (BuildContext context, TapState state) => SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: Center(
+                    child: ScannerIcon(
+                      ZxIcons.xcircle,
+                      size: 20,
+                      color: c.inkMuted,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import '../features/create/create_page.dart';
 import '../features/history/history_page.dart';
 import '../features/result/result_page.dart';
 import '../features/scan/scan_page.dart';
+import '../features/settings/components_page.dart';
 import '../features/settings/settings_page.dart';
 import 'routes.dart';
 import 'shell.dart';
@@ -44,6 +46,12 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         builder: (BuildContext context, GoRouterState state) =>
             const SettingsPage(),
       ),
+      if (kDebugMode)
+        GoRoute(
+          path: componentsPath,
+          builder: (BuildContext context, GoRouterState state) =>
+              const ComponentsPage(),
+        ),
     ],
   );
   ref.onDispose(router.dispose);
