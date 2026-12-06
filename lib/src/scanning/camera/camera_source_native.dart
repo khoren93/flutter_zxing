@@ -287,6 +287,10 @@ final class NativeCameraSource implements CameraSource {
         final bool streaming = camera.value.isStreamingImages;
         try {
           if (_framesWanted && !streaming) {
+            // camera_desktop 2.0.0 on Windows and Linux hands out the last
+            // frame from before the stop as the first frame of the new
+            // stream: its shared buffer keeps it, and the poller starts
+            // anew. A code that has left the view is found once more.
             await camera.startImageStream(_onImage);
           } else if (!_framesWanted && streaming && _latest != null) {
             await camera.stopImageStream();
