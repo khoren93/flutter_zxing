@@ -1,5 +1,6 @@
 // Diagnostics: every test on both plugins, one after the other. Each run
-// opens its camera, waits 5 s for it to settle and measures 25 s. The plugins
+// waits for a cool phone, opens its camera, waits 5 s for it to settle and
+// measures 25 s: a hot phone lowers its clocks, and the numbers. The plugins
 // take turns within a test, and the order changes from test to test, so that
 // a phone that warms up favors neither.
 import 'dart:async';
@@ -14,9 +15,16 @@ import 'report.dart';
 import 'works.dart';
 
 /// What a run is doing.
-enum Phase { freeing, opening, settling, measuring }
+enum Phase { cooling, freeing, opening, settling, measuring }
 
-/// Keeps the screen on, and frees the Java heap: MainActivity and AppDelegate.
+/// How hot the phone is, on the scale of Android's thermal status: 0 none,
+/// 1 light, 2 moderate, 3 severe, 4 critical and up; null where the platform
+/// does not tell.
+Future<int?> heat() =>
+    screen.invokeMethod<int>('heat').then((v) => v, onError: (_) => null);
+
+/// Keeps the screen on, frees the Java heap and tells the heat: MainActivity
+/// and AppDelegate.
 /// On a Mac it hides the app and shows it again: MainFlutterWindow.
 const screen = MethodChannel('zx_camera_example/screen');
 
@@ -55,7 +63,8 @@ enum TestSet {
   };
 
   /// About how long it takes, with every plugin of this platform.
-  Duration get length => Diagnostics.perRun * (works.length * Side.available.length);
+  Duration get length =>
+      Diagnostics.perRun * (works.length * Side.available.length);
 }
 
 /// A diagnostics in progress.
@@ -94,6 +103,12 @@ class Diagnostics extends ChangeNotifier {
   /// Time for the app to settle before the first run, after its start.
   static const warmUp = Duration(seconds: 5);
 
+  /// The most a run waits for the phone to cool to [cool].
+  static const coolDown = Duration(minutes: 3);
+
+  /// The heat a run starts at, at most: light.
+  static const cool = 1;
+
   /// The runs, in order.
   final List<(Work, Side)> plan;
 
@@ -124,7 +139,7 @@ class Diagnostics extends ChangeNotifier {
     const perRun = Diagnostics.perRun;
     final rest = plan.length - index - 1;
     final now = switch (phase) {
-      Phase.freeing || Phase.opening => perRun,
+      Phase.cooling || Phase.freeing || Phase.opening => perRun,
       Phase.settling => measure + const Duration(seconds: 3),
       Phase.measuring => measure - Duration(seconds: measured),
     };
@@ -167,8 +182,18 @@ class Diagnostics extends ChangeNotifier {
   }
 
   Future<Run?> _run(Work work, Side side) async {
-    phase = Phase.freeing;
+    phase = Phase.cooling;
     measured = 0;
+    notifyListeners();
+    final cooling = Stopwatch()..start();
+    var heatBefore = await heat();
+    while (heatBefore != null &&
+        heatBefore > cool &&
+        cooling.elapsed < coolDown) {
+      if (!await _pause(const Duration(seconds: 5))) return null;
+      heatBefore = await heat();
+    }
+    phase = Phase.freeing;
     notifyListeners();
     // What the run before left goes back to the system first: the memory of
     // a run is what it adds to this.
@@ -201,6 +226,7 @@ class Diagnostics extends ChangeNotifier {
         samples: samples,
         before: before,
         facts: lane.facts,
+        heat: (heatBefore, await heat()),
         error: error?.toString(),
       );
     } catch (error) {

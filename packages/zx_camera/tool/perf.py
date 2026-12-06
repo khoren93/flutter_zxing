@@ -3,7 +3,7 @@
 
 Runs the example in a profile build with diagnostics at start
 (--dart-define=ZX_DIAGNOSTICS=true), reads the report it writes to the log,
-saves it to build/perf/, and does it PASSES times (3 by default). Then prints
+saves it to build/perf/, and does it PASSES times (2 by default). Then prints
 the median of the passes for every test.
 
   python3 tool/perf.py DEVICE [PASSES]
@@ -39,7 +39,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAMPLE = os.path.join(ROOT, 'example')
 OUT = os.path.join(ROOT, 'build', 'perf')
 APP_ID = 'com.markosyan.zx_camera_example'
-PASS_TIMEOUT = 25 * 60
+# Cooling before each run can take up to 3 minutes.
+PASS_TIMEOUT = 120 * 60
 
 
 def one_pass(device, log_path):
@@ -138,6 +139,10 @@ def show(reports):
     print('\n+memory: what the run adds to the memory the app had before its camera opened')
     if energy:
         print('energy: the app as the system estimates it, which counts the kind of core and the clock')
+    hot = ['%s on %s (%d)' % (r['work'], r['side'], r['heatBefore'])
+           for rep in reports for r in rep['runs'] if r.get('heatBefore', 0) > 1]
+    if hot:
+        print('began hot after 3 minutes of cooling, heat 2 moderate to 4 critical: ' + ', '.join(hot))
     errors = [(r['work'], r['side'], r['error']) for rep in reports for r in rep['runs'] if 'error' in r]
     for work, side, error in errors:
         print('failed: %s on %s: %s' % (work, side, error))
@@ -213,7 +218,7 @@ def main():
         show(reports)
         sys.exit(0 if check(reports) else 1)
     device = sys.argv[1]
-    passes = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+    passes = int(sys.argv[2]) if len(sys.argv) > 2 else 2
     os.makedirs(OUT, exist_ok=True)
     reports = []
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')

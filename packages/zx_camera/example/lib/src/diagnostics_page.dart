@@ -176,6 +176,7 @@ class _Camera extends StatelessWidget {
                                 children: [
                                   Text(
                                     'Test ${index + 1} of ${run.plan.length} · ${switch (run.phase) {
+                                      Phase.cooling => 'cooling down',
                                       Phase.freeing => 'freeing memory',
                                       Phase.opening => 'opening',
                                       Phase.settling => 'settling',
@@ -225,7 +226,7 @@ class _Camera extends StatelessWidget {
   }
 
   static double _fraction(Diagnostics run) => switch (run.phase) {
-    Phase.freeing || Phase.opening => 0,
+    Phase.cooling || Phase.freeing || Phase.opening => 0,
     Phase.settling => 0.1,
     Phase.measuring =>
       0.17 + 0.83 * run.measured / Diagnostics.measure.inSeconds,

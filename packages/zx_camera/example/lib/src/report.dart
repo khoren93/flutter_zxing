@@ -20,6 +20,7 @@ class Run {
     required this.samples,
     this.before = 0,
     this.facts,
+    this.heat = (null, null),
     this.error,
   });
 
@@ -38,6 +39,10 @@ class Run {
 
   /// The camera's frames.
   final CameraFacts? facts;
+
+  /// How hot the phone was when the run began and when it ended, as
+  /// `heat()` tells it.
+  final (int?, int?) heat;
 
   /// Why it failed, if it did.
   final String? error;
@@ -94,6 +99,8 @@ class Run {
     'side': side.name,
     if (facts != null) 'camera': facts!.toJson(),
     if (error != null) 'error': error,
+    if (heat.$1 != null) 'heatBefore': heat.$1,
+    if (heat.$2 != null) 'heatAfter': heat.$2,
     if (ok) ...{
       'cpuPercent': _round(cpu),
       'framesPerSecond': _round(rate),
@@ -116,6 +123,7 @@ class Run {
     samples: [for (final s in json['samples']! as List) Sample.fromJson(s)],
     before: ((json['memoryBeforeMb'] as num? ?? 0) * 1024 * 1024).round(),
     facts: CameraFacts.fromJson(json['camera']),
+    heat: (json['heatBefore'] as int?, json['heatAfter'] as int?),
     error: json['error'] as String?,
   );
 }

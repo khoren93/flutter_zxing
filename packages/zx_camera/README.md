@@ -79,6 +79,41 @@ doing the same work on every frame at 1080p and 30 frames a second. `zx_camera` 
 | Conversion to RGBA | 64 · 65 | 80 · 423 | 30 · 30 |
 | OpenCV Canny | 64 · 100 | 60 · 122 | 30 · 30 |
 
+The same with real tasks, in OpenCV through `dartcv4`: medians of 2 passes,
+each test begun on a cool phone.
+
+**Pixel 4a, Android 13**
+
+| On every frame | CPU, % of a core | Frames done a second | Memory added, MB |
+|---|---|---|---|
+| Faces, YuNet | 228 · 221 | 21 · 14 | 30 · 112 |
+| QR codes, WeChat QR | 211 · 210 | 23 · 15 | 0 · 106 |
+| A document's outline | 64 · 228 | 30 · 29 | 10 · 144 |
+| Objects, NanoDet-Plus | 202 · 189 | 5 · 6 | 9 · 56 |
+| Motion | 64 · 222 | 30 · 30 | 12 · 169 |
+| Tracked points | 76 · 229 | 30 · 29 | 2 · 115 |
+| ArUco markers | 131 · 218 | 30 · 25 | 13 · 115 |
+| Sharpness | 57 · 221 | 30 · 29 | 7 · 138 |
+| A color | 59 · 222 | 30 · 30 | 9 · 131 |
+
+**iPhone 17 Pro Max, iOS 27**
+
+| On every frame | CPU, % of a core | Energy of the app, mW | Frames done a second |
+|---|---|---|---|
+| Faces, YuNet | 108 · 99 | 223 · 1191 | 30 · 30 |
+| QR codes, WeChat QR | 96 · 86 | 166 · 904 | 30 · 30 |
+| A document's outline | 52 · 111 | 43 · 647 | 30 · 30 |
+| Objects, NanoDet-Plus | 131 · 160 | 3618 · 3379 | 30 · 30 |
+| Motion | 44 · 91 | 35 · 111 | 30 · 30 |
+| Tracked points | 52 · 99 | 46 · 116 | 30 · 30 |
+| ArUco markers | 71 · 117 | 80 · 164 | 30 · 30 |
+| Sharpness | 44 · 92 | 33 · 104 | 30 · 30 |
+| A color | 43 · 90 | 30 · 108 | 30 · 30 |
+
+Where a frame's work takes longer than a frame, as faces, codes and objects do
+on the Pixel, the processor is busy on both sides, and the frames column tells
+how many frames the work got through.
+
 How it was measured:
 
 - The work is the same C function on both sides, and OpenCV through `dartcv4`.
@@ -90,7 +125,9 @@ How it was measured:
 - CPU is the processor time of the whole app over 25 seconds, after 5 seconds of
   warm-up, in percent of one core. Energy is what iOS itself counts for the app;
   Android has no such counter. Memory is how much the app holds during a run
-  over what it held before the camera was opened.
+  over what it held before the camera was opened. Diagnostics now let the
+  phone cool down for up to 3 minutes before each test, as in the real tasks:
+  a hot phone lowers its clocks, and its numbers.
 - On the iPhone the system runs a lightly loaded thread on its efficiency cores,
   where the same work takes more processor time and far less energy: read the
   energy column there, not the CPU column.

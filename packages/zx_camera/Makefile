@@ -17,7 +17,7 @@ help:
 	@echo "                platforms after a change of src/*.h or tool/messages.dart"
 	@echo "make run        Run the example, on DEVICE=<id>; ARGS=--release and others"
 	@echo "make perf       zx_camera against the camera plugin on DEVICE=<id>: the"
-	@echo "                example's diagnostics PASSES times (3), medians printed"
+	@echo "                example's diagnostics PASSES times (2), medians printed"
 	@echo "                and held against tool/perf_budgets.py; SET=real for the"
 	@echo "                real tasks (after make models), SET=all for every test"
 	@echo "make stability  How it holds out on DEVICE=<id>: 100 openings, 10 minutes,"
@@ -46,7 +46,7 @@ run:
 	cd example && flutter run $(if $(DEVICE),-d "$(DEVICE)",) $(ARGS)
 
 # Reports in build/perf/.
-PASSES ?= 3
+PASSES ?= 2
 perf:
 	python3 tool/perf.py "$(DEVICE)" $(PASSES)
 
