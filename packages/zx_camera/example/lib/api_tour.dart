@@ -49,6 +49,7 @@ Widget status(ZxCamera camera) => ValueListenableBuilder(
     ZxCameraStatus.paused => const Text('Paused'),
     ZxCameraStatus.interrupted => Text(switch (state.interruption) {
       ZxCameraInterruption.inUse => 'Another app uses the camera',
+      ZxCameraInterruption.disconnected => 'Connect the camera again',
       _ => 'The camera will be back',
     }),
     ZxCameraStatus.failed => switch (state.error?.code) {

@@ -3,8 +3,9 @@
 The first release, for Android, iOS, macOS and Windows.
 
 * **A camera that follows the app:** `ZxCamera` stops in the background and
-  comes back on its own, also after a call or another app took the camera. What
-  it does is a `ValueListenable`.
+  comes back on its own, also after a call or another app took the camera,
+  when an unplugged camera is plugged in again, and when the user allows the
+  camera in the settings. What it does is a `ValueListenable`.
 * **Frames without copies:** processors in native code on a thread of their
   own, processors in Dart in background isolates, and a stream of converted
   copies, each at its own pace.

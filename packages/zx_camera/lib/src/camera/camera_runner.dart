@@ -85,6 +85,17 @@ final class CameraRunner implements TurnTaker {
 
   /// The device whose settings these are.
   String? _device;
+
+  /// The device that was opened last.
+  ZxCameraDevice? _lastDevice;
+
+  /// The device that was disconnected, while the camera waits for it.
+  ZxCameraDevice? _gone;
+  StreamSubscription<List<ZxCameraDevice>>? _deviceWatch;
+
+  /// What the app asked for when the camera failed for the permission: the
+  /// camera comes back to it when the user allows it meanwhile.
+  _Wish? _wishBeforeDenial;
   ZxCameraException? _error;
   bool _hasPicture = false;
 
@@ -118,12 +129,16 @@ final class CameraRunner implements TurnTaker {
 
   /// See `ZxCamera.open`.
   Future<void> open() {
+    _stopWaitingForPermission();
     _visibility
       ..removeListener(_changed)
       ..addListener(_changed);
     _error = null;
     _wish = _Wish.open;
-    _turns.ask(this);
+    // A camera that waits for its device lets the others run meanwhile.
+    if (_gone == null) {
+      _turns.ask(this);
+    }
     return _settled();
   }
 
@@ -134,6 +149,13 @@ final class CameraRunner implements TurnTaker {
       _focus = null;
       for (final setting in _settings) {
         setting.isOfConfig = false;
+      }
+      // Another device may be asked for.
+      if (_gone != null) {
+        _stopWaiting();
+        if (_wish == _Wish.open) {
+          _turns.ask(this);
+        }
       }
     }
     return _settled();
@@ -153,9 +175,51 @@ final class CameraRunner implements TurnTaker {
 
   /// See `ZxCamera.close`.
   Future<void> close() {
+    _stopWaitingForPermission();
     _error = null;
     _end();
     return _settled();
+  }
+
+  /// Comes back to [wish] when the app is in front of the user again, if the
+  /// user allowed the camera meanwhile, as in the settings.
+  void _waitForPermission(_Wish wish) {
+    _wishBeforeDenial = wish;
+    _visibility
+      ..removeListener(_lookAtPermission)
+      ..addListener(_lookAtPermission);
+  }
+
+  void _stopWaitingForPermission() {
+    _wishBeforeDenial = null;
+    _visibility.removeListener(_lookAtPermission);
+  }
+
+  Future<void> _lookAtPermission() async {
+    final wish = _wishBeforeDenial;
+    if (wish == null || !_visibility.isInFront) {
+      return;
+    }
+    final ZxCameraPermission permission;
+    try {
+      permission = await _platform.checkPermission();
+    } on Object {
+      return;
+    }
+    // The app may have asked for something else meanwhile.
+    if (_wishBeforeDenial != wish || permission != ZxCameraPermission.granted) {
+      return;
+    }
+    _stopWaitingForPermission();
+    _visibility
+      ..removeListener(_changed)
+      ..addListener(_changed);
+    _error = null;
+    _wish = wish;
+    if (wish == _Wish.open && _gone == null) {
+      _turns.ask(this);
+    }
+    _changed();
   }
 
   void _end() {
@@ -165,10 +229,48 @@ final class CameraRunner implements TurnTaker {
     _turns.leave(this);
     _asked = null;
     _device = null;
+    _lastDevice = null;
+    _stopWaiting();
     _focus = null;
     for (final setting in _settings) {
       setting.reset();
     }
+  }
+
+  /// The device of the camera was disconnected: the camera is closed, and
+  /// opened again when the device is back.
+  void _waitFor(ZxCameraDevice device) {
+    _gone = device;
+    _opened?.isFinished = true;
+    _turns.leave(this);
+    _deviceWatch ??= _platform.deviceChanges.listen(_onDevices);
+    _changed();
+  }
+
+  void _onDevices(List<ZxCameraDevice> devices) {
+    final gone = _gone;
+    if (gone == null) {
+      return;
+    }
+    // A camera chosen by where it looks takes such a one: the same camera on
+    // another port has another identifier.
+    final byFacing = _config.selector.id == null;
+    if (devices.any(
+      (device) =>
+          device.id == gone.id || byFacing && device.facing == gone.facing,
+    )) {
+      _stopWaiting();
+      if (_wish == _Wish.open) {
+        _turns.ask(this);
+      }
+      _changed();
+    }
+  }
+
+  void _stopWaiting() {
+    _gone = null;
+    _deviceWatch?.cancel().ignore();
+    _deviceWatch = null;
   }
 
   // Controls.
@@ -304,10 +406,14 @@ final class CameraRunner implements TurnTaker {
       _platform.stopsInBackground && _visibility.isHidden;
 
   bool get _mayRun =>
-      _wish == _Wish.open && !_isInBackground && _turns.isNext(this);
+      _wish == _Wish.open &&
+      _gone == null &&
+      !_isInBackground &&
+      _turns.isNext(this);
 
   /// Also a paused camera is opened again when its config has changed.
-  bool get _mayOpen => _mayRun || _wish == _Wish.paused && !_isInBackground;
+  bool get _mayOpen =>
+      _mayRun || _wish == _Wish.paused && _gone == null && !_isInBackground;
 
   @override
   void onTurn() => _changed();
@@ -331,11 +437,22 @@ final class CameraRunner implements TurnTaker {
     if (_wish == _Wish.closed) {
       return;
     }
-    _error = switch (error) {
+    final exception = switch (error) {
       final ZxCameraException exception => exception,
       _ => ZxCameraException(ZxCameraErrorCode.failed, '$error'),
     };
+    // Unplugged after it was open: it comes back with its device.
+    if (exception.code == ZxCameraErrorCode.disconnected &&
+        _lastDevice != null) {
+      _waitFor(_lastDevice!);
+      return;
+    }
+    final wish = _wish;
+    _error = exception;
     _end();
+    if (exception.code == ZxCameraErrorCode.permissionDenied) {
+      _waitForPermission(wish);
+    }
     _changed();
   }
 
@@ -380,7 +497,9 @@ final class CameraRunner implements TurnTaker {
       case _Wish.paused:
         return (ZxCameraStatus.paused, null);
       case _Wish.open:
-        final interruption = _isInBackground
+        final interruption = _gone != null
+            ? ZxCameraInterruption.disconnected
+            : _isInBackground
             ? ZxCameraInterruption.background
             : !_turns.isNext(this)
             ? ZxCameraInterruption.otherCamera
@@ -487,6 +606,7 @@ final class CameraRunner implements TurnTaker {
       setting.value = setting.cut(device, setting.value);
     }
     _device = device.id;
+    _lastDevice = device;
     _focus = device.canFocus ? _focus : null;
   }
 

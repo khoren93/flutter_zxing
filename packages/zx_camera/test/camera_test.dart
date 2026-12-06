@@ -505,6 +505,54 @@ void main() {
       expect(camera.value.error, isNull);
     });
 
+    test('allowed in the settings, the camera opens by itself', () async {
+      platform
+        ..permission = ZxCameraPermission.denied
+        ..answer = ZxCameraPermission.blocked;
+      await expectLater(
+        camera.open(),
+        throwsCamera(ZxCameraErrorCode.permissionDenied),
+      );
+      // The settings, in front of the app.
+      await goTo(AppLifecycleState.inactive);
+      platform.permission = ZxCameraPermission.granted;
+      expect(platform.log, ['request']);
+      await returnToApp();
+      expect(platform.log, ['request', 'open back', 'start']);
+      expect(camera.value.isRunning, isTrue);
+      expect(camera.value.error, isNull);
+    });
+
+    test('not allowed in the settings, it stays failed', () async {
+      platform
+        ..permission = ZxCameraPermission.denied
+        ..answer = ZxCameraPermission.blocked;
+      await expectLater(
+        camera.open(),
+        throwsCamera(ZxCameraErrorCode.permissionDenied),
+      );
+      await goTo(AppLifecycleState.inactive);
+      await returnToApp();
+      expect(platform.log, ['request']);
+      expect(camera.value.status, ZxCameraStatus.failed);
+      // And it is not asked again later, when allowed after a close.
+      await camera.close();
+      platform.permission = ZxCameraPermission.granted;
+      await goTo(AppLifecycleState.inactive);
+      await returnToApp();
+      expect(platform.log, ['request']);
+      expect(camera.value.status, ZxCameraStatus.closed);
+    });
+
+    test('allowed in the settings after another failure, no matter', () async {
+      platform.failNext('open');
+      await expectLater(camera.open(), throwsA(broken));
+      await goTo(AppLifecycleState.inactive);
+      await returnToApp();
+      expect(platform.log, ['open back']);
+      expect(camera.value.status, ZxCameraStatus.failed);
+    });
+
     test('closed while the user is asked', () async {
       platform
         ..permission = ZxCameraPermission.denied
@@ -661,11 +709,9 @@ void main() {
 
     test('while it runs', () async {
       await camera.open();
-      platform.running!.listener.onError(
-        const ZxCameraException(ZxCameraErrorCode.disconnected),
-      );
+      platform.running!.listener.onError(broken);
       expect(camera.value.status, ZxCameraStatus.failed);
-      expect(camera.value.error!.code, ZxCameraErrorCode.disconnected);
+      expect(camera.value.error, broken);
       expect(camera.value.device, isNull);
       expect(cameraView(camera).value, isNull);
       await pumpEventQueue();
@@ -742,6 +788,151 @@ void main() {
               .having((e) => e.message, 'message', contains('oops')),
         ),
       );
+    });
+  });
+
+  group('disconnected', () {
+    const unplugged = ZxCameraException(
+      ZxCameraErrorCode.disconnected,
+      'Back was disconnected.',
+    );
+
+    /// The device of the running camera is unplugged.
+    Future<void> unplug() async {
+      platform.running!.listener.onError(unplugged);
+      await pumpEventQueue();
+    }
+
+    Future<void> connect(List<ZxCameraDevice> devices) async {
+      platform.changes.add(devices);
+      await pumpEventQueue();
+    }
+
+    test('waits for its device, and goes on with it', () async {
+      await camera.open();
+      platform.takeLog();
+      await unplug();
+      expect(camera.value.status, ZxCameraStatus.interrupted);
+      expect(camera.value.interruption, ZxCameraInterruption.disconnected);
+      expect(camera.value.error, isNull);
+      expect(camera.value.device, isNull);
+      expect(cameraView(camera).value, isNull);
+      expect(platform.takeLog(), ['close back']);
+      // Other cameras come and go meanwhile.
+      await connect(const [front]);
+      expect(platform.log, isEmpty);
+      await connect(const [front, back]);
+      expect(platform.takeLog(), ['open back', 'start']);
+      expect(camera.value.isRunning, isTrue);
+      // It still has what it had.
+      await camera.setZoom(2);
+      await unplug();
+      await connect(const [back]);
+      expect(camera.value.zoom, 2);
+    });
+
+    test('chosen by where it looks, takes another such camera', () async {
+      await camera.open();
+      await unplug();
+      platform.takeLog();
+      await connect(const [tele]);
+      expect(platform.takeLog(), ['open back', 'start']);
+    });
+
+    test('chosen by its identifier, waits for that one', () async {
+      await camera.configure(
+        const ZxCameraConfig(selector: ZxCameraSelector.device('tele')),
+      );
+      await camera.open();
+      platform.running!.listener.onError(unplugged);
+      await pumpEventQueue();
+      platform.takeLog();
+      await connect(const [back]);
+      expect(platform.log, isEmpty);
+      expect(camera.value.interruption, ZxCameraInterruption.disconnected);
+      await connect(const [back, tele]);
+      expect(platform.takeLog(), ['open tele', 'start']);
+    });
+
+    test('opened again meanwhile, still waits', () async {
+      await camera.open();
+      await unplug();
+      platform.takeLog();
+      await camera.open();
+      expect(platform.log, isEmpty);
+      expect(camera.value.interruption, ZxCameraInterruption.disconnected);
+    });
+
+    test('paused meanwhile, stays paused when it is back', () async {
+      await camera.open();
+      await unplug();
+      await camera.pause();
+      expect(camera.value.status, ZxCameraStatus.paused);
+      platform.takeLog();
+      // Open for its preview, as a paused camera is.
+      await connect(const [back]);
+      expect(platform.takeLog(), ['open back']);
+      expect(camera.value.status, ZxCameraStatus.paused);
+      await camera.resume();
+      expect(platform.takeLog(), ['start']);
+    });
+
+    test('closed meanwhile, stays closed', () async {
+      await camera.open();
+      await unplug();
+      await camera.close();
+      expect(camera.value, const ZxCameraState());
+      platform.takeLog();
+      await connect(const [back]);
+      expect(platform.log, isEmpty);
+    });
+
+    test('configured meanwhile, opens what is asked for', () async {
+      await camera.open();
+      await unplug();
+      platform.takeLog();
+      await camera.configure(
+        const ZxCameraConfig(selector: ZxCameraSelector.front),
+      );
+      expect(platform.takeLog(), ['open front', 'start']);
+      expect(camera.value.isRunning, isTrue);
+    });
+
+    test('lets another camera run meanwhile', () async {
+      await camera.open();
+      final second = ZxCamera();
+      addTearDown(second.dispose);
+      await second.configure(
+        const ZxCameraConfig(selector: ZxCameraSelector.front),
+      );
+      await second.open();
+      await second.close();
+      await pumpEventQueue();
+      expect(camera.value.isRunning, isTrue);
+      await unplug();
+      platform.takeLog();
+      await second.open();
+      expect(second.value.isRunning, isTrue);
+      expect(platform.takeLog(), ['open front', 'start']);
+      await second.close();
+    });
+
+    test('when opening, fails', () async {
+      platform.failNext('open', unplugged);
+      await expectLater(camera.open(), throwsA(unplugged));
+      expect(camera.value.status, ZxCameraStatus.failed);
+    });
+
+    test('when it comes back, it may still not be there', () async {
+      await camera.open();
+      await unplug();
+      platform.takeLog();
+      platform.failNext('open', unplugged);
+      await connect(const [back]);
+      expect(platform.takeLog(), ['open back']);
+      expect(camera.value.interruption, ZxCameraInterruption.disconnected);
+      await connect(const [back]);
+      expect(platform.takeLog(), ['open back', 'start']);
     });
   });
 

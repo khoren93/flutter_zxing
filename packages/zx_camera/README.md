@@ -256,6 +256,7 @@ ValueListenableBuilder(
     ZxCameraStatus.paused => const Text('Paused'),
     ZxCameraStatus.interrupted => Text(switch (state.interruption) {
       ZxCameraInterruption.inUse => 'Another app uses the camera',
+      ZxCameraInterruption.disconnected => 'Connect the camera again',
       _ => 'The camera will be back',
     }),
     ZxCameraStatus.failed => switch (state.error?.code) {
@@ -274,7 +275,9 @@ ValueListenableBuilder(
 
 The status follows from two things: what the app asked for (`open`, `pause`,
 `resume`, `close`) and what the system allows. Whatever the system does in
-between, the camera comes back to what the app asked for last.
+between, the camera comes back to what the app asked for last. That is also
+after `permissionDenied`, once the user allows the camera in the settings and
+returns to the app.
 
 ## Controls
 
@@ -304,7 +307,8 @@ ZxCameraPreview(
 
 `ZxCamera.devices()` lists the cameras, `ZxCamera.deviceChanges` tells when one
 is connected or disconnected, and `ZxCameraSelector.device(id)` opens a
-particular one.
+particular one. A camera on a cable that is unplugged is `interrupted` with
+`disconnected`, and goes on by itself when it is plugged in again.
 
 ## Frames
 

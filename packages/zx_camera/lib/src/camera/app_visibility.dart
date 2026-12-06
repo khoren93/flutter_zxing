@@ -21,7 +21,12 @@ final class AppVisibility with WidgetsBindingObserver {
     AppLifecycleState.inactive || AppLifecycleState.resumed || null => false,
   };
 
-  /// Calls [listener] when [isHidden] may have changed.
+  /// Whether the user has the app in front: shown, and on a computer the
+  /// window with the focus.
+  bool get isInFront =>
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+
+  /// Calls [listener] when [isHidden] or [isInFront] may have changed.
   void addListener(VoidCallback listener) {
     if (_listeners.isEmpty) {
       WidgetsBinding.instance.addObserver(this);

@@ -87,11 +87,22 @@ final class ZxFakeCameras {
   /// Puts the cameras of the device back.
   void uninstall() => CameraPlatform.replacement = null;
 
-  /// The cameras. Setting them is connecting and disconnecting cameras.
+  /// The cameras. Setting them is connecting and disconnecting cameras: a
+  /// camera that is open on a device that goes is disconnected.
   List<ZxCameraDevice> get devices => _devices;
 
   set devices(List<ZxCameraDevice> devices) {
     _devices = devices;
+    for (final camera in _opened.toList()) {
+      if (!devices.any((device) => device.id == camera.device.id)) {
+        camera.listener.onError(
+          ZxCameraException(
+            ZxCameraErrorCode.disconnected,
+            '${camera.device.name} was disconnected.',
+          ),
+        );
+      }
+    }
     _deviceChanges.add(devices);
   }
 

@@ -53,6 +53,11 @@ enum ZxCameraInterruption {
 
   /// The device is too hot or too busy.
   systemPressure,
+
+  /// The camera was disconnected, such as a camera on a cable that was
+  /// unplugged. It goes on when it is connected again; one chosen by where it
+  /// looks also with another such camera.
+  disconnected,
 }
 
 /// The state of a camera at a moment.

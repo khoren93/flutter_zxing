@@ -31,12 +31,16 @@ final class ZxCameraException implements Exception {
 /// know with `_`.
 enum ZxCameraErrorCode {
   /// The user, or a policy of the device, does not let the app use the camera.
+  /// When the app is in front again and the camera is allowed, as in the
+  /// settings, the camera does what it was asked for by itself.
   permissionDenied,
 
   /// There is no such camera.
   notFound,
 
-  /// The camera was disconnected, or the system shut it down.
+  /// The camera was disconnected, or the system shut it down, while it was
+  /// being opened. One that was open waits for it instead, as
+  /// `ZxCameraInterruption.disconnected`.
   disconnected,
 
   /// The platform or the camera cannot do what was asked.

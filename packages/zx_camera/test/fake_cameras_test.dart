@@ -74,6 +74,19 @@ void main() {
     expect(await ZxCamera.devices(), isEmpty);
   });
 
+  test('an open camera that is unplugged comes back with it', () async {
+    final all = cameras.devices;
+    await camera.open();
+    cameras.devices = [all.last];
+    await pumpEventQueue();
+    expect(camera.value.interruption, ZxCameraInterruption.disconnected);
+    expect(cameras.running, isNull);
+    cameras.devices = all;
+    await pumpEventQueue();
+    expect(camera.value.isRunning, isTrue);
+    expect(cameras.running!.id, all.first.id);
+  });
+
   test('has the geometry of the config', () async {
     await camera.configure(
       const ZxCameraConfig(
