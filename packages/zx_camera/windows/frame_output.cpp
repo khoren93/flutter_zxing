@@ -36,15 +36,17 @@ int64_t Now() {
 }
 
 /// When the camera took it, on the clock of the core; 0 for now if the camera
-/// tells on a clock of its own. The time of the sample, which Media Foundation
-/// gives a camera on the system clock: the device timestamp is not on every
-/// frame, as a camera that hands its frames over a few at once has it on the
-/// first of them only.
+/// tells on a clock of its own, or a time still to come, as a camera made by a
+/// program may. The time of the sample, which Media Foundation gives a camera
+/// on the system clock: the device timestamp is not on every frame, as a
+/// camera that hands its frames over a few at once has it on the first of
+/// them only.
 int64_t TimeOf(IMFSample* sample) {
   LONGLONG sample_time = 0;
   if (FAILED(sample->GetSampleTime(&sample_time))) return 0;
   const int64_t time = static_cast<int64_t>(sample_time) * 100;
-  return std::llabs(Now() - time) < 2000000000 ? time : 0;
+  const int64_t age = Now() - time;
+  return age >= 0 && age < 2000000000 ? time : 0;
 }
 
 /// A buffer of the reader, locked for reading, with the sample it is of: the
