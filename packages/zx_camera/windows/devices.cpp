@@ -11,6 +11,7 @@
 #include <wrl/client.h>
 
 #include <algorithm>
+#include <cwchar>
 #include <cwctype>
 #include <map>
 
@@ -164,14 +165,27 @@ int PanelOf(DEVINST node) {
   return (place[8] >> 3) & 7;
 }
 
+/// Whether the camera is made by a program: a driver of its own, as of an app
+/// that sends the camera of a phone, or a virtual camera of Windows. Windows
+/// counts it as part of the computer, which it is not.
+bool IsVirtual(DEVINST node) {
+  wchar_t id[MAX_DEVICE_ID_LEN] = {};
+  if (CM_Get_Device_IDW(node, id, MAX_DEVICE_ID_LEN, 0) != CR_SUCCESS) {
+    return false;
+  }
+  return _wcsnicmp(id, L"ROOT\\", 5) == 0 ||
+         _wcsnicmp(id, L"SWD\\VCAMDEVAPI\\", 15) == 0;
+}
+
 /// A camera that is part of the computer looks at the user, unless its place
-/// says it is on the back. The others, connected to it, are external.
+/// says it is on the back. The others, connected to it or made by a program,
+/// are external.
 FacingMessage FacingOf(const std::wstring& link) {
   const DEVINST node = NodeOf(link);
   DEVPROP_BOOLEAN internal = DEVPROP_FALSE;
   ULONG size = sizeof internal;
   DEVPROPTYPE type = 0;
-  if (node == 0 ||
+  if (node == 0 || IsVirtual(node) ||
       CM_Get_DevNode_PropertyW(node, &DEVPKEY_Device_InLocalMachineContainer,
                                &type, reinterpret_cast<PBYTE>(&internal), &size,
                                0) != CR_SUCCESS ||
