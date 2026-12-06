@@ -7,6 +7,9 @@ internal object Core {
     /** Nobody wants frames of the session any more. */
     const val DISPOSED = 1
 
+    /** The planes are not those of a frame. */
+    const val REFUSED = 2
+
     init {
         // The library that Dart uses: there is one of it in a process.
         System.loadLibrary("zxc")

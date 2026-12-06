@@ -39,6 +39,7 @@ internal class FrameOutput(
     // Of the thread of frames.
     private val clock = FrameClock(hasRealtimeClock)
     private var isEnded = false
+    private var isRefusalTold = false
 
     fun start() {
         Core.start(session, MAX_FRAMES)
@@ -86,6 +87,8 @@ internal class FrameOutput(
             submit(image)
         } else {
             image.close()
+            // Nothing for the core, which still tells whether it is gone.
+            if (Core.isDisposed(session)) disposed()
         }
         if (isExpected) {
             isExpected = false
@@ -95,6 +98,8 @@ internal class FrameOutput(
 
     private fun submit(image: ImageProxy) {
         val (y, u, v) = image.planes
+        // Now: the image may be closed when the core has seen it.
+        val strides = intArrayOf(y.rowStride, u.rowStride, v.rowStride, u.pixelStride, v.pixelStride)
         val result = Core.submit(
             session, image, y.buffer, u.buffer, v.buffer, y.rowStride, u.rowStride, v.rowStride,
             y.pixelStride, u.pixelStride, v.pixelStride, width, height, rotation, mirrored,
@@ -103,9 +108,20 @@ internal class FrameOutput(
             ),
         )
         if (result == Core.DISPOSED) {
-            isOn = false
-            onDisposed()
+            disposed()
+        } else if (result == Core.REFUSED && !isRefusalTold) {
+            isRefusalTold = true
+            android.util.Log.w(
+                "zx_camera",
+                "The camera gives frames that cannot be read: ${width}x$height, strides " +
+                    strides.joinToString(" ") + ".",
+            )
         }
+    }
+
+    private fun disposed() {
+        isOn = false
+        onDisposed()
     }
 
     companion object {

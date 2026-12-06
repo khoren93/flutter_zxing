@@ -10,6 +10,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.PluginRegistry
+import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 
 /** Whether the app may use the camera. On the main thread. */
@@ -17,6 +18,16 @@ internal class Permission(private val context: Context) :
     PluginRegistry.RequestPermissionsResultListener {
     private var binding: ActivityPluginBinding? = null
     private var question: CompletableDeferred<PermissionMessage>? = null
+
+    /**
+     * Is there when the user has said no: Android tells that only until the second no, and after
+     * that it looks as if the user had never been asked. Not a part of backups, which go to other
+     * devices.
+     */
+    private val refusal = File(context.noBackupFilesDir, "zx_camera_refused")
+
+    /** Whether the user had said no before the question that has no answer yet. */
+    private var hadRefused = false
 
     fun attach(binding: ActivityPluginBinding) {
         this.binding = binding
@@ -49,6 +60,8 @@ internal class Permission(private val context: Context) :
             ?: throw CameraError(ErrorMessage.FAILED, "There is no activity to ask the user.")
         val asked = CompletableDeferred<PermissionMessage>()
         question = asked
+        hadRefused = refusal.exists() ||
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, PERMISSION)
         ActivityCompat.requestPermissions(activity, arrayOf(PERMISSION), REQUEST)
         return asked.await()
     }
@@ -61,12 +74,21 @@ internal class Permission(private val context: Context) :
         if (requestCode != REQUEST) return false
         val activity = binding?.activity
         val answer = when {
-            isGranted -> PermissionMessage.GRANTED
+            isGranted -> {
+                refusal.delete()
+                PermissionMessage.GRANTED
+            }
             // The question went away without an answer.
             grantResults.isEmpty() || activity == null -> PermissionMessage.DENIED
-            ActivityCompat.shouldShowRequestPermissionRationale(activity, PERMISSION) ->
+            // No, and Android would ask again.
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, PERMISSION) -> {
+                runCatching { refusal.createNewFile() }
                 PermissionMessage.DENIED
-            else -> PermissionMessage.BLOCKED
+            }
+            // It would not: after a no before this one, or without having asked now.
+            hadRefused -> PermissionMessage.BLOCKED
+            // The user closed the first question without an answer, which is not a no.
+            else -> PermissionMessage.DENIED
         }
         question?.complete(answer)
         question = null

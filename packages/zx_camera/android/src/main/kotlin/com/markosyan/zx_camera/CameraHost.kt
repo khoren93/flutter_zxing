@@ -26,20 +26,24 @@ internal class CameraHost(
     private val cameras = mutableMapOf<Long, Camera>()
     private var watcher: CameraManager.AvailabilityCallback? = null
 
+    /** Counts the times Dart began anew or went: a camera it was opening then is not opened. */
+    private var generation = 0
+
     /** The engine is gone. */
     fun detach() {
         watchDevices(false)
-        closeAll()
+        closeAll(isEngineGone = true)
         permission.cancel()
         scope.cancel()
     }
 
     override suspend fun reset() = closeAll()
 
-    private fun closeAll() {
+    private fun closeAll(isEngineGone: Boolean = false) {
+        generation++
         val all = cameras.values.toList()
         cameras.clear()
-        all.forEach { it.close() }
+        all.forEach { it.close(isEngineGone) }
     }
 
     override suspend fun devices(): List<DeviceMessage> = pigeon { describe(provider()) }
@@ -97,7 +101,11 @@ internal class CameraHost(
 
     override suspend fun open(camera: Long, message: OpenMessage): OpenedMessage = pigeon {
         if (!permission.isGranted) throw CameraError(ErrorMessage.PERMISSION_DENIED)
+        val generation = generation
         val provider = provider()
+        if (generation != this.generation) {
+            throw CameraError(ErrorMessage.FAILED, "The app has begun anew.")
+        }
         val device = devices.choose(provider, message.facing, message.device)
         val opened = Camera(context, camera, message, device, provider, textures, events) {
             cameras.remove(camera)?.close()

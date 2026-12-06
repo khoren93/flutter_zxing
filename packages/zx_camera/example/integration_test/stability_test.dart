@@ -7,11 +7,12 @@
 // ZXSTABILITY, to do to the device what a user would, or to measure the app
 // from outside; ZXRESULT lines are what it found. Each test runs only with its
 // define: CYCLES=100, SOAK=600 (seconds), LEAVES=10, PERMISSION=true,
-// HIDDEN=150 (seconds).
+// HIDDEN=150 (seconds), EXIT=true.
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:zx_camera/zx_camera.dart';
@@ -24,6 +25,7 @@ const _soak = int.fromEnvironment('SOAK');
 const _leaves = int.fromEnvironment('LEAVES');
 const _permission = bool.fromEnvironment('PERMISSION');
 const _hidden = int.fromEnvironment('HIDDEN');
+const _exit = bool.fromEnvironment('EXIT');
 
 /// The most memory a test may add, in MB. A frame that is not given back at
 /// every opening adds 3 MB each time; the memory of a debug build moves by
@@ -211,56 +213,68 @@ void main() {
     }
   });
 
-  live('the user says no, then yes in the settings', _permission, () async {
-    final camera = ZxCamera();
-    addTearDown(camera.dispose);
-    expect(await ZxCamera.checkPermission(), ZxCameraPermission.denied);
+  live(
+    'the user says no twice, then yes in the settings',
+    _permission,
+    () async {
+      final camera = ZxCamera();
+      addTearDown(camera.dispose);
+      expect(await ZxCamera.checkPermission(), ZxCameraPermission.denied);
 
-    // The first no: the system would ask again.
-    _ask('answer deny');
-    await expectLater(
-      camera.open(),
-      _throwsCamera(ZxCameraErrorCode.permissionDenied),
-    );
-    expect(camera.value.status, ZxCameraStatus.failed);
-    expect(await ZxCamera.checkPermission(), ZxCameraPermission.denied);
+      // The question is closed without an answer, which is not a no: the system
+      // asks again, as often as it is closed.
+      _ask('answer dismiss');
+      expect(await ZxCamera.requestPermission(), ZxCameraPermission.denied);
 
-    // The second: it does not ask any more.
-    _ask('answer deny');
-    expect(await ZxCamera.requestPermission(), ZxCameraPermission.blocked);
-    final watch = Stopwatch()..start();
-    await expectLater(
-      camera.open(),
-      _throwsCamera(ZxCameraErrorCode.permissionDenied),
-    );
-    _tell('permission: blocked, open fails in ${watch.elapsedMilliseconds} ms');
+      // The first no: the system would ask again.
+      _ask('answer deny');
+      await expectLater(
+        camera.open(),
+        _throwsCamera(ZxCameraErrorCode.permissionDenied),
+      );
+      expect(camera.value.status, ZxCameraStatus.failed);
+      expect(await ZxCamera.checkPermission(), ZxCameraPermission.denied);
 
-    // Yes, in the settings.
-    _ask('settings');
-    await ZxCamera.openSettings();
-    var allowed = false;
-    await _until(
-      () {
-        unawaited(
-          ZxCamera.checkPermission().then(
-            (permission) => allowed = permission == ZxCameraPermission.granted,
-          ),
-        );
-        return allowed;
-      },
-      60,
-      'allowed in the settings',
-    );
-    final first = addNativeBrightness(camera).results.first;
-    await camera.open();
-    expect(
-      camera.value.status,
-      anyOf(ZxCameraStatus.running, ZxCameraStatus.interrupted),
-    );
-    await _until(() => camera.value.isRunning, 30, 'running after yes');
-    await first.timeout(const Duration(seconds: 10));
-    _tell('permission: allowed in the settings, camera runs');
-  });
+      // The second: it does not ask any more.
+      _ask('answer deny');
+      expect(await ZxCamera.requestPermission(), ZxCameraPermission.blocked);
+      final watch = Stopwatch()..start();
+      await expectLater(
+        camera.open(),
+        _throwsCamera(ZxCameraErrorCode.permissionDenied),
+      );
+      _tell(
+        'permission: blocked, open fails in ${watch.elapsedMilliseconds} ms',
+      );
+
+      // Yes, in the settings.
+      _ask('settings');
+      await ZxCamera.openSettings();
+      var allowed = false;
+      await _until(
+        () {
+          unawaited(
+            ZxCamera.checkPermission().then(
+              (permission) =>
+                  allowed = permission == ZxCameraPermission.granted,
+            ),
+          );
+          return allowed;
+        },
+        60,
+        'allowed in the settings',
+      );
+      final first = addNativeBrightness(camera).results.first;
+      await camera.open();
+      expect(
+        camera.value.status,
+        anyOf(ZxCameraStatus.running, ZxCameraStatus.interrupted),
+      );
+      await _until(() => camera.value.isRunning, 30, 'running after yes');
+      await first.timeout(const Duration(seconds: 10));
+      _tell('permission: allowed in the settings, camera runs');
+    },
+  );
 
   live('keeps its frames for $_hidden s while hidden', _hidden > 0, () async {
     final camera = ZxCamera();
@@ -286,4 +300,30 @@ void main() {
     final late = rates.sublist(rates.length ~/ 2)..sort();
     expect(late[late.length ~/ 2], greaterThan(27));
   });
+
+  // The last one: the app is gone after it, and the script looks whether
+  // anything of the camera crashed it on its way out.
+  testWidgets(
+    'leaves nothing behind that crashes when the app exits',
+    skip: !_exit,
+    timeout: Timeout.none,
+    (tester) async {
+      final camera = ZxCamera();
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: ZxCameraPreview(camera),
+        ),
+      );
+      await tester.runAsync(() async {
+        await camera.open();
+        // The camera draws on the texture of the preview by now.
+        await _wait(3000);
+        _ask('exit');
+        await _wait(1000);
+        await SystemNavigator.pop();
+        await _wait(60000);
+      });
+    },
+  );
 }

@@ -16,6 +16,10 @@ final class CameraHost: ZxCameraHostApi {
   private var cameras: [Int64: Camera] = [:]
   private var watching: [NSObjectProtocol] = []
 
+  /// Counts the times Dart began anew or went: a camera it was opening then is
+  /// not kept.
+  private var generation = 0
+
   init(textures: FlutterTextureRegistry, events: CameraEvents) {
     self.textures = textures
     self.events = events
@@ -32,6 +36,7 @@ final class CameraHost: ZxCameraHostApi {
   }
 
   private func closeAll() {
+    generation += 1
     cameras.values.forEach { $0.close() }
     cameras = [:]
   }
@@ -75,8 +80,8 @@ final class CameraHost: ZxCameraHostApi {
 
   func open(camera number: Int64, message: OpenMessage) async throws -> OpenedMessage {
     let texture = message.preview ? PreviewTexture(textures) : nil
-    let camera = try await onQueue {
-      try Camera(number, message, texture: texture, events: self.events)
+    let (camera, generation) = try await onQueue {
+      (try Camera(number, message, texture: texture, events: self.events), self.generation)
     }
     await MainActor.run {
       texture?.register()
@@ -85,6 +90,10 @@ final class CameraHost: ZxCameraHostApi {
       #endif
     }
     return try await onQueue { [self] in
+      guard generation == self.generation else {
+        camera.abandon()
+        throw CameraError(.failed, "The app has begun anew.")
+      }
       keep(camera, number)
       camera.begin()
       return camera.opened

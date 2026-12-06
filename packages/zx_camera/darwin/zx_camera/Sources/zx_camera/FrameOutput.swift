@@ -23,6 +23,7 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
   private var size: CMVideoDimensions
   private var isOn = false
   private var isEnded = false
+  private var isRefusalTold = false
   private var onFirst: (() -> Void)?
 
   /// Whether a task wants frames: only then they go to the core.
@@ -154,6 +155,12 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
       let result = core.submit(
         session, pixels, timeNs: time(of: sample), rotation: rotation, mirrored: mirrored)
       disposed = result == .disposed
+      if result == .refused, !isRefusalTold {
+        isRefusalTold = true
+        NSLog(
+          "zx_camera: the camera gives frames that cannot be read: format %x.",
+          CVPixelBufferGetPixelFormatType(pixels))
+      }
     } else {
       // Nothing for the core, which still tells whether it is gone.
       disposed = core.isDisposed(session)

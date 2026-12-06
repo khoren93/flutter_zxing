@@ -63,7 +63,7 @@ internal class Camera(
         MirrorMessage.NEVER -> false
     }
     private val screen = ScreenRotation(context, ::onScreen)
-    private val texture = if (message.preview) PreviewTexture(registry, main) else null
+    private val texture: PreviewTexture?
     private val analysis: ImageAnalysis
     private val preview: Preview?
     private var camera: androidx.camera.core.Camera
@@ -102,7 +102,9 @@ internal class Camera(
     init {
         lifecycle.currentState = Lifecycle.State.CREATED
         var bound: List<UseCase> = emptyList()
+        var surface: PreviewTexture? = null
         try {
+            surface = if (message.preview) PreviewTexture(registry, main) else null
             val selector = selector()
             val rates = rates()
             analysis = ImageAnalysis.Builder()
@@ -113,7 +115,7 @@ internal class Camera(
                 .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_YUV_420_888)
                 .also { setRates(it, rates) }
                 .build()
-            preview = texture?.let { texture ->
+            preview = surface?.let { texture ->
                 Preview.Builder()
                     .setResolutionSelector(selector)
                     .also { setRates(it, rates) }
@@ -139,13 +141,14 @@ internal class Camera(
             provider.unbind(*bound.toTypedArray())
             lifecycle.currentState = Lifecycle.State.DESTROYED
             screen.end()
-            texture?.release()
+            surface?.release()
             throw if (error is IllegalArgumentException) {
                 CameraError(ErrorMessage.UNSUPPORTED, error.message)
             } else {
                 error
             }
         }
+        texture = surface
         frames.rotation = rotation
         updateAnalyzer()
         camera.cameraInfo.cameraState.observeForever(stateObserver)
@@ -305,6 +308,8 @@ internal class Camera(
      * that the camera runs. Without an analyzer CameraX takes the output out of its requests and
      * leaves the session as it is, so the preview goes on without a pause. Without a preview the
      * output is all there is: it stays.
+     *
+     * Frames tell when Dart has gone. While none come, that is looked for.
      */
     private fun updateAnalyzer() {
         val needed = !isClosed && (frames.wanted || frames.isExpected || preview == null)
@@ -312,7 +317,7 @@ internal class Camera(
             isAnalyzing = needed
             if (needed) analysis.setAnalyzer(frames.executor, frames) else analysis.clearAnalyzer()
         }
-        if (needed || isClosed) {
+        if (isClosed || (needed && isOn && interruption == null)) {
             disposalCheck?.cancel()
             disposalCheck = null
         } else if (disposalCheck == null) {
@@ -323,7 +328,8 @@ internal class Camera(
         }
     }
 
-    fun close() {
+    /** [isEngineGone]: nothing of the engine can be released later. */
+    fun close(isEngineGone: Boolean = false) {
         if (isClosed) return
         isClosed = true
         stop()
@@ -337,7 +343,7 @@ internal class Camera(
         lifecycle.currentState = Lifecycle.State.DESTROYED
         frames.end()
         screen.end()
-        texture?.release()
+        texture?.release(now = isEngineGone)
         scope.cancel()
     }
 
@@ -401,6 +407,7 @@ internal class Camera(
         if (this.interruption != interruption) {
             this.interruption = interruption
             events.interrupted(number, interruption)
+            updateAnalyzer()
         }
         if (interruption == InterruptionMessage.IN_USE) watch()
         started?.complete(Unit)

@@ -14,6 +14,7 @@ internal class PreviewTexture(registry: TextureRegistry, private val main: Execu
     /** The surfaces that the camera uses. */
     private var used = 0
     private var isReleased = false
+    private var hasProducer = true
 
     /** Its number. */
     val id: Long get() = producer.id()
@@ -49,15 +50,23 @@ internal class PreviewTexture(registry: TextureRegistry, private val main: Execu
             if (it.resultCode != SurfaceRequest.Result.RESULT_SURFACE_ALREADY_PROVIDED) {
                 surface.release()
             }
-            if (isReleased && used == 0) producer.release()
+            if (isReleased && used == 0) releaseProducer()
         }
     }
 
-    /** When the camera does not draw on it any more. */
-    fun release() {
-        if (isReleased) return
+    /**
+     * When the camera does not draw on it any more, or [now]: the texture is of the engine, and
+     * cannot be released when that has gone.
+     */
+    fun release(now: Boolean = false) {
         isReleased = true
         request = null
-        if (used == 0) producer.release()
+        if (used == 0 || now) releaseProducer()
+    }
+
+    private fun releaseProducer() {
+        if (!hasProducer) return
+        hasProducer = false
+        producer.release()
     }
 }

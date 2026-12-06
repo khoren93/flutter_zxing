@@ -13,8 +13,10 @@ Scenarios, all that the device can do by default:
   cycles      100 cameras opened and closed: memory does not grow
   soak        10 minutes while tasks come and go: frames, memory
   leaves      10 times to the home screen or the system's camera, and back
-  permission  the user says no twice, then yes in the settings (Android)
+  permission  the user closes the question, says no twice, then yes in the
+              settings (Android)
   hidden      150 seconds with the app hidden: frames as before (macOS)
+  exit        the app is closed with a preview on: no crash after it (Android)
 
 CYCLES, SOAK, HIDDEN (seconds) and LEAVES in the environment change the numbers.
 DEVICE is an adb serial, the UDID of an iPhone or iPad, or macos. Keep the phone
@@ -53,6 +55,8 @@ MOST_PSS = 40
 MOST_OBJECTS = 30
 # And macOS, in MB of its heap.
 MOST_HEAP = 10
+# Seconds in which what a closed app left behind would crash it.
+EXIT_WAIT = 10
 
 SCENARIOS = {
     'cycles': lambda: 'CYCLES=%s' % os.environ.get('CYCLES', '100'),
@@ -60,9 +64,10 @@ SCENARIOS = {
     'leaves': lambda: 'LEAVES=%s' % os.environ.get('LEAVES', '10'),
     'permission': lambda: 'PERMISSION=true',
     'hidden': lambda: 'HIDDEN=%s' % os.environ.get('HIDDEN', '150'),
+    'exit': lambda: 'EXIT=true',
 }
 OF_KIND = {
-    'android': ['cycles', 'soak', 'leaves', 'permission'],
+    'android': ['cycles', 'soak', 'leaves', 'permission', 'exit'],
     'ios': ['cycles', 'soak', 'leaves'],
     'macos': ['cycles', 'soak', 'hidden'],
 }
@@ -109,8 +114,10 @@ class Android(Device):
     def prepare(self, scenario):
         self.shell('am', 'force-stop', ANDROID_APP)
         if scenario == 'permission':
-            # As after the first installation: not allowed, and never asked.
+            # As after the first installation: not allowed, and never asked,
+            # with none of what the app remembers of the answers.
             # Now, while the app does not run: taking the camera away ends it.
+            self.shell('pm', 'clear', ANDROID_APP)
             self.shell('pm', 'revoke', ANDROID_APP, CAMERA)
             self.shell('pm', 'clear-permission-flags', ANDROID_APP, CAMERA, 'user-set', 'user-fixed')
         else:
@@ -138,7 +145,8 @@ class Android(Device):
         self.back()
 
     def answer(self, what):
-        """Taps the button of the system's question."""
+        """Taps the button of the system's question, or closes it without an answer."""
+        name = 'deny' if what == 'dismiss' else what
         end = time.time() + 30
         while time.time() < end:
             # Not the screen of the last time, if this one cannot be read.
@@ -146,13 +154,27 @@ class Android(Device):
             self.shell('uiautomator', 'dump', WINDOW)
             window = self.shell('cat', WINDOW)
             button = re.search(
-                r'resource-id="[^"]*permission_%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % what, window)
+                r'resource-id="[^"]*permission_%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % name, window)
+            if button and what == 'dismiss':
+                self.shell('input', 'keyevent', 'KEYCODE_BACK')
+                return 'closed'
             if button:
                 left, top, right, bottom = map(int, button.groups())
                 self.shell('input', 'tap', str((left + right) // 2), str((top + bottom) // 2))
                 return 'tapped'
             time.sleep(0.5)
         return 'no question on the screen'
+
+    def exit(self):
+        """What the app crashed with once its activity was gone, if it did."""
+        self.shell('logcat', '-b', 'crash', '-c')
+        time.sleep(EXIT_WAIT)
+        crash = self.shell('logcat', '-b', 'crash', '-d')
+        if ANDROID_APP not in crash:
+            return None
+        causes = [line.split(': ', 1)[-1].strip() for line in crash.splitlines()
+                  if 'Exception' in line and 'FATAL EXCEPTION' not in line]
+        return causes[0] if causes else 'crashed'
 
     def settings(self):
         time.sleep(3)
@@ -261,11 +283,15 @@ def pump(stream, lines):
 
 def stop(test):
     """Ends `flutter run` and all it started: with q, the app as well."""
+    for tell in (lambda: test.stdin.write('q\n'), test.stdin.close):
+        try:
+            tell()
+        except OSError:
+            # It has ended by itself.
+            pass
     try:
-        test.stdin.write('q\n')
-        test.stdin.flush()
         test.wait(timeout=30)
-    except (OSError, subprocess.TimeoutExpired):
+    except subprocess.TimeoutExpired:
         pass
     try:
         os.killpg(test.pid, signal.SIGKILL)
@@ -315,7 +341,14 @@ def run(device, platform, scenario, log_path):
             elif 'ZXSTABILITY ' in line:
                 began = True
                 verb, _, argument = line.split('ZXSTABILITY ', 1)[1].strip().partition(' ')
-                if verb == 'memory':
+                if verb == 'exit':
+                    # The test does not go on: the app is gone.
+                    crash = platform.exit()
+                    results.append('exit: ' + (crash or 'no crash in %d s' % EXIT_WAIT))
+                    print('  ' + results[-1], flush=True)
+                    passed = not crash
+                    break
+                elif verb == 'memory':
                     values = platform.memory(argument)
                     if values:
                         measured.append(values)

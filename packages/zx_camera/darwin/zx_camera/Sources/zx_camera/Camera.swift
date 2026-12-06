@@ -9,6 +9,10 @@ final class Camera {
   /// take some seconds.
   private static let patience = 15.0
 
+  /// How often a camera goes on by itself when the media services of the
+  /// system have begun anew: more often than that, they do not work.
+  private static let mostResets = 3
+
   private let number: Int64
   private let events: CameraEvents
   private let device: AVCaptureDevice
@@ -35,6 +39,10 @@ final class Camera {
 
   /// Counts the times it was turned on, to know what is of the one before.
   private var run = 0
+
+  /// How often the media services of the system began anew since it was turned
+  /// on.
+  private var resets = 0
   private var started: ((Result<Void, Error>) -> Void)?
 
   /// The core does not want its frames any more.
@@ -144,7 +152,9 @@ final class Camera {
         Camera.queue.async { self?.turn(degrees) }
       }
       let degrees = rotation.degrees
-      Camera.queue.sync {
+      // Not waited for: the queue may be busy turning a camera on or off. What
+      // is asked of it later comes after this.
+      Camera.queue.async { [self] in
         self.rotation = rotation
         self.degrees = degrees
         frames.turn(degrees)
@@ -187,6 +197,7 @@ final class Camera {
     isOn = true
     interruption = nil
     torch = false
+    resets = 0
     started = completion
     do {
       frames.start(clock: clock) { [weak self] in
@@ -208,8 +219,12 @@ final class Camera {
       return
     }
     apply { try setTorch(controls.torch) }
+    // A device keeps its focus from one session to the next, and from one
+    // camera of the app to the next.
     if let focus = controls.focus {
       apply { try focusAt(focus) }
+    } else {
+      apply { try resetFocus() }
     }
     #if os(iOS)
       if started != nil, session.isInterrupted, interruption == nil {
@@ -273,6 +288,18 @@ final class Camera {
     turnOff()
     frames.end()
     finishStart(.success(()))
+    letGo()
+  }
+
+  /// Instead of `close`, of a camera that was not begun and will not be: Dart,
+  /// which was not told that it is open, still has the session of the core.
+  func abandon() {
+    isClosed = true
+    letGo()
+  }
+
+  /// Of what the main thread has of it.
+  private func letGo() {
     texture?.unregister()
     #if os(iOS)
       if let rotation {
@@ -330,7 +357,8 @@ final class Camera {
     guard isOn else { return }
     #if os(iOS)
       switch (error as? AVError)?.code {
-      case .mediaServicesWereReset?:
+      case .mediaServicesWereReset? where resets < Camera.mostResets:
+        resets += 1
         session.startRunning()
         return
       case .deviceIsNotAvailableInBackground?:
