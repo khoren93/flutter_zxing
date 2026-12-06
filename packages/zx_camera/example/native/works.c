@@ -16,6 +16,9 @@
 #include <malloc.h>
 #include <stdio.h>
 #include <sys/system_properties.h>
+#elif defined(_WIN32)
+#include <windows.h>
+#pragma comment(lib, "advapi32.lib")
 #endif
 
 #ifndef _WIN32
@@ -265,7 +268,16 @@ zxc_processor* works_processor_create(int32_t work) {
 
 double works_cpu_seconds(void) {
 #ifdef _WIN32
-  return 0;
+  FILETIME created, exited, kernel, user;
+  if (!GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel,
+                       &user)) {
+    return 0;
+  }
+  // In units of 100 ns.
+  const ULONGLONG ticks =
+      (((ULONGLONG)kernel.dwHighDateTime << 32) | kernel.dwLowDateTime) +
+      (((ULONGLONG)user.dwHighDateTime << 32) | user.dwLowDateTime);
+  return (double)ticks / 1e7;
 #else
   struct rusage usage;
   if (getrusage(RUSAGE_SELF, &usage) != 0) return 0;
@@ -314,6 +326,14 @@ int32_t works_device_model(char* out, int32_t size) {
   __system_property_get("ro.product.manufacturer", maker);
   __system_property_get("ro.product.model", model);
   snprintf(out, (size_t)size, "%s %s", maker, model);
+#elif defined(_WIN32)
+  // What the maker calls the computer ("Macmini7,1", "XPS 13 9310").
+  DWORD length = (DWORD)size;
+  if (RegGetValueA(HKEY_LOCAL_MACHINE, "SYSTEM\\HardwareConfig\\Current",
+                   "SystemProductName", RRF_RT_REG_SZ, NULL, out,
+                   &length) != ERROR_SUCCESS) {
+    out[0] = 0;
+  }
 #endif
   out[size - 1] = 0;
   return (int32_t)strlen(out);

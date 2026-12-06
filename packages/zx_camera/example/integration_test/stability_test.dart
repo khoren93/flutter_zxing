@@ -7,7 +7,8 @@
 // ZXSTABILITY, to do to the device what a user would, or to measure the app
 // from outside; ZXRESULT lines are what it found. Each test runs only with its
 // define: CYCLES=100, SOAK=600 (seconds), LEAVES=10, PERMISSION=true,
-// HIDDEN=150 (seconds), EXIT=true.
+// HIDDEN=150 (seconds), EXIT=true. RESOLUTION=640x480 sets the resolution of
+// the long run.
 import 'dart:async';
 import 'dart:io';
 
@@ -26,6 +27,16 @@ const _leaves = int.fromEnvironment('LEAVES');
 const _permission = bool.fromEnvironment('PERMISSION');
 const _hidden = int.fromEnvironment('HIDDEN');
 const _exit = bool.fromEnvironment('EXIT');
+
+/// The resolution of the long run, as RESOLUTION=640x480: for a camera that
+/// gives 30 frames a second only below Full HD.
+const _resolution = String.fromEnvironment('RESOLUTION');
+
+ZxCameraConfig _soakConfig() {
+  if (_resolution.isEmpty) return const ZxCameraConfig();
+  final [width, height] = _resolution.split('x').map(int.parse).toList();
+  return ZxCameraConfig(resolution: ZxCameraResolution(width, height));
+}
 
 /// The most memory a test may add, in MB. A frame that is not given back at
 /// every opening adds 3 MB each time; the memory of a debug build moves by
@@ -127,7 +138,7 @@ void main() {
   });
 
   live('runs $_soak s while tasks come and go', _soak > 0, () async {
-    final camera = ZxCamera();
+    final camera = ZxCamera(_soakConfig());
     addTearDown(camera.dispose);
     var results = 0;
     addNativeBrightness(camera).results.listen((_) => results++);

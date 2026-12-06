@@ -25,7 +25,8 @@ Future<int?> heat() =>
 
 /// Keeps the screen on, frees the Java heap and tells the heat: MainActivity
 /// and AppDelegate.
-/// On a Mac it hides the app and shows it again: MainFlutterWindow.
+/// On a Mac it hides the app and shows it again: MainFlutterWindow; on
+/// Windows it also keeps the screen on: flutter_window.cpp.
 const screen = MethodChannel('zx_camera_example/screen');
 
 /// Only the tests named here, such as `edges,rgba`; all of the set by

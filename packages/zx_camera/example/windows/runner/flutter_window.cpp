@@ -1,5 +1,7 @@
 #include "flutter_window.h"
 
+#include <flutter/standard_method_codec.h>
+
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
@@ -27,6 +29,27 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
+  screen_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      flutter_controller_->engine()->messenger(), "zx_camera_example/screen",
+      &flutter::StandardMethodCodec::GetInstance());
+  screen_->SetMethodCallHandler([this](const auto& call, auto result) {
+    if (call.method_name() == "hide") {
+      ShowWindow(GetHandle(), SW_MINIMIZE);
+    } else if (call.method_name() == "show") {
+      ShowWindow(GetHandle(), SW_RESTORE);
+    } else if (call.method_name() == "keepOn") {
+      const auto* on = std::get_if<bool>(call.arguments());
+      SetThreadExecutionState(
+          on != nullptr && *on
+              ? ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED
+              : ES_CONTINUOUS);
+    } else {
+      result->NotImplemented();
+      return;
+    }
+    result->Success();
+  });
+
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
   });
@@ -40,6 +63,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  screen_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
