@@ -1,0 +1,17 @@
+/// The three sections, in the order of the tab bar and the side bar.
+enum AppSection {
+  scan('/scan'),
+  history('/history'),
+  create('/create');
+
+  const AppSection(this.path);
+
+  /// The section's route.
+  final String path;
+}
+
+/// Settings, opened from every section.
+const String settingsPath = '/settings';
+
+/// The result page of one code, wherever it was opened from.
+String resultPath(String id) => '/result/$id';

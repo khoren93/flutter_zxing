@@ -1,0 +1,57 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../features/create/create_page.dart';
+import '../features/history/history_page.dart';
+import '../features/result/result_page.dart';
+import '../features/scan/scan_page.dart';
+import '../features/settings/settings_page.dart';
+import 'routes.dart';
+import 'shell.dart';
+
+/// The app's routes. Each section keeps its own stack when another is open.
+final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
+  final GoRouter router = GoRouter(
+    initialLocation: AppSection.scan.path,
+    routes: <RouteBase>[
+      StatefulShellRoute.indexedStack(
+        builder: (
+          BuildContext context,
+          GoRouterState state,
+          StatefulNavigationShell shell,
+        ) => AppShell(shell: shell),
+        branches: <StatefulShellBranch>[
+          for (final AppSection section in AppSection.values)
+            StatefulShellBranch(
+              routes: <RouteBase>[
+                GoRoute(
+                  path: section.path,
+                  builder: (BuildContext context, GoRouterState state) =>
+                      _sectionPage(section),
+                ),
+              ],
+            ),
+        ],
+      ),
+      GoRoute(
+        path: resultPath(':id'),
+        builder: (BuildContext context, GoRouterState state) =>
+            ResultPage(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: settingsPath,
+        builder: (BuildContext context, GoRouterState state) =>
+            const SettingsPage(),
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+Widget _sectionPage(AppSection section) => switch (section) {
+  AppSection.scan => const ScanPage(),
+  AppSection.history => const HistoryPage(),
+  AppSection.create => const CreatePage(),
+};

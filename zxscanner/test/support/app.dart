@@ -1,0 +1,42 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zxscanner/app/app.dart';
+import 'package:zxscanner/platform/capabilities.dart';
+
+import 'fake_capabilities.dart';
+
+/// A phone window in logical pixels.
+const Size phoneSize = Size(390, 844);
+
+/// A desktop window in logical pixels.
+const Size desktopSize = Size(1280, 800);
+
+/// Pumps the whole app in a window of [size] on fake platform services and
+/// returns its provider container.
+Future<ProviderContainer> pumpApp(
+  WidgetTester tester, {
+  Size size = phoneSize,
+  Capabilities? capabilities,
+}) async {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final ProviderContainer container = ProviderContainer.test(
+    overrides: <Override>[
+      capabilitiesProvider.overrideWithValue(
+        capabilities ?? FakeCapabilities(),
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const ZxScannerApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
