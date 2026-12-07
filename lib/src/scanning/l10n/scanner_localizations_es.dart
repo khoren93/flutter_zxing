@@ -201,6 +201,39 @@ class ScannerLocalizationsEs extends ScannerLocalizations {
   String get book => 'Libro';
 
   @override
+  String get organization => 'Organización';
+
+  @override
+  String get jobTitle => 'Cargo';
+
+  @override
+  String get website => 'Sitio web';
+
+  @override
+  String get note => 'Nota';
+
+  @override
+  String get birthday => 'Cumpleaños';
+
+  @override
+  String get eventStart => 'Inicio';
+
+  @override
+  String get eventEnd => 'Fin';
+
+  @override
+  String get allDay => 'Todo el día';
+
+  @override
+  String get eventLocation => 'Ubicación';
+
+  @override
+  String get eventDescription => 'Descripción';
+
+  @override
+  String get payee => 'Beneficiario';
+
+  @override
   String get secret => 'Clave secreta';
 
   @override

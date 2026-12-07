@@ -231,6 +231,50 @@
   "@book": {
     "description": "The kind of a ProductContent with an ISBN or ISSN."
   },
+  "organization": "Organization",
+  "@organization": {
+    "description": "The label of ContactContent.organization, for apps that list every field of a contact."
+  },
+  "jobTitle": "Job title",
+  "@jobTitle": {
+    "description": "The label of ContactContent.title, a job title such as \"Product designer\"."
+  },
+  "website": "Website",
+  "@website": {
+    "description": "The label of ContactContent.urls."
+  },
+  "note": "Note",
+  "@note": {
+    "description": "The label of ContactContent.note."
+  },
+  "birthday": "Birthday",
+  "@birthday": {
+    "description": "The label of ContactContent.birthDate."
+  },
+  "eventStart": "Starts",
+  "@eventStart": {
+    "description": "The label of EventContent.start, when an event begins."
+  },
+  "eventEnd": "Ends",
+  "@eventEnd": {
+    "description": "The label of EventContent.end, when an event ends."
+  },
+  "allDay": "All day",
+  "@allDay": {
+    "description": "An EventContent that lasts all day (EventContent.allDay), in place of its times."
+  },
+  "eventLocation": "Location",
+  "@eventLocation": {
+    "description": "The label of EventContent.location, where an event takes place (not the kind of a GeoContent, which is location)."
+  },
+  "eventDescription": "Description",
+  "@eventDescription": {
+    "description": "The label of EventContent.description."
+  },
+  "payee": "Recipient",
+  "@payee": {
+    "description": "The label of PaymentContent.payee, who receives a payment."
+  },
   "secret": "Secret",
   "@secret": {
     "description": "The label of a hidden secret, such as an OtpContent key."

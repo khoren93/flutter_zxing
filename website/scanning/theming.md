@@ -303,8 +303,8 @@ and `texts` over both.
 ## Texts and languages
 
 The scanner's texts, from its buttons, hints and errors to the result sheet
-and the template titles, come in English, Russian, German, Spanish, French
-and Chinese (simplified). They follow the app's
+and the template titles, come in English, Russian, German, Spanish, French,
+Chinese (simplified) and Armenian. They follow the app's
 locale with no setup: a Russian app shows «Фонарик», «Сканировать снова»;
 a language the package does not have yet falls back to English. Counts
 ("3 codes", «3 кода»), dates and Wi‑Fi security follow the language.
@@ -324,7 +324,11 @@ MaterialApp(
 ```
 
 `ScannerLocalizations.of(context)` gives the texts anywhere, such as in
-your own result sheet:
+your own result sheet. Besides the sheet's own texts there are labels for
+the fields it leaves out, for a page that lists them all: `organization`,
+`jobTitle`, `website`, `note` and `birthday` of a contact, `eventStart`,
+`eventEnd`, `allDay`, `eventLocation` and `eventDescription` of an event,
+`payee` of a payment.
 
 ```dart
 Widget security(BuildContext context, WifiContent wifi) =>

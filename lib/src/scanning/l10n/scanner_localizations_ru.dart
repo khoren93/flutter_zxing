@@ -205,6 +205,39 @@ class ScannerLocalizationsRu extends ScannerLocalizations {
   String get book => 'Книга';
 
   @override
+  String get organization => 'Организация';
+
+  @override
+  String get jobTitle => 'Должность';
+
+  @override
+  String get website => 'Сайт';
+
+  @override
+  String get note => 'Заметка';
+
+  @override
+  String get birthday => 'День рождения';
+
+  @override
+  String get eventStart => 'Начало';
+
+  @override
+  String get eventEnd => 'Конец';
+
+  @override
+  String get allDay => 'Весь день';
+
+  @override
+  String get eventLocation => 'Место';
+
+  @override
+  String get eventDescription => 'Описание';
+
+  @override
+  String get payee => 'Получатель';
+
+  @override
   String get secret => 'Секретный ключ';
 
   @override

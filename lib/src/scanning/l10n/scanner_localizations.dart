@@ -9,15 +9,17 @@ import 'scanner_localizations_en.dart';
 import 'scanner_localizations_lookup.dart';
 import 'scanner_localizations_es.dart';
 import 'scanner_localizations_fr.dart';
+import 'scanner_localizations_hy.dart';
 import 'scanner_localizations_ru.dart';
 import 'scanner_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
 /// The texts of the scanner widgets: button labels for screen readers,
-/// states, result sheets, the templates' titles and hints. Built in:
-/// English, Russian, German, Spanish, French and Chinese (simplified),
-/// chosen by the app's locale with no setup.
+/// states, result sheets, the templates' titles and hints, and the labels
+/// of every field of the content an app's own result page may list. Built
+/// in: English, Russian, German, Spanish, French, Chinese (simplified) and
+/// Armenian, chosen by the app's locale with no setup.
 ///
 /// Get them with [ScannerLocalizations.of]. To change a text, subclass the
 /// built-in translation and give it to a `ScannerScope`:
@@ -58,6 +60,7 @@ abstract class ScannerLocalizations {
     Locale('en'),
     Locale('es'),
     Locale('fr'),
+    Locale('hy'),
     Locale('ru'),
     Locale('zh'),
   ];
@@ -385,6 +388,72 @@ abstract class ScannerLocalizations {
   /// In en, this message translates to:
   /// **'Book'**
   String get book;
+
+  /// The label of ContactContent.organization, for apps that list every field of a contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization'**
+  String get organization;
+
+  /// The label of ContactContent.title, a job title such as "Product designer".
+  ///
+  /// In en, this message translates to:
+  /// **'Job title'**
+  String get jobTitle;
+
+  /// The label of ContactContent.urls.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get website;
+
+  /// The label of ContactContent.note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// The label of ContactContent.birthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get birthday;
+
+  /// The label of EventContent.start, when an event begins.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get eventStart;
+
+  /// The label of EventContent.end, when an event ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get eventEnd;
+
+  /// An EventContent that lasts all day (EventContent.allDay), in place of its times.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get allDay;
+
+  /// The label of EventContent.location, where an event takes place (not the kind of a GeoContent, which is location).
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get eventLocation;
+
+  /// The label of EventContent.description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get eventDescription;
+
+  /// The label of PaymentContent.payee, who receives a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient'**
+  String get payee;
 
   /// The label of a hidden secret, such as an OtpContent key.
   ///
@@ -980,6 +1049,7 @@ class _ScannerLocalizationsDelegate
     'en',
     'es',
     'fr',
+    'hy',
     'ru',
     'zh',
   ].contains(locale.languageCode);
@@ -999,6 +1069,8 @@ ScannerLocalizations lookupScannerLocalizations(Locale locale) {
       return ScannerLocalizationsEs();
     case 'fr':
       return ScannerLocalizationsFr();
+    case 'hy':
+      return ScannerLocalizationsHy();
     case 'ru':
       return ScannerLocalizationsRu();
     case 'zh':

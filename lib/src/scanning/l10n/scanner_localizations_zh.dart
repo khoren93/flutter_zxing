@@ -195,6 +195,39 @@ class ScannerLocalizationsZh extends ScannerLocalizations {
   String get book => '图书';
 
   @override
+  String get organization => '公司';
+
+  @override
+  String get jobTitle => '职位';
+
+  @override
+  String get website => '网站';
+
+  @override
+  String get note => '备注';
+
+  @override
+  String get birthday => '生日';
+
+  @override
+  String get eventStart => '开始';
+
+  @override
+  String get eventEnd => '结束';
+
+  @override
+  String get allDay => '全天';
+
+  @override
+  String get eventLocation => '地点';
+
+  @override
+  String get eventDescription => '描述';
+
+  @override
+  String get payee => '收款人';
+
+  @override
   String get secret => '密钥';
 
   @override

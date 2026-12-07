@@ -38,8 +38,8 @@ Powered by [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp): no ML Kit, no Go
   tickets, check-in, retail, pharma, logistics, kiosk…) with a result sheet,
   or just the camera and your own UI.
 - **Your brand's look.** Accent, scan window, scan line, glass, buttons,
-  icons and text styles; texts in English, Russian, German, Spanish, French
-  and Chinese, following the app's language.
+  icons and text styles; texts in English, Russian, German, Spanish, French,
+  Chinese and Armenian, following the app's language.
 - **32 formats to read, 30 to create**, the same on every platform, including
   Micro QR, rMQR, DataBar, MaxiCode and MicroPDF417, which ML Kit does not read.
 - **Knows what is inside.** URLs, Wi‑Fi, contacts, events, payments (SEPA,

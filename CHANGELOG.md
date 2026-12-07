@@ -14,6 +14,11 @@
 * `mirror` (`PreviewMirror.auto`, `on`, `off`) on `ScannerController` and
   `ScannerTemplate`: whether the preview is a mirror image, such as off for
   a webcam pointed at a desk.
+* The scanner speaks Armenian.
+* `ScannerLocalizations` has labels for the fields the result sheet leaves
+  out, for apps that list them all: a contact's organization, job title,
+  website, note and birthday; an event's start, end, place and
+  description; a payment's recipient.
 
 ## 4.0.1
 

@@ -105,6 +105,36 @@ void main() {
       expect(find.text('Скопировать'), findsOneWidget);
     });
 
+    testWidgets('an Armenian app shows the scanner in Armenian', (
+      WidgetTester tester,
+    ) async {
+      tester.view
+        ..physicalSize = _phone
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _app(
+          const Locale('hy'),
+          const BarcodeScanner(template: ScannerTemplate.payment()),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Վճարում QR-ով'), findsOneWidget);
+      expect(find.text('Pay with QR'), findsNothing);
+
+      await tester.pumpWidget(
+        _app(
+          const Locale('hy', 'AM'),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: BarcodeResultSheet(_hello, onScanAgain: () {}),
+          ),
+        ),
+      );
+      expect(find.text('Նորից սկանավորել'), findsOneWidget);
+      expect(find.text('Պատճենել'), findsOneWidget);
+    });
+
     testWidgets('another language is English', (WidgetTester tester) async {
       final ScannerLocalizations texts = await _textsIn(
         tester,
@@ -145,6 +175,7 @@ void main() {
       'de': 'Erneut scannen',
       'es': 'Escanear de nuevo',
       'fr': 'Scanner à nouveau',
+      'hy': 'Նորից սկանավորել',
       'zh': '重新扫描',
     };
     for (final Locale locale in ScannerLocalizations.supportedLocales) {
@@ -203,6 +234,20 @@ void main() {
         expect(en.monthShort(_month(month)), isNotEmpty);
         expect(ru.monthShort(_month(month)), isNotEmpty);
       }
+    });
+
+    testWidgets('Armenian counts and dates', (WidgetTester tester) async {
+      final ScannerLocalizations hy = await _textsIn(
+        tester,
+        (Widget c) => _app(const Locale('hy'), c),
+      );
+      expect(hy, isA<ScannerLocalizationsHy>());
+      expect(hy.codesInView(1), '1 կոդ');
+      expect(hy.codesInView(3), '3 կոդ');
+      expect(hy.itemCount(0), '0 տարր');
+      expect(hy.fullDate(DateTime(1977, 8, 31)), '31 օգս, 1977 թ.');
+      expect(hy.dayAndMonth(DateTime(2026, 11, 14)), '14 նոյ');
+      expect(hy.amountOf(null, null), 'Ցանկացած գումար');
     });
 
     test('a language without date data has dates', () {
@@ -278,6 +323,7 @@ void main() {
         const Locale('en'),
         const Locale('es'),
         const Locale('fr'),
+        const Locale('hy'),
         const Locale('ru'),
         const Locale('zh'),
       ]);
@@ -317,6 +363,43 @@ void main() {
           isEmpty,
           reason: '${file.path} has texts the English one does not',
         );
+      }
+    });
+
+    test('every translation keeps the English placeholders and cases', () {
+      // The cases of a select; a plural may drop or add the forms of its
+      // language.
+      Set<String> cases(String message) => message.contains(', select,')
+          ? <String>{
+              for (final RegExpMatch m in RegExp(
+                r'(\w+)\{',
+              ).allMatches(message))
+                m[1]!,
+            }
+          : <String>{};
+      for (final File file in arbs) {
+        final Map<String, Object?> arb = read(file);
+        for (final String key in messages(template)) {
+          final String english = template[key]! as String;
+          final String message = arb[key]! as String;
+          final Object? placeholders =
+              (template['@$key']! as Map<String, Object?>)['placeholders'];
+          for (final String name
+              in (placeholders as Map<String, Object?>? ??
+                      const <String, Object?>{})
+                  .keys) {
+            expect(
+              RegExp('\\{$name[,}]').hasMatch(message),
+              isTrue,
+              reason: '$key in ${file.path} needs {$name}',
+            );
+          }
+          expect(
+            cases(message),
+            cases(english),
+            reason: '$key in ${file.path}',
+          );
+        }
       }
     });
 
