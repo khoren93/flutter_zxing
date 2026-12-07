@@ -8,7 +8,9 @@ import '../frames/frame_geometry.dart';
 import '../frames/frame_processor.dart';
 import '../frames/frame_task.dart';
 import '../frames/image.dart';
+import '../frames/native_result.dart';
 import '../frames/pixel_format.dart';
+import '../frames/wasm_module.dart';
 import 'core_none.dart'
     if (dart.library.ffi) '../ffi/core_native.dart'
     if (dart.library.js_interop) '../web/core_web.dart'
@@ -33,6 +35,15 @@ abstract interface class CameraCore {
   /// Runs a processor in an isolate.
   ZxFrameTask<R> addProcessor<R extends Object>(
     ZxFrameProcessor<R> Function() create,
+    double? maxRate,
+  );
+
+  /// Runs a processor of `zxc_processor.h` in WebAssembly, made by the export
+  /// [create] of [module], in a worker of its own: on the web.
+  ZxFrameTask<R> addWasmProcessor<R extends Object>(
+    ZxWasmModule module,
+    String create,
+    R? Function(ZxNativeResult result) decode,
     double? maxRate,
   );
 

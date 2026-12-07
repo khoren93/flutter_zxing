@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zx_camera/ffi.dart';
 import 'package:zx_camera/testing.dart';
 import 'package:zx_camera/zx_camera.dart';
 import 'package:zx_camera_example/native_brightness.dart';
@@ -84,18 +83,26 @@ void main() {
     final errors = <Object>[];
     final seen = task.results.handleError(errors.add).drain<void>();
     setStep(task, -1);
-    cameras.submit(columns(0, 0, format: ZxPixelFormat.rgba));
-    while (errors.length < 2) {
+    while (errors.isEmpty) {
       await Future<void>.delayed(const Duration(milliseconds: 1));
     }
-    expect(errors, everyElement(isA<ZxNativeException>()));
-    expect(errors.map((error) => '$error'), [
-      contains('the step is a positive int32_t'),
-      contains('the frame has no brightness plane'),
-    ]);
-    expect(task.stats.failed, 1);
+    expect(errors.single, isA<ZxNativeException>());
+    expect('${errors.single}', contains('the step is a positive int32_t'));
     await task.cancel();
     await seen;
+  });
+
+  test('takes green for brightness in RGBA', () async {
+    final task = addNativeBrightness(camera);
+    final results = StreamIterator(task.results);
+    final frame = columns(0, 0, format: ZxPixelFormat.rgba);
+    // Red and blue do not count, green does; the step of 2 reads the first
+    // pixel alone.
+    frame.planes.first.bytes.setAll(0, [255, 51, 255, 255]);
+    cameras.submit(frame);
+    expect(await results.moveNext(), isTrue);
+    expect(results.current, 51 / 255);
+    await task.cancel();
   });
 
   test('gets frames as often as it is asked to', () async {

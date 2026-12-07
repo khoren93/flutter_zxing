@@ -1,4 +1,6 @@
-// What is left of the API where there is neither a platform nor native code.
+// The API on the web, without a camera: what does not need one. The camera of
+// a browser is tested in Chrome and Firefox with their fake cameras by the
+// example's web tests (`make web-test`).
 @TestOn('browser')
 library;
 
@@ -10,43 +12,37 @@ import 'package:zx_camera/zx_camera.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final throwsUnsupported = throwsA(
-    isA<ZxCameraException>().having(
-      (error) => error.code,
-      'code',
-      ZxCameraErrorCode.unsupported,
-    ),
-  );
-
-  test('there are no cameras', () async {
-    expect(ZxCamera.isSupported, isFalse);
-    expect(await ZxCamera.devices(), isEmpty);
-    expect(await ZxCamera.deviceChanges.isEmpty, isTrue);
-    await expectLater(ZxCamera.checkPermission(), throwsUnsupported);
-    await expectLater(ZxCamera.requestPermission(), throwsUnsupported);
-    await expectLater(ZxCamera.openSettings(), throwsUnsupported);
-    final camera = ZxCamera();
-    await expectLater(camera.open(), throwsUnsupported);
-    expect(camera.value.status, ZxCameraStatus.failed);
-    camera.dispose();
+  test('the browser has cameras', () {
+    expect(ZxCamera.isSupported, isTrue);
   });
 
-  test('there are no frames', () {
-    final camera = ZxCamera();
-    expect(() => camera.process((_) => 1), throwsUnsupported);
-    expect(camera.images, throwsUnsupported);
-    expect(camera.stats.delivered, 0);
-    camera.dispose();
-    expect(
-      () => ZxFrame(
-        format: ZxPixelFormat.gray,
-        geometry: const ZxFrameGeometry(width: 1, height: 1),
-        planes: [
-          ZxPlane(bytes: Uint8List(1), width: 1, height: 1, bytesPerRow: 1),
-        ],
-      ),
-      throwsUnsupportedError,
+  test('a frame of your own pixels can be read', () {
+    final frame = ZxFrame(
+      format: ZxPixelFormat.gray,
+      geometry: const ZxFrameGeometry(width: 2, height: 1),
+      planes: [
+        ZxPlane(
+          bytes: Uint8List.fromList([3, 4]),
+          width: 2,
+          height: 1,
+          bytesPerRow: 2,
+        ),
+      ],
     );
+    expect(frame.planes.single.bytes, [3, 4]);
+  });
+
+  test('a disposed camera takes no processor', () {
+    final camera = ZxCamera()..dispose();
+    expect(
+      () => camera.addWasmProcessor(
+        const ZxWasmModule.asset('assets/edges.wasm'),
+        create: 'edges_create',
+        decode: (result) => result,
+      ),
+      throwsStateError,
+    );
+    expect(() => camera.process((_) => 1), throwsStateError);
   });
 
   test('the clock runs', () {

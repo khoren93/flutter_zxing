@@ -8,7 +8,9 @@ import '../frames/frame.dart';
 import '../frames/frame_processor.dart';
 import '../frames/frame_task.dart';
 import '../frames/image.dart';
+import '../frames/native_result.dart';
 import '../frames/pixel_format.dart';
+import '../frames/wasm_module.dart';
 import '../platform/camera_platform.dart';
 import 'camera_config.dart';
 import 'camera_device.dart';
@@ -261,6 +263,58 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
     _checkLive();
     checkRate(maxRate);
     return _tasks.addProcessor(create, maxRate);
+  }
+
+  /// Runs a processor of `zxc_processor.h` built for WebAssembly on the
+  /// frames, in a worker of its own: on the web, the native processors of
+  /// `package:zx_camera/ffi.dart`, with the same C. Throws a
+  /// [ZxCameraException] with [ZxCameraErrorCode.unsupported] elsewhere.
+  ///
+  /// ```dart
+  /// final task = camera.addWasmProcessor(
+  ///   const ZxWasmModule.asset('packages/edges/web/edges.wasm'),
+  ///   create: 'edges_create',
+  ///   decode: (result) => EdgeMap(result.bytes),
+  /// );
+  /// ```
+  ///
+  /// [create] is the name of the module's export that makes the processor, as
+  /// `edges_create()` does natively. The browser copies each frame once, off
+  /// the main thread, straight into the module's memory; a frame that comes
+  /// while the processor is busy replaces the one waiting, as natively. Each
+  /// result is turned by [decode] into what [ZxFrameTask.results] emits; `null`
+  /// emits nothing, an error is emitted as one, and so is a
+  /// [ZxNativeException] for what the processor reports with `fail`. A trap,
+  /// such as an access out of bounds, ends the task with a
+  /// [ZxCameraException] with [ZxCameraErrorCode.failed]. Messages of
+  /// [ZxFrameTask.send] are `Uint8List`s, as natively.
+  ///
+  /// The module exports its memory, `malloc`, `free`, its table of functions
+  /// (`__indirect_function_table`), growable by two, and [create]. Built with
+  /// Emscripten:
+  ///
+  /// ```sh
+  /// emcc -O3 -msimd128 edges.c --no-entry -sSTANDALONE_WASM \
+  ///   -sALLOW_MEMORY_GROWTH -sALLOW_TABLE_GROWTH \
+  ///   -sEXPORTED_FUNCTIONS=_edges_create,_malloc,_free -o edges.wasm
+  /// ```
+  ///
+  /// It runs in one thread: no threads of its own. Of WASI it has the clocks,
+  /// random numbers and `fd_write`, which writes to the console; another
+  /// import fails the task when it is called.
+  ///
+  /// Throws an [ArgumentError] if [maxRate] is not a rate, and a [StateError]
+  /// if the camera was disposed of. What goes wrong while the module is
+  /// fetched, compiled or started ends the task with a [ZxCameraException].
+  ZxFrameTask<R> addWasmProcessor<R extends Object>(
+    ZxWasmModule module, {
+    required String create,
+    required R? Function(ZxNativeResult result) decode,
+    double? maxRate,
+  }) {
+    _checkLive();
+    checkRate(maxRate);
+    return _tasks.addWasmProcessor(module, create, decode, maxRate);
   }
 
   /// Copies of the frames, converted in native code as [ZxFrame.convert] does,

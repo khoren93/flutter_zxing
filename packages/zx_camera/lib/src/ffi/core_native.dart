@@ -4,6 +4,7 @@ import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
 
+import '../camera/camera_exception.dart';
 import '../camera/camera_state.dart';
 import '../core/core.dart';
 import '../frames/frame.dart';
@@ -11,7 +12,9 @@ import '../frames/frame_geometry.dart';
 import '../frames/frame_processor.dart';
 import '../frames/frame_task.dart';
 import '../frames/image.dart';
+import '../frames/native_result.dart';
 import '../frames/pixel_format.dart';
+import '../frames/wasm_module.dart';
 import 'bindings.g.dart';
 import 'frame_native.dart';
 import 'task_isolate.dart';
@@ -80,6 +83,18 @@ final class CameraCoreImpl implements CameraCore, Finalizable {
     ZxFrameProcessor<R> Function() create,
     double? maxRate,
   ) => IsolateTask(this, create, maxRate);
+
+  @override
+  ZxFrameTask<R> addWasmProcessor<R extends Object>(
+    ZxWasmModule module,
+    String create,
+    R? Function(ZxNativeResult result) decode,
+    double? maxRate,
+  ) => throw const ZxCameraException(
+    ZxCameraErrorCode.unsupported,
+    'WebAssembly processors are for the web: natively, addNativeProcessor '
+    'runs the same C',
+  );
 
   @override
   Stream<ZxImage> images(ImageRequest request, double? maxRate) {

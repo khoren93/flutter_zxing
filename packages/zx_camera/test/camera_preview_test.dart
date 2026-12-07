@@ -1,11 +1,20 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zx_camera/src/platform/camera_platform.dart';
 import 'package:zx_camera/zx_camera.dart';
 
 import 'support/scripted_platform.dart';
+
+/// The picture: a texture, and on the web a `<video>` in a platform view.
+final _picture = find.byType(kIsWeb ? HtmlElementView : Texture);
+
+/// The texture or the camera the picture shows.
+int _shown(WidgetTester tester) => kIsWeb
+    ? tester.widget<HtmlElementView>(_picture).creationParams! as int
+    : tester.widget<Texture>(_picture).textureId;
 
 void main() {
   late ScriptedPlatform platform;
@@ -30,21 +39,23 @@ void main() {
     await tester.pump();
   }
 
+  /// Where the picture is, upright: on the web the platform view, which the
+  /// browser shows upright.
   Rect pictureRect(WidgetTester tester) =>
-      tester.getRect(find.byType(RotatedBox));
+      tester.getRect(kIsWeb ? _picture : find.byType(RotatedBox));
 
   /// Where a corner of the texture is on the screen.
   Offset cornerOf(WidgetTester tester, Alignment corner) {
-    final box = tester.renderObject<RenderBox>(find.byType(Texture));
+    final box = tester.renderObject<RenderBox>(_picture);
     return box.localToGlobal(corner.alongSize(box.size));
   }
 
   testWidgets('shows the picture', (tester) async {
     await show(tester, ZxCameraPreview(camera));
-    expect(find.byType(Texture), findsNothing);
+    expect(_picture, findsNothing);
 
     await open(tester);
-    expect(tester.widget<Texture>(find.byType(Texture)).textureId, 7);
+    expect(_shown(tester), 7);
     // Upright it is 1080 x 1920.
     const height = 800 * 16 / 9;
     expect(
@@ -80,36 +91,42 @@ void main() {
     );
   });
 
-  testWidgets('turns the texture, then mirrors it', (tester) async {
-    await show(tester, ZxCameraPreview(camera, fit: BoxFit.fill));
-    await open(tester);
-    const corners = [
-      Offset.zero,
-      Offset(800, 0),
-      Offset(800, 600),
-      Offset(0, 600),
-    ];
-    for (final rotation in [0, 90, 180, 270]) {
-      for (final mirrored in [false, true]) {
-        platform.running!.listener.onView(
-          CameraView(
-            geometry,
-            PreviewTexture(7, rotation: rotation, mirrored: mirrored),
-          ),
-        );
-        await tester.pump();
-        final corner = corners[rotation ~/ 90];
-        expect(
-          cornerOf(tester, Alignment.topLeft),
-          within(
-            distance: 1e-6,
-            from: mirrored ? Offset(800 - corner.dx, corner.dy) : corner,
-          ),
-          reason: '$rotation, $mirrored',
-        );
+  testWidgets(
+    'turns the texture, then mirrors it',
+    (tester) async {
+      await show(tester, ZxCameraPreview(camera, fit: BoxFit.fill));
+      await open(tester);
+      const corners = [
+        Offset.zero,
+        Offset(800, 0),
+        Offset(800, 600),
+        Offset(0, 600),
+      ];
+      for (final rotation in [0, 90, 180, 270]) {
+        for (final mirrored in [false, true]) {
+          platform.running!.listener.onView(
+            CameraView(
+              geometry,
+              PreviewTexture(7, rotation: rotation, mirrored: mirrored),
+            ),
+          );
+          await tester.pump();
+          final corner = corners[rotation ~/ 90];
+          expect(
+            cornerOf(tester, Alignment.topLeft),
+            within(
+              distance: 1e-6,
+              from: mirrored ? Offset(800 - corner.dx, corner.dy) : corner,
+            ),
+            reason: '$rotation, $mirrored',
+          );
+        }
       }
-    }
-  });
+    },
+    // The browser turns the picture of a camera itself: the preview has
+    // nothing to turn, and mirrors the element with CSS.
+    skip: kIsWeb,
+  );
 
   testWidgets('has a place for what is under it', (tester) async {
     const placeholder = Text('off');
@@ -120,10 +137,10 @@ void main() {
     platform.running!.listener.onInterruption(ZxCameraInterruption.inUse);
     await tester.pump();
     expect(find.text('off'), findsOneWidget);
-    expect(find.byType(Texture), findsNothing);
+    expect(_picture, findsNothing);
     platform.running!.listener.onInterruption(null);
     await tester.pump();
-    expect(find.byType(Texture), findsOneWidget);
+    expect(_picture, findsOneWidget);
     await camera.close();
     await tester.pump();
     expect(find.text('off'), findsOneWidget);
@@ -134,7 +151,7 @@ void main() {
     await open(tester);
     await camera.pause();
     await tester.pump();
-    expect(find.byType(Texture), findsOneWidget);
+    expect(_picture, findsOneWidget);
   });
 
   testWidgets('has an overlay that knows where the picture is', (tester) async {
@@ -236,7 +253,7 @@ void main() {
     expect(size().height, 600);
     await camera.close();
     await tester.pump();
-    expect(find.byType(Texture), findsNothing);
+    expect(_picture, findsNothing);
     expect(size().width, closeTo(600 * 9 / 16, 1e-6));
 
     // No end either way: the size of the picture, here of the one asked for,
@@ -325,7 +342,7 @@ void main() {
     final other = ZxCamera();
     addTearDown(other.dispose);
     await show(tester, ZxCameraPreview(other));
-    expect(find.byType(Texture), findsNothing);
+    expect(_picture, findsNothing);
   });
 }
 

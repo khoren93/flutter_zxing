@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:zx_camera/zx_camera.dart';
 import 'package:zx_camera_example/main.dart';
+import 'package:zx_camera_example/src/brightness.dart';
 import 'package:zx_camera_example/src/lanes.dart';
 import 'package:zx_camera_example/src/works.dart';
 
@@ -77,6 +78,23 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('the brightness of Processors runs its C in WebAssembly', (
+    tester,
+  ) async {
+    expect(brightnessDetail, contains('WebAssembly'));
+    final camera = ZxCamera(
+      const ZxCameraConfig(resolution: ZxCameraResolution.vga),
+    );
+    addTearDown(camera.dispose);
+    final task = addBrightness(camera);
+    final levels = <double>[];
+    task.results.listen(levels.add);
+    await camera.open();
+    await until(tester, () => levels.length >= 3, '3 results');
+    expect(levels, everyElement(inInclusiveRange(0, 1)));
+    await task.cancel();
+  });
 
   testWidgets('the app opens with the camera of zx_camera', (tester) async {
     await tester.pumpWidget(const ExampleApp());

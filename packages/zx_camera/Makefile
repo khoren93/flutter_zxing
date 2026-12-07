@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help test web-test core generate run perf stability package models
+.PHONY: help test web-test wasm core generate run perf stability package models
 
 # The sanitizers of `make core`: none, address,undefined or thread.
 SANITIZE ?=
@@ -12,6 +12,7 @@ ARGS ?=
 
 help:
 	@echo "make test       Analyze and test the Dart code, with the real core"
+	@echo "make wasm       Build what the web runs in WebAssembly (needs Emscripten)"
 	@echo "make web-test   The web tests of the example in headless Chrome and Firefox,"
 	@echo "                with their fake cameras: dart2js and dart2wasm"
 	@echo "make core       Test the core in C, SANITIZE=address,undefined or thread"
@@ -37,6 +38,9 @@ test:
 
 web-test:
 	python3 tool/web_test.py
+
+wasm:
+	tool/build_wasm.sh
 
 core:
 	cmake -S src/test -B build/core/$(or $(SANITIZE),plain) -DSANITIZE=$(SANITIZE)

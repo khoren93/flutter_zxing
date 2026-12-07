@@ -7,7 +7,9 @@ import '../frames/frame_geometry.dart';
 import '../frames/frame_processor.dart';
 import '../frames/frame_task.dart';
 import '../frames/image.dart';
+import '../frames/native_result.dart';
 import '../frames/pixel_format.dart';
+import '../frames/wasm_module.dart';
 import 'core.dart';
 
 const _unsupported = ZxCameraException(
@@ -35,6 +37,14 @@ final class CameraCoreImpl implements CameraCore {
   @override
   Stream<ZxImage> images(ImageRequest request, double? maxRate) =>
       throw _unsupported;
+
+  @override
+  ZxFrameTask<R> addWasmProcessor<R extends Object>(
+    ZxWasmModule module,
+    String create,
+    R? Function(ZxNativeResult result) decode,
+    double? maxRate,
+  ) => throw _unsupported;
 
   @override
   void dispose() {}

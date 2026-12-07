@@ -9,24 +9,39 @@ import '../frames/frame_task.dart';
 import '../frames/image.dart';
 import 'frame_web.dart';
 
+/// A frame that a task holds until it is done with it.
+abstract interface class HeldFrame {
+  /// When it was captured, on the clock of `coreNow`.
+  Duration get time;
+
+  /// Its number.
+  int get sequence;
+
+  /// The task is done with it.
+  void release();
+}
+
 /// The pixels of a camera frame that tasks share: back to the pool when the
 /// last one is done with them.
-final class SharedFrame {
-  /// Creates a frame captured at [time], held by [holders] tasks.
-  SharedFrame(this.make, this.time, this.holders, this._release);
+final class SharedFrame implements HeldFrame {
+  /// Creates frame [sequence], captured at [time], held by [holders] tasks.
+  SharedFrame(this.make, this.time, this.sequence, this.holders, this._release);
 
   /// A frame of its own for a task, over the shared pixels.
   final WebFrame Function() make;
 
-  /// When it was captured, on the clock of `coreNow`.
+  @override
   final Duration time;
+
+  @override
+  final int sequence;
 
   /// How many tasks still hold it.
   int holders;
 
   final void Function() _release;
 
-  /// A task is done with it.
+  @override
   void release() {
     if (--holders == 0) {
       _release();
@@ -43,11 +58,12 @@ abstract interface class WebTaskHub {
   void tasksChanged();
 
   /// The task has ended.
-  void removeTask(WebTask<Object> task);
+  void removeTask(WebTask<Object, HeldFrame> task);
 }
 
-/// A task that the core of the web hands frames, on the main isolate.
-abstract base class WebTask<R extends Object> extends ZxFrameTask<R> {
+/// A task that the core of the web hands frames of the kind [F].
+abstract base class WebTask<R extends Object, F extends HeldFrame>
+    extends ZxFrameTask<R> {
   /// Creates a task of [hub].
   WebTask(this.hub, this._maxRate) : super.base() {
     _setInterval();
@@ -67,8 +83,8 @@ abstract base class WebTask<R extends Object> extends ZxFrameTask<R> {
   bool cancelled = false;
 
   /// The frame in work, and the one waiting for it.
-  SharedFrame? _working;
-  SharedFrame? _waiting;
+  F? _working;
+  F? _waiting;
 
   /// The number of the first frame whose results count.
   int _since = 0;
@@ -176,7 +192,7 @@ abstract base class WebTask<R extends Object> extends ZxFrameTask<R> {
   }
 
   /// A frame for the task, which [takes] it.
-  void offer(SharedFrame frame) {
+  void offer(F frame) {
     if (_working == null) {
       _work(frame);
     } else {
@@ -193,22 +209,19 @@ abstract base class WebTask<R extends Object> extends ZxFrameTask<R> {
     _waiting = null;
   }
 
-  Future<void> _work(SharedFrame shared) async {
-    _working = shared;
-    final frame = shared.make();
-    lastSequence = frame.sequence > lastSequence
-        ? frame.sequence
-        : lastSequence;
+  Future<void> _work(F held) async {
+    _working = held;
+    lastSequence = held.sequence > lastSequence ? held.sequence : lastSequence;
     final began = coreNow();
+    Duration? took;
     try {
-      await process(frame, frame.sequence >= _since);
+      took = await work(held, held.sequence >= _since);
     } finally {
-      frame.end();
       final ended = coreNow();
       _processed++;
-      _recent.add((ended, ended - began, ended - shared.time));
+      _recent.add((ended, took ?? ended - began, ended - held.time));
       _working = null;
-      shared.release();
+      held.release();
     }
     await afterFrame();
     final next = _waiting;
@@ -224,8 +237,9 @@ abstract base class WebTask<R extends Object> extends ZxFrameTask<R> {
     }
   }
 
-  /// Processes a frame; [counts] if its results are wanted.
-  Future<void> process(WebFrame frame, bool counts);
+  /// Does the work on a frame; [counts] if its results are wanted. Returns
+  /// the time it took if it knows better than the time until it returns.
+  Future<Duration?> work(F frame, bool counts);
 
   /// Between two frames: messages.
   Future<void> afterFrame() async {}
@@ -306,9 +320,30 @@ abstract base class WebTask<R extends Object> extends ZxFrameTask<R> {
   }
 }
 
+/// A task over the pixels that the core copied.
+abstract base class PixelTask<R extends Object>
+    extends WebTask<R, SharedFrame> {
+  /// Creates a task of [hub].
+  PixelTask(super.hub, super.maxRate);
+
+  @override
+  Future<Duration?> work(SharedFrame shared, bool counts) async {
+    final frame = shared.make();
+    try {
+      await process(frame, counts);
+    } finally {
+      frame.end();
+    }
+    return null;
+  }
+
+  /// Processes a frame; [counts] if its results are wanted.
+  Future<void> process(WebFrame frame, bool counts);
+}
+
 /// A processor in Dart, on the main isolate: the web has no other that could
 /// read the frames.
-final class DartTask<R extends Object> extends WebTask<R> {
+final class DartTask<R extends Object> extends PixelTask<R> {
   /// Creates the processor and starts it.
   DartTask(super.hub, ZxFrameProcessor<R> Function() create, super.maxRate) {
     unawaited(_start(create));
@@ -398,7 +433,7 @@ final class DartTask<R extends Object> extends WebTask<R> {
 }
 
 /// The images of `ZxCamera.images`.
-final class ImageTask extends WebTask<ZxImage> {
+final class ImageTask extends PixelTask<ZxImage> {
   /// Creates a task that makes the images of a request.
   ImageTask(super.hub, this._request, super.maxRate) {
     start();

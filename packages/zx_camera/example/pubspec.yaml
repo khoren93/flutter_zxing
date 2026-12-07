@@ -34,6 +34,8 @@ flutter:
   # The networks of the real tasks: `make camera-models` downloads them.
   assets:
     - assets/models/
+    # The processor in C for the web: tool/build_wasm.sh builds it.
+    - assets/wasm/
 
 # OpenCV for the comparison: Canny and the real tasks.
 hooks:

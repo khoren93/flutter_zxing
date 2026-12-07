@@ -12,14 +12,14 @@ static void process(zxc_processor* self, const zxc_frame* frame,
                     zxc_context* context) {
   const mean_brightness* me = (const mean_brightness*)self;
   const zxc_plane* plane = &frame->planes[0];
-  if (frame->format == ZXC_FORMAT_RGBA || frame->format == ZXC_FORMAT_BGRA) {
-    context->fail(context, "the frame has no brightness plane");
-    return;
-  }
+  // Y; of RGBA or BGRA, as browsers may give, green: near enough to it.
+  const int green = frame->format == ZXC_FORMAT_RGBA ||
+                    frame->format == ZXC_FORMAT_BGRA;
   uint64_t sum = 0;
   uint64_t count = 0;
   for (int32_t y = 0; y < plane->height; y += me->step) {
-    const uint8_t* row = plane->data + (ptrdiff_t)y * plane->row_stride;
+    const uint8_t* row =
+        plane->data + (ptrdiff_t)y * plane->row_stride + green;
     for (int32_t x = 0; x < plane->width; x += me->step) {
       sum += row[(ptrdiff_t)x * plane->pixel_stride];
       count++;

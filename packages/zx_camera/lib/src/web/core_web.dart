@@ -13,10 +13,13 @@ import '../frames/frame_geometry.dart';
 import '../frames/frame_processor.dart';
 import '../frames/frame_task.dart';
 import '../frames/image.dart';
+import '../frames/native_result.dart';
 import '../frames/pixel_format.dart';
+import '../frames/wasm_module.dart';
 import 'frame_web.dart';
 import 'task_web.dart';
 import 'wasm_core.dart';
+import 'wasm_task_web.dart';
 
 /// The core of the web, on the main isolate: the browser copies each frame
 /// that a task wants once, into memory of its own, and the tasks share it.
@@ -29,7 +32,7 @@ final class CameraCoreImpl implements CameraCore, WebTaskHub {
   /// The most frames that tasks hold at a time, waiting ones included.
   static const maxFrames = 4;
 
-  final Set<WebTask<Object>> _tasks = {};
+  final Set<WebTask<Object, HeldFrame>> _tasks = {};
   final ValueNotifier<bool> _wantsFrames = ValueNotifier(false);
   bool _disposed = false;
 
@@ -48,7 +51,7 @@ final class CameraCoreImpl implements CameraCore, WebTaskHub {
       _wantsFrames.value = _tasks.any((task) => task.isOpen) && !_disposed;
 
   @override
-  void removeTask(WebTask<Object> task) {
+  void removeTask(WebTask<Object, HeldFrame> task) {
     _tasks.remove(task);
     tasksChanged();
   }
@@ -89,7 +92,7 @@ final class CameraCoreImpl implements CameraCore, WebTaskHub {
     return id;
   }
 
-  T _add<T extends WebTask<Object>>(T task) {
+  T _add<T extends WebTask<Object, HeldFrame>>(T task) {
     _tasks.add(task);
     if (_disposed) {
       unawaited(task.cancel());
@@ -103,6 +106,14 @@ final class CameraCoreImpl implements CameraCore, WebTaskHub {
     ZxFrameProcessor<R> Function() create,
     double? maxRate,
   ) => _add<DartTask<R>>(DartTask(this, create, maxRate));
+
+  @override
+  ZxFrameTask<R> addWasmProcessor<R extends Object>(
+    ZxWasmModule module,
+    String create,
+    R? Function(ZxNativeResult result) decode,
+    double? maxRate,
+  ) => _add<WasmTask<R>>(WasmTask(this, module, create, decode, maxRate));
 
   @override
   Stream<ZxImage> images(ImageRequest request, double? maxRate) {
@@ -164,39 +175,102 @@ final class CameraCoreImpl implements CameraCore, WebTaskHub {
       return;
     }
     _held++;
-    final WebFrame Function() make;
-    final JSArrayBuffer pixels;
-    try {
-      (pixels, make) = await _copy(video, time, sequence, mirrored);
-    } on Object {
+    final meta = _meta(video, time, sequence, mirrored);
+    final pixelTasks = [
+      for (final task in takers)
+        if (task is PixelTask) task,
+    ];
+    // One holder for the copy that the pixel tasks share, one for each clone.
+    var holders =
+        takers.length - pixelTasks.length + (pixelTasks.isEmpty ? 0 : 1);
+    JSArrayBuffer? pixels;
+    void release() {
+      if (--holders > 0) {
+        return;
+      }
       _held--;
-      _lost++;
-      return;
+      if (pixels case final buffer? when _pool.length < maxFrames) {
+        _pool.add(buffer);
+      }
+    }
+
+    try {
+      // Processors in WebAssembly get a clone, which their worker copies.
+      for (final task in takers) {
+        if (task is WasmTask) {
+          final frame = WasmFrame.video(video.clone(), meta, release);
+          if (task.isOpen) {
+            task.offer(frame);
+          } else {
+            frame.release();
+          }
+        }
+      }
+      if (pixelTasks.isEmpty) {
+        return;
+      }
+      final WebFrame Function() make;
+      try {
+        final (copied, maker) = await _copy(video, meta);
+        pixels = copied;
+        make = maker;
+      } on Object {
+        _lost++;
+        release();
+        return;
+      }
+      final shared = SharedFrame(
+        make,
+        time,
+        sequence,
+        pixelTasks.length,
+        release,
+      );
+      for (final task in pixelTasks) {
+        if (task.isOpen) {
+          task.offer(shared);
+        } else {
+          shared.release();
+        }
+      }
     } finally {
       video.close();
     }
-    final shared = SharedFrame(make, time, takers.length, () {
-      _held--;
-      if (_pool.length < maxFrames) {
-        _pool.add(pixels);
-      }
-    });
-    for (final task in takers) {
-      if (task.isOpen) {
-        task.offer(shared);
-      } else {
-        shared.release();
-      }
-    }
+  }
+
+  /// What the tasks are told of [video].
+  FrameMeta _meta(
+    web.VideoFrame video,
+    Duration time,
+    int sequence,
+    bool mirrored,
+  ) {
+    final rect = video.visibleRect;
+    final (rotation, flip) = _orientation(video);
+    final colorSpace = video.colorSpace;
+    return FrameMeta(
+      geometry: ZxFrameGeometry(
+        width: rect?.width.toInt() ?? video.displayWidth,
+        height: rect?.height.toInt() ?? video.displayHeight,
+        rotation: rotation,
+        mirrored: mirrored != flip,
+      ),
+      colorMatrix: switch (colorSpace.matrix) {
+        'bt709' => ZxColorMatrix.bt709,
+        'bt2020-ncl' => ZxColorMatrix.bt2020,
+        _ => ZxColorMatrix.bt601,
+      },
+      fullRange: colorSpace.fullRange ?? false,
+      time: time,
+      sequence: sequence,
+    );
   }
 
   /// Copies the pixels of [video], in its own format where the core knows it,
   /// otherwise in RGBA.
   Future<(JSArrayBuffer, WebFrame Function())> _copy(
     web.VideoFrame video,
-    Duration time,
-    int sequence,
-    bool mirrored,
+    FrameMeta meta,
   ) async {
     var format = video.format ?? '';
     var pixelFormat = _pixelFormats[format];
@@ -207,24 +281,14 @@ final class CameraCoreImpl implements CameraCore, WebTaskHub {
     final size = video.allocationSize(options);
     final pixels = _buffer(size);
     final layout = (await video.copyTo(pixels, options).toDart).toDart;
-    final rect = video.visibleRect;
-    final width = rect?.width.toInt() ?? video.displayWidth;
-    final height = rect?.height.toInt() ?? video.displayHeight;
-    final (rotation, flip) = _orientation(video);
-    final geometry = ZxFrameGeometry(
-      width: width,
-      height: height,
-      rotation: rotation,
-      mirrored: mirrored != flip,
+    final geometry = meta.geometry;
+    final layouts = _layouts(
+      pixelFormat,
+      format,
+      layout,
+      geometry.width,
+      geometry.height,
     );
-    final colorSpace = video.colorSpace;
-    final colorMatrix = switch (colorSpace.matrix) {
-      'bt709' => ZxColorMatrix.bt709,
-      'bt2020-ncl' => ZxColorMatrix.bt2020,
-      _ => ZxColorMatrix.bt601,
-    };
-    final fullRange = colorSpace.fullRange ?? false;
-    final layouts = _layouts(pixelFormat, format, layout, width, height);
     final kind = pixelFormat;
     return (
       pixels,
@@ -233,10 +297,10 @@ final class CameraCoreImpl implements CameraCore, WebTaskHub {
         format: kind,
         geometry: geometry,
         layouts: layouts,
-        colorMatrix: colorMatrix,
-        fullRange: fullRange,
-        time: time,
-        sequence: sequence,
+        colorMatrix: meta.colorMatrix,
+        fullRange: meta.fullRange,
+        time: meta.time,
+        sequence: meta.sequence,
       ),
     );
   }
@@ -282,11 +346,24 @@ final class CameraCoreImpl implements CameraCore, WebTaskHub {
     final shared = SharedFrame(
       copy.renewed,
       time,
+      sequence,
       takers.length,
       () => _held--,
     );
+    final meta = FrameMeta(
+      geometry: copy.geometry,
+      colorMatrix: copy.colorMatrix,
+      fullRange: copy.fullRange,
+      time: time,
+      sequence: sequence,
+    );
     for (final task in takers) {
-      task.offer(shared);
+      switch (task) {
+        case PixelTask():
+          task.offer(shared);
+        case WasmTask():
+          task.offer(WasmFrame.shared(shared, meta));
+      }
     }
   }
 }

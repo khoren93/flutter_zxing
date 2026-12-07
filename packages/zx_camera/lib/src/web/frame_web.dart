@@ -149,6 +149,9 @@ final class WebFrame extends ZxFrame {
 
   final ZxPixelFormat _format;
   final List<PlaneLayout> _layouts;
+
+  /// Where its planes are in [source].
+  List<PlaneLayout> get layouts => _layouts;
   final ZxColorMatrix _colorMatrix;
   final bool _fullRange;
   final Duration _time;

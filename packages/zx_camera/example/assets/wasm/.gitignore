@@ -1,0 +1,2 @@
+# Built by tool/build_wasm.sh, not kept in git.
+*.wasm
