@@ -131,7 +131,7 @@ The web engine is tested in headless Chrome: see the `web` job in
 
 ## The documentation site
 
-`website/` is the site at <https://khoren93.github.io/flutter_zxing/>, with
+`website/` is the site at <https://khoren.dev/flutter_zxing/>, with
 the demo at `/demo/`. It needs Node.js 18 or newer.
 
 ```bash

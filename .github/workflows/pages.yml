@@ -1,6 +1,6 @@
 name: Site and demo
 
-# Publishes https://khoren93.github.io/flutter_zxing/ to GitHub Pages:
+# Publishes https://khoren.dev/flutter_zxing/ to GitHub Pages:
 #
 #   /flutter_zxing/       the documentation site (website/, VitePress)
 #   /flutter_zxing/demo/  the demo app (example/lib/main.dart) on the web

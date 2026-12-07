@@ -4,7 +4,7 @@ import { defineConfig } from 'vitepress'
 // The site is served from GitHub Pages under /flutter_zxing/; the demo app
 // sits next to it under /flutter_zxing/demo/ (.github/workflows/pages.yml).
 const base = '/flutter_zxing/'
-const site = 'https://khoren93.github.io/flutter_zxing/'
+const site = 'https://khoren.dev/flutter_zxing/'
 const repo = 'https://github.com/khoren93/flutter_zxing'
 
 // The branch the pages link to for sources.

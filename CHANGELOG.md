@@ -19,7 +19,7 @@
 A new engine and a new API to scan and create barcodes, with a ready-made
 scanner, on every platform. The 3.x API keeps working on the new engine,
 deprecated until 5.0. After upgrading, run `flutter clean` once, and see
-[Upgrading from 3.x](https://khoren93.github.io/flutter_zxing/more/upgrading-from-3x).
+[Upgrading from 3.x](https://khoren.dev/flutter_zxing/more/upgrading-from-3x).
 
 ### Since 3.1.1
 
@@ -102,7 +102,7 @@ deprecated until 5.0. After upgrading, run `flutter clean` once, and see
 ## 4.0.0-rc.5
 
 Upgrading from rc.4: see
-[Upgrading](https://khoren93.github.io/flutter_zxing/more/upgrading-from-3x#from-4-0-0-rc-2).
+[Upgrading](https://khoren.dev/flutter_zxing/more/upgrading-from-3x#from-4-0-0-rc-2).
 
 ### Breaking changes
 
@@ -188,8 +188,8 @@ Upgrading from rc.4: see
 ## 4.0.0-rc.4
 
 * A documentation site with a guide to every feature and the demo built in:
-  <https://khoren93.github.io/flutter_zxing/>. The demo moved to
-  <https://khoren93.github.io/flutter_zxing/demo/>.
+  <https://khoren.dev/flutter_zxing/>. The demo moved to
+  <https://khoren.dev/flutter_zxing/demo/>.
 * The scanner uses far less energy: on an iPhone 17 Pro Max the demo's
   template takes 70–80 % less, both while searching and with a code in view.
 * The scan window and its brackets no longer redraw the screen while a code
@@ -205,7 +205,7 @@ Upgrading from rc.4: see
 ## 4.0.0-rc.3
 
 Upgrading from rc.2: see
-[From 4.0.0-rc.2](https://khoren93.github.io/flutter_zxing/more/upgrading-from-3x#from-4-0-0-rc-2).
+[From 4.0.0-rc.2](https://khoren.dev/flutter_zxing/more/upgrading-from-3x#from-4-0-0-rc-2).
 
 ### Breaking changes
 

@@ -11,7 +11,7 @@ on your phone.
 
 One code, then back to your screen.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=scan_button){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=scan_button){target="_self"}
 
 ::: details scan_button.dart
 
@@ -23,7 +23,7 @@ One code, then back to your screen.
 
 Your colors, buttons, scan window, texts and widgets.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=custom_look){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=custom_look){target="_self"}
 
 ::: details custom_look.dart
 
@@ -35,7 +35,7 @@ Your colors, buttons, scan window, texts and widgets.
 
 Your buttons under the scan window, the built-in ones moved.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=own_buttons){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=own_buttons){target="_self"}
 
 ::: details own_buttons.dart
 
@@ -47,7 +47,7 @@ Your buttons under the scan window, the built-in ones moved.
 
 A serial number, IMEI or tracking number into a text field.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=scan_into_form){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=scan_into_form){target="_self"}
 
 ::: details scan_into_form.dart
 
@@ -59,7 +59,7 @@ A serial number, IMEI or tracking number into a text field.
 
 Your TV or web app shows a QR code, the phone confirms.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=sign_in_with_qr){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=sign_in_with_qr){target="_self"}
 
 ::: details sign_in_with_qr.dart
 
@@ -71,7 +71,7 @@ Your TV or web app shows a QR code, the phone confirms.
 
 Show where a QR code leads before opening it.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=open_link){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=open_link){target="_self"}
 
 ::: details open_link.dart
 
@@ -83,7 +83,7 @@ Show where a QR code leads before opening it.
 
 The network and its password, copied in a tap.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=join_wifi){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=join_wifi){target="_self"}
 
 ::: details join_wifi.dart
 
@@ -95,7 +95,7 @@ The network and its password, copied in a tap.
 
 SEPA, Swiss QR-bill, UPI, PIX... into your payment screen.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=pay_by_qr){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=pay_by_qr){target="_self"}
 
 ::: details pay_by_qr.dart
 
@@ -107,7 +107,7 @@ SEPA, Swiss QR-bill, UPI, PIX... into your payment screen.
 
 EAN, UPC or ISBN into your catalogue.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=product_lookup){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=product_lookup){target="_self"}
 
 ::: details product_lookup.dart
 
@@ -119,7 +119,7 @@ EAN, UPC or ISBN into your catalogue.
 
 Passenger, flight and seat from the pass.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=boarding_pass){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=boarding_pass){target="_self"}
 
 ::: details boarding_pass.dart
 
@@ -131,7 +131,7 @@ Passenger, flight and seat from the pass.
 
 Each ticket checked against the guest list, nonstop.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=door_check_in){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=door_check_in){target="_self"}
 
 ::: details door_check_in.dart
 
@@ -143,7 +143,7 @@ Each ticket checked against the guest list, nonstop.
 
 Many barcodes in a row, with counts.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=stocktake){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=stocktake){target="_self"}
 
 ::: details stocktake.dart
 
@@ -155,7 +155,7 @@ Many barcodes in a row, with counts.
 
 GS1-128 shipping labels: SSCC, GTIN, quantity, batch.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=parcels){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=parcels){target="_self"}
 
 ::: details parcels.dart
 
@@ -167,7 +167,7 @@ GS1-128 shipping labels: SSCC, GTIN, quantity, batch.
 
 The card number from its barcode, large.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=loyalty_card){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=loyalty_card){target="_self"}
 
 ::: details loyalty_card.dart
 
@@ -179,7 +179,7 @@ The card number from its barcode, large.
 
 Batch, serial and expiry from the Data Matrix.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=medicine_pack){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=medicine_pack){target="_self"}
 
 ::: details medicine_pack.dart
 
@@ -191,7 +191,7 @@ Batch, serial and expiry from the Data Matrix.
 
 The maker and model year from the windshield code.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=vin){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=vin){target="_self"}
 
 ::: details vin.dart
 
@@ -203,7 +203,7 @@ The maker and model year from the windshield code.
 
 The front camera, large text, no buttons.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=kiosk){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=kiosk){target="_self"}
 
 ::: details kiosk.dart
 
@@ -215,7 +215,7 @@ The front camera, large text, no buttons.
 
 Several codes in view, tap the one you need.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=pick_one){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=pick_one){target="_self"}
 
 ::: details pick_one.dart
 
@@ -227,7 +227,7 @@ Several codes in view, tap the one you need.
 
 A screenshot or a picture from the gallery.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=read_from_photo){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=read_from_photo){target="_self"}
 
 ::: details read_from_photo.dart
 
@@ -239,7 +239,7 @@ A screenshot or a picture from the gallery.
 
 An otpauth:// code into your authenticator.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=add_2fa){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=add_2fa){target="_self"}
 
 ::: details add_2fa.dart
 
@@ -253,7 +253,7 @@ An otpauth:// code into your authenticator.
 
 A styled QR code of a profile link, shared as an image.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=profile_qr){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=profile_qr){target="_self"}
 
 ::: details profile_qr.dart
 
@@ -265,7 +265,7 @@ A styled QR code of a profile link, shared as an image.
 
 A ticket card with the code the door scans.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=ticket_card){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=ticket_card){target="_self"}
 
 ::: details ticket_card.dart
 
@@ -277,7 +277,7 @@ A ticket card with the code the door scans.
 
 A QR code that joins the network, to print or share.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=wifi_for_guests){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=wifi_for_guests){target="_self"}
 
 ::: details wifi_for_guests.dart
 
@@ -289,7 +289,7 @@ A QR code that joins the network, to print or share.
 
 A SEPA or Swiss QR-bill payment code.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=invoice_qr){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=invoice_qr){target="_self"}
 
 ::: details invoice_qr.dart
 
@@ -301,7 +301,7 @@ A SEPA or Swiss QR-bill payment code.
 
 Many codes on an A4 page in columns, as SVG for print.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=label_sheet){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=label_sheet){target="_self"}
 
 ::: details label_sheet.dart
 
@@ -313,7 +313,7 @@ Many codes on an A4 page in columns, as SVG for print.
 
 A vCard QR code that saves your contact.
 
-[Try it in the demo](https://khoren93.github.io/flutter_zxing/demo/?case=business_card){target="_self"}
+[Try it in the demo](https://khoren.dev/flutter_zxing/demo/?case=business_card){target="_self"}
 
 ::: details business_card.dart
 

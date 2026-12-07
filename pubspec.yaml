@@ -1,10 +1,10 @@
 name: flutter_zxing
 description: Scan 32 barcode formats and create 30, QR codes included, on Android, iOS, macOS, Linux, Windows and the web with zxing-cpp. No ML Kit, no Play services.
 version: 4.0.1
-homepage: https://khoren93.github.io/flutter_zxing/
+homepage: https://khoren.dev/flutter_zxing/
 repository: https://github.com/khoren93/flutter_zxing
 issue_tracker: https://github.com/khoren93/flutter_zxing/issues
-documentation: https://khoren93.github.io/flutter_zxing/
+documentation: https://khoren.dev/flutter_zxing/
 topics:
   - barcode
   - qrcode

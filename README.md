@@ -13,22 +13,22 @@ Powered by [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp): no ML Kit, no Go
 [![CI](https://github.com/khoren93/flutter_zxing/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/khoren93/flutter_zxing/actions/workflows/main.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/khoren93/flutter_zxing/blob/main/LICENSE)
 
-[![Documentation](https://img.shields.io/badge/Documentation-1FB98A?style=for-the-badge&logo=readthedocs&logoColor=white)](https://khoren93.github.io/flutter_zxing/)
-[![Live demo](https://img.shields.io/badge/Live_demo-0B1220?style=for-the-badge&logo=flutter&logoColor=white)](https://khoren93.github.io/flutter_zxing/demo/)
-[![Templates](https://img.shields.io/badge/16_templates-0B1220?style=for-the-badge)](https://khoren93.github.io/flutter_zxing/templates)
+[![Documentation](https://img.shields.io/badge/Documentation-1FB98A?style=for-the-badge&logo=readthedocs&logoColor=white)](https://khoren.dev/flutter_zxing/)
+[![Live demo](https://img.shields.io/badge/Live_demo-0B1220?style=for-the-badge&logo=flutter&logoColor=white)](https://khoren.dev/flutter_zxing/demo/)
+[![Templates](https://img.shields.io/badge/16_templates-0B1220?style=for-the-badge)](https://khoren.dev/flutter_zxing/templates)
 [![API reference](https://img.shields.io/badge/API_reference-0B1220?style=for-the-badge&logo=dart&logoColor=white)](https://pub.dev/documentation/flutter_zxing/latest/)
 
-<img src="https://khoren93.github.io/flutter_zxing/shots/laser.png" width="148" alt="Scanning with a scan line">
-<img src="https://khoren93.github.io/flutter_zxing/shots/pick.png" width="148" alt="Several codes labelled in view">
-<img src="https://khoren93.github.io/flutter_zxing/shots/check-in-ok.png" width="148" alt="Check-in template with an accepted ticket">
-<img src="https://khoren93.github.io/flutter_zxing/shots/ticket.png" width="148" alt="Boarding pass read and shown">
-<img src="https://khoren93.github.io/flutter_zxing/shots/minimal-searching.png" width="148" alt="Searching, with zoom buttons">
+<img src="https://khoren.dev/flutter_zxing/shots/laser.png" width="148" alt="Scanning with a scan line">
+<img src="https://khoren.dev/flutter_zxing/shots/pick.png" width="148" alt="Several codes labelled in view">
+<img src="https://khoren.dev/flutter_zxing/shots/check-in-ok.png" width="148" alt="Check-in template with an accepted ticket">
+<img src="https://khoren.dev/flutter_zxing/shots/ticket.png" width="148" alt="Boarding pass read and shown">
+<img src="https://khoren.dev/flutter_zxing/shots/minimal-searching.png" width="148" alt="Searching, with zoom buttons">
 <br>
-<img src="https://khoren93.github.io/flutter_zxing/shots/payment.png" width="148" alt="Paying with a QR code">
-<img src="https://khoren93.github.io/flutter_zxing/shots/content.png" width="148" alt="A Wi‑Fi code, ready to connect">
-<img src="https://khoren93.github.io/flutter_zxing/shots/theme-brand.png" width="148" alt="The scanner in a brand color">
-<img src="https://khoren93.github.io/flutter_zxing/shots/create.png" width="148" alt="A styled Wi‑Fi QR code made in the app">
-<img src="https://khoren93.github.io/flutter_zxing/shots/label-sheet.png" width="148" alt="A sheet of numbered labels to print">
+<img src="https://khoren.dev/flutter_zxing/shots/payment.png" width="148" alt="Paying with a QR code">
+<img src="https://khoren.dev/flutter_zxing/shots/content.png" width="148" alt="A Wi‑Fi code, ready to connect">
+<img src="https://khoren.dev/flutter_zxing/shots/theme-brand.png" width="148" alt="The scanner in a brand color">
+<img src="https://khoren.dev/flutter_zxing/shots/create.png" width="148" alt="A styled Wi‑Fi QR code made in the app">
+<img src="https://khoren.dev/flutter_zxing/shots/label-sheet.png" width="148" alt="A sheet of numbered labels to print">
 
 </div>
 
@@ -52,12 +52,12 @@ Powered by [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp): no ML Kit, no Go
   in WebAssembly on the web. Every camera frame is decoded in 2–4 ms.
 
 <p align="center">
-  <img src="https://khoren93.github.io/flutter_zxing/codes/style-soft.png" width="110" alt="Soft style">
-  <img src="https://khoren93.github.io/flutter_zxing/codes/style-dots.png" width="110" alt="Dots style">
-  <img src="https://khoren93.github.io/flutter_zxing/codes/style-lagoon.png" width="110" alt="Lagoon style">
-  <img src="https://khoren93.github.io/flutter_zxing/codes/style-night.png" width="110" alt="Night style">
-  <img src="https://khoren93.github.io/flutter_zxing/codes/logo.png" width="110" alt="QR code with a logo">
-  <img src="https://khoren93.github.io/flutter_zxing/codes/caption-card.png" width="96" alt="QR code on a card with a caption">
+  <img src="https://khoren.dev/flutter_zxing/codes/style-soft.png" width="110" alt="Soft style">
+  <img src="https://khoren.dev/flutter_zxing/codes/style-dots.png" width="110" alt="Dots style">
+  <img src="https://khoren.dev/flutter_zxing/codes/style-lagoon.png" width="110" alt="Lagoon style">
+  <img src="https://khoren.dev/flutter_zxing/codes/style-night.png" width="110" alt="Night style">
+  <img src="https://khoren.dev/flutter_zxing/codes/logo.png" width="110" alt="QR code with a logo">
+  <img src="https://khoren.dev/flutter_zxing/codes/caption-card.png" width="96" alt="QR code on a card with a caption">
 </p>
 
 ## Quick start
@@ -86,20 +86,20 @@ const BarcodeView('https://pub.dev/packages/flutter_zxing', width: 200)
 deprecated 3.x API. No CMake, CocoaPods or Gradle setup: a build hook
 compiles the engine.
 Requires Flutter 3.41 or newer. Add the camera permission on
-[iOS and Android](https://khoren93.github.io/flutter_zxing/guide/installation),
-and see [Platforms](https://khoren93.github.io/flutter_zxing/guide/platforms)
+[iOS and Android](https://khoren.dev/flutter_zxing/guide/installation),
+and see [Platforms](https://khoren.dev/flutter_zxing/guide/platforms)
 for the web and desktop.
 
 ## Documentation
 
 | | |
 |---|---|
-| **Scanning** | [Scan one code](https://khoren93.github.io/flutter_zxing/scanning/scan-one-code) · [Templates](https://khoren93.github.io/flutter_zxing/scanning/templates) · [Colours and texts](https://khoren93.github.io/flutter_zxing/scanning/theming) · [Your own UI](https://khoren93.github.io/flutter_zxing/scanning/custom-ui) · [The controller](https://khoren93.github.io/flutter_zxing/scanning/controller) |
-| **Images** | [Read an image](https://khoren93.github.io/flutter_zxing/reading/images) · [Reader options](https://khoren93.github.io/flutter_zxing/reading/options) |
-| **Creating** | [Barcodes as widgets](https://khoren93.github.io/flutter_zxing/creating/barcode-view) · [Styles and logos](https://khoren93.github.io/flutter_zxing/creating/styles) · [PNG and SVG](https://khoren93.github.io/flutter_zxing/creating/export) · [Label sheets](https://khoren93.github.io/flutter_zxing/creating/label-sheets) · [Many codes](https://khoren93.github.io/flutter_zxing/creating/batches) |
-| **Content** | [What is in a code](https://khoren93.github.io/flutter_zxing/content/overview) · [Payments](https://khoren93.github.io/flutter_zxing/content/payments) · [Building content](https://khoren93.github.io/flutter_zxing/content/building) |
-| **Recipes** | [Use cases](https://khoren93.github.io/flutter_zxing/use-cases): 26 screens to copy, from tickets at the door to a Wi‑Fi card for guests |
-| **Reference** | [Formats](https://khoren93.github.io/flutter_zxing/formats) · [Accuracy and speed](https://khoren93.github.io/flutter_zxing/more/accuracy-and-speed) · [API reference](https://pub.dev/documentation/flutter_zxing/latest/) |
+| **Scanning** | [Scan one code](https://khoren.dev/flutter_zxing/scanning/scan-one-code) · [Templates](https://khoren.dev/flutter_zxing/scanning/templates) · [Colours and texts](https://khoren.dev/flutter_zxing/scanning/theming) · [Your own UI](https://khoren.dev/flutter_zxing/scanning/custom-ui) · [The controller](https://khoren.dev/flutter_zxing/scanning/controller) |
+| **Images** | [Read an image](https://khoren.dev/flutter_zxing/reading/images) · [Reader options](https://khoren.dev/flutter_zxing/reading/options) |
+| **Creating** | [Barcodes as widgets](https://khoren.dev/flutter_zxing/creating/barcode-view) · [Styles and logos](https://khoren.dev/flutter_zxing/creating/styles) · [PNG and SVG](https://khoren.dev/flutter_zxing/creating/export) · [Label sheets](https://khoren.dev/flutter_zxing/creating/label-sheets) · [Many codes](https://khoren.dev/flutter_zxing/creating/batches) |
+| **Content** | [What is in a code](https://khoren.dev/flutter_zxing/content/overview) · [Payments](https://khoren.dev/flutter_zxing/content/payments) · [Building content](https://khoren.dev/flutter_zxing/content/building) |
+| **Recipes** | [Use cases](https://khoren.dev/flutter_zxing/use-cases): 26 screens to copy, from tickets at the door to a Wi‑Fi card for guests |
+| **Reference** | [Formats](https://khoren.dev/flutter_zxing/formats) · [Accuracy and speed](https://khoren.dev/flutter_zxing/more/accuracy-and-speed) · [API reference](https://pub.dev/documentation/flutter_zxing/latest/) |
 
 ## Platforms
 
@@ -120,7 +120,7 @@ Safari and Firefox.
   MacBook and 0.2 s on a Pixel 4a, without blocking the UI.
 - **Small:** +2.7 MB per Android ABI, +1.0 MB on iOS, 312 KB on the web.
 
-All numbers and how they were measured: [Accuracy and speed](https://khoren93.github.io/flutter_zxing/more/accuracy-and-speed#measured).
+All numbers and how they were measured: [Accuracy and speed](https://khoren.dev/flutter_zxing/more/accuracy-and-speed#measured).
 
 ## Why flutter_zxing
 
@@ -128,14 +128,14 @@ Choose it when Google services, offline use or privacy matter, when you need
 formats ML Kit does not read, Linux or Windows, the same results on every
 platform, or scanning and generation in one package. Machine-learning
 scanners such as mobile_scanner read damaged and far-away codes better; the
-[honest comparison](https://khoren93.github.io/flutter_zxing/more/from-mobile-scanner)
+[honest comparison](https://khoren.dev/flutter_zxing/more/from-mobile-scanner)
 covers both sides and maps its API to ours.
 
 ## Upgrading from 3.x
 
 The 3.x API keeps working in 4.x on the new engine, deprecated until 5.0;
 each deprecated name points to its replacement. See
-[Upgrading from 3.x](https://khoren93.github.io/flutter_zxing/more/upgrading-from-3x)
+[Upgrading from 3.x](https://khoren.dev/flutter_zxing/more/upgrading-from-3x)
 and the [CHANGELOG](https://github.com/khoren93/flutter_zxing/blob/main/CHANGELOG.md).
 
 ## Contributing

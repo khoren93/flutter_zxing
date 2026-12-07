@@ -8,7 +8,7 @@ self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      // Only Flutter's caches: other projects on khoren93.github.io share
+      // Only Flutter's caches: other projects on khoren.dev share
       // this origin and its caches.
       for (const key of await caches.keys()) {
         if (key.startsWith('flutter-')) {
