@@ -2,6 +2,7 @@ import '../barcode/barcode.dart';
 import '../barcode/barcode_format.dart';
 import 'barcode_content.dart';
 import 'content_util.dart';
+import 'gtin_table.g.dart';
 
 // Parsing ProductContent, BoardingPassContent, DriverLicenseContent,
 // VinContent and SmartHomeContent. None of them is built: the codes are
@@ -46,6 +47,43 @@ ProductContent? parseProduct(Barcode barcode) {
         addOn: rest.isEmpty ? null : rest,
         raw: barcode.text,
       );
+    }
+  }
+  return null;
+}
+
+/// The ISO 3166-1 code of the country whose GS1 office issued a [gtin] of
+/// 14 digits, or `null`: restricted circulation numbers (store and
+/// variable weight codes: 020–029, 040–049, 200–299), books and
+/// periodicals (977–979), coupons and refunds (98, 99), unassigned
+/// prefixes. The rules and the table are zxing-cpp's
+/// (`GTIN::LookupCountryIdentifier`), with one addition: a GTIN-14 whose
+/// digits 2–6 are zeros holds a GTIN-8 (GS1 keeps those GTIN-13 prefixes
+/// unused for that), and is looked up as an EAN-8.
+String? gtinCountry(String gtin) {
+  if (gtin.length != 14 || !RegExp(r'^\d{14}$').hasMatch(gtin)) {
+    return null;
+  }
+  // The packaging level indicator in front tells nothing of the country.
+  final String gtin13 = gtin.substring(1);
+  if (gtin13.startsWith('00000')) {
+    // A GTIN-8: 000–099 are restricted circulation numbers.
+    final int prefix = int.parse(gtin13.substring(5, 8));
+    return prefix <= 99 ? null : _countryOf(prefix);
+  }
+  // 00001–00009 and 0001–0009: US. (0000000–0000099 start with 00000.)
+  final int five = int.parse(gtin13.substring(0, 5));
+  final int four = int.parse(gtin13.substring(0, 4));
+  if ((five >= 1 && five <= 9) || (four >= 1 && four <= 9)) {
+    return 'US';
+  }
+  return _countryOf(int.parse(gtin13.substring(0, 3)));
+}
+
+String? _countryOf(int prefix) {
+  for (final (int first, int last, String country) in gtinCountries) {
+    if (prefix <= last) {
+      return prefix >= first ? country : null;
     }
   }
   return null;

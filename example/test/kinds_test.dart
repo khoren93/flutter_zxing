@@ -1,5 +1,8 @@
 // The generator's kinds: every example builds, reads back as its kind, and
-// prints as Dart.
+// prints as Dart. The product card names the country of the GS1 prefix.
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:flutter_zxing_example/demo/content.dart';
@@ -85,5 +88,28 @@ OtpContent(
       dartCode(r'AB$12', BarcodeFormat.code128, BarcodeStyle.classic),
       contains(r"'AB\$12'"),
     );
+  });
+
+  test('a product card shows the country of its prefix', () {
+    Map<String, String> fields(String text, BarcodeFormat format) =>
+        <String, String>{
+          for (final (String label, String value) in describe(
+            Barcode(
+              format: format,
+              text: text,
+              bytes: Uint8List.fromList(utf8.encode(text)),
+              position: const BarcodePosition(
+                topLeft: Offset.zero,
+                topRight: Offset.zero,
+                bottomRight: Offset.zero,
+                bottomLeft: Offset.zero,
+              ),
+            ),
+          ).fields)
+            label: value,
+        };
+    expect(fields('5901234123457', BarcodeFormat.ean13)['Prefix'], '🇵🇱 PL');
+    expect(fields('59001270', BarcodeFormat.ean8)['Prefix'], '🇵🇱 PL');
+    expect(fields('9780306406157', BarcodeFormat.ean13)['Prefix'], isNull);
   });
 }

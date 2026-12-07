@@ -104,9 +104,9 @@ help:
 	@echo "                       (not committed; needed by the corpus tests)"
 	@echo "  make wasm            Build the WebAssembly engine into assets/web/ (needed"
 	@echo "                       to run the example on the web; not committed)"
-	@echo "  make sources         Regenerate the source lists in hook/build.dart and the"
-	@echo "                       GS1 table after"
-	@echo "                       a zxing-cpp update"
+	@echo "  make sources         Regenerate the source lists in hook/build.dart, the"
+	@echo "                       GS1 table and the GTIN countries after a zxing-cpp"
+	@echo "                       update"
 	@echo ""
 	@echo "packages/zx_camera:"
 	@echo "  make camera-help     Its own tasks: camera-test, camera-core and others"
@@ -191,7 +191,7 @@ wasm:
 	./tool/build_wasm.sh
 
 sources:
-	cd tool && dart pub get && dart run gen_sources.dart && dart run gen_gs1_table.dart
+	cd tool && dart pub get && dart run gen_sources.dart && dart run gen_gs1_table.dart && dart run gen_gtin_table.dart
 
 devices:
 	cd example && flutter devices

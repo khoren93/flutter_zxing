@@ -14,6 +14,9 @@
 * `mirror` (`PreviewMirror.auto`, `on`, `off`) on `ScannerController` and
   `ScannerTemplate`: whether the preview is a mirror image, such as off for
   a webcam pointed at a desk.
+* `ProductContent.country` and `Gs1Content.country`: the ISO code of the
+  country whose GS1 office issued the number (`PL` for `590…`), or `null`
+  for books, store codes and coupons.
 * The scanner speaks Armenian.
 * `ScannerLocalizations` has labels for the fields the result sheet leaves
   out, for apps that list them all: a contact's organization, job title,

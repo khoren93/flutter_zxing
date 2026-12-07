@@ -30,6 +30,14 @@ final class ProductContent extends BarcodeContent {
   /// The text as read.
   final String raw;
 
+  /// The ISO 3166-1 code of the country whose GS1 office issued the
+  /// number, such as `PL` for `5901234123457`: where the maker got its
+  /// number, not where the product was made. `null` for numbers that name
+  /// no country: books and periodicals ([isbn13], [issn]), store and
+  /// variable weight codes (prefixes 02, 04, 2), coupons, unassigned
+  /// prefixes. The names of the countries are the app's to give.
+  String? get country => gtinCountry(gtin);
+
   /// [gtin] as 13 digits, or `null` if it does not start with a zero.
   String? get _ean13 =>
       gtin.length == 14 && gtin.startsWith('0') ? gtin.substring(1) : null;

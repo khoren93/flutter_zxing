@@ -151,6 +151,7 @@ Described describe(Barcode barcode) {
             ),
             _ => (_gs1Names[e.key] ?? '(${e.key})', e.value),
           },
+        if (gs1.country case final String country) ('Prefix', _prefix(country)),
       ],
     ),
     BinaryContent(:final Uint8List bytes) => Described(
@@ -309,6 +310,8 @@ Described describe(Barcode barcode) {
       title: product.number,
       fields: <(String, String)>[
         ('GTIN', product.gtin),
+        if (product.country case final String country)
+          ('Prefix', _prefix(country)),
         if (product.isbn13 != null) ('ISBN-13', product.isbn13!),
         if (product.isbn10 != null) ('ISBN-10', product.isbn10!),
         if (product.issn != null) ('ISSN', product.issn!),
@@ -343,6 +346,16 @@ const Map<String, String> _gs1Names = <String, String>{
   '21': 'Serial',
   '37': 'Count',
 };
+
+/// The country of a GS1 prefix: its flag and ISO code. An app names it in
+/// its own language; the prefix says where the number was issued, not where
+/// the product was made.
+String _prefix(String country) {
+  final String flag = String.fromCharCodes(
+    country.codeUnits.map((int c) => 0x1F1E6 + c - 0x41),
+  );
+  return '$flag $country';
+}
 
 String _date(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

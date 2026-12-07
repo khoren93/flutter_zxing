@@ -59,18 +59,25 @@ codes that others issue (airlines, states, device makers); their
 | `OtpContent` | secret, account, issuer, TOTP or HOTP, algorithm, digits, period, counter | `otpauth://totp/…` | yes |
 | `EsimContent` | SM-DP+ address, Matching ID, OID, confirmation code | `LPA:1$…` | yes |
 | `CryptoContent` | network, address, `amount` in coins, `value` as written (wei), label, message, chain id | `bitcoin:`, `litecoin:`, `ethereum:`, `lightning:` | yes |
-| `Gs1Content` | Application Identifiers and values; `gtin`, `sscc`, `contentsGtin`, `count`, `batch`, `serial`, `expiryDate`, `bestBeforeDate` | GS1 element strings | yes, with `encodeContent` or `gs1: true` |
+| `Gs1Content` | Application Identifiers and values; `gtin` and its `country`, `sscc`, `contentsGtin`, `count`, `batch`, `serial`, `expiryDate`, `bestBeforeDate` | GS1 element strings | yes, with `encodeContent` or `gs1: true` |
 | `BinaryContent` | bytes | binary | with `encodeContent` or `BarcodeView.bytes` |
 | `PaymentContent` | payee, account, amount, currency, reference; a kind per standard | see [Payments](./payments) | yes |
 | `WifiDppContent` | public key, channels, MAC address, information | `DPP:…;;` (Wi‑Fi Easy Connect) | parsed only |
 | `SmartHomeContent` | Matter or HomeKit; setup code, vendor and product id, discriminator, category, setup id | `MT:…`, `X-HM://…` | parsed only |
-| `ProductContent` | `gtin` (always a GTIN-14), `number` as printed, add-on; ISBN-13, ISBN-10, ISSN | EAN-13, EAN-8, UPC-A, UPC-E barcodes | parsed only |
+| `ProductContent` | `gtin` (always a GTIN-14), `number` as printed, add-on; ISBN-13, ISBN-10, ISSN; `country` of the prefix | EAN-13, EAN-8, UPC-A, UPC-E barcodes | parsed only |
 | `BoardingPassContent` | passenger, legs: booking, from, to, carrier, flight, day of the year and its `date()`, cabin, seat, sequence | IATA BCBP (`M1…`) | parsed only |
 | `DriverLicenseContent` | number, names, `birthDate`, issue and `expiryDate`, address, state, country | AAMVA DL/ID (PDF417) | parsed only |
 | `VinContent` | VIN, WMI, region, model year, check digit | 17 characters (ISO 3779) | parsed only |
 
 `ProductContent` comes only from EAN and UPC codes, and `Gs1Content` and
 `BinaryContent` only from codes marked GS1 or binary.
+
+`country` is the ISO 3166-1 code of the GS1 office that issued the number,
+`PL` for `5901234123457`: where the maker got its number, not where the
+product was made. It is `null` for numbers that name no country: books
+and periodicals, store and variable weight codes (prefixes 02, 04 and 2),
+coupons and unassigned prefixes. The country's name in the user's language
+is the app's to give.
 
 ## GS1 labels and boarding passes
 

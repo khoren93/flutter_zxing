@@ -766,6 +766,14 @@ final class Gs1Content extends BarcodeContent {
   /// GTIN (AI 01), if present.
   String? get gtin => elements['01'];
 
+  /// The ISO 3166-1 code of the country whose GS1 office issued [gtin],
+  /// as [ProductContent.country] gives it; `null` without a [gtin] or for
+  /// one that names no country.
+  String? get country => switch (gtin) {
+    final String gtin => gtinCountry(gtin),
+    null => null,
+  };
+
   /// The Serial Shipping Container Code (AI 00) of a logistic unit, such
   /// as a pallet, if present.
   String? get sscc => elements['00'];
