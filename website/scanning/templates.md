@@ -220,6 +220,7 @@ Every template takes these, in its constructor or in `copyWith`:
 | `title`, `hint` | The texts above and under the window; each template has its own, in the app's language ([Texts and languages](./theming#texts-and-languages)) |
 | `hintIcon`, `largeHint` | An icon before the hint; the title and hint large in a panel at the bottom, for a screen read from a step away |
 | `facing`, `initialZoom` | The camera to start with and its zoom |
+| `repeatAfter` | How long a code must be out of view before it counts again: 1 second by default; longer, such as 10 seconds, keeps a list from counting a box twice |
 | `torchButton`, `photoButton`, `zoomButtons`, `switchCameraButton`, `closeButton` | Which buttons show |
 | `controlsLayout`, `torchPosition` | Where the buttons go ([The buttons](#the-buttons)) |
 | `onClose` | What the close button does; `Navigator.maybePop` by default |

@@ -64,10 +64,13 @@ void main() {
         tryInvert: true,
         binarizer: Binarizer.globalHistogram,
         maxBarcodes: 0,
+        repeatAfterMs: 10000,
       ).toJson();
       expect(json['tryInvert'], isTrue);
       expect(json['binarizer'], 'globalHistogram');
       expect(json['maxBarcodes'], 0);
+      expect(json['repeatAfterMs'], 10000);
+      expect(DiagSettings.fromJson(json).repeatAfterMs, 10000);
     });
   });
 

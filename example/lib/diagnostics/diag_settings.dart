@@ -65,6 +65,7 @@ final class DiagSettings {
     this.maxBarcodes = 1,
     this.readIntervalMs = 0,
     this.detection = DetectionMode.distinct,
+    this.repeatAfterMs = 1000,
     this.blur = true,
   });
 
@@ -99,6 +100,9 @@ final class DiagSettings {
   /// The shortest time between two reads; 0 reads every frame.
   final int readIntervalMs;
   final DetectionMode detection;
+
+  /// How long a code must be out of view before distinct reports it again.
+  final int repeatAfterMs;
 
   /// Whether the scanner's glass blurs the camera.
   final bool blur;
@@ -143,6 +147,7 @@ final class DiagSettings {
       ..scanWindow = window.window
       ..maxBarcodes = maxBarcodes == 0 ? null : maxBarcodes
       ..detection = detection
+      ..repeatAfter = Duration(milliseconds: repeatAfterMs)
       ..readInterval = readIntervalMs == 0
           ? null
           : Duration(milliseconds: readIntervalMs);
@@ -172,6 +177,7 @@ final class DiagSettings {
     int? maxBarcodes,
     int? readIntervalMs,
     DetectionMode? detection,
+    int? repeatAfterMs,
     bool? blur,
   }) => DiagSettings(
     tryHarder: tryHarder ?? this.tryHarder,
@@ -195,6 +201,7 @@ final class DiagSettings {
     maxBarcodes: maxBarcodes ?? this.maxBarcodes,
     readIntervalMs: readIntervalMs ?? this.readIntervalMs,
     detection: detection ?? this.detection,
+    repeatAfterMs: repeatAfterMs ?? this.repeatAfterMs,
     blur: blur ?? this.blur,
   );
 
@@ -227,6 +234,7 @@ final class DiagSettings {
       maxBarcodes: number('maxBarcodes', d.maxBarcodes),
       readIntervalMs: number('readIntervalMs', d.readIntervalMs),
       detection: choice('detection', DetectionMode.values, d.detection),
+      repeatAfterMs: number('repeatAfterMs', d.repeatAfterMs),
       blur: flag('blur', d.blur),
     );
   }
@@ -254,6 +262,7 @@ final class DiagSettings {
     'maxBarcodes': maxBarcodes,
     'readIntervalMs': readIntervalMs,
     'detection': detection.name,
+    'repeatAfterMs': repeatAfterMs,
     'blur': blur,
   };
 }

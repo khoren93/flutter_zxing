@@ -303,6 +303,7 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
         ..scanWindow = template?.scanWindow ?? const ScanWindow.centered()
         ..detection = template?.detection ?? DetectionMode.distinct
         ..maxBarcodes = template == null ? 1 : template.maxBarcodes
+        ..repeatAfter = template?.repeatAfter ?? const Duration(seconds: 1)
         ..initialZoom = template?.initialZoom;
       // Only when the template's side changes: the user's choice of camera
       // stays through rebuilds that make the template anew.

@@ -5,6 +5,9 @@
 * Scanner: with several codes in view, a one-code template (`single`)
   labels them and takes the one tapped, instead of whichever it found
   first. A photo with several codes shows them to pick from.
+* `repeatAfter` on `ScannerController` and `ScannerTemplate`: how long a
+  code must be out of view before it counts again, 1 second by default
+  (such as 10 seconds, so that a list does not count a box twice).
 
 ## 4.0.1
 

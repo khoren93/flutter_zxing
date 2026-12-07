@@ -47,10 +47,6 @@ CameraSource Function() _cameraFactory = CameraSource.create;
 /// tests.
 DateTime Function() _now = DateTime.now;
 
-/// How long a barcode must be out of view before [DetectionMode.distinct]
-/// reports it again.
-const Duration _distinctGap = Duration(seconds: 1);
-
 /// How long an outline stays after its barcode was last seen, so that the
 /// frames that miss the code do not make it flicker: with many codes in
 /// view the engine misses one now and then for a few frames.
@@ -93,6 +89,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
     DetectionMode detection = DetectionMode.distinct,
     ScanWindow scanWindow = const ScanWindow.centered(),
     int? maxBarcodes = 1,
+    Duration repeatAfter = const Duration(seconds: 1),
     CameraFacing facing = CameraFacing.back,
     this.resolution = CameraResolution.hd,
     this.autoStart = true,
@@ -108,13 +105,15 @@ class ScannerController extends ValueNotifier<ScannerState> {
        _detection = detection,
        _scanWindow = scanWindow,
        _maxBarcodes = _checkMax(maxBarcodes),
+       _repeatAfter = _checkRepeat(repeatAfter),
        _facing = facing,
        super(ScannerState(facing: facing)) {
     _readOptions = _engineOptions();
   }
 
   /// Creates a controller with the camera settings of [template]: its
-  /// scan window, formats, detection, maxBarcodes, facing and initialZoom,
+  /// scan window, formats, detection, maxBarcodes, repeatAfter, facing and
+  /// initialZoom,
   /// the settings `BarcodeScanner` gives the controller it creates for a
   /// template. For a controller of your own that the template's screen
   /// uses:
@@ -140,6 +139,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
     detection: template.detection,
     scanWindow: template.scanWindow,
     maxBarcodes: template.maxBarcodes,
+    repeatAfter: template.repeatAfter,
     facing: template.facing ?? CameraFacing.back,
     resolution: resolution,
     autoStart: autoStart,
@@ -154,6 +154,13 @@ class ScannerController extends ValueNotifier<ScannerState> {
   static Set<BarcodeFormat>? _checkFormats(Set<BarcodeFormat>? formats) {
     EngineReadOptions.formatsToEngine(formats);
     return formats;
+  }
+
+  static Duration _checkRepeat(Duration value) {
+    if (value.isNegative) {
+      throw ArgumentError.value(value, 'repeatAfter', 'must not be negative');
+    }
+    return value;
   }
 
   static int? _checkMax(int? value) {
@@ -232,6 +239,17 @@ class ScannerController extends ValueNotifier<ScannerState> {
   }
 
   int? _maxBarcodes;
+
+  /// With [DetectionMode.distinct]: how long a barcode must be out of view
+  /// before it is reported again. Default 1 second, which keeps frames
+  /// that miss a code for a moment from reporting it twice; longer keeps a
+  /// code that comes back soon from counting again, such as 10 seconds
+  /// while scanning boxes one after another. Can be changed while
+  /// scanning. Throws [ArgumentError] for a negative duration.
+  Duration get repeatAfter => _repeatAfter;
+  set repeatAfter(Duration value) => _repeatAfter = _checkRepeat(value);
+
+  Duration _repeatAfter;
 
   /// The camera in use, or the one [start] opens: the `facing` given to the
   /// constructor until [switchCamera] changes it.
@@ -1171,7 +1189,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
     _follow(barcodes, display, now);
 
     _seen.removeWhere(
-      (String _, DateTime seen) => now.difference(seen) > _distinctGap,
+      (String _, DateTime seen) => now.difference(seen) > _repeatAfter,
     );
     if (barcodes.isEmpty) {
       return;

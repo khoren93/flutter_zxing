@@ -186,7 +186,8 @@ enum CameraResolution {
 /// When a [ScannerController] reports a barcode.
 enum DetectionMode {
   /// Each barcode once. It is reported again only after it has been out of
-  /// view for a moment (about a second), and after a pause: on
+  /// view for [ScannerController.repeatAfter] (1 second by default), and
+  /// after a pause: on
   /// [ScannerController.resume], the codes in view are reported anew. The
   /// default.
   distinct,

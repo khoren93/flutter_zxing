@@ -200,6 +200,13 @@ class DiagSettingsTab extends StatelessWidget {
           (DetectionMode v) => v.name,
           (DetectionMode v) => s.copyWith(detection: v),
         ),
+        _choice<int>(
+          'Report again after',
+          s.repeatAfterMs,
+          const <int>[0, 500, 1000, 3000, 10000],
+          (int v) => v < 1000 ? '$v ms' : '${v ~/ 1000} s',
+          (int v) => s.copyWith(repeatAfterMs: v),
+        ),
         _flag('Glass blur', s.blur, (bool v) => s.copyWith(blur: v)),
       ],
     );

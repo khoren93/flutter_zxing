@@ -345,6 +345,59 @@ void main() {
       expect(captures, hasLength(2));
     });
 
+    test(
+      'repeatAfter: a code counts again after that long out of view',
+      () async {
+        final ScannerController c = create();
+        expect(c.repeatAfter, const Duration(seconds: 1));
+        c.repeatAfter = const Duration(seconds: 10);
+        final List<BarcodeCapture> captures = <BarcodeCapture>[];
+        c.barcodes.listen(captures.add);
+        await c.start();
+        camera.push(<Barcode>[qr]);
+        await pumpEventQueue();
+        expect(captures, hasLength(1));
+        // Out of view for 2 seconds: the same code.
+        now = now.add(const Duration(seconds: 2));
+        camera.push();
+        await pumpEventQueue();
+        camera.push(<Barcode>[qr]);
+        await pumpEventQueue();
+        expect(captures, hasLength(1));
+        // Out of view for longer than 10 seconds: again.
+        now = now.add(const Duration(seconds: 11));
+        camera.push();
+        await pumpEventQueue();
+        camera.push(<Barcode>[qr]);
+        await pumpEventQueue();
+        expect(captures, hasLength(2));
+        // Changed while scanning: it applies at once, the memory stays.
+        c.repeatAfter = Duration.zero;
+        camera.push(<Barcode>[qr]);
+        await pumpEventQueue();
+        expect(captures, hasLength(2));
+        now = now.add(const Duration(milliseconds: 100));
+        camera.push();
+        await pumpEventQueue();
+        camera.push(<Barcode>[qr]);
+        await pumpEventQueue();
+        expect(captures, hasLength(3));
+      },
+    );
+
+    test('repeatAfter must not be negative', () {
+      expect(
+        () => ScannerController(repeatAfter: const Duration(seconds: -1)),
+        throwsArgumentError,
+      );
+      final ScannerController c = create();
+      expect(
+        () => c.repeatAfter = const Duration(milliseconds: -1),
+        throwsArgumentError,
+      );
+      expect(c.repeatAfter, const Duration(seconds: 1));
+    });
+
     test('setting the same settings keeps distinct mode memory', () async {
       final ScannerController c = create();
       c.formats = <BarcodeFormat>{BarcodeFormat.qrCode};

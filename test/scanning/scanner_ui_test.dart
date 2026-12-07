@@ -916,10 +916,25 @@ void main() {
       expect(controller.formats, contains(BarcodeFormat.eanUpc));
       expect(controller.scanWindow, const ScannerTemplate.retail().scanWindow);
 
+      expect(controller.repeatAfter, const Duration(seconds: 1));
+
+      await tester.pumpWidget(
+        _host(
+          BarcodeScanner(
+            template: const ScannerTemplate.retail().copyWith(
+              repeatAfter: const Duration(seconds: 10),
+            ),
+          ),
+        ),
+      );
+      expect(identical(_findController(tester), controller), isTrue);
+      expect(controller.repeatAfter, const Duration(seconds: 10));
+
       await tester.pumpWidget(
         _host(const BarcodeScanner(template: ScannerTemplate.payment())),
       );
       expect(identical(_findController(tester), controller), isTrue);
+      expect(controller.repeatAfter, const Duration(seconds: 1));
       expect(controller.maxBarcodes, isNull);
       expect(controller.detection, DetectionMode.distinct);
       expect(controller.formats, <BarcodeFormat>{BarcodeFormat.qrCode});
@@ -1186,9 +1201,21 @@ void main() {
       final ScannerTemplate copy = const ScannerTemplate.minimal().copyWith(
         mode: ScannerMode.pick,
         initialZoom: () => 3,
+        repeatAfter: const Duration(seconds: 10),
       );
       expect(copy.mode, ScannerMode.pick);
       expect(copy.initialZoom, 3);
+      expect(copy.repeatAfter, const Duration(seconds: 10));
+      final ScannerController own = ScannerController.fromTemplate(copy);
+      expect(own.repeatAfter, const Duration(seconds: 10));
+      own.dispose();
+      for (final ScannerTemplate t in <ScannerTemplate>[
+        const ScannerTemplate(),
+        const ScannerTemplate.logistics(),
+        const ScannerTemplate.kiosk(),
+      ]) {
+        expect(t.repeatAfter, const Duration(seconds: 1));
+      }
     });
 
     test('copyWith clears a field with a function returning null', () {

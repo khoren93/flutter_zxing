@@ -191,7 +191,7 @@ enum ScanFeedback {
 /// scanning goes on, or a pick among the codes in view. A [check] accepts,
 /// flags or refuses each code before that.
 ///
-/// [scanWindow], [formats], [facing], [initialZoom] and the detection the
+/// [scanWindow], [formats], [facing], [initialZoom], [repeatAfter] and the detection the
 /// template needs apply to the controller `BarcodeScanner` creates. A
 /// controller you pass keeps its own settings: make it with
 /// `ScannerController.fromTemplate` to take the template's.
@@ -227,6 +227,7 @@ final class ScannerTemplate {
     this.actionsBuilder,
     this.closeOnResult = false,
     this.resumeAfter,
+    this.repeatAfter = _repeatAfter,
     this.initialZoom,
     this.facing,
     this.haptics = true,
@@ -264,6 +265,7 @@ final class ScannerTemplate {
     required this.actionsBuilder,
     required this.closeOnResult,
     required this.resumeAfter,
+    required this.repeatAfter,
     required this.initialZoom,
     required this.facing,
     required this.haptics,
@@ -301,6 +303,7 @@ final class ScannerTemplate {
     this.sound = false,
     this.onFeedback,
   }) : mode = ScannerMode.single,
+       repeatAfter = _repeatAfter,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -342,6 +345,7 @@ final class ScannerTemplate {
     this.controlsLayout = ScannerControlsLayout.adaptive,
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
+       repeatAfter = _repeatAfter,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -387,6 +391,7 @@ final class ScannerTemplate {
     this.controlsLayout = ScannerControlsLayout.adaptive,
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.collect,
+       repeatAfter = _repeatAfter,
        onPick = null,
        hintIcon = null,
        largeHint = false,
@@ -437,6 +442,7 @@ final class ScannerTemplate {
     this.controlsLayout = ScannerControlsLayout.adaptive,
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
+       repeatAfter = _repeatAfter,
        hintIcon = null,
        largeHint = false,
        hiddenExit = false,
@@ -481,6 +487,7 @@ final class ScannerTemplate {
     this.controlsLayout = ScannerControlsLayout.adaptive,
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
+       repeatAfter = _repeatAfter,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -524,6 +531,7 @@ final class ScannerTemplate {
     this.controlsLayout = ScannerControlsLayout.adaptive,
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
+       repeatAfter = _repeatAfter,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -573,6 +581,7 @@ final class ScannerTemplate {
     this.controlsLayout = ScannerControlsLayout.adaptive,
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
+       repeatAfter = _repeatAfter,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -614,6 +623,7 @@ final class ScannerTemplate {
     this.controlsLayout = ScannerControlsLayout.adaptive,
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
+       repeatAfter = _repeatAfter,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -664,6 +674,7 @@ final class ScannerTemplate {
     this.controlsLayout = ScannerControlsLayout.adaptive,
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.continuous,
+       repeatAfter = _repeatAfter,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -709,6 +720,7 @@ final class ScannerTemplate {
     this.controlsLayout = ScannerControlsLayout.adaptive,
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
+       repeatAfter = _repeatAfter,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -755,6 +767,7 @@ final class ScannerTemplate {
     this.controlsLayout = ScannerControlsLayout.adaptive,
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.pick,
+       repeatAfter = _repeatAfter,
        scanWindow = const ScanWindow.full(),
        largeHint = false,
        hiddenExit = false,
@@ -799,6 +812,7 @@ final class ScannerTemplate {
     this.controlsLayout = ScannerControlsLayout.adaptive,
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.collect,
+       repeatAfter = _repeatAfter,
        onPick = null,
        hintIcon = null,
        largeHint = false,
@@ -848,6 +862,7 @@ final class ScannerTemplate {
     this.closeButton = false,
     this.onClose,
   }) : mode = ScannerMode.continuous,
+       repeatAfter = _repeatAfter,
        hintIcon = null,
        largeHint = true,
        onDone = null,
@@ -885,6 +900,7 @@ final class ScannerTemplate {
     this.onFeedback,
     this.hint,
   }) : mode = ScannerMode.single,
+       repeatAfter = _repeatAfter,
        scanWindow = const ScanWindow.full(),
        hintIcon = null,
        largeHint = false,
@@ -935,6 +951,7 @@ final class ScannerTemplate {
     this.controlsLayout = ScannerControlsLayout.adaptive,
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
+       repeatAfter = _repeatAfter,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -986,6 +1003,7 @@ final class ScannerTemplate {
     this.controlsLayout = ScannerControlsLayout.adaptive,
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
+       repeatAfter = _repeatAfter,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -1167,6 +1185,21 @@ final class ScannerTemplate {
   /// [ScannerMode.single].
   final Duration? resumeAfter;
 
+  /// How long a code must be out of view before it is reported again, so
+  /// that the same code is not counted or checked twice; the scanner's own
+  /// controller takes it ([ScannerController.repeatAfter]). Default 1
+  /// second. Longer keeps a code that comes back soon from counting again
+  /// in [ScannerMode.collect] or getting a second verdict in
+  /// [ScannerMode.continuous]:
+  ///
+  /// ```dart
+  /// ScannerTemplate.retail().copyWith(repeatAfter: Duration(seconds: 10))
+  /// ```
+  final Duration repeatAfter;
+
+  /// The default of [repeatAfter].
+  static const Duration _repeatAfter = Duration(seconds: 1);
+
   /// The zoom the camera starts with, such as 2 for small codes; `null`
   /// keeps 1×.
   final double? initialZoom;
@@ -1260,6 +1293,7 @@ final class ScannerTemplate {
     ValueGetter<ScannerActionsBuilder?>? actionsBuilder,
     bool? closeOnResult,
     ValueGetter<Duration?>? resumeAfter,
+    Duration? repeatAfter,
     ValueGetter<double?>? initialZoom,
     ValueGetter<CameraFacing?>? facing,
     bool? haptics,
@@ -1298,6 +1332,7 @@ final class ScannerTemplate {
         : actionsBuilder(),
     closeOnResult: closeOnResult ?? this.closeOnResult,
     resumeAfter: resumeAfter == null ? this.resumeAfter : resumeAfter(),
+    repeatAfter: repeatAfter ?? this.repeatAfter,
     initialZoom: initialZoom == null ? this.initialZoom : initialZoom(),
     facing: facing == null ? this.facing : facing(),
     haptics: haptics ?? this.haptics,

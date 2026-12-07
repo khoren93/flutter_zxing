@@ -27,6 +27,7 @@ void listen() {
 | `detection` | `DetectionMode.distinct` | When a code is reported, below |
 | `scanWindow` | `ScanWindow.centered()` | The part of the preview that is decoded |
 | `maxBarcodes` | 1 | How many codes to look for per frame; `null` for all |
+| `repeatAfter` | 1 second | How long a code must be out of view before `distinct` reports it again |
 | `facing` | `CameraFacing.back` | The camera to open |
 | `resolution` | `CameraResolution.hd` | About 1280×720; `sd` and `fullHd` too |
 | `autoStart` | `true` | Open the camera when the scanner is shown |
@@ -35,8 +36,8 @@ void listen() {
 | `initialZoom` | none | A zoom to start at, such as 2 for small codes |
 | `torch` | `false` | Start with the torch on |
 
-`formats`, `options`, `detection`, `scanWindow` and `maxBarcodes` can change
-while the camera runs. `ScannerController.fromTemplate(template)` takes the
+`formats`, `options`, `detection`, `scanWindow`, `maxBarcodes` and
+`repeatAfter` can change while the camera runs. `ScannerController.fromTemplate(template)` takes the
 camera settings of a template, for a controller of your own under a
 template's screen.
 
@@ -44,7 +45,7 @@ template's screen.
 
 | `DetectionMode` | Reports |
 |---|---|
-| `distinct` | Each code once. Again after it has been out of view for about a second, and after `resume()`. |
+| `distinct` | Each code once. Again after it has been out of view for `repeatAfter` (1 second by default), and after `resume()`. |
 | `continuous` | Every frame with a code, about 30 times per second |
 | `once` | The first code, then decoding pauses until `resume()` |
 
