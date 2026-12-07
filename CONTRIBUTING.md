@@ -115,21 +115,27 @@ make fixtures                         # the test corpus, once (needs dwebp: brew
 flutter test --tags native            # the real engine on this computer
 ```
 
-Integration tests run inside the example app on a device:
+CI checks the package alone: lint and every test on Linux, and by hand
+("Run workflow") the engine on macOS, Windows and the lowest supported
+Flutter. The example app is checked here, before a pull request that changes
+it and before a release:
+
+```bash
+make example-test              # its analyzer and widget tests
+make integration DEVICE=macos  # its integration tests on a device
+make web-test                  # the engine in headless Chrome (needs ffmpeg)
+```
+
+The integration tests run inside the example app:
+`integration_test/app_test.dart` runs every part (`corpus.dart`, `ffi.dart`,
+...) in one launch of the app: each launch is a build, an install and a start
+of its own, and a desktop app cannot be started twice in one `flutter test`
+run. One part alone:
 
 ```bash
 cd example
-flutter test integration_test/app_test.dart -d macos
-flutter test integration_test/app_test.dart -d macos --plain-name ffi   # one part
+flutter test integration_test/app_test.dart -d macos --plain-name ffi
 ```
-
-`app_test.dart` runs every part (`corpus.dart`, `ffi.dart`, ...) in one launch
-of the app: each launch is a build, an install and a start of its own, and a
-desktop app cannot be started twice in one `flutter test` run.
-`scripts/run_integration_tests.sh <device>` runs it as CI does.
-
-The web engine is tested in headless Chrome: see the `web` job in
-`.github/workflows/main.yml` for the commands.
 
 ## The documentation site
 
@@ -161,7 +167,8 @@ fails when it does not match the ARB files.
 ## Pull requests
 
 - One change per pull request, with a test where it can have one.
-- `dart format .` and `flutter analyze` must be clean; CI checks both.
+- `dart format .` and `flutter analyze` must be clean; CI checks both for
+  the package, `make example-test` for the example.
 - Public API needs dartdoc. Do not change the public API without opening an
   issue first: after a release it can only change in a new major version.
 - Add a line to `CHANGELOG.md` under the unreleased version for anything a

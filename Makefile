@@ -24,6 +24,7 @@ first_device = $(or $(DEVICE),$(shell cd example && flutter devices --machine 2>
 	python3 -c "import json,sys; d=sorted((x for x in json.load(sys.stdin) if x['targetPlatform'].startswith('$(1)')), key=lambda x: 'iPad' in x['name'] or 'tablet' in x['name'].lower()); print(d[0]['id'] if d else '')"))
 
 .PHONY: help publish publish-dry test analyze l10n sheets fixtures wasm sources \
+	example-test integration web-test \
 	devices run run-android run-ios run-web run-macos run-windows run-linux \
 	run-desktop web-engine diag perf diag-pull replay accuracy accuracy-causes \
 	site site-build site-shots site-check
@@ -42,6 +43,15 @@ help:
 	@echo "Development:"
 	@echo "  make test            Run the Dart tests"
 	@echo "  make analyze         Run the analyzer"
+	@echo ""
+	@echo "  CI checks the package alone; the example is checked here:"
+	@echo "  make example-test    Analyze the example and run its widget tests"
+	@echo "  make integration     Its integration tests on DEVICE (macos, an iPhone,"
+	@echo "                       an emulator...): the engine, the corpus, the UI"
+	@echo "  make web-test        The engine in headless Chrome: the corpus and the"
+	@echo "                       scanner, built with dart2js and dart2wasm (needs"
+	@echo "                       make fixtures, ffmpeg and Chrome)"
+	@echo ""
 	@echo "  make l10n            Regenerate the scanner's texts from lib/l10n/*.arb"
 	@echo "  make sheets          Draw every supported code into files of many sizes"
 	@echo "                       and read them back (build/check_sheets/index.html)"
@@ -113,6 +123,25 @@ test:
 
 analyze:
 	flutter analyze
+
+example-test:
+	cd example && flutter analyze && flutter test
+
+integration:
+	@[ -n "$(DEVICE)" ] || { echo "Set DEVICE=<id> (make devices)."; exit 1; }
+	./scripts/run_integration_tests.sh "$(DEVICE)"
+
+# One build per compiler: lib/web_checks.dart is the corpus page and, with
+# ?check=scanner, the scanner (a zxing-cpp sample as the camera, by ffmpeg).
+# make wasm skips the build when the engine is of the same sources.
+web-test: wasm
+	cd tool && npm ci --silent
+	cd example && flutter build web -t lib/web_checks.dart
+	node tool/web_corpus_test.mjs example/build/web dart2js
+	node tool/web_scanner_test.mjs example/build/web dart2js
+	cd example && flutter build web --wasm -t lib/web_checks.dart
+	node tool/web_corpus_test.mjs example/build/web dart2wasm
+	node tool/web_scanner_test.mjs example/build/web dart2wasm
 
 # The scanner's texts: lib/l10n/*.arb -> lib/src/scanning/l10n/ (committed).
 # CI runs it and fails on a diff: the generated code matches the ARB files.

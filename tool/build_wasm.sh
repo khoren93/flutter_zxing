@@ -5,9 +5,9 @@
 #                         BarcodeWriter call
 #
 # The output is not committed (a new 2 MB binary in the history on every
-# engine change): `make publish` and the web CI job build it, and so does
-# anyone running the example on the web (`make wasm`). App developers get it
-# prebuilt inside the published package.
+# engine change): `make publish`, `make web-test` and the site's workflow
+# build it, and so does anyone running the example on the web (`make wasm`).
+# App developers get it prebuilt inside the published package.
 #
 # The JS files start with a hash of the sources (tool/wasm_sources_hash.sh);
 # the build is skipped when it matches, unless --force is given.

@@ -11,15 +11,18 @@ name: Site and demo
 # the site; website/public/flutter_service_worker.js removes the service
 # worker an old demo build may have left at the root.
 #
-# Runs on every push to main and to the 4.0 development branch, and by hand
-# ("Run workflow"). The repository's Pages source has to be "GitHub Actions"
-# (Settings -> Pages), and every branch that publishes has to be allowed in
-# the deployment rules of the `github-pages` environment (Settings ->
-# Environments).
+# Runs on a push to main that changes the site, and by hand ("Run workflow"):
+# after a release, so that the demo and the screenshots show it. The
+# repository's Pages source has to be "GitHub Actions" (Settings -> Pages),
+# and every branch that publishes has to be allowed in the deployment rules
+# of the `github-pages` environment (Settings -> Environments).
 on:
   push:
     branches:
       - main
+    paths:
+      - "website/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 # One deployment at a time; a newer push replaces a queued one, but a
@@ -41,7 +44,7 @@ jobs:
         with:
           submodules: recursive
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: "stable"
           cache: true
@@ -49,11 +52,33 @@ jobs:
       - name: Get dependencies
         run: |
           flutter pub get
-          cd example && flutter pub get --enforce-lockfile
+          (cd example && flutter pub get --enforce-lockfile)
+          (cd tool && dart pub get --enforce-lockfile)
 
-      # The WebAssembly engine is not committed: build it, with the pinned
-      # Emscripten cached between runs (the same cache as the CI `web` job).
+      # Every Dart sample on the site compiles against the package (main.yml
+      # checks them on a change of the package).
+      - name: Check the samples of the site
+        run: cd tool && dart run check_site_snippets.dart
+
+      # The WebAssembly engine is not committed: the modules are cached by the
+      # hash of their sources, and the pinned Emscripten is restored only for
+      # a build.
+      - name: Hash the engine sources
+        id: wasm
+        run: echo "hash=$(tool/wasm_sources_hash.sh)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@v6
+        id: wasm-cache
+        with:
+          path: |
+            assets/web/fzx.js
+            assets/web/fzx.wasm
+            assets/web/fzx_reader.js
+            assets/web/fzx_reader.wasm
+          key: wasm-engine-${{ steps.wasm.outputs.hash }}
+
+      - uses: actions/cache@v6
+        if: steps.wasm-cache.outputs.cache-hit != 'true'
         with:
           path: ~/.cache/flutter_zxing/emsdk
           key: emsdk-${{ hashFiles('tool/wasm_config.sh') }}

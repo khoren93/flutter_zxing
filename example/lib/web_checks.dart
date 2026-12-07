@@ -1,5 +1,5 @@
-// The browser checks in one web build, so that CI builds the example twice
-// (dart2js and dart2wasm) instead of once per check:
+// The browser checks in one web build, so that `make web-test` builds the
+// example twice (dart2js and dart2wasm) instead of once per check:
 //
 //   flutter build web -t lib/web_checks.dart [--wasm]
 //   node tool/web_corpus_test.mjs example/build/web    the corpus (the page)
