@@ -8,6 +8,12 @@
 * `repeatAfter` on `ScannerController` and `ScannerTemplate`: how long a
   code must be out of view before it counts again, 1 second by default
   (such as 10 seconds, so that a list does not count a box twice).
+* Choosing a camera: `ScannerController.availableCameras()` lists the
+  cameras (webcams by name on computers and in browsers), `selectCamera`
+  opens one and `ScannerController(camera:)` opens a saved one.
+* `mirror` (`PreviewMirror.auto`, `on`, `off`) on `ScannerController` and
+  `ScannerTemplate`: whether the preview is a mirror image, such as off for
+  a webcam pointed at a desk.
 
 ## 4.0.1
 

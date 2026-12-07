@@ -160,6 +160,8 @@ class _ScanPageState extends State<ScanPage> {
       ..scanWindow = _template.scanWindow
       ..detection = _template.detection
       ..maxBarcodes = _template.maxBarcodes
+      ..repeatAfter = _template.repeatAfter
+      ..mirror = _template.mirror
       ..initialZoom = _template.initialZoom;
     unawaited(c.switchCamera(_template.facing ?? CameraFacing.back));
   }

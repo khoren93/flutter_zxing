@@ -94,14 +94,55 @@ final class NativeCameraSource implements CameraSource {
   static final CameraTurns _turns = CameraTurns();
 
   @override
+  Future<List<ScannerCamera>> cameras() async {
+    final List<CameraDescription> all;
+    try {
+      all = await availableCameras();
+    } on Object {
+      return const <ScannerCamera>[];
+    }
+    if (!_android && !_ios) {
+      return <ScannerCamera>[for (final CameraDescription c in all) _named(c)];
+    }
+    // Phones: the main camera of each side; their other lenses are reached
+    // by zooming.
+    final CameraDescription? back = _mainCamera(all, CameraFacing.back);
+    final CameraDescription? front = _mainCamera(all, CameraFacing.front);
+    return <ScannerCamera>[
+      if (back != null && back.lensDirection == CameraLensDirection.back)
+        _named(back),
+      if (front != null) _named(front),
+    ];
+  }
+
+  /// [camera] as [cameras] lists it.
+  static ScannerCamera _named(CameraDescription camera) => ScannerCamera(
+    camera.name,
+    // camera_desktop names a camera "FaceTime HD Camera (its id)"; phones
+    // give their cameras ids only.
+    name: _android || _ios
+        ? null
+        : camera.name.replaceFirst(RegExp(r'\s*\([^()]*\)$'), ''),
+    facing: _facingOf(camera),
+  );
+
+  static CameraFacing? _facingOf(CameraDescription camera) =>
+      switch (camera.lensDirection) {
+        CameraLensDirection.back => CameraFacing.back,
+        CameraLensDirection.front => CameraFacing.front,
+        CameraLensDirection.external => null,
+      };
+
+  @override
   Future<CameraCapabilities> open(
     CameraFacing facing,
     CameraResolution resolution, {
     CameraLens lens = CameraLens.main,
+    String? cameraId,
   }) => _turns.run(() async {
     // A camera still open is not left behind.
     await _close();
-    return _open(facing, resolution, lens);
+    return _open(facing, resolution, lens, cameraId);
   });
 
   /// How much of the main camera's view an iPhone's ultra-wide camera shows
@@ -109,9 +150,10 @@ final class NativeCameraSource implements CameraSource {
   static const double _iosUltraWide = 0.5;
 
   Future<CameraCapabilities> _open(
-    CameraFacing facing,
+    CameraFacing asked,
     CameraResolution resolution,
     CameraLens lens,
+    String? cameraId,
   ) async {
     final List<CameraDescription> cameras;
     try {
@@ -123,6 +165,15 @@ final class NativeCameraSource implements CameraSource {
         'No camera plugin for this platform',
       );
     }
+    // The camera chosen by its id, while it is there: its side is the one
+    // whose lenses count.
+    final CameraDescription? chosen = cameraId == null
+        ? null
+        : cameras
+              .where((CameraDescription c) => c.name == cameraId)
+              .firstOrNull;
+    final CameraFacing facing =
+        (chosen == null ? null : _facingOf(chosen)) ?? asked;
     final CameraLensDirection wanted = facing == CameraFacing.back
         ? CameraLensDirection.back
         : CameraLensDirection.front;
@@ -148,7 +199,7 @@ final class NativeCameraSource implements CameraSource {
         : null;
     final CameraDescription? description =
         switch (lens) {
-          CameraLens.main => null,
+          CameraLens.main => chosen,
           CameraLens.ultraWide => ultra,
           CameraLens.telephoto => teleZoom == null ? null : tele,
         } ??
@@ -235,6 +286,16 @@ final class NativeCameraSource implements CameraSource {
         final CameraDescription other => other.name != description.name,
         null => false,
       },
+      // The main camera of the side for another lens: the one chosen.
+      camera: _named(
+        lens == CameraLens.main
+            ? description
+            : _mainCamera(cameras, facing) ?? description,
+      ),
+      // camera_desktop shows every webcam mirrored.
+      previewMirrored:
+          !(_android || _ios) ||
+          description.lensDirection == CameraLensDirection.front,
     );
   }
 

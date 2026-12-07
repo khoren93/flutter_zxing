@@ -411,4 +411,102 @@ void main() {
       }
     },
   );
+
+  group('choosing a camera', () {
+    test('phones list the main camera of each side, without names', () async {
+      expect(await source.cameras(), const <ScannerCamera>[
+        ScannerCamera('back', facing: CameraFacing.back),
+        ScannerCamera('front', facing: CameraFacing.front),
+      ]);
+      // iOS lists each lens as a camera: the wide one of each side.
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      platform.cameras = const <CameraDescription>[
+        CameraDescription(
+          name: 'ultra',
+          lensDirection: CameraLensDirection.back,
+          sensorOrientation: 90,
+          lensType: CameraLensType.ultraWide,
+        ),
+        CameraDescription(
+          name: 'wide',
+          lensDirection: CameraLensDirection.back,
+          sensorOrientation: 90,
+          lensType: CameraLensType.wide,
+        ),
+        CameraDescription(
+          name: 'selfie',
+          lensDirection: CameraLensDirection.front,
+          sensorOrientation: 270,
+          lensType: CameraLensType.wide,
+        ),
+      ];
+      expect(await source.cameras(), const <ScannerCamera>[
+        ScannerCamera('wide', facing: CameraFacing.back),
+        ScannerCamera('selfie', facing: CameraFacing.front),
+      ]);
+    });
+
+    test('computers list every camera by its name', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      platform.cameras = const <CameraDescription>[
+        CameraDescription(
+          name: 'FaceTime HD Camera (0x1424)',
+          lensDirection: CameraLensDirection.front,
+          sensorOrientation: 0,
+        ),
+        CameraDescription(
+          name: 'USB Camera (2) (/dev/video2)',
+          lensDirection: CameraLensDirection.external,
+          sensorOrientation: 0,
+        ),
+      ];
+      expect(await source.cameras(), const <ScannerCamera>[
+        ScannerCamera(
+          'FaceTime HD Camera (0x1424)',
+          name: 'FaceTime HD Camera',
+          facing: CameraFacing.front,
+        ),
+        ScannerCamera('USB Camera (2) (/dev/video2)', name: 'USB Camera (2)'),
+      ]);
+      // A webcam opened by its id; its preview is mirrored.
+      final CameraCapabilities usb = await source.open(
+        CameraFacing.back,
+        CameraResolution.hd,
+        cameraId: 'USB Camera (2) (/dev/video2)',
+      );
+      expect(platform.created.last, 'USB Camera (2) (/dev/video2)');
+      expect(usb.camera?.name, 'USB Camera (2)');
+      expect(usb.previewMirrored, isTrue);
+    });
+
+    test(
+      'opens a camera by its id, or the one of its side once gone',
+      () async {
+        final CameraCapabilities front = await source.open(
+          CameraFacing.back,
+          CameraResolution.hd,
+          cameraId: 'front',
+        );
+        expect(platform.created, <String>['front']);
+        expect(
+          front.camera,
+          const ScannerCamera('front', facing: CameraFacing.front),
+        );
+        expect(front.previewMirrored, isTrue);
+        expect(front.hasTorch, isFalse);
+
+        final CameraCapabilities gone = await source.open(
+          CameraFacing.back,
+          CameraResolution.hd,
+          cameraId: 'unplugged',
+        );
+        expect(platform.created.last, 'back');
+        expect(
+          gone.camera,
+          const ScannerCamera('back', facing: CameraFacing.back),
+        );
+        expect(gone.previewMirrored, isFalse);
+      },
+    );
+  });
 }

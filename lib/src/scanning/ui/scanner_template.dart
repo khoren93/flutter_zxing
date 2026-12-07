@@ -191,8 +191,9 @@ enum ScanFeedback {
 /// scanning goes on, or a pick among the codes in view. A [check] accepts,
 /// flags or refuses each code before that.
 ///
-/// [scanWindow], [formats], [facing], [initialZoom], [repeatAfter] and the detection the
-/// template needs apply to the controller `BarcodeScanner` creates. A
+/// [scanWindow], [formats], [facing], [initialZoom], [repeatAfter], [mirror]
+/// and the detection the template needs apply to the controller
+/// `BarcodeScanner` creates. A
 /// controller you pass keeps its own settings: make it with
 /// `ScannerController.fromTemplate` to take the template's.
 @immutable
@@ -228,6 +229,7 @@ final class ScannerTemplate {
     this.closeOnResult = false,
     this.resumeAfter,
     this.repeatAfter = _repeatAfter,
+    this.mirror = PreviewMirror.auto,
     this.initialZoom,
     this.facing,
     this.haptics = true,
@@ -266,6 +268,7 @@ final class ScannerTemplate {
     required this.closeOnResult,
     required this.resumeAfter,
     required this.repeatAfter,
+    required this.mirror,
     required this.initialZoom,
     required this.facing,
     required this.haptics,
@@ -304,6 +307,7 @@ final class ScannerTemplate {
     this.onFeedback,
   }) : mode = ScannerMode.single,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -346,6 +350,7 @@ final class ScannerTemplate {
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -392,6 +397,7 @@ final class ScannerTemplate {
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.collect,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        onPick = null,
        hintIcon = null,
        largeHint = false,
@@ -443,6 +449,7 @@ final class ScannerTemplate {
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        hintIcon = null,
        largeHint = false,
        hiddenExit = false,
@@ -488,6 +495,7 @@ final class ScannerTemplate {
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -532,6 +540,7 @@ final class ScannerTemplate {
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -582,6 +591,7 @@ final class ScannerTemplate {
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -624,6 +634,7 @@ final class ScannerTemplate {
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -675,6 +686,7 @@ final class ScannerTemplate {
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.continuous,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -721,6 +733,7 @@ final class ScannerTemplate {
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -768,6 +781,7 @@ final class ScannerTemplate {
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.pick,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        scanWindow = const ScanWindow.full(),
        largeHint = false,
        hiddenExit = false,
@@ -813,6 +827,7 @@ final class ScannerTemplate {
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.collect,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        onPick = null,
        hintIcon = null,
        largeHint = false,
@@ -863,6 +878,7 @@ final class ScannerTemplate {
     this.onClose,
   }) : mode = ScannerMode.continuous,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        hintIcon = null,
        largeHint = true,
        onDone = null,
@@ -901,6 +917,7 @@ final class ScannerTemplate {
     this.hint,
   }) : mode = ScannerMode.single,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        scanWindow = const ScanWindow.full(),
        hintIcon = null,
        largeHint = false,
@@ -952,6 +969,7 @@ final class ScannerTemplate {
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -1004,6 +1022,7 @@ final class ScannerTemplate {
     this.torchPosition = ScannerTorchPosition.topBar,
   }) : mode = ScannerMode.single,
        repeatAfter = _repeatAfter,
+       mirror = PreviewMirror.auto,
        largeHint = false,
        hiddenExit = false,
        onDone = null,
@@ -1197,6 +1216,11 @@ final class ScannerTemplate {
   /// ```
   final Duration repeatAfter;
 
+  /// Whether the camera preview shows a mirror image of the scene; the
+  /// scanner's own controller takes it ([ScannerController.mirror]).
+  /// Default [PreviewMirror.auto]: front cameras and computer webcams do.
+  final PreviewMirror mirror;
+
   /// The default of [repeatAfter].
   static const Duration _repeatAfter = Duration(seconds: 1);
 
@@ -1294,6 +1318,7 @@ final class ScannerTemplate {
     bool? closeOnResult,
     ValueGetter<Duration?>? resumeAfter,
     Duration? repeatAfter,
+    PreviewMirror? mirror,
     ValueGetter<double?>? initialZoom,
     ValueGetter<CameraFacing?>? facing,
     bool? haptics,
@@ -1333,6 +1358,7 @@ final class ScannerTemplate {
     closeOnResult: closeOnResult ?? this.closeOnResult,
     resumeAfter: resumeAfter == null ? this.resumeAfter : resumeAfter(),
     repeatAfter: repeatAfter ?? this.repeatAfter,
+    mirror: mirror ?? this.mirror,
     initialZoom: initialZoom == null ? this.initialZoom : initialZoom(),
     facing: facing == null ? this.facing : facing(),
     haptics: haptics ?? this.haptics,

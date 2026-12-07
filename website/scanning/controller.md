@@ -28,7 +28,9 @@ void listen() {
 | `scanWindow` | `ScanWindow.centered()` | The part of the preview that is decoded |
 | `maxBarcodes` | 1 | How many codes to look for per frame; `null` for all |
 | `repeatAfter` | 1 second | How long a code must be out of view before `distinct` reports it again |
-| `facing` | `CameraFacing.back` | The camera to open |
+| `facing` | `CameraFacing.back` | The side whose main camera opens |
+| `camera` | none | The id of a camera to open instead, from `availableCameras()` |
+| `mirror` | `PreviewMirror.auto` | Whether the preview is a mirror image, below |
 | `resolution` | `CameraResolution.hd` | About 1280×720; `sd` and `fullHd` too |
 | `autoStart` | `true` | Open the camera when the scanner is shown |
 | `stopInBackground` | `true` | Release the camera while the app is in the background |
@@ -36,8 +38,8 @@ void listen() {
 | `initialZoom` | none | A zoom to start at, such as 2 for small codes |
 | `torch` | `false` | Start with the torch on |
 
-`formats`, `options`, `detection`, `scanWindow`, `maxBarcodes` and
-`repeatAfter` can change while the camera runs. `ScannerController.fromTemplate(template)` takes the
+`formats`, `options`, `detection`, `scanWindow`, `maxBarcodes`,
+`repeatAfter` and `mirror` can change while the camera runs. `ScannerController.fromTemplate(template)` takes the
 camera settings of a template, for a controller of your own under a
 template's screen.
 
@@ -97,7 +99,9 @@ Widget status(ScannerController controller) => ValueListenableBuilder<ScannerSta
 | `torch` | `TorchState.unavailable`, `off` or `on` |
 | `zoom`, `minZoom`, `maxZoom`, `telephotoZoom` | The zoom and its range; below 1 is an iPhone's ultra-wide camera |
 | `autoZoom` | `AutoZoomState.unavailable`, `off` or `on` |
-| `facing`, `canSwitchCamera` | The camera in use, and whether there is another |
+| `facing`, `canSwitchCamera` | The side in use, and whether there is a camera on the other side |
+| `camera` | The camera open now, a `ScannerCamera` |
+| `mirrored` | Whether the preview shows a mirror image |
 | `previewSize` | The size of the camera preview |
 
 ## Start, pause and stop
@@ -138,6 +142,43 @@ set.
 
 `setFocusPoint` takes a point in the preview, from 0 to 1 on both axes.
 `BarcodeScanner` calls it on a tap; it does nothing on the web.
+
+## Choosing a camera
+
+`switchCamera()` turns between the back and front cameras. To pick a
+camera by its name, such as a second webcam, list them:
+
+```dart
+Future<void> useWebcam(ScannerController controller) async {
+  final cameras = await ScannerController.availableCameras();
+  // FaceTime HD Camera, USB Camera...
+  await controller.selectCamera(cameras.last);
+}
+```
+
+| `ScannerCamera` | What it is |
+|---|---|
+| `id` | Stays the same for the same camera: save it, and open it next time with `ScannerController(camera: id)` |
+| `name` | The system's name, to show in a menu; `null` on iPhones and Android phones, whose cameras are named by their side |
+| `facing` | `back`, `front`, or `null` for an external camera |
+
+Phones list the main camera of each side: their ultra-wide and telephoto
+cameras are reached by zooming. Computers and browsers list every camera;
+a browser shows their names only once the user has allowed the camera. A
+camera that is gone when it opens (unplugged) gives way to the main camera
+of its side, and `switchCamera` goes back to choosing by side.
+
+## Mirror image
+
+Front cameras and computer webcams show a mirror image, as a mirror would
+(`PreviewMirror.auto`). `PreviewMirror.off` shows the scene as it is, for a
+webcam pointed at a desk; `on` mirrors any camera. Only the picture on
+screen changes, and the outlines of the codes with it: codes are read the
+same way.
+
+```dart
+final controller = ScannerController(mirror: PreviewMirror.off);
+```
 
 ## Photos and frames
 

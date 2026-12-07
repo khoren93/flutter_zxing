@@ -940,6 +940,29 @@ void main() {
       expect(controller.formats, <BarcodeFormat>{BarcodeFormat.qrCode});
     });
 
+    testWidgets('a template mirrors the preview of its own controller', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          BarcodeScanner(
+            template: const ScannerTemplate.minimal().copyWith(
+              mirror: PreviewMirror.on,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final ScannerController controller = _findController(tester);
+      expect(controller.mirror, PreviewMirror.on);
+      expect(controller.value.mirrored, isTrue);
+      bool flipped(Widget w) => w is Transform && w.transform.storage[0] == -1;
+      expect(find.byWidgetPredicate(flipped), findsOneWidget);
+      controller.mirror = PreviewMirror.auto;
+      await tester.pump();
+      expect(find.byWidgetPredicate(flipped), findsNothing);
+    });
+
     testWidgets('sound: a click when a code locks, none by default', (
       WidgetTester tester,
     ) async {

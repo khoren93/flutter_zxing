@@ -304,6 +304,7 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
         ..detection = template?.detection ?? DetectionMode.distinct
         ..maxBarcodes = template == null ? 1 : template.maxBarcodes
         ..repeatAfter = template?.repeatAfter ?? const Duration(seconds: 1)
+        ..mirror = template?.mirror ?? PreviewMirror.auto
         ..initialZoom = template?.initialZoom;
       // Only when the template's side changes: the user's choice of camera
       // stays through rebuilds that make the template anew.
@@ -502,7 +503,12 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
               clipBehavior: Clip.hardEdge,
               child: SizedBox.fromSize(
                 size: (transform ?? preview).displaySize,
-                child: source.buildPreview(),
+                // Flipped here when the controller's mirror differs from
+                // what the camera shows.
+                child: Transform.flip(
+                  flipX: controller._flipped,
+                  child: source.buildPreview(),
+                ),
               ),
             ),
       );

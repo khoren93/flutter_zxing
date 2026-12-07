@@ -324,6 +324,125 @@ void main() {
     });
   });
 
+  group('choosing a camera', () {
+    const ScannerCamera back = ScannerCamera('b', facing: CameraFacing.back);
+    const ScannerCamera front = ScannerCamera('f', facing: CameraFacing.front);
+    const ScannerCamera usb = ScannerCamera('usb', name: 'USB Camera');
+
+    setUp(() {
+      camera.devices = const <ScannerCamera>[back, front, usb];
+    });
+
+    test('availableCameras lists them and lets go of the camera', () async {
+      expect(await ScannerController.availableCameras(), const <ScannerCamera>[
+        back,
+        front,
+        usb,
+      ]);
+      expect(camera.disposed, isTrue);
+      expect(camera.isOpen, isFalse);
+    });
+
+    test('selectCamera opens it; switchCamera chooses by side again', () async {
+      final ScannerController c = create();
+      await c.start();
+      expect(camera.cameraIds.last, isNull);
+      expect(c.value.camera, back);
+
+      await c.selectCamera(usb);
+      expect(camera.cameraIds.last, 'usb');
+      expect(c.cameraId, 'usb');
+      expect(c.value.camera, usb);
+      expect(c.value.status, ScannerStatus.running);
+      // An external camera keeps the side the scanner had.
+      expect(c.facing, CameraFacing.back);
+
+      await c.selectCamera(front);
+      expect(c.facing, CameraFacing.front);
+      expect(c.value.camera, front);
+
+      await c.pause();
+      await c.switchCamera(CameraFacing.back);
+      expect(c.cameraId, isNull);
+      expect(camera.cameraIds.last, isNull);
+      expect(c.value.camera, back);
+      expect(c.value.status, ScannerStatus.paused);
+
+      // Back to the side it is on: the chosen camera gives way.
+      await c.selectCamera(usb);
+      await c.switchCamera(CameraFacing.back);
+      expect(c.cameraId, isNull);
+      expect(c.value.camera, back);
+    });
+
+    test('a camera chosen while closed opens on start', () async {
+      final ScannerController c = ScannerController(
+        camera: 'usb',
+        stopInBackground: false,
+      );
+      controllers.add(c);
+      await c.start();
+      expect(camera.cameraIds.last, 'usb');
+      expect(c.value.camera, usb);
+      await c.stop();
+      expect(c.value.camera, isNull);
+      await c.selectCamera(front);
+      expect(camera.isOpen, isFalse);
+      expect(c.value.facing, CameraFacing.front);
+      await c.start();
+      expect(camera.cameraIds.last, 'f');
+    });
+  });
+
+  group('mirror', () {
+    test('on flips the preview and the codes on it, not the reading', () async {
+      final ScannerController c = create();
+      final List<BarcodeCapture> captures = <BarcodeCapture>[];
+      c.barcodes.listen(captures.add);
+      await c.start();
+      expect(c.mirror, PreviewMirror.auto);
+      expect(c.value.mirrored, isFalse);
+      camera.push(<Barcode>[qr]);
+      await pumpEventQueue();
+      final Rect plain = captures.last.barcode.position.bounds;
+
+      c.mirror = PreviewMirror.on;
+      expect(c.value.mirrored, isTrue);
+      now = now.add(const Duration(seconds: 2));
+      camera.push();
+      await pumpEventQueue();
+      final FakeFrame frame = camera.push(<Barcode>[qr]);
+      await pumpEventQueue();
+      final Rect flipped = captures.last.barcode.position.bounds;
+      // The display frame is 480 wide.
+      expect(flipped.left, closeTo(480 - plain.right, 0.01));
+      expect(flipped.top, closeTo(plain.top, 0.01));
+      // The window in the middle crops the same pixels either way.
+      expect(frame.crop, isNotNull);
+      // The camera focuses where the user tapped on the flipped picture.
+      await c.setFocusPoint(const Offset(0.25, 0.5));
+      expect(camera.focus, const Offset(0.75, 0.5));
+    });
+
+    test(
+      'auto follows the camera; off shows a mirrored one as it is',
+      () async {
+        camera.capabilities = const CameraCapabilities(previewMirrored: true);
+        final ScannerController c = ScannerController(
+          mirror: PreviewMirror.off,
+          stopInBackground: false,
+        );
+        controllers.add(c);
+        await c.start();
+        expect(c.value.mirrored, isFalse);
+        c.mirror = PreviewMirror.auto;
+        expect(c.value.mirrored, isTrue);
+        c.mirror = PreviewMirror.on;
+        expect(c.value.mirrored, isTrue);
+      },
+    );
+  });
+
   group('detection', () {
     test('distinct reports a barcode once while it stays in view', () async {
       final ScannerController c = create();

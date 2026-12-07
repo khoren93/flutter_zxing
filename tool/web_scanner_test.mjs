@@ -1,6 +1,7 @@
 // Runs the web scanner end to end in headless Chrome with a video file as
 // the camera, and checks that the barcode is read and outlined exactly where
-// it shows on screen: portrait, landscape, and a mirrored front camera.
+// it shows on screen: portrait, landscape, a mirrored front camera, the
+// mirror turned off and on, and a camera chosen by its id.
 //
 //   cd example && flutter build web -t lib/web_checks.dart [--wasm]
 //   node tool/web_scanner_test.mjs example/build/web [label]
@@ -36,7 +37,10 @@ const text = recorded.text;
 const cases = [
   { name: 'portrait', viewport: [400, 800] },
   { name: 'landscape', viewport: [1280, 720] },
-  { name: 'front camera', viewport: [400, 800], query: 'facing=front' },
+  { name: 'front camera', viewport: [400, 800], query: 'facing=front', mirrored: true },
+  { name: 'front camera, mirror off', viewport: [400, 800], query: 'facing=front&mirror=off' },
+  { name: 'back camera, mirror on', viewport: [400, 800], query: 'mirror=on', mirrored: true },
+  { name: 'a camera chosen by its id', viewport: [400, 800], query: 'camera=first', chooses: true },
 ];
 const tolerance = 8;
 
@@ -51,7 +55,7 @@ function expectedBounds(c) {
   const oy = (frame[1] - scaled) / 2;
   let [l, r] = [Math.min(...xs) * s + ox, Math.max(...xs) * s + ox];
   const [t, b] = [Math.min(...ys) * s + oy, Math.max(...ys) * s + oy];
-  if (c.query?.includes('front')) [l, r] = [frame[0] - r, frame[0] - l];
+  if (c.mirrored) [l, r] = [frame[0] - r, frame[0] - l];
   const [vw, vh] = c.viewport;
   const k = Math.max(vw / frame[0], vh / frame[1]);
   const dx = (vw - frame[0] * k) / 2;
@@ -116,10 +120,23 @@ async function run(c) {
   const page = await browser.newPage();
   try {
     await page.setViewport({ width: c.viewport[0], height: c.viewport[1] });
+    let cameras = null;
+    let chosen = null;
     const outline = new Promise((resolve, reject) => {
       page.on('console', (m) => {
         const line = m.text();
-        if (line.startsWith('FZX_OUTLINE ')) resolve(JSON.parse(line.slice('FZX_OUTLINE '.length)));
+        if (line.startsWith('FZX_CAMERAS ')) cameras = JSON.parse(line.slice('FZX_CAMERAS '.length));
+        else if (line.startsWith('FZX_CHOSEN ')) chosen = JSON.parse(line.slice('FZX_CHOSEN '.length));
+        else if (line.startsWith('FZX_OUTLINE ')) {
+          const found = JSON.parse(line.slice('FZX_OUTLINE '.length));
+          if (!c.chooses) resolve(found);
+          else if (!cameras?.length || !cameras[0].id || chosen?.id !== cameras[0].id) {
+            reject(new Error(`cameras ${JSON.stringify(cameras)}, chosen ${JSON.stringify(chosen)}`));
+          } else {
+            console.log(`  ${label}, cameras: ${cameras.map((k) => k.name ?? k.id).join(', ')}`);
+            resolve(found);
+          }
+        }
         else if (line.startsWith('FZX_SCANNER ')) {
           const state = JSON.parse(line.slice('FZX_SCANNER '.length));
           if (state.status === 'error') reject(new Error(`scanner error: ${state.error}`));

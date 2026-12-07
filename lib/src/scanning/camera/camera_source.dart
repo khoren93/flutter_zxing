@@ -63,6 +63,8 @@ final class CameraCapabilities {
     this.ultraWideFocusesCloser = false,
     this.telephoto,
     this.hasOtherFacing = false,
+    this.camera,
+    this.previewMirrored = false,
   });
 
   /// Whether the camera has a torch that can be switched.
@@ -92,6 +94,13 @@ final class CameraCapabilities {
   /// Whether the device has a camera on the other side to switch to: a
   /// different camera than this one.
   final bool hasOtherFacing;
+
+  /// The camera opened, as [CameraSource.cameras] lists it.
+  final ScannerCamera? camera;
+
+  /// Whether the preview, as [CameraSource.buildPreview] shows it, is a
+  /// mirror image of the scene: front cameras and computer webcams.
+  final bool previewMirrored;
 }
 
 /// Where a camera's lens is focused (iPhones: AVCaptureDevice).
@@ -137,10 +146,16 @@ abstract class CameraSource {
   /// The camera of the current platform.
   static CameraSource create() => platform.createCameraSource();
 
+  /// The cameras to choose from, as [ScannerController.availableCameras]
+  /// describes them; empty where there are none or they cannot be listed.
+  Future<List<ScannerCamera>> cameras();
+
   /// Opens the camera with [facing] at about [resolution] and starts the
   /// frames: its [lens] where a side has several (see
   /// [CameraCapabilities.ultraWide] and [CameraCapabilities.telephoto]).
-  /// Throws a [ScannerException] if it cannot.
+  /// With [cameraId] of one of [cameras], that camera with its main lens;
+  /// the one of [facing] if it is not there any more (unplugged). Throws a
+  /// [ScannerException] if it cannot.
   ///
   /// Opens and closes run one after the other in the order they were asked
   /// for ([CameraTurns]); a camera still open is closed first.
@@ -148,6 +163,7 @@ abstract class CameraSource {
     CameraFacing facing,
     CameraResolution resolution, {
     CameraLens lens = CameraLens.main,
+    String? cameraId,
   });
 
   /// Releases the camera: also the one an [open] asked for before brings.

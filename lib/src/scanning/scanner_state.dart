@@ -16,6 +16,8 @@ final class ScannerState {
     this.facing = CameraFacing.back,
     this.canSwitchCamera = false,
     this.previewSize,
+    this.camera,
+    this.mirrored = false,
   });
 
   /// What the scanner is doing.
@@ -57,6 +59,14 @@ final class ScannerState {
   /// Size of the camera preview in its display orientation, once running.
   final Size? previewSize;
 
+  /// The camera open now, once it has opened; `null` while none is.
+  final ScannerCamera? camera;
+
+  /// Whether the preview shows a mirror image of the scene, as chosen by
+  /// [ScannerController.mirror]: with [PreviewMirror.auto], front cameras
+  /// and computer webcams do.
+  final bool mirrored;
+
   /// Whether frames are being decoded.
   bool get isScanning => status == ScannerStatus.running;
 
@@ -73,6 +83,8 @@ final class ScannerState {
     CameraFacing? facing,
     bool? canSwitchCamera,
     Size? previewSize,
+    ScannerCamera? camera,
+    bool? mirrored,
   }) => ScannerState(
     status: status ?? this.status,
     error: error ?? this.error,
@@ -85,6 +97,8 @@ final class ScannerState {
     facing: facing ?? this.facing,
     canSwitchCamera: canSwitchCamera ?? this.canSwitchCamera,
     previewSize: previewSize ?? this.previewSize,
+    camera: camera ?? this.camera,
+    mirrored: mirrored ?? this.mirrored,
   );
 
   @override
@@ -100,7 +114,9 @@ final class ScannerState {
       other.telephotoZoom == telephotoZoom &&
       other.facing == facing &&
       other.canSwitchCamera == canSwitchCamera &&
-      other.previewSize == previewSize;
+      other.previewSize == previewSize &&
+      other.camera == camera &&
+      other.mirrored == mirrored;
 
   @override
   int get hashCode => Object.hash(
@@ -115,7 +131,62 @@ final class ScannerState {
     facing,
     canSwitchCamera,
     previewSize,
+    camera,
+    mirrored,
   );
+}
+
+/// A camera of the device, from [ScannerController.availableCameras], to
+/// open with [ScannerController.selectCamera].
+@immutable
+final class ScannerCamera {
+  /// Creates a camera.
+  const ScannerCamera(this.id, {this.name, this.facing});
+
+  /// The system's id of the camera: the same for the same camera after the
+  /// app starts again, so it can be saved in the app's settings and given
+  /// to `ScannerController(camera:)`.
+  final String id;
+
+  /// The camera's name, to show in a menu: "FaceTime HD Camera", "USB
+  /// Camera". `null` where the system gives none: on iPhones and Android
+  /// phones, whose cameras are named by their [facing]; on the web before
+  /// the user has allowed the camera.
+  final String? name;
+
+  /// The side the camera looks at; `null` for an external camera or where
+  /// the system does not say.
+  final CameraFacing? facing;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ScannerCamera &&
+      other.id == id &&
+      other.name == name &&
+      other.facing == facing;
+
+  @override
+  int get hashCode => Object.hash(id, name, facing);
+
+  @override
+  String toString() =>
+      'ScannerCamera($id${name == null ? '' : ', $name'}'
+      '${facing == null ? '' : ', ${facing!.name}'})';
+}
+
+/// Whether the camera preview shows a mirror image of the scene. Only the
+/// picture on screen changes: the codes are read the same way.
+enum PreviewMirror {
+  /// Front cameras and computer webcams show a mirror image, as a mirror
+  /// would; back cameras show the scene as it is.
+  auto,
+
+  /// Always a mirror image, such as for a webcam pointed at the user that
+  /// the system does not show mirrored.
+  on,
+
+  /// Never a mirror image, such as for a webcam pointed at a desk.
+  off,
 }
 
 /// What a [ScannerController] is doing.

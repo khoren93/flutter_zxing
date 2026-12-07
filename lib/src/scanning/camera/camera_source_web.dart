@@ -101,20 +101,77 @@ final class WebCameraSource implements CameraSource {
   set uiShape(Orientation value) => _uiShape = value;
 
   @override
+  Future<List<ScannerCamera>> cameras() async {
+    final web.MediaDevices? devices = web.window.navigator.has('mediaDevices')
+        ? web.window.navigator.mediaDevices
+        : null;
+    if (devices == null || !devices.has('enumerateDevices')) {
+      return const <ScannerCamera>[];
+    }
+    try {
+      final List<web.MediaDeviceInfo> all =
+          (await devices.enumerateDevices().toDart).toDart;
+      return <ScannerCamera>[
+        for (final web.MediaDeviceInfo d in all)
+          // Before the user allows a camera, browsers hide their ids.
+          if (d.kind == 'videoinput' && d.deviceId.isNotEmpty)
+            ScannerCamera(
+              d.deviceId,
+              name: d.label.isEmpty ? null : d.label,
+              facing: _facingOfDevice(d),
+            ),
+      ];
+    } on Object {
+      return const <ScannerCamera>[];
+    }
+  }
+
+  /// The side of [device], where the browser says (Chrome, Edge).
+  static CameraFacing? _facingOfDevice(web.MediaDeviceInfo device) {
+    if (!device.has('getCapabilities')) {
+      return null;
+    }
+    try {
+      final JSAny? modes = device
+          .callMethod<JSObject>('getCapabilities'.toJS)
+          .getProperty('facingMode'.toJS);
+      if (modes == null || !modes.isA<JSArray<JSAny?>>()) {
+        return null;
+      }
+      return _facingOfMode(
+        (modes as JSArray<JSAny?>).toDart
+            .whereType<JSString>()
+            .map((JSString m) => m.toDart)
+            .firstOrNull,
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  static CameraFacing? _facingOfMode(String? mode) => switch (mode) {
+    'environment' => CameraFacing.back,
+    'user' => CameraFacing.front,
+    _ => null,
+  };
+
+  @override
   Future<CameraCapabilities> open(
     CameraFacing facing,
     CameraResolution resolution, {
     CameraLens lens = CameraLens.main,
+    String? cameraId,
   }) => _turns.run(() async {
     // A camera still open is not left behind.
     await _close();
-    return _open(facing, resolution, _closes);
+    return _open(facing, resolution, _closes, cameraId);
   });
 
   Future<CameraCapabilities> _open(
     CameraFacing facing,
     CameraResolution resolution,
     int closes,
+    String? cameraId,
   ) async {
     final (int width, int height) = switch (resolution) {
       CameraResolution.sd => (640, 480),
@@ -135,22 +192,39 @@ final class WebCameraSource implements CameraSource {
         'This browser offers no camera access',
       );
     }
-    final web.MediaStream stream;
+    Future<web.MediaStream> ask(Map<String, Object> which) => devices
+        .getUserMedia(
+          web.MediaStreamConstraints(
+            audio: false.toJS,
+            video: <String, Object>{
+              ...which,
+              'width': <String, int>{'ideal': width},
+              'height': <String, int>{'ideal': height},
+            }.jsify()!,
+          ),
+        )
+        .toDart;
+    final Map<String, Object> bySide = <String, Object>{
+      'facingMode': facing == CameraFacing.back ? 'environment' : 'user',
+    };
+    web.MediaStream stream;
     try {
-      stream = await devices
-          .getUserMedia(
-            web.MediaStreamConstraints(
-              audio: false.toJS,
-              video: <String, Object>{
-                'facingMode': facing == CameraFacing.back
-                    ? 'environment'
-                    : 'user',
-                'width': <String, int>{'ideal': width},
-                'height': <String, int>{'ideal': height},
-              }.jsify()!,
-            ),
-          )
-          .toDart;
+      if (cameraId == null) {
+        stream = await ask(bySide);
+      } else {
+        try {
+          stream = await ask(<String, Object>{
+            'deviceId': <String, String>{'exact': cameraId},
+          });
+        } on Object catch (e) {
+          // Gone (unplugged): the camera of the side instead. Refused
+          // access stays refused.
+          if (_errorName(e) == 'NotAllowedError') {
+            rethrow;
+          }
+          stream = await ask(bySide);
+        }
+      }
     } on Object catch (e) {
       throw cameraError(_errorName(e), '$e');
     }
@@ -162,7 +236,18 @@ final class WebCameraSource implements CameraSource {
       _onEnded = ended;
       track.addEventListener('ended', ended);
     }
-    _front = facing == CameraFacing.front;
+    // The side the browser says the camera is on; else the side asked for,
+    // unless a camera was chosen by its id.
+    final (String? id, String? mode) = _settingsOf(track);
+    final CameraFacing? side = _facingOfMode(mode);
+    _front =
+        side == CameraFacing.front ||
+        (side == null && cameraId == null && facing == CameraFacing.front);
+    _camera = ScannerCamera(
+      id ?? cameraId ?? '',
+      name: track == null || track.label.isEmpty ? null : track.label,
+      facing: side ?? (cameraId == null ? facing : null),
+    );
     _video.style.transform = _front ? 'scaleX(-1)' : '';
     _video.srcObject = stream;
     try {
@@ -177,6 +262,30 @@ final class WebCameraSource implements CameraSource {
     }
     _updatePreview();
     return _capabilities(hasOtherFacing: await _severalCameras(devices));
+  }
+
+  /// The camera open now, for [CameraCapabilities.camera].
+  ScannerCamera? _camera;
+
+  /// The device id and facing mode of [track], where the browser says.
+  static (String?, String?) _settingsOf(web.MediaStreamTrack? track) {
+    if (track == null) {
+      return (null, null);
+    }
+    try {
+      final web.MediaTrackSettings settings = track.getSettings();
+      String? text(String key) {
+        final JSAny? value = settings.getProperty(key.toJS);
+        return value != null && value.isA<JSString>()
+            ? (value as JSString).toDart
+            : null;
+      }
+
+      final String? id = text('deviceId');
+      return (id == null || id.isEmpty ? null : id, text('facingMode'));
+    } on Object {
+      return (null, null);
+    }
   }
 
   /// The camera's track ended without [close]: unplugged, or access taken
@@ -226,7 +335,11 @@ final class WebCameraSource implements CameraSource {
   CameraCapabilities _capabilities({required bool hasOtherFacing}) {
     final web.MediaStreamTrack? track = _track;
     if (track == null || !track.has('getCapabilities')) {
-      return CameraCapabilities(hasOtherFacing: hasOtherFacing);
+      return CameraCapabilities(
+        hasOtherFacing: hasOtherFacing,
+        camera: _camera,
+        previewMirrored: _front,
+      );
     }
     final JSObject caps = track.getCapabilities();
     double minZoom = 1;
@@ -247,6 +360,8 @@ final class WebCameraSource implements CameraSource {
       minZoom: minZoom,
       maxZoom: maxZoom < minZoom ? minZoom : maxZoom,
       hasOtherFacing: hasOtherFacing,
+      camera: _camera,
+      previewMirrored: _front,
     );
   }
 

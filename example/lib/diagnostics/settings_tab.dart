@@ -141,6 +141,14 @@ class DiagSettingsTab extends StatelessWidget {
           (CameraResolution v) => v.name,
           (CameraResolution v) => s.copyWith(resolution: v),
         ),
+        _CameraChoice(controller),
+        _choice<PreviewMirror>(
+          'Mirror the preview',
+          s.mirror,
+          PreviewMirror.values,
+          (PreviewMirror v) => v.name,
+          (PreviewMirror v) => s.copyWith(mirror: v),
+        ),
         _flag(
           'Automatic zoom',
           s.autoZoom,
@@ -244,6 +252,77 @@ class DiagSettingsTab extends StatelessWidget {
       onChanged: (T? v) => onChanged(change(v as T)),
     ),
   );
+}
+
+/// The camera to scan with: the main one of the side, or one of
+/// `ScannerController.availableCameras` by its name.
+class _CameraChoice extends StatefulWidget {
+  const _CameraChoice(this.controller);
+
+  final ScannerController controller;
+
+  @override
+  State<_CameraChoice> createState() => _CameraChoiceState();
+}
+
+class _CameraChoiceState extends State<_CameraChoice> {
+  List<ScannerCamera> _cameras = const <ScannerCamera>[];
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_list());
+  }
+
+  Future<void> _list() async {
+    final List<ScannerCamera> cameras =
+        await ScannerController.availableCameras();
+    if (mounted) {
+      setState(() => _cameras = cameras);
+    }
+  }
+
+  static String _label(ScannerCamera c) =>
+      c.name ?? (c.facing == null ? c.id : '${c.facing!.name} camera');
+
+  @override
+  Widget build(BuildContext context) {
+    final ScannerController controller = widget.controller;
+    final String? chosen = controller.cameraId;
+    return ListTile(
+      dense: true,
+      title: const Text('Camera'),
+      subtitle: ValueListenableBuilder<ScannerState>(
+        valueListenable: controller,
+        builder: (BuildContext context, ScannerState state, _) => Text(
+          state.camera == null ? 'closed' : 'open: ${_label(state.camera!)}',
+        ),
+      ),
+      trailing: DropdownButton<String?>(
+        value: _cameras.any((ScannerCamera c) => c.id == chosen)
+            ? chosen
+            : null,
+        underline: const SizedBox.shrink(),
+        items: <DropdownMenuItem<String?>>[
+          const DropdownMenuItem<String?>(child: Text('By side')),
+          for (final ScannerCamera c in _cameras)
+            DropdownMenuItem<String?>(value: c.id, child: Text(_label(c))),
+        ],
+        onChanged: (String? id) async {
+          if (id == null) {
+            await controller.switchCamera(controller.facing);
+          } else {
+            await controller.selectCamera(
+              _cameras.firstWhere((ScannerCamera c) => c.id == id),
+            );
+          }
+          if (mounted) {
+            setState(() {});
+          }
+        },
+      ),
+    );
+  }
 }
 
 class _Header extends StatelessWidget {

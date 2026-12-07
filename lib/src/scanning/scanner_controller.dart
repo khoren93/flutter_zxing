@@ -91,6 +91,8 @@ class ScannerController extends ValueNotifier<ScannerState> {
     int? maxBarcodes = 1,
     Duration repeatAfter = const Duration(seconds: 1),
     CameraFacing facing = CameraFacing.back,
+    String? camera,
+    PreviewMirror mirror = PreviewMirror.auto,
     this.resolution = CameraResolution.hd,
     this.autoStart = true,
     this.stopInBackground = true,
@@ -107,13 +109,15 @@ class ScannerController extends ValueNotifier<ScannerState> {
        _maxBarcodes = _checkMax(maxBarcodes),
        _repeatAfter = _checkRepeat(repeatAfter),
        _facing = facing,
+       _cameraId = camera,
+       _mirror = mirror,
        super(ScannerState(facing: facing)) {
     _readOptions = _engineOptions();
   }
 
   /// Creates a controller with the camera settings of [template]: its
-  /// scan window, formats, detection, maxBarcodes, repeatAfter, facing and
-  /// initialZoom,
+  /// scan window, formats, detection, maxBarcodes, repeatAfter, facing,
+  /// mirror and initialZoom,
   /// the settings `BarcodeScanner` gives the controller it creates for a
   /// template. For a controller of your own that the template's screen
   /// uses:
@@ -141,6 +145,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
     maxBarcodes: template.maxBarcodes,
     repeatAfter: template.repeatAfter,
     facing: template.facing ?? CameraFacing.back,
+    mirror: template.mirror,
     resolution: resolution,
     autoStart: autoStart,
     stopInBackground: stopInBackground,
@@ -254,6 +259,101 @@ class ScannerController extends ValueNotifier<ScannerState> {
   /// The camera in use, or the one [start] opens: the `facing` given to the
   /// constructor until [switchCamera] changes it.
   CameraFacing get facing => _facing;
+
+  /// The cameras of the device to choose from with [selectCamera]: on
+  /// phones the main camera of each side (their other lenses are reached by
+  /// zooming), on computers and on the web every camera. Empty where there
+  /// are none.
+  ///
+  /// On the web, browsers list their cameras with names and ids only once
+  /// the user has allowed the camera: after a scanner has opened one.
+  ///
+  /// ```dart
+  /// final cameras = await ScannerController.availableCameras();
+  /// await controller.selectCamera(cameras.last);
+  /// ```
+  static Future<List<ScannerCamera>> availableCameras() async {
+    final CameraSource source;
+    try {
+      source = _cameraFactory();
+    } on Object {
+      return const <ScannerCamera>[];
+    }
+    try {
+      return await source.cameras();
+    } finally {
+      source.dispose();
+    }
+  }
+
+  /// The id of the camera chosen with `camera:` or [selectCamera]; `null`
+  /// opens the main camera of [facing].
+  String? get cameraId => _cameraId;
+  String? _cameraId;
+
+  /// Opens [camera], one of [availableCameras], instead of the one open:
+  /// the scanner goes on with it, and a paused scanner stays paused. While
+  /// the camera is closed, only the camera [start] opens changes. If the
+  /// camera is not there any more when it opens (unplugged), the main
+  /// camera of its side opens instead. [switchCamera] goes back to choosing
+  /// by side.
+  ///
+  /// Save `camera.id` to open the same camera next time with
+  /// `ScannerController(camera:)`.
+  Future<void> selectCamera(ScannerCamera camera) async {
+    if (camera.id == _cameraId && camera.id == value.camera?.id) {
+      return;
+    }
+    _cameraId = camera.id;
+    _facing = camera.facing ?? _facing;
+    final ScannerStatus status = value.status;
+    if (status.hasCamera || status == ScannerStatus.starting) {
+      await _restart(_pausedNow);
+    } else {
+      _set(value.copyWith(facing: _facing));
+    }
+  }
+
+  /// Whether the preview shows a mirror image of the scene; see
+  /// [PreviewMirror]. Only the picture on screen changes, with the
+  /// outlines of the codes on it: the codes are read the same way. Can be
+  /// changed while scanning; [ScannerState.mirrored] says what the preview
+  /// shows.
+  PreviewMirror get mirror => _mirror;
+  set mirror(PreviewMirror value) {
+    if (value == _mirror) {
+      return;
+    }
+    _mirror = value;
+    if (this.value.status.hasCamera) {
+      // The outlines in view were placed on the picture before.
+      _tracks.clear();
+      _visible.value = null;
+      _set(this.value.copyWith(mirrored: _mirrored));
+    }
+  }
+
+  PreviewMirror _mirror;
+
+  /// Whether the preview is a mirror image, as [mirror] asks for.
+  bool get _mirrored => switch (_mirror) {
+    PreviewMirror.auto => _capabilities.previewMirrored,
+    PreviewMirror.on => true,
+    PreviewMirror.off => false,
+  };
+
+  /// Whether the preview is flipped here, over what the camera shows.
+  bool get _flipped => _mirrored != _capabilities.previewMirrored;
+
+  /// How [frame] is shown on screen: flipped left to right, if the preview
+  /// is ([_flipped]).
+  FrameTransform _shown(FrameTransform frame) => _flipped
+      ? FrameTransform(
+          frame.frameSize,
+          rotation: frame.rotation,
+          mirrored: !frame.mirrored,
+        )
+      : frame;
 
   /// The camera resolution requested by [start].
   final CameraResolution resolution;
@@ -516,6 +616,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
           _facing,
           resolution,
           lens: lens,
+          cameraId: _cameraId,
         );
         if (session != _session || _disposed) {
           return; // stopped meanwhile: its close comes after this open
@@ -604,6 +705,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
       final CameraCapabilities capabilities = await source.open(
         _facing,
         resolution,
+        cameraId: _cameraId,
       );
       if (session != _session || _disposed) {
         // Stopped meanwhile: the stop asked the camera to close after this
@@ -612,6 +714,8 @@ class ScannerController extends ValueNotifier<ScannerState> {
         return;
       }
       _capabilities = capabilities;
+      // A camera chosen by its id is on its own side.
+      _facing = capabilities.camera?.facing ?? _facing;
       _ultraWide = capabilities.ultraWide;
       _telephoto = capabilities.telephoto;
       _ultraWideFocusesCloser = capabilities.ultraWideFocusesCloser;
@@ -645,6 +749,8 @@ class ScannerController extends ValueNotifier<ScannerState> {
         facing: _facing,
         canSwitchCamera: _otherFacing ?? false,
         previewSize: source.previewTransform.value?.displaySize,
+        camera: _capabilities.camera,
+        mirrored: _mirrored,
       ),
     );
     unawaited(_loop(session, source));
@@ -785,7 +891,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
     try {
       final (Uint8List rgba, int width, int height) = await compute(
         frameToRgba,
-        (colors, frame.transform),
+        (colors, _shown(frame.transform)),
       );
       final Completer<ui.Image> image = Completer<ui.Image>();
       ui.decodeImageFromPixels(
@@ -914,8 +1020,10 @@ class ScannerController extends ValueNotifier<ScannerState> {
   /// Does nothing where the camera cannot focus on a point (the web).
   Future<void> setFocusPoint(Offset point) async {
     if (value.status.hasCamera) {
+      // The camera knows its preview as it shows it, not flipped here.
+      final double x = point.dx.clamp(0, 1).toDouble();
       await _source?.setFocusPoint(
-        Offset(point.dx.clamp(0, 1), point.dy.clamp(0, 1)),
+        Offset(_flipped ? 1 - x : x, point.dy.clamp(0, 1)),
       );
     }
   }
@@ -930,9 +1038,14 @@ class ScannerController extends ValueNotifier<ScannerState> {
   Future<void> switchCamera([CameraFacing? facing]) async {
     final CameraFacing previous = _facing;
     final CameraFacing target = facing ?? previous.other;
-    if (target == previous || _otherFacing == false) {
+    // A camera chosen by its id gives way to the main camera of the side,
+    // also of its own side.
+    final bool chosen = _cameraId != null;
+    if ((target == previous && !chosen) ||
+        (target != previous && _otherFacing == false)) {
       return;
     }
+    _cameraId = null;
     _facing = target;
     final ScannerStatus status = value.status;
     if (status.hasCamera || status == ScannerStatus.starting) {
@@ -1014,7 +1127,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
       if (value.status != ScannerStatus.running && _glimpse == null) {
         continue;
       }
-      final (bool visible, Rect? crop) = _cropFor(frame.transform);
+      final (bool visible, Rect? crop) = _cropFor(_shown(frame.transform));
       if (!visible) {
         continue; // the scan window shows none of the frame
       }
@@ -1157,7 +1270,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
     int micros, {
     required int dropped,
   }) {
-    final FrameTransform frame = camera.transform;
+    final FrameTransform frame = _shown(camera.transform);
     final Size display = frame.displaySize;
     final List<Barcode> found = <Barcode>[
       for (final Barcode b in result.barcodes)
@@ -1336,7 +1449,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
       }
       glimpse.onFrame(
         BarcodeCapture._(
-          barcodes: <Barcode>[frame.transform.barcodeToDisplay(b)],
+          barcodes: <Barcode>[_shown(frame.transform).barcodeToDisplay(b)],
           imageSize: frame.transform.displaySize,
           time: _now(),
           source: CaptureSource.camera,

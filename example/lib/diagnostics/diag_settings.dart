@@ -66,6 +66,7 @@ final class DiagSettings {
     this.readIntervalMs = 0,
     this.detection = DetectionMode.distinct,
     this.repeatAfterMs = 1000,
+    this.mirror = PreviewMirror.auto,
     this.blur = true,
   });
 
@@ -103,6 +104,9 @@ final class DiagSettings {
 
   /// How long a code must be out of view before distinct reports it again.
   final int repeatAfterMs;
+
+  /// Whether the preview shows a mirror image.
+  final PreviewMirror mirror;
 
   /// Whether the scanner's glass blurs the camera.
   final bool blur;
@@ -148,6 +152,7 @@ final class DiagSettings {
       ..maxBarcodes = maxBarcodes == 0 ? null : maxBarcodes
       ..detection = detection
       ..repeatAfter = Duration(milliseconds: repeatAfterMs)
+      ..mirror = mirror
       ..readInterval = readIntervalMs == 0
           ? null
           : Duration(milliseconds: readIntervalMs);
@@ -178,6 +183,7 @@ final class DiagSettings {
     int? readIntervalMs,
     DetectionMode? detection,
     int? repeatAfterMs,
+    PreviewMirror? mirror,
     bool? blur,
   }) => DiagSettings(
     tryHarder: tryHarder ?? this.tryHarder,
@@ -202,6 +208,7 @@ final class DiagSettings {
     readIntervalMs: readIntervalMs ?? this.readIntervalMs,
     detection: detection ?? this.detection,
     repeatAfterMs: repeatAfterMs ?? this.repeatAfterMs,
+    mirror: mirror ?? this.mirror,
     blur: blur ?? this.blur,
   );
 
@@ -235,6 +242,7 @@ final class DiagSettings {
       readIntervalMs: number('readIntervalMs', d.readIntervalMs),
       detection: choice('detection', DetectionMode.values, d.detection),
       repeatAfterMs: number('repeatAfterMs', d.repeatAfterMs),
+      mirror: choice('mirror', PreviewMirror.values, d.mirror),
       blur: flag('blur', d.blur),
     );
   }
@@ -263,6 +271,7 @@ final class DiagSettings {
     'readIntervalMs': readIntervalMs,
     'detection': detection.name,
     'repeatAfterMs': repeatAfterMs,
+    'mirror': mirror.name,
     'blur': blur,
   };
 }

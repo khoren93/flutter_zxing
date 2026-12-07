@@ -173,14 +173,25 @@ final class FakeCamera implements CameraSource {
     return frame;
   }
 
+  /// The cameras [cameras] lists; none by default.
+  List<ScannerCamera> devices = const <ScannerCamera>[];
+
+  /// For each [open]: the camera id asked for.
+  final List<String?> cameraIds = <String?>[];
+
+  @override
+  Future<List<ScannerCamera>> cameras() async => devices;
+
   @override
   Future<CameraCapabilities> open(
     CameraFacing facing,
     CameraResolution resolution, {
     CameraLens lens = CameraLens.main,
+    String? cameraId,
   }) {
     opened.add(facing);
     lenses.add(lens);
+    cameraIds.add(cameraId);
     // Like the real cameras: opens and closes one after the other, in the
     // order asked for.
     return _turns.run(() async {
@@ -203,7 +214,22 @@ final class FakeCamera implements CameraSource {
       if (!previewOnFirstFrame) {
         _preview.value = transform;
       }
-      return capabilities;
+      // The camera with the id, else the first of the side.
+      final ScannerCamera? camera =
+          devices.where((ScannerCamera c) => c.id == cameraId).firstOrNull ??
+          devices.where((ScannerCamera c) => c.facing == facing).firstOrNull;
+      final CameraCapabilities c = capabilities;
+      return CameraCapabilities(
+        hasTorch: c.hasTorch,
+        minZoom: c.minZoom,
+        maxZoom: c.maxZoom,
+        ultraWide: c.ultraWide,
+        ultraWideFocusesCloser: c.ultraWideFocusesCloser,
+        telephoto: c.telephoto,
+        hasOtherFacing: c.hasOtherFacing,
+        camera: camera ?? c.camera,
+        previewMirrored: c.previewMirrored,
+      );
     });
   }
 
