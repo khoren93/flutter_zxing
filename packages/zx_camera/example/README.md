@@ -19,6 +19,16 @@ On `zx_camera` the work runs in a processor in a background isolate, on the
 frame where it is. On `camera` the frame arrives in the main isolate and is
 copied first. The code of the work is the same on both.
 
+## On the web
+
+The pixel work runs in Dart on the web, the same code for both plugins, against
+`camera_web`; the real tasks and Canny need OpenCV, which is not on the web yet.
+CPU time, which browsers do not tell, gives way to the time the work holds the
+main thread. The brightness of the Processors tab is its C built for
+WebAssembly, which `make wasm` in `packages/zx_camera` builds (it needs
+Emscripten). A page needs HTTPS or `localhost` for the camera; `make web-test`
+runs the web tests in headless Chrome and Firefox.
+
 ## Networks
 
 Faces, codes and objects need networks, which are not kept in git. From the

@@ -17,15 +17,15 @@ final task = camera.process(meanBrightness);
 task.results.listen(print);
 ```
 
-| | Android | iOS | macOS | Windows |
-|---|---|---|---|---|
-| Needs | Android 7 (API 24) | iOS 15 | macOS 12 | Windows 10 |
-| Preview, frames, camera choice, resolution, frame rate | yes | yes | yes | yes |
-| Zoom, torch, exposure | yes | yes | no | no |
-| Focus on a point | yes | yes | where the camera can | no |
-| Lenses as one camera, with the zooms where they switch | where the device tells | yes | — | — |
+| | Android | iOS | macOS | Windows | Web |
+|---|---|---|---|---|---|
+| Needs | Android 7 (API 24) | iOS 15 | macOS 12 | Windows 10 | Chrome, Edge, Safari 16.4, Firefox 132 |
+| Preview, frames, camera choice, resolution, frame rate | yes | yes | yes | yes | yes |
+| Zoom, torch, exposure | yes | yes | no | no | where the browser can |
+| Focus on a point | yes | yes | where the camera can | no | Chrome |
+| Lenses as one camera, with the zooms where they switch | where the device tells | yes | — | — | — |
 
-Linux and the web are planned; there `ZxCamera.isSupported` is false.
+Linux is planned; there `ZxCamera.isSupported` is false.
 Photos come in 0.2, video recording later. There is no audio.
 
 ## Why another camera
@@ -178,10 +178,15 @@ dependencies:
 - **Windows:** nothing. Where the privacy settings keep the camera from
   desktop apps, the camera fails with `permissionDenied`, and
   `ZxCamera.openSettings` opens that page.
+- **Web:** nothing, but a page that browsers give the camera to: one on HTTPS,
+  or on `localhost` while you develop. Where the user blocked the camera, the
+  browser's own settings for the site allow it again: `ZxCamera.openSettings`
+  cannot open them.
 
 The core of the package is C, compiled by a build hook when the app is built:
 it needs Flutter 3.41 or newer, and nothing beyond what Flutter itself needs to
-build for the platform.
+build for the platform. On the web the part of it that converts images comes
+built for WebAssembly, in the package.
 
 ## A preview
 
@@ -374,6 +379,11 @@ another format, scaled and turned upright if asked, in native code. For FFI
 libraries `package:zx_camera/ffi.dart` gives the address of a plane:
 `plane.pointer`.
 
+On the web there is no other isolate that could read the frames: processors in
+Dart run in the app's own, on the page's main thread, with the same API. A slow
+one slows down the app there; work that takes long belongs in a processor in
+WebAssembly, below.
+
 A task has `enabled`, `maxRate`, `send`, `stats` (frames processed and skipped,
 time a frame, latency) and `cancel`. It belongs to the `ZxCamera`, not to the opened
 camera: it keeps running when the camera is closed and opened again or
@@ -413,6 +423,32 @@ per frame. On Apple platforms the frame also carries its `CVPixelBuffer`, for
 Vision, Core ML and Metal. The example has a complete one:
 [`example/native/mean_brightness.c`](example/native/mean_brightness.c) and
 [`example/lib/native_brightness.dart`](example/lib/native_brightness.dart).
+
+### In WebAssembly, on the web
+
+The same C runs on the web, built for WebAssembly instead, in a worker of its
+own. The browser copies each frame once, off the main thread, straight into the
+module's memory.
+
+```sh
+emcc -O3 -msimd128 brightness.c --no-entry -sSTANDALONE_WASM \
+  -sALLOW_MEMORY_GROWTH -sALLOW_TABLE_GROWTH \
+  -sEXPORTED_FUNCTIONS=_brightness_create,_malloc,_free -o brightness.wasm
+```
+
+```dart
+final task = camera.addWasmProcessor(
+  const ZxWasmModule.asset('packages/brightness/web/brightness.wasm'),
+  create: 'brightness_create',
+  decode: (result) =>
+      ByteData.sublistView(result.bytes).getFloat64(0, Endian.little),
+);
+```
+
+Put the `.wasm` in your package's assets; it is fetched and compiled once.
+Results, `fail`, messages and the pace of the frames are as natively. A module
+has no threads of its own there, and of WASI only the clocks, random numbers and
+`fd_write` to the console. The example's brightness runs so on the web.
 
 ### As copies
 
@@ -516,6 +552,10 @@ of a `testWidgets` stands still: wait for results in `tester.runAsync` there.
   behind others.
 - iPad: in Split View and Slide Over the camera runs where iPadOS allows it,
   and is `interrupted` with `multitasking` where it does not.
+- Browsers give the frames in their own formats: YUV (`nv12` or `i420`) in
+  Chrome, and RGBA or BGRA in some. Read `frame.format`, or `convert`.
+- Firefox gives a page that is not cross-origin isolated a clock of about a
+  millisecond: the times of `task.stats` are that coarse there.
 
 ## The example
 
@@ -527,5 +567,7 @@ of the tables it does nine real tasks with OpenCV on both plugins, each with
 what it found drawn over the preview: faces, QR codes, a document, objects,
 motion, tracked points, ArUco markers, sharpness and a color. Their networks
 are not in the package: `make camera-models` in the repository downloads them.
+On the web it compares the pixel work, in Dart for both plugins, with
+`camera_web`; the real tasks are not on the web yet.
 [`example/lib/api_tour.dart`](example/lib/api_tour.dart) is the API in nine
 short scenarios.

@@ -1,6 +1,6 @@
 ## 0.1.0
 
-The first release, for Android, iOS, macOS and Windows.
+The first release, for Android, iOS, macOS, Windows and the web.
 
 * **A camera that follows the app:** `ZxCamera` stops in the background and
   comes back on its own, also after a call or another app took the camera,
@@ -13,4 +13,6 @@ The first release, for Android, iOS, macOS and Windows.
   that knows where the pixels of a frame are on the screen.
 * **Controls:** the camera, the size and the rate of the frames, zoom with the
   points where lenses switch, torch, focus on a point, exposure.
+* **The web:** the browser's camera, processors in Dart on the page, and the
+  same C processors built for WebAssembly, in a worker.
 * **Cameras for tests** in `package:zx_camera/testing.dart`.
