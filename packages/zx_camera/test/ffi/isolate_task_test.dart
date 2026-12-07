@@ -282,16 +282,23 @@ void main() {
 
     final events = listenTo(task);
     task.send('second');
-    cameras.submit(grayFrame(8));
-    await until(() => events.length == 1);
+    // A message comes between two frames, but not before a frame submitted
+    // after it: the two come by different ports. Frames until it is there.
+    var value = 8;
+    for (; ; value++) {
+      cameras.submit(grayFrame(value));
+      await until(() => events.isNotEmpty);
+      final event = events.removeLast();
+      if (event == 'second $value') break;
+      expect(event, 'early $value');
+    }
     task.send('fail');
+    await until(() => events.length == 1);
+    cameras.submit(grayFrame(value + 1));
     await until(() => events.length == 2);
-    cameras.submit(grayFrame(9));
-    await until(() => events.length == 3);
     expect(events, [
-      'second 8',
       isA<FormatException>().having((e) => e.message, 'message', 'receive'),
-      'second 9',
+      'second ${value + 1}',
     ]);
     expect(() => task.send(port), throwsArgumentError);
 
