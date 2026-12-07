@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help test web-test wasm core generate run perf stability package models
+.PHONY: help test example-test web-test wasm core generate run perf stability package models
 
 # The sanitizers of `make core`: none, address,undefined or thread.
 SANITIZE ?=
@@ -12,6 +12,9 @@ ARGS ?=
 
 help:
 	@echo "make test       Analyze and test the Dart code, with the real core"
+	@echo "make example-test"
+	@echo "                Analyze the example and run its tests (CI checks the"
+	@echo "                package alone)"
 	@echo "make wasm       Build what the web runs in WebAssembly (needs Emscripten)"
 	@echo "make web-test   The web tests of the example in headless Chrome and Firefox,"
 	@echo "                with their fake cameras: dart2js and dart2wasm"
@@ -35,6 +38,9 @@ help:
 test:
 	flutter analyze
 	flutter test
+
+example-test:
+	cd example && flutter analyze && flutter test
 
 web-test:
 	python3 tool/web_test.py

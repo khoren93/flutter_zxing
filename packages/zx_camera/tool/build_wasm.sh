@@ -5,7 +5,7 @@
 #     package;
 #   example/assets/wasm/mean_brightness.wasm, the example's processor in C,
 #     built as an app builds its own: see ZxCamera.addWasmProcessor.
-# `make wasm` builds them, and so do the web tests and the web CI job.
+# `make wasm` builds them, and so do the web tests (`make web-test`).
 #
 # Needs Emscripten: `emcc` on PATH, or the emsdk in $EMSDK.
 #
