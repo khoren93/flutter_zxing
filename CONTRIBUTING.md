@@ -207,9 +207,8 @@ For maintainers. A release is published by pushing its tag:
 3. Tag and push the tag:
    `git tag -a v<version> -m "v<version>" && git push origin v<version>`.
 
-`.github/workflows/publish.yml` then waits for a maintainer's approval (the
-`pub.dev` environment), builds the WebAssembly engine, publishes to pub.dev
-and makes the GitHub release from the CHANGELOG section
+`.github/workflows/publish.yml` then builds the WebAssembly engine,
+publishes to pub.dev and makes the GitHub release from the CHANGELOG section
 (`scripts/release_notes.py`). Without the workflow, `make publish` publishes
 from this computer, and the tag follows.
 

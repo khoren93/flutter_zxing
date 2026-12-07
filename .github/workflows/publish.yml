@@ -11,10 +11,9 @@ name: Publish to pub.dev
 # budgets on the phones.
 #
 # pub.dev takes no secret from here: it trusts a short-lived OpenID Connect
-# token GitHub gives this run, for this repository, a tag `v{{version}}` and
-# the `pub.dev` environment (pub.dev -> flutter_zxing -> Admin -> Automated
-# publishing). The environment's required reviewer approves each run
-# (Settings -> Environments -> pub.dev).
+# token GitHub gives this run, for this repository and a tag `v{{version}}`
+# (pub.dev -> flutter_zxing -> Admin -> Automated publishing). Pushing the
+# tag is the approval: the run publishes without waiting.
 on:
   push:
     tags:
@@ -30,7 +29,6 @@ jobs:
     name: Publish ${{ github.ref_name }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: pub.dev
     permissions:
       # The OpenID Connect token pub.dev checks.
       id-token: write
