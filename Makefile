@@ -23,7 +23,7 @@ RUN_FLAGS = -t lib/$(APP).dart --$(MODE) $(if $(TAB),--dart-define=TAB=$(TAB),) 
 first_device = $(or $(DEVICE),$(shell cd example && flutter devices --machine 2>/dev/null | \
 	python3 -c "import json,sys; d=sorted((x for x in json.load(sys.stdin) if x['targetPlatform'].startswith('$(1)')), key=lambda x: 'iPad' in x['name'] or 'tablet' in x['name'].lower()); print(d[0]['id'] if d else '')"))
 
-.PHONY: help publish publish-dry test analyze l10n sheets fixtures wasm sources \
+.PHONY: help publish publish-dry test analyze outdated l10n sheets fixtures wasm sources \
 	example-test integration web-test \
 	devices run run-android run-ios run-web run-macos run-windows run-linux \
 	run-desktop web-engine diag perf diag-pull replay accuracy accuracy-causes \
@@ -43,6 +43,9 @@ help:
 	@echo "Development:"
 	@echo "  make test            Run the Dart tests"
 	@echo "  make analyze         Run the analyzer"
+	@echo "  make outdated        What can be updated: the Dart and npm packages, the"
+	@echo "                       CI actions, zxing-cpp, Emscripten (the monthly"
+	@echo "                       check; changes nothing)"
 	@echo ""
 	@echo "  CI builds and tests the package alone; the example here:"
 	@echo "  make example-test    Analyze the example and run its widget tests"
@@ -123,6 +126,9 @@ test:
 
 analyze:
 	flutter analyze
+
+outdated:
+	./tool/outdated.sh
 
 example-test:
 	cd example && flutter analyze && flutter test

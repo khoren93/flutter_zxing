@@ -37,7 +37,7 @@ concurrency:
 # The workflow reads the repository; `actions: write` lets a failed job cancel
 # the rest of the run (the last step of every job). Actions from outside
 # GitHub are pinned by commit: a moved tag cannot run new code with this
-# token; dependabot updates the pins.
+# token; the monthly check (make outdated) shows when a pin is behind.
 permissions:
   contents: read
   actions: write
