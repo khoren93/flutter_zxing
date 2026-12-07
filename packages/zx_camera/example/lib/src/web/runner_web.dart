@@ -2,8 +2,6 @@
 // thread for both plugins, where all of the app's Dart runs. zx_camera's
 // processor gets the frame in YUV as the browser gives it; the camera plugin
 // gives RGBA, whose gray is taken first, as natively its frame is copied.
-import 'dart:typed_data';
-
 import 'package:camera/camera.dart' as plugin;
 import 'package:zx_camera/zx_camera.dart';
 
@@ -65,23 +63,7 @@ final class _WorkProcessor extends ZxFrameProcessor<Object> {
           y.bytesPerRow,
           bgra: frame.format == ZxPixelFormat.bgra,
         );
-      case ZxPixelFormat.nv12 || ZxPixelFormat.nv21:
-        final uv = planes[1].bytes;
-        final second = Uint8List.sublistView(uv, 1);
-        final nv12 = frame.format == ZxPixelFormat.nv12;
-        _works.run(
-          work,
-          YuvPicture(
-            y: y.bytes,
-            width: frame.width,
-            height: frame.height,
-            yStride: y.bytesPerRow,
-            u: nv12 ? uv : second,
-            v: nv12 ? second : uv,
-            uvStride: planes[1].bytesPerRow,
-            uvStep: 2,
-          ),
-        );
+      // YUV: Y, U and V, whose bytes interleave in NV12.
       case _ when planes.length >= 3:
         _works.run(
           work,

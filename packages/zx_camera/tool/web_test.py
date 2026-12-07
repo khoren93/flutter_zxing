@@ -30,6 +30,9 @@ EXAMPLE = PACKAGE / 'example'
 TESTS = ['integration_test/web_camera_test.dart',
          'integration_test/web_example_test.dart']
 TIMEOUT = 120  # seconds per test
+# A browser that starts but never runs the page (headless Firefox, now and
+# then): the run is tried again once. Not a test that fails.
+STARTS = 2
 
 # What the test binding prints as each test runs, and at the end.
 LINE = re.compile(r'"(\d\d:\d\d [+\-~\d ]*:.*?)(?:\\n.*)?"(?:, source:|$)')
@@ -98,6 +101,7 @@ def build(test, wasm):
 
 
 def run(out, browser, path):
+    """Whether the tests passed, and whether any began."""
     server = http.server.ThreadingHTTPServer(
         ('127.0.0.1', 0), functools.partial(Quiet, directory=str(out)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -108,6 +112,7 @@ def run(out, browser, path):
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
         errors='replace')
     passed = False
+    began = False
     timed_out = threading.Event()
 
     def kill():
@@ -122,6 +127,7 @@ def run(out, browser, path):
                 continue
             match = LINE.search(line)
             if match:
+                began = True
                 print(f'  {match.group(1)}')
             elif 'Expected' in line or 'Error' in line:
                 print(f'  {line.strip()[:400]}')
@@ -136,7 +142,7 @@ def run(out, browser, path):
         shutil.rmtree(profile, ignore_errors=True)
     if timed_out.is_set():
         print(f'  timed out after {TIMEOUT} s')
-    return passed
+    return passed, began
 
 
 def main():
@@ -161,7 +167,13 @@ def main():
                 name = (f'{test} ({"dart2wasm" if wasm else "dart2js"}, '
                         f'{browser})')
                 print(name)
-                if not run(out, browser, path):
+                for start in range(STARTS):
+                    passed, began = run(out, browser, path)
+                    if passed or began:
+                        break
+                    if start + 1 < STARTS:
+                        print('  the page did not run: once more')
+                if not passed:
                     failed.append(name)
     if failed:
         sys.exit('Failed:\n  ' + '\n  '.join(failed))

@@ -35,10 +35,16 @@ void main() {
     expect(Work.edges.description, contains('in Dart'));
   });
 
-  for (final side in Side.available) {
-    testWidgets('${side.label} does the work on its frames', (tester) async {
+  for (final (side, work) in [
+    for (final side in Side.available)
+      for (final work in [Work.brightness, Work.edges, Work.blur, Work.rgba])
+        (side, work),
+  ]) {
+    testWidgets('${side.label} does ${work.label} on its frames', (
+      tester,
+    ) async {
       final lane = side.lane(
-        Work.edges,
+        work,
         const ZxCameraConfig(resolution: ZxCameraResolution.vga),
       );
       await tester.pumpWidget(
@@ -48,7 +54,11 @@ void main() {
         ),
       );
       await lane.open();
-      await until(tester, () => lane.done >= 10, '10 frames');
+      await until(
+        tester,
+        () => lane.done >= 10 || lane.error.value != null,
+        '10 frames',
+      );
       expect(lane.error.value, isNull);
       expect(lane.result, isNotNull);
       expect(lane.result, inInclusiveRange(0, 1));
