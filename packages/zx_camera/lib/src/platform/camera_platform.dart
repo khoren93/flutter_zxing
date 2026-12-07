@@ -8,16 +8,20 @@ import '../camera/camera_permission.dart';
 import '../camera/camera_state.dart';
 import '../frames/frame_geometry.dart';
 import 'pigeon_camera_platform.dart';
+import 'web_camera_platform_none.dart'
+    if (dart.library.js_interop) 'web_camera_platform.dart';
 
 /// The cameras of a platform.
 abstract interface class CameraPlatform {
-  static final CameraPlatform _default = switch (defaultTargetPlatform) {
-    TargetPlatform.android ||
-    TargetPlatform.iOS ||
-    TargetPlatform.macOS ||
-    TargetPlatform.windows when !kIsWeb => PigeonCameraPlatform(),
-    _ => const _NoCameraPlatform(),
-  };
+  static final CameraPlatform _default =
+      webCameraPlatform() ??
+      switch (defaultTargetPlatform) {
+        TargetPlatform.android ||
+        TargetPlatform.iOS ||
+        TargetPlatform.macOS ||
+        TargetPlatform.windows when !kIsWeb => PigeonCameraPlatform(),
+        _ => const _NoCameraPlatform(),
+      };
 
   static CameraPlatform? _replacement;
 

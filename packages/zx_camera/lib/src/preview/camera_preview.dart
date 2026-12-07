@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 
 import '../camera/camera.dart';
 import '../platform/camera_platform.dart';
+import '../platform/web_camera_platform_none.dart'
+    if (dart.library.js_interop) '../platform/web_camera_platform.dart';
 import 'preview_layout.dart';
 
 /// The preview of a camera.
@@ -189,11 +191,14 @@ class _Picture extends StatelessWidget {
   final PreviewTexture texture;
 
   @override
-  Widget build(BuildContext context) => Transform.flip(
-    flipX: texture.mirrored,
-    child: RotatedBox(
-      quarterTurns: texture.rotation ~/ 90,
-      child: Texture(textureId: texture.id),
-    ),
-  );
+  Widget build(BuildContext context) => kIsWeb
+      // The element of a camera of the browser shows the picture as it is.
+      ? HtmlElementView(viewType: previewViewType, creationParams: texture.id)
+      : Transform.flip(
+          flipX: texture.mirrored,
+          child: RotatedBox(
+            quarterTurns: texture.rotation ~/ 90,
+            child: Texture(textureId: texture.id),
+          ),
+        );
 }
