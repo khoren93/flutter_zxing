@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:flutter_zxing_example/demo/create_page.dart';
+import 'package:flutter_zxing_example/demo/save_files.dart';
 import 'package:flutter_zxing_example/demo/tokens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -106,6 +107,17 @@ void main() {
     await const BarcodeWriter(BarcodeFormat.qrCode).encode('warm up');
   });
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
+  testWidgets('one code exports as PNG, SVG and PDF', (
+    WidgetTester tester,
+  ) async {
+    await _show(tester);
+    await tester.tap(find.byTooltip(savesToDisk ? 'Save' : 'Share'));
+    await tester.pumpAndSettle();
+    expect(find.text('PNG'), findsOneWidget);
+    expect(find.text('SVG'), findsOneWidget);
+    expect(find.text('PDF'), findsOneWidget);
+  });
 
   testWidgets('switches modes and keeps the style', (
     WidgetTester tester,

@@ -1,5 +1,5 @@
 // Create a code: what it holds, its format and style, a live preview that
-// is read back to check it scans, and export as PNG, SVG or Dart. Many
+// is read back to check it scans, and export as PNG, SVG, PDF or Dart. Many
 // codes (create_batch.dart) shares the format and style and lays the codes
 // out on label sheets.
 import 'dart:async';
@@ -451,8 +451,14 @@ class _CreatePageState extends State<CreatePage> {
     try {
       // XFile.fromData has no path off the web, so its own name is empty:
       // the share needs the name given separately.
-      final String name = '$_fileName.${what == 'svg' ? 'svg' : 'png'}';
+      final String name = '$_fileName.${what == 'png' ? 'png' : what}';
       final XFile file = switch (what) {
+        // For print: 50 mm across, the text as the PNG draws it.
+        'pdf' => XFile.fromData(
+          await _style.encodePdf(data, writer: writer),
+          mimeType: 'application/pdf',
+          name: '$_fileName.pdf',
+        ),
         'svg' => XFile.fromData(
           Uint8List.fromList(
             utf8.encode(await _style.encodeSvg(data, writer: writer)),
@@ -1722,6 +1728,11 @@ class _ShareMenu extends StatelessWidget {
         value: 'svg',
         enabled: page._style.gradient is! SweepGradient,
         child: const Text('SVG'),
+      ),
+      PopupMenuItem<String>(
+        value: 'pdf',
+        enabled: page._style.gradient is! SweepGradient,
+        child: const Text('PDF'),
       ),
     ],
   );

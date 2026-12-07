@@ -297,9 +297,7 @@ String pdfPageContent(
   final BarcodeStyle style = codeStyleOf(sheet);
   final StringBuffer out = StringBuffer()
     ..write('q\n')
-    ..write('${pointsPerMm.toStringAsFixed(7)} 0 0 ')
-    ..write('-${pointsPerMm.toStringAsFixed(7)} 0 ')
-    ..write('${_n(sheet.paper.height * pointsPerMm)} cm\n')
+    ..write(pdfMillimetres(sheet.paper.height))
     ..write('0 g\n');
   for (int i = 0; i < symbols.length; i++) {
     final BarcodeSymbol shown = styledSymbol(symbols[i], style);
@@ -311,40 +309,7 @@ String pdfPageContent(
       layout,
       caption,
     );
-    // The code in module units.
-    final double m = at.code.width / layout.width;
-    final String scale = m.toStringAsFixed(6);
-    out.write(
-      'q $scale 0 0 $scale ${_n(at.code.left)} ${_n(at.code.top)} cm\n',
-    );
-    if (_plainInk(style, shown)) {
-      for (final ModuleRect r in layout.rects) {
-        out.write('${r.x} ${r.y} ${r.width} ${r.height} re\n');
-      }
-      out.write('f\n');
-    } else {
-      // Module units to the page's default space (points, y up), for a
-      // gradient's pattern.
-      final double s = double.parse(scale);
-      final List<double> toPage = _concat(<double>[
-        s,
-        0,
-        0,
-        s,
-        double.parse(_n(at.code.left)),
-        double.parse(_n(at.code.top)),
-      ], _pageSpace(sheet));
-      _pdfStyledCode(out, shown, layout, style, resources, toPage);
-      final Color text = textColorOf(style);
-      if (layout.textRuns.isNotEmpty && text.toARGB32() != 0xFF000000) {
-        out.write('${_rgb(text)} rg\n');
-      }
-    }
-    for (final TextRun t in layout.textRuns) {
-      final double size = t.fittedSize(layout.width);
-      _pdfText(out, t.text, t.x, t.top + t.fontSize, size);
-    }
-    out.write('Q\n');
+    pdfCode(out, shown, layout, style, at.code, sheet.paper.height, resources);
     if (at.captionBox != null && caption != null && caption.isNotEmpty) {
       _pdfText(
         out,
@@ -359,18 +324,71 @@ String pdfPageContent(
   return out.toString();
 }
 
-/// Millimetres with y down to the page's default space, as the content
-/// stream's first `cm`.
-List<double> _pageSpace(BarcodeLabelSheet sheet) {
+/// [shown] (a symbol as [style] shows it: `styledSymbol`) drawn with
+/// [style] into [code] (millimetres, y down: the code with its quiet zone)
+/// of a page [pageHeight] millimetres high, whose content stream starts
+/// with [pdfMillimetres]: plain black rectangles for the classic style,
+/// else [style]'s colors, shapes, gradient and logo, then the digits under
+/// EAN/UPC in Courier, all inside `q … Q`.
+///
+/// A style with a gradient or a logo needs [resources]; throws
+/// [ArgumentError] without it.
+void pdfCode(
+  StringBuffer out,
+  BarcodeSymbol shown,
+  SymbolLayout layout,
+  BarcodeStyle style,
+  Rect code,
+  double pageHeight,
+  PdfPageResources? resources,
+) {
+  // The code in module units.
+  final double m = code.width / layout.width;
+  final String scale = m.toStringAsFixed(6);
+  out.write('q $scale 0 0 $scale ${_n(code.left)} ${_n(code.top)} cm\n');
+  if (_plainInk(style, shown)) {
+    for (final ModuleRect r in layout.rects) {
+      out.write('${r.x} ${r.y} ${r.width} ${r.height} re\n');
+    }
+    out.write('f\n');
+  } else {
+    // Module units to the page's default space (points, y up), for a
+    // gradient's pattern.
+    final double s = double.parse(scale);
+    final List<double> toPage = _concat(<double>[
+      s,
+      0,
+      0,
+      s,
+      double.parse(_n(code.left)),
+      double.parse(_n(code.top)),
+    ], _pageSpace(pageHeight));
+    _pdfStyledCode(out, shown, layout, style, resources, toPage);
+    final Color text = textColorOf(style);
+    if (layout.textRuns.isNotEmpty) {
+      // The fill may be a gradient's pattern.
+      out.write(text.toARGB32() == 0xFF000000 ? '0 g\n' : '${_rgb(text)} rg\n');
+    }
+  }
+  for (final TextRun t in layout.textRuns) {
+    final double size = t.fittedSize(layout.width);
+    _pdfText(out, t.text, t.x, t.top + t.fontSize, size);
+  }
+  out.write('Q\n');
+}
+
+/// The start of a content stream that draws in millimetres with y down on
+/// a page [pageHeight] millimetres high.
+String pdfMillimetres(double pageHeight) =>
+    '${pointsPerMm.toStringAsFixed(7)} 0 0 '
+    '-${pointsPerMm.toStringAsFixed(7)} 0 '
+    '${_n(pageHeight * pointsPerMm)} cm\n';
+
+/// Millimetres with y down to the page's default space, as
+/// [pdfMillimetres].
+List<double> _pageSpace(double pageHeight) {
   final double k = double.parse(pointsPerMm.toStringAsFixed(7));
-  return <double>[
-    k,
-    0,
-    0,
-    -k,
-    0,
-    double.parse(_n(sheet.paper.height * pointsPerMm)),
-  ];
+  return <double>[k, 0, 0, -k, 0, double.parse(_n(pageHeight * pointsPerMm))];
 }
 
 /// The PDF matrix [a] then [b]: `a b cm` in one.
@@ -773,6 +791,18 @@ Future<SheetLogo?> loadSheetLogo(
     32,
     side * logo.size.clamp(0.0, 0.3) / 25.4 * 300,
   );
+  return loadPdfLogo(logo, pixels, png: png);
+}
+
+/// [logo] loaded to be drawn [pixels] wide and embedded at no more than
+/// twice that: the PNG for SVG ([png]) or the pixels for PDF.
+///
+/// Throws [ArgumentError] naming the image's error if it cannot be loaded.
+Future<SheetLogo?> loadPdfLogo(
+  BarcodeLogo logo,
+  double pixels, {
+  bool png = false,
+}) async {
   ImageInfo? info;
   try {
     info = await loadLogo(logo, pixels);
@@ -814,35 +844,40 @@ Future<SheetLogo?> loadSheetLogo(
         ),
       );
     }
-    final ByteData data = (await image.toByteData(
-      format: ui.ImageByteFormat.rawStraightRgba,
-    ))!;
-    final Uint8List rgba = data.buffer.asUint8List(
-      data.offsetInBytes,
-      data.lengthInBytes,
-    );
-    final int n = image.width * image.height;
-    final Uint8List rgb = Uint8List(n * 3);
-    final Uint8List alpha = Uint8List(n);
-    bool opaque = true;
-    for (int i = 0; i < n; i++) {
-      rgb[i * 3] = rgba[i * 4];
-      rgb[i * 3 + 1] = rgba[i * 4 + 1];
-      rgb[i * 3 + 2] = rgba[i * 4 + 2];
-      final int a = rgba[i * 4 + 3];
-      alpha[i] = a;
-      opaque &= a == 255;
-    }
-    return SheetLogo(
-      width: image.width,
-      height: image.height,
-      rgb: rgb,
-      alpha: opaque ? null : alpha,
-    );
+    return await pdfPixels(image);
   } finally {
     scaled?.dispose();
     info.dispose();
   }
+}
+
+/// The pixels of [image] for a PDF: RGB, and the alpha unless opaque.
+Future<SheetLogo> pdfPixels(ui.Image image) async {
+  final ByteData data = (await image.toByteData(
+    format: ui.ImageByteFormat.rawStraightRgba,
+  ))!;
+  final Uint8List rgba = data.buffer.asUint8List(
+    data.offsetInBytes,
+    data.lengthInBytes,
+  );
+  final int n = image.width * image.height;
+  final Uint8List rgb = Uint8List(n * 3);
+  final Uint8List alpha = Uint8List(n);
+  bool opaque = true;
+  for (int i = 0; i < n; i++) {
+    rgb[i * 3] = rgba[i * 4];
+    rgb[i * 3 + 1] = rgba[i * 4 + 1];
+    rgb[i * 3 + 2] = rgba[i * 4 + 2];
+    final int a = rgba[i * 4 + 3];
+    alpha[i] = a;
+    opaque &= a == 255;
+  }
+  return SheetLogo(
+    width: image.width,
+    height: image.height,
+    rgb: rgb,
+    alpha: opaque ? null : alpha,
+  );
 }
 
 /// The gradient patterns and the logo of one page, added to the document
@@ -856,6 +891,7 @@ final class PdfPageResources {
   final PdfStyleResources document;
 
   final Map<String, int> _patterns = <String, int>{};
+  final Map<String, int> _images = <String, int>{};
   bool _logo = false;
 
   /// The logo, if the style has one.
@@ -877,11 +913,27 @@ final class PdfPageResources {
     return 'Logo';
   }
 
+  /// The name on this page of [image], added to the document: an image
+  /// of this page alone, such as the text of a code's frame.
+  String image(SheetLogo image) {
+    final int object = document._image(image);
+    final String name = 'Im$object';
+    _images[name] = object;
+    return name;
+  }
+
   /// The entries of the page's `/Resources` besides the font.
   String get entries {
     final StringBuffer s = StringBuffer();
-    if (_logo) {
-      s.write('/XObject<</Logo ${document._logoObject()} 0 R>>');
+    if (_logo || _images.isNotEmpty) {
+      s.write('/XObject<<');
+      if (_logo) {
+        s.write('/Logo ${document._logoObject()} 0 R');
+      }
+      for (final MapEntry<String, int> e in _images.entries) {
+        s.write('/${e.key} ${e.value} 0 R');
+      }
+      s.write('>>');
     }
     if (_patterns.isNotEmpty) {
       s
@@ -921,11 +973,10 @@ final class PdfStyleResources {
     return _patterns[body] ??= writer.addObject(body);
   }
 
-  int _logoObject() {
-    if (_logo case final int n) {
-      return n;
-    }
-    final SheetLogo image = logo!;
+  int _logoObject() => _logo ??= _image(logo!);
+
+  /// Adds [image] as an image XObject, its alpha as a soft mask.
+  int _image(SheetLogo image) {
     final String size =
         '/Width ${image.width}/Height ${image.height}/BitsPerComponent 8';
     final Uint8List? alpha = image.alpha;
@@ -935,7 +986,7 @@ final class PdfStyleResources {
             '/Type/XObject/Subtype/Image$size/ColorSpace/DeviceGray',
             alpha,
           );
-    return _logo = writer.addStream(
+    return writer.addStream(
       '/Type/XObject/Subtype/Image$size/ColorSpace/DeviceRGB'
       '${mask == null ? '' : '/SMask $mask 0 R'}',
       image.rgb!,

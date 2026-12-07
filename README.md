@@ -46,8 +46,8 @@ Powered by [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp): no ML Kit, no Go
   Swiss QR-bill, UPI, PIX…), GS1, boarding passes, driver's licenses and more,
   as Dart types; and builds them back into codes.
 - **Barcodes as widgets.** Sharp at any size, with colors, gradients,
-  rounded or dot modules and a logo; exported to PNG and SVG, or laid out on
-  label sheets as PDF.
+  rounded or dot modules and a logo; exported to PNG, SVG and PDF, or laid
+  out on label sheets.
 - **Private and fast.** Everything runs on the device, off the UI thread,
   in WebAssembly on the web. Every camera frame is decoded in 2–4 ms.
 
@@ -96,7 +96,7 @@ for the web and desktop.
 |---|---|
 | **Scanning** | [Scan one code](https://khoren.dev/flutter_zxing/scanning/scan-one-code) · [Templates](https://khoren.dev/flutter_zxing/scanning/templates) · [Colours and texts](https://khoren.dev/flutter_zxing/scanning/theming) · [Your own UI](https://khoren.dev/flutter_zxing/scanning/custom-ui) · [The controller](https://khoren.dev/flutter_zxing/scanning/controller) |
 | **Images** | [Read an image](https://khoren.dev/flutter_zxing/reading/images) · [Reader options](https://khoren.dev/flutter_zxing/reading/options) |
-| **Creating** | [Barcodes as widgets](https://khoren.dev/flutter_zxing/creating/barcode-view) · [Styles and logos](https://khoren.dev/flutter_zxing/creating/styles) · [PNG and SVG](https://khoren.dev/flutter_zxing/creating/export) · [Label sheets](https://khoren.dev/flutter_zxing/creating/label-sheets) · [Many codes](https://khoren.dev/flutter_zxing/creating/batches) |
+| **Creating** | [Barcodes as widgets](https://khoren.dev/flutter_zxing/creating/barcode-view) · [Styles and logos](https://khoren.dev/flutter_zxing/creating/styles) · [PNG, SVG and PDF](https://khoren.dev/flutter_zxing/creating/export) · [Label sheets](https://khoren.dev/flutter_zxing/creating/label-sheets) · [Many codes](https://khoren.dev/flutter_zxing/creating/batches) |
 | **Content** | [What is in a code](https://khoren.dev/flutter_zxing/content/overview) · [Payments](https://khoren.dev/flutter_zxing/content/payments) · [Building content](https://khoren.dev/flutter_zxing/content/building) |
 | **Recipes** | [Use cases](https://khoren.dev/flutter_zxing/use-cases): 26 screens to copy, from tickets at the door to a Wi‑Fi card for guests |
 | **Reference** | [Formats](https://khoren.dev/flutter_zxing/formats) · [Accuracy and speed](https://khoren.dev/flutter_zxing/more/accuracy-and-speed) · [API reference](https://pub.dev/documentation/flutter_zxing/latest/) |

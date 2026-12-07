@@ -3,12 +3,14 @@ import 'package:flutter/painting.dart';
 
 import '../barcode/barcode_format.dart';
 import '../writing/barcode_writer.dart';
+import 'label_sheet.dart';
 import 'logo_symbol.dart';
 import 'styled_export.dart';
+import 'styled_pdf.dart';
 import 'swiss_cross.dart';
 
 /// How a barcode is drawn: by `BarcodeView`, and by [toPng], [toSvg],
-/// [encodePng] and [encodeSvg] when exported.
+/// [toPdf], [encodePng], [encodeSvg] and [encodePdf] when exported.
 ///
 /// ```dart
 /// // A QR code unless you give a writer.
@@ -30,7 +32,8 @@ import 'swiss_cross.dart';
 /// theme: the text of [title] and [caption] uses the engine's default font
 /// unless their [BarcodeCaption.style] names a `fontFamily` (a font the app
 /// bundles or the platform has). An SVG only names the font; the program
-/// that shows it picks the closest one it has. The [logo] is loaded first;
+/// that shows it picks the closest one it has. A PDF draws the text as the
+/// PNG does, as an image at print resolution. The [logo] is loaded first;
 /// if its image fails to load, the export fails with the image's error.
 @immutable
 final class BarcodeStyle {
@@ -252,6 +255,37 @@ final class BarcodeStyle {
   Future<Uint8List> toPng(BarcodeSymbol symbol, {int? size, int? moduleSize}) =>
       styledPng(symbol, this, size: size, moduleSize: moduleSize);
 
+  /// Renders [symbol] as a one-page PDF drawn with this style, for print:
+  /// the modules, finders, gradient and [card] as vector shapes, the [logo]
+  /// at 300 dpi, the [title] and [caption] as images at 600 dpi drawn like
+  /// the PNG (the app's fonts, any script), the card's shadow at 150 dpi,
+  /// the digits under EAN/UPC in the PDF's own Courier. Colors are opaque.
+  ///
+  /// The page is the code's own size, [width] millimetres across (50 by
+  /// default) with its frame, or a sheet of [paper] with the code in its
+  /// middle, [width] across or three quarters of the paper. Print it at
+  /// 100 % (actual size). The same base as `BarcodeLabelSheet.pdf`, for
+  /// one code with its title, caption and card.
+  ///
+  /// Throws [UnsupportedError] for a [SweepGradient], which PDF cannot
+  /// draw: use [toPng] for it. Throws [ArgumentError] if [width] is not
+  /// positive, the code does not fit on [paper], or the logo cannot be
+  /// loaded.
+  ///
+  /// In debug mode, asserts that a QR code under a [logo] has the error
+  /// correction the logo needs (see [encode]).
+  ///
+  /// ```dart
+  /// final symbol = await style.encode('https://pub.dev');
+  /// await File('qr.pdf').writeAsBytes(await style.toPdf(symbol, width: 40));
+  /// final poster = await style.toPdf(symbol, paper: PaperSize.a4);
+  /// ```
+  Future<Uint8List> toPdf(
+    BarcodeSymbol symbol, {
+    double? width,
+    PaperSize? paper,
+  }) => styledPdf(symbol, this, width: width, paper: paper);
+
   /// Encodes [data] with [writer] (a QR code by default) and renders it as
   /// an SVG document drawn with this style: [encode], then [toSvg].
   ///
@@ -293,6 +327,29 @@ final class BarcodeStyle {
     await encode(data, writer: writer),
     size: size,
     moduleSize: moduleSize,
+  );
+
+  /// Encodes [data] with [writer] (a QR code by default) and renders it as
+  /// a one-page PDF drawn with this style: [encode], then [toPdf].
+  ///
+  /// ```dart
+  /// final Uint8List pdf = await BarcodeStyle.soft.encodePdf(
+  ///   'https://pub.dev',
+  ///   width: 40,
+  /// );
+  /// ```
+  ///
+  /// Throws `BarcodeWriteException` if [data] cannot be encoded, and the
+  /// errors of [toPdf].
+  Future<Uint8List> encodePdf(
+    String data, {
+    BarcodeWriter writer = const BarcodeWriter(BarcodeFormat.qrCode),
+    double? width,
+    PaperSize? paper,
+  }) async => toPdf(
+    await encode(data, writer: writer),
+    width: width,
+    paper: paper,
   );
 
   /// Creates a copy with the given fields replaced.

@@ -1,4 +1,4 @@
-# PNG, SVG and images
+# PNG, SVG, PDF and images
 
 ## Black on white
 
@@ -55,6 +55,38 @@ Future<Uint8List> billPng(SwissQrBillContent bill) async {
   return BarcodeStyle.swissQrBill.toPng(symbol, size: 1024);
 }
 ```
+
+## A PDF to print
+
+`style.toPdf` and `style.encodePdf` give one code as a PDF page, with the
+look of the PNG: the modules, the gradient and the card as vector shapes,
+sharp at any size; the title and the caption drawn as the PNG draws them,
+with the app's font and in any script, as an image at 600 dpi; the logo at
+300 dpi. The page is the code's own size, `width` millimetres across (50 by
+default), or a sheet of `paper` with the code in the middle.
+
+```dart
+Future<void> forPrint(Directory dir) async {
+  final BarcodeStyle style = BarcodeStyle.soft.copyWith(
+    caption: () => const BarcodeCaption('Scan to order'),
+    card: () => const BarcodeCard(),
+  );
+  // A sticker 40 mm wide.
+  final Uint8List sticker = await style.encodePdf('https://pub.dev', width: 40);
+  // A poster: the code three quarters across an A4 page.
+  final Uint8List poster = await style.encodePdf(
+    'https://pub.dev',
+    paper: PaperSize.a4,
+  );
+  await File('${dir.path}/sticker.pdf').writeAsBytes(sticker);
+  await File('${dir.path}/poster.pdf').writeAsBytes(poster);
+}
+```
+
+Print at 100 % (actual size). The text in the PDF cannot be selected; the
+digits under EAN and UPC barcodes are in the PDF's own Courier, as on
+[sheets of labels](./label-sheets). A `SweepGradient` has no PDF form:
+export it as a PNG.
 
 ## In an SVG of your own
 

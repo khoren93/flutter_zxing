@@ -99,11 +99,12 @@ BarcodeView(
 
 <CodeGallery :items="[{ file: 'gradient.png', label: 'LinearGradient', alt: 'A QR code of round dots in a green to blue gradient' }]" />
 
-SVG has no sweep gradient: a `SweepGradient` draws on screen and in a PNG,
-and an SVG export of it throws an `UnsupportedError`.
+SVG and PDF have no sweep gradient: a `SweepGradient` draws on screen and in
+a PNG, and an SVG or PDF export of it throws an `UnsupportedError`.
 
 ## Exporting a style
 
-The same style exports to PNG and SVG with the same look, text and card
-included: `style.encodePng(data, writer: ...)` and `style.encodeSvg`, a QR
-code without a writer. See [PNG, SVG and images](./export).
+The same style exports to PNG, SVG and PDF with the same look, text and card
+included: `style.encodePng(data, writer: ...)`, `style.encodeSvg` and
+`style.encodePdf`, a QR code without a writer. See
+[PNG, SVG, PDF and images](./export).
