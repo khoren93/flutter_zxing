@@ -377,10 +377,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_zxing
-      sha256: db89d6374c5c194c8e3f4c6877979eb63cb5cfa83de1601ae90d5fb2b24b769f
+      sha256: "0ad86232a6a765a2c9f5fe046295f89d60b8c0f08ebd4a58443cc1d06e586723"
       url: "https://pub.dev"
     source: hosted
-    version: "4.0.0"
+    version: "4.0.1"
   glob:
     dependency: transitive
     description:
