@@ -5,7 +5,7 @@
 //   FZX_SCANNER {"status": "running", ...}
 //   FZX_OUTLINE {"text": "...", "bounds": [l, t, r, b], "size": [w, h]}
 //
-//   flutter build web -t lib/scanner_web.dart [--wasm]
+//   flutter build web -t lib/web_checks.dart [--wasm]   (with ?check=scanner)
 import 'dart:convert';
 
 import 'package:flutter/widgets.dart';

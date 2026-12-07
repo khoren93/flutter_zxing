@@ -2,7 +2,7 @@
 // the camera, and checks that the barcode is read and outlined exactly where
 // it shows on screen: portrait, landscape, and a mirrored front camera.
 //
-//   cd example && flutter build web -t lib/scanner_web.dart [--wasm]
+//   cd example && flutter build web -t lib/web_checks.dart [--wasm]
 //   node tool/web_scanner_test.mjs example/build/web [label]
 //
 // The camera picture is a QR code sample of the zxing-cpp submodule, scaled
@@ -36,7 +36,7 @@ const text = recorded.text;
 const cases = [
   { name: 'portrait', viewport: [400, 800] },
   { name: 'landscape', viewport: [1280, 720] },
-  { name: 'front camera', viewport: [400, 800], query: '?facing=front' },
+  { name: 'front camera', viewport: [400, 800], query: 'facing=front' },
 ];
 const tolerance = 8;
 
@@ -129,7 +129,8 @@ async function run(c) {
     });
     const timeout = new Promise((_, reject) =>
       setTimeout(() => reject(new Error('no barcode outlined within 60 s')), 60000));
-    await page.goto(`http://localhost:${server.address().port}/${c.query ?? ''}`);
+    // web_checks.dart runs the scanner with ?check=scanner.
+    await page.goto(`http://localhost:${server.address().port}/?check=scanner${c.query ? `&${c.query}` : ''}`);
     return await Promise.race([outline, timeout]);
   } finally {
     await page.close();

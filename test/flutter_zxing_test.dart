@@ -10,7 +10,7 @@ import 'package:image/image.dart' as imglib;
 
 /// Pure-Dart tests: everything here runs on the host VM without loading the
 /// native library. End-to-end coverage of the FFI calls lives in
-/// `example/integration_test/ffi_test.dart`, which runs on a real device.
+/// `example/integration_test/ffi.dart`, which runs on a real device.
 void main() {
   group('Format', () {
     test('barcode formats are distinct single bits', () {

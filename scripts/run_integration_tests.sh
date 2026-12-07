@@ -1,24 +1,27 @@
 #!/usr/bin/env bash
 
-# Runs the example app's integration tests on one device, one file per run.
+# Runs the example app's integration tests on one device: every file of
+# integration_test/ that ends in _test.dart, one per run. There is one,
+# app_test.dart, which runs all the parts in a single launch of the app: a
+# desktop app cannot be started a second time within one `flutter test`
+# ("Unable to start the app on the device"), and every launch is a build, an
+# install and a start of its own.
 #
 # Usage: scripts/run_integration_tests.sh [device]
 #   device: passed to `flutter test -d`; omit it to use the only device attached.
 #           `linux` runs the tests under a virtual X server.
 #
-# Why one file per run: a desktop app cannot be started a second time within
-# one `flutter test` ("Unable to start the app on the device").
-#
 # Why the time limit: on CI runners the app sometimes never connects to
 # `flutter test` after it has been launched, mostly on the iOS simulator, and
 # the run then waits until the whole job times out. A run that takes longer than
-# RUN_TIMEOUT seconds is stopped and retried once. A test that fails is not
+# RUN_TIMEOUT seconds (the first iOS build alone takes about 9 minutes there)
+# is stopped and retried once. A test that fails is not
 # retried. Windows has no time limit: there a hung run waits for the job's.
 
 set -uo pipefail
 
 DEVICE="${1:-}"
-RUN_TIMEOUT="${RUN_TIMEOUT:-720}"
+RUN_TIMEOUT="${RUN_TIMEOUT:-1080}"
 
 cd "$(git rev-parse --show-toplevel)/example"
 

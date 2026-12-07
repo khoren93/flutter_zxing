@@ -1,8 +1,8 @@
 // Runs the engine's fixture corpus in the browser and prints the outcome to
 // the console, for tool/web_corpus_test.mjs (headless Chrome):
-//   flutter build web -t lib/corpus_web.dart [--wasm]
+//   flutter build web -t lib/web_checks.dart [--wasm]
 // The integration tests do the same on native platforms
-// (integration_test/corpus_test.dart).
+// (integration_test/corpus.dart).
 import 'dart:convert';
 
 // material.dart is deprecated since Flutter 3.47 in favour of package:material_ui,

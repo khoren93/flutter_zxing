@@ -65,7 +65,9 @@ example/assets/fixtures/corpus/*
 !example/assets/fixtures/corpus/README.md
 example/lib/corpus_web.dart
 example/lib/scanner_web.dart
-example/integration_test/corpus_test.dart
+example/lib/web_checks.dart
+# The integration tests run the corpus too, which is not in the package.
+example/integration_test/
 
 # Local 4.0 roadmap and progress notes. .gitignore is not read once a
 # .pubignore exists, so the rule has to be repeated here.

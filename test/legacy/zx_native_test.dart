@@ -1,5 +1,5 @@
 // The 3.x API on the real engine, beyond the end-to-end checks of
-// example/integration_test/ffi_test.dart: camera frames, every 3.x pixel
+// example/integration_test/ffi.dart: camera frames, every 3.x pixel
 // format, image files stb does not read, other isolates.
 @Tags(<String>['native'])
 library;

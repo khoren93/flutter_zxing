@@ -2,7 +2,7 @@
 //   - test/engine/corpus_test.dart        host (`flutter test`), all ~950
 //                                         samples from build/fixtures/corpus/;
 //                                         also regenerates the expected results
-//   - example/integration_test/corpus_test.dart   every native platform
+//   - example/integration_test/corpus.dart  every native platform
 //   - example/lib/corpus_web.dart         the web build in a headless browser
 // The last two read the subset in example/assets/fixtures/corpus/. Both sets
 // are generated from the zxing-cpp submodule by tool/make_fixtures.dart

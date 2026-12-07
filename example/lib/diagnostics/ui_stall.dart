@@ -1,7 +1,7 @@
 // How much reading a 12 MP photo holds up the UI, in a release build:
 // Flutter frames slower than 16 ms and the longest gap of a 1 ms timer on
 // the UI isolate while BarcodeReader reads the photo. The integration test
-// example/integration_test/reader_ui_test.dart measures the same in debug.
+// example/integration_test/reader_ui.dart measures the same in debug.
 //
 // The UI stall button of the diagnostics page runs it (`make diag MODE=release`);
 // it prints `[uistall] {json}` and shows the numbers.

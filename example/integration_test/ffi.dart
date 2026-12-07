@@ -35,7 +35,7 @@ import 'package:flutter_zxing/flutter_zxing.dart'
         pngFromBytes,
         zx;
 
-void main() async {
+void main() {
   setUpAll(() => zx.setLogEnabled(false));
 
   test('Zxing.setLogEnabled', () => zx.setLogEnabled(false));

@@ -119,12 +119,14 @@ Integration tests run inside the example app on a device:
 
 ```bash
 cd example
-flutter test integration_test                      # Android, iOS
-flutter test integration_test/ffi_test.dart -d macos   # desktop: one file at a time
+flutter test integration_test/app_test.dart -d macos
+flutter test integration_test/app_test.dart -d macos --plain-name ffi   # one part
 ```
 
-A desktop app cannot be started twice in one `flutter test` run;
-`scripts/run_integration_tests.sh <device>` runs every file in turn, as CI does.
+`app_test.dart` runs every part (`corpus.dart`, `ffi.dart`, ...) in one launch
+of the app: each launch is a build, an install and a start of its own, and a
+desktop app cannot be started twice in one `flutter test` run.
+`scripts/run_integration_tests.sh <device>` runs it as CI does.
 
 The web engine is tested in headless Chrome: see the `web` job in
 `.github/workflows/main.yml` for the commands.

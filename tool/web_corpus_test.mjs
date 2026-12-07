@@ -1,7 +1,7 @@
 // Runs the fixture corpus of a web build in headless Chrome and fails if the
 // results differ from example/assets/fixtures/corpus_expected.json.
 //
-//   cd example && flutter build web -t lib/corpus_web.dart [--wasm]
+//   cd example && flutter build web -t lib/web_checks.dart [--wasm]
 //   node tool/web_corpus_test.mjs example/build/web [label]
 //
 // Chrome: $CHROME_PATH, or the usual install locations. Needs puppeteer-core
