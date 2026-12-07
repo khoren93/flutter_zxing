@@ -5,7 +5,8 @@ import 'frame.dart';
 /// Processes the frames of a camera in a background isolate.
 ///
 /// `ZxCamera.addProcessor` creates it there, so it can hold what cannot be sent
-/// between isolates: models, native handles, buffers.
+/// between isolates: models, native handles, buffers. On the web it runs in
+/// the isolate of the app, which has no other that could read the frames.
 ///
 /// Methods of plugins can be called from it. Streams and callbacks of plugins
 /// and `rootBundle` do not work in background isolates: load assets first and

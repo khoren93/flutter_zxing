@@ -9,10 +9,13 @@ import '../frames/frame_processor.dart';
 import '../frames/frame_task.dart';
 import '../frames/image.dart';
 import '../frames/pixel_format.dart';
-import 'core_none.dart' if (dart.library.ffi) '../ffi/core_native.dart' as core;
+import 'core_none.dart'
+    if (dart.library.ffi) '../ffi/core_native.dart'
+    if (dart.library.js_interop) '../web/core_web.dart'
+    as core;
 
 /// The core of a camera, which hands the frames of a platform to tasks: in
-/// native code, and nothing on the web.
+/// native code, and in the page on the web.
 abstract interface class CameraCore {
   factory CameraCore() = core.CameraCoreImpl;
 

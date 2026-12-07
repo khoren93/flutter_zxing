@@ -25,8 +25,7 @@ abstract base class ZxFrame implements Finalizable {
   ///
   /// The pixels are copied, and stay valid, and so does every part cropped from
   /// it for as long as it lives: make another one for a long run of crops.
-  /// Throws an [ArgumentError] if the planes are not those of the format, and
-  /// an [UnsupportedError] on the web.
+  /// Throws an [ArgumentError] if the planes are not those of the format.
   factory ZxFrame({
     required ZxPixelFormat format,
     required ZxFrameGeometry geometry,
@@ -89,7 +88,9 @@ abstract base class ZxFrame implements Finalizable {
   /// [height] if given; if only one is, the other keeps the shape. [crop] first
   /// to convert only a part.
   ///
-  /// Runs in native code. [format] is any but [ZxPixelFormat.yuv420]. Throws
+  /// Runs in native code, in WebAssembly on the web, where it throws a
+  /// [StateError] for the moment it takes to load after the app has started.
+  /// [format] is any but [ZxPixelFormat.yuv420]. Throws
   /// an [ArgumentError] if the image would have a side of more than 16384
   /// pixels.
   ZxImage convert(

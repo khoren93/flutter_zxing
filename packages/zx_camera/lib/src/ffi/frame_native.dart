@@ -1,5 +1,4 @@
 import 'dart:ffi';
-import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
@@ -10,6 +9,7 @@ import '../frames/frame.dart';
 import '../frames/frame_geometry.dart';
 import '../frames/image.dart';
 import '../frames/pixel_format.dart';
+import '../frames/planes.dart';
 import 'bindings.g.dart';
 
 const _formats = {
@@ -43,9 +43,6 @@ ZxColorMatrix _matrixOfNative(int matrix) => switch (matrix) {
 Duration durationOfNative(int nanoseconds) =>
     Duration(microseconds: nanoseconds ~/ 1000);
 
-bool _isPacked(ZxPixelFormat format) =>
-    format == ZxPixelFormat.rgba || format == ZxPixelFormat.bgra;
-
 /// A frame in native memory.
 final class NativeFrame extends ZxFrame implements Finalizable {
   NativeFrame._(this._pointer, this.geometry, this._life, this._parent)
@@ -75,7 +72,7 @@ final class NativeFrame extends ZxFrame implements Finalizable {
     required Duration time,
     required int sequence,
   }) {
-    _checkPlanes(format, geometry, planes);
+    checkPlanes(format, geometry, planes);
     final interleaved =
         format == ZxPixelFormat.nv12 || format == ZxPixelFormat.nv21;
     // Where the planes begin, after the frame itself.
@@ -83,7 +80,7 @@ final class NativeFrame extends ZxFrame implements Finalizable {
     var size = sizeOf<zxc_frame>();
     for (final plane in planes) {
       starts.add(size);
-      size += _plainLength(plane) + 3;
+      size += plainLength(plane) + 3;
     }
     if (interleaved) {
       final swapped = format == ZxPixelFormat.nv21;
@@ -127,7 +124,11 @@ final class NativeFrame extends ZxFrame implements Finalizable {
           }
         }
       } else {
-        to.setRange(starts[i], starts[i] + _length(format, plane), plane.bytes);
+        to.setRange(
+          starts[i],
+          starts[i] + planeLength(format, plane),
+          plane.bytes,
+        );
       }
     }
     return frame;
@@ -173,7 +174,7 @@ final class NativeFrame extends ZxFrame implements Finalizable {
     final ref = _ref;
     return _planes ??= List.unmodifiable([
       for (var i = 0; i < ref.plane_count; i++)
-        NativePlane._(this, ref.planes[i], _isPacked(format) ? 4 : 1),
+        NativePlane._(this, ref.planes[i], isPacked(format) ? 4 : 1),
     ]);
   }
 
@@ -310,85 +311,6 @@ final class NativePlane extends ZxPlane {
 }
 
 /// The bytes up to the first one of the last pixel.
-int _plainLength(ZxPlane plane) =>
-    (plane.height - 1) * plane.bytesPerRow +
-    (plane.width - 1) * plane.bytesPerPixel +
-    1;
-
-int _length(ZxPixelFormat format, ZxPlane plane) =>
-    _plainLength(plane) + (_isPacked(format) ? 3 : 0);
-
-void _checkPlanes(
-  ZxPixelFormat format,
-  ZxFrameGeometry geometry,
-  List<ZxPlane> planes,
-) {
-  final count = switch (format) {
-    ZxPixelFormat.rgb => throw ArgumentError.value(
-      format,
-      'format',
-      'only images come in it',
-    ),
-    ZxPixelFormat.gray || ZxPixelFormat.rgba || ZxPixelFormat.bgra => 1,
-    _ => 3,
-  };
-  if (planes.length != count) {
-    throw ArgumentError.value(
-      planes.length,
-      'planes',
-      '${format.name} has $count',
-    );
-  }
-  if (max(geometry.width, geometry.height) > ImageRequest.maxImageSide) {
-    throw ArgumentError.value(geometry, 'geometry', 'too large');
-  }
-  if (geometry.region != ImageRequest.wholePicture) {
-    throw ArgumentError.value(geometry, 'geometry', 'not a whole frame');
-  }
-  for (final (i, plane) in planes.indexed) {
-    final half = i == 0 ? 1 : 2;
-    final width = (geometry.width + half - 1) ~/ half;
-    final height = (geometry.height + half - 1) ~/ half;
-    final step = switch (format) {
-      ZxPixelFormat.rgba || ZxPixelFormat.bgra => 4,
-      ZxPixelFormat.nv12 || ZxPixelFormat.nv21 when i > 0 => 2,
-      ZxPixelFormat.yuv420 => null,
-      _ => 1,
-    };
-    void check(bool condition, String message) {
-      if (!condition) {
-        throw ArgumentError.value(planes, 'planes', 'plane $i: $message');
-      }
-    }
-
-    check(
-      plane.width == width && plane.height == height,
-      '${plane.width}x${plane.height}, not ${width}x$height',
-    );
-    check(
-      plane.bytesPerPixel >= 1 && (step == null || plane.bytesPerPixel == step),
-      '${plane.bytesPerPixel} bytes per pixel',
-    );
-    // The pixels of a row do not reach into the next one.
-    check(
-      plane.bytesPerRow >=
-          (width - 1) * plane.bytesPerPixel + (_isPacked(format) ? 4 : 1),
-      '${plane.bytesPerRow} bytes per row',
-    );
-    final length = _length(format, plane);
-    check(
-      plane.bytes.length >= length,
-      '${plane.bytes.length} bytes, not $length',
-    );
-  }
-  if (format == ZxPixelFormat.nv12 || format == ZxPixelFormat.nv21) {
-    if (planes[1].bytesPerRow != planes[2].bytesPerRow) {
-      throw ArgumentError.value(planes, 'planes', 'U and V are not alike');
-    }
-  }
-}
-
-/// Images as the core takes and gives them.
 extension ImageRequestNative on ImageRequest {
   /// The options of the core.
   Pointer<zxc_image_options> toNative(Allocator allocator) {

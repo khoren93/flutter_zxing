@@ -33,6 +33,9 @@ import 'camera_state.dart';
 ///    [addProcessor];
 ///  * a stream of copies: [images].
 ///
+/// On the web, where Dart has no other isolate that could read the frames,
+/// processors in Dart run in that of the app, and native code is not there.
+///
 /// The first two read the frames where they are in memory. Several run at once,
 /// each at its own speed: a slow one skips frames and slows down neither the
 /// camera nor the preview. Frames they hold come out of a few buffers, so many
@@ -79,8 +82,7 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   /// Whether there is a camera implementation for this platform: Android, iOS,
   /// macOS, Windows and the web, on a secure page of a browser with cameras.
   /// Elsewhere [devices] is empty, and [open] and the calls about permissions
-  /// throw [ZxCameraErrorCode.unsupported]. On the web so do [process],
-  /// [addProcessor] and [images] for now.
+  /// throw [ZxCameraErrorCode.unsupported].
   static bool get isSupported => CameraPlatform.instance.isSupported;
 
   /// The cameras of the device, the system's default one first. Needs no
@@ -223,7 +225,8 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   Future<void> setExposureOffset(double offset) async =>
       _live.setExposureOffset(offset);
 
-  /// Runs [function] on the frames, in an isolate of its own.
+  /// Runs [function] on the frames, in an isolate of its own; on the web in
+  /// that of the app, where a slow one slows down the app.
   ///
   /// ```dart
   /// final task = camera.process(meanBrightness);
@@ -246,7 +249,7 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
       () => _FunctionProcessor(function);
 
   /// Runs a processor with a state of its own on the frames, in an isolate of
-  /// its own, where [create] is called.
+  /// its own, where [create] is called; on the web in that of the app.
   ///
   /// ```dart
   /// final task = camera.addProcessor(FaceDetector.new, maxRate: 10);

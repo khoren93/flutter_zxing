@@ -30,6 +30,9 @@ dev_dependencies:
     sdk: flutter
 
 flutter:
+  # The image conversion of the web, built by `make wasm`.
+  assets:
+    - assets/web/
   plugin:
     platforms:
       android:

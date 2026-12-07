@@ -1,11 +1,17 @@
-"""Runs the example's web tests in headless Chrome, whose fake camera shows a
-moving test picture.
+"""Runs the example's web tests in headless browsers, with their fake cameras.
 
     python3 tool/web_test.py [integration_test/<file>.dart ...]
 
-Each test is built for the web, served from localhost (a secure page, as
-cameras need) and run with the camera allowed. The console of the page is the
-test's output. Chrome comes from $CHROME_PATH or the usual install locations.
+The image conversion is built first (tool/build_wasm.sh, which needs
+Emscripten). Each test is built for the web, with dart2js and with dart2wasm,
+served from localhost (a secure page, as cameras need) and run with the camera
+allowed: in Chrome, whose frames come from a track processor, and in Firefox,
+whose frames come from the video. The console of the page is the test's
+output.
+
+Chrome comes from $CHROME_PATH or the usual install locations, Firefox from
+$FIREFOX_PATH or the same; BROWSERS=chrome or BROWSERS=firefox runs only one.
+A browser that is not there is skipped, unless it is the only one asked for.
 """
 
 import functools
@@ -18,7 +24,6 @@ import subprocess
 import sys
 import tempfile
 import threading
-import time
 
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLE = PACKAGE / 'example'
@@ -26,22 +31,54 @@ TESTS = ['integration_test/web_camera_test.dart']
 TIMEOUT = 120  # seconds per test
 
 # What the test binding prints as each test runs, and at the end.
-LINE = re.compile(r'"(\d\d:\d\d [+\-~\d ]*:.*)"(?:, source:|$)')
+LINE = re.compile(r'"(\d\d:\d\d [+\-~\d ]*:.*?)(?:\\n.*)?"(?:, source:|$)')
 DONE = re.compile(r'All tests passed!|Some tests failed\.')
 
+FIREFOX_PREFS = '''
+user_pref("media.navigator.streams.fake", true);
+user_pref("media.navigator.permission.disabled", true);
+user_pref("devtools.console.stdout.content", true);
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("datareporting.policy.dataSubmissionEnabled", false);
+'''
 
-def chrome():
-    candidates = [
-        os.environ.get('CHROME_PATH'),
+
+def find(variable, *candidates):
+    for path in (os.environ.get(variable), *candidates):
+        if path and os.path.exists(path):
+            return path
+    return None
+
+
+BROWSERS = {
+    'chrome': lambda: find(
+        'CHROME_PATH',
         '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
         shutil.which('google-chrome'),
         shutil.which('google-chrome-stable'),
-        shutil.which('chromium'),
-    ]
-    for path in candidates:
-        if path and os.path.exists(path):
-            return path
-    sys.exit('No Chrome: set CHROME_PATH.')
+        shutil.which('chromium')),
+    'firefox': lambda: find(
+        'FIREFOX_PATH',
+        '/Applications/Firefox.app/Contents/MacOS/firefox',
+        shutil.which('firefox')),
+}
+
+
+def command(browser, path, profile, page):
+    if browser == 'chrome':
+        return [path, '--headless=new', '--no-first-run',
+                '--use-fake-device-for-media-stream',
+                '--use-fake-ui-for-media-stream',
+                f'--user-data-dir={profile}', '--enable-logging=stderr',
+                '--v=0', page]
+    pathlib.Path(profile, 'user.js').write_text(FIREFOX_PREFS)
+    return [path, '--headless', '--no-remote', '--profile', profile, page]
+
+
+def is_console(browser, line):
+    if browser == 'chrome':
+        return 'CONSOLE' in line
+    return line.startswith('console.')
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -49,34 +86,44 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def run(test, browser):
-    out = PACKAGE / 'build' / 'web_test' / pathlib.Path(test).stem
+def build(test, wasm):
+    out = PACKAGE / 'build' / 'web_test' / (
+        pathlib.Path(test).stem + ('_wasm' if wasm else '_js'))
     subprocess.run(
-        ['flutter', 'build', 'web', '--profile', '-t', test, '-o', str(out)],
+        ['flutter', 'build', 'web', '--profile', '-t', test, '-o', str(out)]
+        + (['--wasm'] if wasm else ['--no-wasm-dry-run']),
         cwd=EXAMPLE, check=True, stdout=subprocess.DEVNULL)
+    return out
+
+
+def run(out, browser, path):
     server = http.server.ThreadingHTTPServer(
         ('127.0.0.1', 0), functools.partial(Quiet, directory=str(out)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    profile = tempfile.mkdtemp(prefix='zx_camera_chrome_')
+    profile = tempfile.mkdtemp(prefix=f'zx_camera_{browser}_')
     page = f'http://localhost:{server.server_address[1]}/'
     process = subprocess.Popen(
-        [browser, '--headless=new', '--no-first-run',
-         '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
-         f'--user-data-dir={profile}', '--enable-logging=stderr', '--v=0',
-         page],
-        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+        command(browser, path, profile, page),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
         errors='replace')
     passed = False
-    deadline = time.monotonic() + TIMEOUT
-    timer = threading.Timer(TIMEOUT, process.kill)
+    timed_out = threading.Event()
+
+    def kill():
+        timed_out.set()
+        process.kill()
+
+    timer = threading.Timer(TIMEOUT, kill)
     timer.start()
     try:
-        for line in process.stderr:
-            if 'CONSOLE' not in line:
+        for line in process.stdout:
+            if not is_console(browser, line):
                 continue
             match = LINE.search(line)
-            text = match.group(1) if match else line.split('] ', 1)[-1].strip()
-            print(f'  {text}')
+            if match:
+                print(f'  {match.group(1)}')
+            elif 'Expected' in line or 'Error' in line:
+                print(f'  {line.strip()[:400]}')
             if DONE.search(line):
                 passed = 'All tests passed!' in line
                 break
@@ -86,20 +133,37 @@ def run(test, browser):
         process.wait()
         server.shutdown()
         shutil.rmtree(profile, ignore_errors=True)
-    if time.monotonic() > deadline:
+    if timed_out.is_set():
         print(f'  timed out after {TIMEOUT} s')
     return passed
 
 
 def main():
-    browser = chrome()
+    asked = [b for b in os.environ.get('BROWSERS', '').split(',') if b]
+    browsers = {}
+    for name in asked or BROWSERS:
+        path = BROWSERS[name]()
+        if path:
+            browsers[name] = path
+        elif asked:
+            sys.exit(f'No {name}: set {name.upper()}_PATH.')
+        else:
+            print(f'No {name}, skipped.')
+    if not browsers:
+        sys.exit('No browser.')
+    subprocess.run([str(PACKAGE / 'tool' / 'build_wasm.sh')], check=True)
     failed = []
     for test in sys.argv[1:] or TESTS:
-        print(test)
-        if not run(test, browser):
-            failed.append(test)
+        for wasm in (False, True):
+            out = build(test, wasm)
+            for browser, path in browsers.items():
+                name = (f'{test} ({"dart2wasm" if wasm else "dart2js"}, '
+                        f'{browser})')
+                print(name)
+                if not run(out, browser, path):
+                    failed.append(name)
     if failed:
-        sys.exit(f'Failed: {", ".join(failed)}')
+        sys.exit('Failed:\n  ' + '\n  '.join(failed))
     print('All web tests passed.')
 
 

@@ -13,6 +13,7 @@ import '../camera/camera_exception.dart';
 import '../camera/camera_permission.dart';
 import '../camera/camera_state.dart';
 import '../frames/frame_geometry.dart';
+import '../web/core_web.dart';
 import 'camera_platform.dart';
 
 /// The platform of this build: the browser's cameras.
@@ -107,9 +108,15 @@ final class WebCameraPlatform implements CameraPlatform {
     return switch (await _permissionState()) {
       'granted' => ZxCameraPermission.granted,
       'denied' => ZxCameraPermission.blocked,
+      // Firefox and Safari let a page use the camera it was given once
+      // without saying so.
+      _ when _grantedInPage => ZxCameraPermission.granted,
       _ => ZxCameraPermission.denied,
     };
   }
+
+  /// Whether the page got a camera, and has not been refused one since.
+  bool _grantedInPage = false;
 
   /// The state the browser tells, or `null` if it does not: Safari tells
   /// only once the page has asked.
@@ -141,6 +148,7 @@ final class WebCameraPlatform implements CameraPlatform {
       for (final track in stream.getTracks().toDart) {
         track.stop();
       }
+      _grantedInPage = true;
       return ZxCameraPermission.granted;
     } on Object catch (error) {
       if (_errorName(error) != 'NotAllowedError') {
@@ -148,6 +156,7 @@ final class WebCameraPlatform implements CameraPlatform {
         // camera tells what is when it opens.
         return ZxCameraPermission.granted;
       }
+      _grantedInPage = false;
       // A prompt that was closed may be shown again.
       return await _permissionState() == 'prompt'
           ? ZxCameraPermission.denied
@@ -194,7 +203,7 @@ final class WebCameraPlatform implements CameraPlatform {
     } on Object catch (error) {
       // A camera that cannot do the frame rate asked for still opens.
       if (_errorName(error) != 'OverconstrainedError' || id != null) {
-        throw _exception(error);
+        throw _refused(error);
       }
       video.remove('frameRate');
       try {
@@ -202,9 +211,10 @@ final class WebCameraPlatform implements CameraPlatform {
             .getUserMedia(web.MediaStreamConstraints(video: video.jsify()!))
             .toDart;
       } on Object catch (error) {
-        throw _exception(error);
+        throw _refused(error);
       }
     }
+    _grantedInPage = true;
     final track = stream.getVideoTracks().toDart.firstOrNull;
     if (track == null) {
       throw const ZxCameraException(ZxCameraErrorCode.notFound);
@@ -228,6 +238,7 @@ final class WebCameraPlatform implements CameraPlatform {
     return _WebCamera(
       this,
       camera,
+      webSession(session),
       stream,
       track,
       element,
@@ -239,6 +250,16 @@ final class WebCameraPlatform implements CameraPlatform {
         ZxMirror.front => device.facing == ZxCameraFacing.front,
       },
     );
+  }
+
+  /// The exception for an error of getUserMedia, which forgets the grant of a
+  /// camera that was refused.
+  ZxCameraException _refused(Object error) {
+    final exception = _exception(error);
+    if (exception.code == ZxCameraErrorCode.permissionDenied) {
+      _grantedInPage = false;
+    }
+    return exception;
   }
 
   static void _register() {
@@ -381,6 +402,7 @@ final class _WebCamera implements PlatformCamera {
   _WebCamera(
     this._platform,
     this._id,
+    this._session,
     this._stream,
     this._track,
     this._video,
@@ -407,6 +429,9 @@ final class _WebCamera implements PlatformCamera {
 
   final WebCameraPlatform _platform;
   final int _id;
+
+  /// Where the frames go; none for a camera opened without the core.
+  final WebSession? _session;
   final web.MediaStream _stream;
   final web.MediaStreamTrack _track;
   final web.HTMLVideoElement _video;
@@ -471,7 +496,11 @@ final class _WebCamera implements PlatformCamera {
     while (_video.videoWidth == 0 && _isOn && !_isClosed) {
       await Future<void>.delayed(const Duration(milliseconds: 16));
     }
+    if (!_isOn) {
+      return;
+    }
     _resized();
+    _session?.attach(_track, _video, mirrored: _mirrored);
     await _apply({
       if (device.maxZoom > device.minZoom) 'zoom': controls.zoom,
       if (device.hasTorch) 'torch': controls.torch,
@@ -488,6 +517,7 @@ final class _WebCamera implements PlatformCamera {
   @override
   Future<void> stop() async {
     _isOn = false;
+    _session?.detach();
     _track.enabled = false;
     _video
       ..pause()
@@ -501,6 +531,7 @@ final class _WebCamera implements PlatformCamera {
     }
     _isClosed = true;
     _isOn = false;
+    _session?.end();
     _video.removeEventListener('resize', _onResize);
     _track
       ..removeEventListener('ended', _onEnded)
@@ -516,9 +547,8 @@ final class _WebCamera implements PlatformCamera {
     WebCameraPlatform._videos.remove(_id);
   }
 
-  // Frames come in Z9-02.
   @override
-  Future<void> setFrames(bool wanted) async {}
+  Future<void> setFrames(bool wanted) async => _session?.wanted = wanted;
 
   @override
   Future<void> setZoom(double zoom) => _apply({'zoom': zoom});
