@@ -13,7 +13,6 @@ set(PLUGIN_NAME "zx_camera_plugin")
 
 # Any new source files that you add to the plugin should be added here.
 list(APPEND PLUGIN_SOURCES
-  "messages.g.cc"
   "zx_camera_plugin.cc"
 )
 
