@@ -151,14 +151,16 @@ jobs:
   build:
     name: "Build the example (${{ matrix.target }})"
     runs-on: ${{ matrix.os }}-latest
-    timeout-minutes: 30
+    # OpenCV of the example is built from source: one architecture for
+    # Android is enough to know the example builds.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
           - target: android
             os: ubuntu
-            build: appbundle --debug
+            build: apk --debug --target-platform android-arm64
           - target: ios
             os: macos
             build: ios --debug --no-codesign
