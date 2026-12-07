@@ -171,9 +171,8 @@ jobs:
           - target: windows
             os: windows
             build: windows --debug
-          - target: web
-            os: ubuntu
-            build: web
+          # The web comes back with the camera on the web: the example's work
+          # on frames is native code and OpenCV, which the web has not.
     steps:
       - uses: actions/checkout@v7
 
