@@ -97,8 +97,11 @@ class App:
         self.lock = threading.Lock()
         self.log = open(log_path, 'w')
         self.proc = subprocess.Popen(
+            # Without the sampling profiler of the Dart VM: its buffer grows
+            # by about 2 MB a minute in a profile build, and release has none.
             ['flutter', 'run', '-d', device, '-t', 'lib/diagnostics.dart',
-             '--profile', '--dart-define=DIAG_LOG=true'],
+             '--profile', '--no-enable-dart-profiling',
+             '--dart-define=DIAG_LOG=true'],
             cwd=os.path.join(ROOT, 'example'), stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         threading.Thread(target=self._read, daemon=True).start()
