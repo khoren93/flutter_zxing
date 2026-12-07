@@ -108,7 +108,13 @@ void main() {
   ) async {
     await tester.pumpWidget(const ExampleApp());
     await tester.pumpAndSettle();
-    for (final label in ['Faces', 'QR codes', 'Document', 'Objects', 'Motion']) {
+    for (final label in [
+      'Faces',
+      'QR codes',
+      'Document',
+      'Objects',
+      'Motion',
+    ]) {
       expect(find.text(label), findsOneWidget);
     }
     final hub = HubScope.read(tester.element(find.byType(CameraPage)));

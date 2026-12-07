@@ -124,7 +124,8 @@ void main() {
   });
 
   test('upright pictures have the colors of the frame', () {
-    final f = frame(8, 8)..fill(const Rect.fromLTWH(0, 0, 8, 8), 94, u: 103, v: 202);
+    final f = frame(8, 8)
+      ..fill(const Rect.fromLTWH(0, 0, 8, 8), 94, u: 103, v: 202);
     final upright = Upright();
     final mat = upright.of(f.picture, 8, color: true);
     final bgr = mat.data.sublist(0, 3);
@@ -177,7 +178,8 @@ void main() {
 
   test('sharpness tells a sharp picture from a flat one', () {
     final vision = Sharpness();
-    final flat = frame(320, 240)..fill(const Rect.fromLTWH(0, 0, 320, 240), 128);
+    final flat = frame(320, 240)
+      ..fill(const Rect.fromLTWH(0, 0, 320, 240), 128);
     final blurred = vision.run(flat.picture);
     expect(blurred.level, 0);
     expect(blurred.summary, startsWith('blurred'));
@@ -316,9 +318,9 @@ void main() {
     final seen = vision.run(f.picture);
     vision.dispose();
     expect(seen.summary, '2 markers: 7, 23');
-    final seven = seen.marks
-        .whereType<Outline>()
-        .firstWhere((m) => m.label == 'id 7');
+    final seven = seen.marks.whereType<Outline>().firstWhere(
+      (m) => m.label == 'id 7',
+    );
     expect(seven.points.first, _near(const Offset(80 / 640, 100 / 480), 0.02));
   });
 
