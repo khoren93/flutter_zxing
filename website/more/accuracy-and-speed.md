@@ -51,8 +51,10 @@ codes too close for the main camera to focus.
 - **Fewer formats.** Each format is another search; `formats` with only the
   ones the app needs decodes faster and never mistakes one symbology for
   another.
-- **One code per frame.** `maxBarcodes: 1`, the default, stops at the first
-  code: several times faster on a frame with a code.
+- **One code per frame.** `maxBarcodes: 1`, the default of
+  `ScannerController`, stops at the first code: several times faster on a
+  frame with a code. Templates read every code in a frame, to label several
+  in view, except `continuous` ones.
 - **The camera preset.** `ReaderOptions.camera()` leaves out light-on-dark
   codes. Turn `tryInvert` on only if the app reads them.
 - **Slow phones.** The dimmed camera around the window is blurred again for

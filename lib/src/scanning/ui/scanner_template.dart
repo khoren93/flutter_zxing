@@ -138,7 +138,10 @@ enum ScannerTorchPosition {
 enum ScannerMode {
   /// One code at a time: the brackets lock onto it, scanning pauses and a
   /// result sheet slides up (or the screen closes, with
-  /// [ScannerTemplate.closeOnResult]).
+  /// [ScannerTemplate.closeOnResult]). With several codes in view, each
+  /// gets a numbered label and a tap on one takes it, as in [pick]; once
+  /// the others leave the view, the one left is taken by itself. A photo
+  /// with several codes shows them to pick from.
   single,
 
   /// Every code goes into a [BarcodeListSheet], with counts; scanning goes
@@ -1196,18 +1199,17 @@ final class ScannerTemplate {
   /// codes of a frame.
   final ValueChanged<ScanFeedback>? onFeedback;
 
-  /// How the scanner's own controller reports codes for this template.
-  DetectionMode get detection => switch (mode) {
-    // A refused code stays in view: reported once, not on every frame.
-    ScannerMode.single when check != null => DetectionMode.distinct,
-    ScannerMode.single => DetectionMode.once,
-    _ => DetectionMode.distinct,
-  };
+  /// How the scanner's own controller reports codes for this template:
+  /// each code once. The camera goes on reading after a code is found, so
+  /// that the labels of several codes in view follow them; the template
+  /// pauses it when it takes one.
+  DetectionMode get detection => DetectionMode.distinct;
 
-  /// How many codes the scanner's own controller looks for in a frame.
+  /// How many codes the scanner's own controller looks for in a frame:
+  /// every one, but one at a time in [ScannerMode.continuous].
   int? get maxBarcodes => switch (mode) {
-    ScannerMode.collect || ScannerMode.pick => null,
-    _ => 1,
+    ScannerMode.continuous => 1,
+    _ => null,
   };
 
   /// A copy with the given fields replaced.

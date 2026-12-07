@@ -183,6 +183,25 @@ void main() {
       await close(tester);
     });
 
+    testWidgets('single shows the codes of a photo to pick from', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, template: const ScannerTemplate.minimal());
+      await read(tester, <String>['left', 'right'], find.text('right'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(BarcodeResultSheet), findsNothing);
+      await tester.tap(find.text('left'));
+      await sheet(tester);
+      expect(
+        tester
+            .widget<BarcodeResultSheet>(find.byType(BarcodeResultSheet))
+            .barcode
+            .text,
+        'left',
+      );
+      await close(tester);
+    });
+
     testWidgets('a tap on the code itself picks it', (
       WidgetTester tester,
     ) async {

@@ -920,8 +920,8 @@ void main() {
         _host(const BarcodeScanner(template: ScannerTemplate.payment())),
       );
       expect(identical(_findController(tester), controller), isTrue);
-      expect(controller.maxBarcodes, 1);
-      expect(controller.detection, DetectionMode.once);
+      expect(controller.maxBarcodes, isNull);
+      expect(controller.detection, DetectionMode.distinct);
       expect(controller.formats, <BarcodeFormat>{BarcodeFormat.qrCode});
     });
 
@@ -1180,11 +1180,9 @@ void main() {
       expect(const ScannerTemplate.small().initialZoom, 2);
       expect(const ScannerTemplate.signIn().closeOnResult, isTrue);
       expect(const ScannerTemplate.loyalty().resultHeader, ResultHeader.card);
-      expect(const ScannerTemplate.minimal().detection, DetectionMode.once);
-      expect(
-        ScannerTemplate.minimal(check: (Barcode b) => null).detection,
-        DetectionMode.distinct,
-      );
+      // Single reads every code in view, to number several.
+      expect(const ScannerTemplate.minimal().detection, DetectionMode.distinct);
+      expect(const ScannerTemplate.minimal().maxBarcodes, isNull);
       final ScannerTemplate copy = const ScannerTemplate.minimal().copyWith(
         mode: ScannerMode.pick,
         initialZoom: () => 3,
@@ -1570,6 +1568,103 @@ void main() {
       await push(tester, <Barcode>[c, b, a]);
       expect(numberOf('Office'), '3');
       expect(find.text('flutter.dev'), findsNWidgets(2));
+    });
+
+    testWidgets('single: several codes in view get labels, a tap takes one', (
+      WidgetTester tester,
+    ) async {
+      await phone(tester);
+      final List<String> found = <String>[];
+      await tester.pumpWidget(
+        _host(
+          BarcodeScanner(
+            template: const ScannerTemplate.minimal(),
+            onDetect: (BarcodeCapture c) =>
+                found.addAll(c.barcodes.map((Barcode b) => b.text)),
+          ),
+        ),
+      );
+      await tester.pump();
+      final ScannerController controller = _findController(tester);
+      expect(controller.maxBarcodes, isNull);
+      await push(tester, <Barcode>[
+        _barcode('https://www.flutter.dev/x'),
+        _barcode(
+          'WIFI:T:WPA;S:Office;P:secret;;',
+          rect: const Rect.fromLTWH(200, 500, 100, 100),
+        ),
+      ]);
+      expect(find.text('2 codes'), findsOneWidget);
+      expect(find.text('Tap a code'), findsOneWidget);
+      expect(find.text('flutter.dev'), findsOneWidget);
+      expect(find.text('Office'), findsOneWidget);
+      // Nothing is taken by itself, and the camera reads on.
+      await wait(tester, 1000);
+      expect(find.byType(BarcodeResultSheet), findsNothing);
+      expect(controller.value.status, ScannerStatus.running);
+      expect(found, hasLength(2));
+
+      await tester.tap(find.text('Office'));
+      await tester.pump();
+      expect(controller.value.status, ScannerStatus.paused);
+      await wait(tester, 800);
+      expect(find.byType(BarcodeResultSheet), findsOneWidget);
+      expect(find.text('WI‑FI NETWORK'), findsOneWidget);
+      // No frozen frame to go back to: closing scans again.
+      expect(find.bySemanticsLabel('Back to the codes'), findsNothing);
+    });
+
+    testWidgets('single: once the others leave, the code left is taken', (
+      WidgetTester tester,
+    ) async {
+      await phone(tester);
+      await tester.pumpWidget(
+        _host(const BarcodeScanner(template: ScannerTemplate.minimal())),
+      );
+      await tester.pump();
+      final Barcode url = _barcode('https://www.flutter.dev/x');
+      await push(tester, <Barcode>[
+        url,
+        _barcode(
+          'WIFI:T:WPA;S:Office;P:secret;;',
+          rect: const Rect.fromLTWH(200, 500, 100, 100),
+        ),
+      ]);
+      expect(find.text('2 codes'), findsOneWidget);
+      // A frame that misses the Wi-Fi code keeps its label for a moment.
+      now = now.add(const Duration(milliseconds: 200));
+      await push(tester, <Barcode>[url]);
+      expect(find.text('2 codes'), findsOneWidget);
+      await wait(tester, 300);
+      expect(find.byType(BarcodeResultSheet), findsNothing);
+      // Gone for longer: the link left in view is taken.
+      now = now.add(const Duration(milliseconds: 400));
+      await push(tester, <Barcode>[url]);
+      await wait(tester, 800);
+      expect(find.byType(BarcodeResultSheet), findsOneWidget);
+      expect(
+        tester
+            .widget<BarcodeResultSheet>(find.byType(BarcodeResultSheet))
+            .barcode
+            .text,
+        url.text,
+      );
+    });
+
+    testWidgets('single: one code in view is taken at once', (
+      WidgetTester tester,
+    ) async {
+      await phone(tester);
+      await tester.pumpWidget(
+        _host(const BarcodeScanner(template: ScannerTemplate.minimal())),
+      );
+      await tester.pump();
+      await push(tester, <Barcode>[_barcode('hello')]);
+      expect(find.text('Tap a code'), findsNothing);
+      final ScannerController controller = _findController(tester);
+      expect(controller.value.status, ScannerStatus.paused);
+      await wait(tester, 800);
+      expect(find.byType(BarcodeResultSheet), findsOneWidget);
     });
 
     testWidgets('fullscreen: no window until a code locks', (

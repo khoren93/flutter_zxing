@@ -173,6 +173,10 @@ class _TemplateOverlayState extends State<TemplateOverlay>
   /// [ScannerMode.pick]: the camera frame is being frozen.
   bool _freezing = false;
 
+  /// [ScannerMode.single]: several codes were in view, each with its label
+  /// to pick it by. Once the others leave, the one left is taken.
+  bool _several = false;
+
   /// Counts photos, so that one still decoding after "Scan again" is
   /// dropped.
   int _photoLoad = 0;
@@ -199,6 +203,54 @@ class _TemplateOverlayState extends State<TemplateOverlay>
 
   ScannerTemplate get _template => widget.template;
 
+  /// Several codes on a photo are picked by their labels: in
+  /// [ScannerMode.pick], and in [ScannerMode.single], which takes a lone
+  /// code by itself.
+  bool get _picksOnPhoto =>
+      _template.mode == ScannerMode.pick ||
+      _template.mode == ScannerMode.single;
+
+  /// [ScannerMode.single] with several codes in view of the camera: they
+  /// get labels to pick one by, as in [ScannerMode.pick].
+  bool _labelsInSingle(ScannerLayout layout) =>
+      _template.mode == ScannerMode.single &&
+      _photo == null &&
+      layout.barcodes.length > 1;
+
+  /// [ScannerMode.single]: follows the codes in view. When the others have
+  /// left, the code still in view is the one the user aims at: it is taken
+  /// as if just found.
+  void _severalInView() {
+    if (_template.mode != ScannerMode.single || _photo != null) {
+      _several = false;
+      return;
+    }
+    final List<VisibleBarcode> inView = widget.layout.barcodes;
+    if (inView.length > 1) {
+      _several = true;
+      return;
+    }
+    if (!_several) {
+      return;
+    }
+    _several = false;
+    if (inView.length == 1 && !_busy) {
+      final VisibleBarcode code = inView.single;
+      // Not while the overlay builds.
+      unawaited(
+        Future<void>.microtask(() async {
+          if (mounted && !_busy) {
+            await _single(
+              _captureOf(code),
+              _reportedOf(code),
+              from: code.corners,
+            );
+          }
+        }),
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -216,7 +268,9 @@ class _TemplateOverlayState extends State<TemplateOverlay>
   void didUpdateWidget(TemplateOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
     _listen();
-    if (_template.mode != ScannerMode.pick) {
+    _severalInView();
+    // A photo, or a frame frozen by pick, belongs to the mode it opened in.
+    if (!_picksOnPhoto || _template.mode != oldWidget.template.mode) {
       if (_photo != null) {
         // The camera waits under a photo: the new template scans on.
         _clearResult();
@@ -282,17 +336,33 @@ class _TemplateOverlayState extends State<TemplateOverlay>
           unawaited(_openPhoto(capture));
           return;
         }
-        for (final Barcode barcode in capture.barcodes) {
-          _pickable[_keyOf(barcode)] = capture;
-        }
-        // Keep the latest few dozen.
-        while (_pickable.length > 32) {
-          _pickable.remove(_pickable.keys.first);
-        }
+        _keepPickable(capture);
       case ScannerMode.continuous:
         unawaited(_continuous(capture));
       case ScannerMode.single:
+        if (capture.source == CaptureSource.image) {
+          unawaited(_openPhoto(capture));
+          return;
+        }
+        _keepPickable(capture);
+        // Several codes in view: the user picks one by its label.
+        if (capture.barcodes.length > 1 || widget.layout.barcodes.length > 1) {
+          _several = true;
+          return;
+        }
         unawaited(_single(capture, capture.barcode));
+    }
+  }
+
+  /// Keeps the capture of each code in [capture], so that a code picked by
+  /// its label flies from its own frame.
+  void _keepPickable(BarcodeCapture capture) {
+    for (final Barcode barcode in capture.barcodes) {
+      _pickable[_keyOf(barcode)] = capture;
+    }
+    // Keep the latest few dozen.
+    while (_pickable.length > 32) {
+      _pickable.remove(_pickable.keys.first);
     }
   }
 
@@ -977,13 +1047,20 @@ class _TemplateOverlayState extends State<TemplateOverlay>
         orElse: () => code.barcode,
       );
 
-  /// [ScannerMode.pick]: the user tapped [code] in view of the camera.
+  /// The user tapped the label of [code] in view of the camera. In
+  /// [ScannerMode.pick] the camera freezes on the codes, to go back to
+  /// them from the result; [ScannerMode.single] scans again after it.
   Future<void> _pick(VisibleBarcode code) async {
     if (_freezing || _busy) {
       return;
     }
     final BarcodeCapture capture = _captureOf(code);
     final Barcode barcode = _reportedOf(code);
+    if (_template.mode != ScannerMode.pick) {
+      _several = false;
+      await _single(capture, barcode, from: code.corners);
+      return;
+    }
     _freezing = true;
     await _freeze(widget.layout.barcodes);
     _freezing = false;
@@ -992,8 +1069,8 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     }
   }
 
-  /// [ScannerMode.pick]: a photo was read. One code is the result; among
-  /// several the user picks on the photo.
+  /// [ScannerMode.pick] and [ScannerMode.single]: a photo was read. One
+  /// code is the result; among several the user picks on the photo.
   Future<void> _openPhoto(BarcodeCapture capture) async {
     if (capture.barcodes.length < 2) {
       await _single(capture, capture.barcode);
@@ -1209,8 +1286,10 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     // The codes of a photo are up to pick from.
     final bool choosing =
         photo != null && !_settled && _result == null && _showResult == null;
+    // Labels on the codes in view to pick one: always in pick, with
+    // several in view in single.
     final bool pick =
-        template.mode == ScannerMode.pick &&
+        (template.mode == ScannerMode.pick || _labelsInSingle(layout)) &&
         camera &&
         !_settled &&
         photo == null;
@@ -1223,7 +1302,14 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     final bool pictured =
         theme.resolvedWindowPicture != ScannerWindowPicture.none;
     final String? hint =
-        _notice ?? (template.largeHint ? null : template.resolveHint(texts));
+        _notice ??
+        (template.largeHint
+            ? null
+            : template.mode == ScannerMode.single &&
+                  pick &&
+                  template.resolveHint(texts) != null
+            ? texts.hintPick
+            : template.resolveHint(texts));
     // The torch with the controls; a list, which shows no controls, keeps
     // it at the top.
     final bool torchInControls =

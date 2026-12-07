@@ -43,7 +43,7 @@ A template's `mode` decides what happens with the codes it finds:
 
 | `ScannerMode` | What happens |
 |---|---|
-| `single` | Scanning pauses and a sheet shows the code |
+| `single` | Scanning pauses and a sheet shows the code. Several codes in view, or on a photo, get a label each, and a tap takes one |
 | `collect` | Codes go into a list with counts, and scanning goes on |
 | `continuous` | Each code gets a short verdict, and scanning goes on |
 | `pick` | Every code in view gets a label, and a tap picks one |

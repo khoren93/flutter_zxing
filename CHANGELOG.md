@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.0
+
+* Scanner: with several codes in view, a one-code template (`single`)
+  labels them and takes the one tapped, instead of whichever it found
+  first. A photo with several codes shows them to pick from.
+
 ## 4.0.1
 
 * zxing-cpp 3.2.1 instead of 3.2.0: every PDF417 of several in one image is
