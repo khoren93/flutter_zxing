@@ -22,27 +22,27 @@ Version 2.0 is being rebuilt from scratch.
 - **Database:** drift over SQLite, on the web through `sqlite3.wasm` in a worker (OPFS or IndexedDB, whichever the browser has).
   - Rows are ready for sync: a UUID, `createdAt`, `updatedAt` and a deletion mark. Deleting only marks the row, so lists and search hide it and a later sync can carry the deletion.
   - Search is SQLite FTS5 with the trigram tokenizer: any part of 3 characters or more, in any script, ignoring case and accents, over the title, payload, note and tags. Shorter words are matched without the index.
-  - The schema of every released version is kept in `drift_schemas/`, and the migration tests open each one. After a schema change: raise `schemaVersion`, run `dart run drift_dev make-migrations`, and write the step.
+  - The schema of every released version is kept in `drift_schemas/`, and the migration tests open each one. After a schema change: raise `schemaVersion`, run `make migrations`, and write the step.
 - **Languages:** English, Russian and Armenian, from `lib/l10n/app_*.arb` (gen-l10n, `app_en.arb` is the template and describes every message). The language follows the system, or the one picked in Settings, and changes at once. The scanner's own texts come from the library's `ScannerLocalizations` and are not repeated here; for a language the library lacks it speaks English. A test checks that every language has every message with the same placeholders.
 - **Analysis:** the library's lint rules, plus strict casts, inference and raw types, `unawaited_futures` and `riverpod_lint`.
 
+The app has no CI: run the checks here before a commit. From this folder (or `make zxscanner-<target>` from the root of the repository):
+
 ```sh
-flutter analyze
-flutter test
-flutter test test_screens --update-goldens   # renders the screens into build/screens/ to compare with the canvas
-dart run build_runner build                  # after changing the database tables
-tool/web_db_assets.sh                        # before running on the web: downloads sqlite3.wasm and drift_worker.js into web/
-tool/web_db_check.sh                         # checks the database in Chrome, Firefox and Safari
+make check         # the locked packages, format, generated code up to date, analysis, tests
+make screens       # renders the screens into build/screens/ to compare with the canvas
+make generate      # after changing lib/l10n/*.arb or the database tables
+make migrations    # after raising schemaVersion
+make web-db        # downloads sqlite3.wasm and drift_worker.js into web/ (run-web and build-web do it)
+make web-check     # checks the database in Chrome, Firefox and Safari
+make run DEVICE=<id>
+make build-<android|ios|macos|web|windows|linux>
 ```
 
-The web database files are not kept in git: `tool/web_db_assets.sh` downloads the versions that `pubspec.lock` names.
+The web database files are not kept in git: `make web-db` downloads the versions that `pubspec.lock` names.
 
 The icons in `lib/ui/icons.dart` are generated from the canvas by `progress/zxscanner/canvas/gen_dart_icons.py` (a local folder, not in git).
 
 ## App icon
 
-The icon is drawn by `tool/icons.py` from the mark of the design canvas, so every platform gets the same shape. To redraw it after a change, run from this folder (needs Google Chrome and Pillow):
-
-```sh
-python3 tool/icons.py
-```
+The icon is drawn by `tool/icons.py` from the mark of the design canvas, so every platform gets the same shape. To redraw it after a change, run `make icons` from this folder (needs Google Chrome and Pillow).

@@ -1,0 +1,116 @@
+# Shortcuts for the tasks of the app. From the root of the repository:
+# `make zxscanner-<target>`.
+#
+# The app has no CI: these checks run here, before a commit.
+
+.DEFAULT_GOAL := help
+
+.PHONY: help check generated test screens generate migrations web-db web-check \
+	icons devices run run-web build-android build-ios build-macos build-web \
+	build-windows build-linux
+
+DEVICE ?=
+MODE ?= debug
+ARGS ?=
+
+# The files made by `flutter gen-l10n` and build_runner, kept in git.
+GENERATED = lib/l10n/app_localizations*.dart lib/data/db/*.g.dart
+
+help:
+	@echo "make check        Everything before a commit: the locked packages, format,"
+	@echo "                  generated code up to date, analysis, tests"
+	@echo "make test         The tests"
+	@echo "make screens      Render the screens into build/screens/ to compare with"
+	@echo "                  the design canvas (real fonts; not kept in git)"
+	@echo "make generate     The texts from lib/l10n/*.arb and the database code from"
+	@echo "                  its tables, after changing either"
+	@echo "make migrations   After raising schemaVersion: save the new schema into"
+	@echo "                  drift_schemas/ and write the migration tests' helpers"
+	@echo "make web-db       Download sqlite3.wasm and drift_worker.js into web/ (the"
+	@echo "                  versions pubspec.lock names; not kept in git)"
+	@echo "make web-check    The database in Chrome, Firefox and Safari, with and"
+	@echo "                  without cross-origin isolation"
+	@echo "make icons        Redraw the app icon on every platform (needs Chrome, Pillow)"
+	@echo ""
+	@echo "make devices      List the connected devices"
+	@echo "make run          Run on DEVICE, or let flutter pick or ask"
+	@echo "make run-web      Run in Chrome"
+	@echo "make build-<platform>"
+	@echo "                  Build for android (APK), ios (unsigned), macos, web,"
+	@echo "                  windows or linux"
+	@echo ""
+	@echo "  DEVICE=<id>     The device for make run"
+	@echo "  MODE=release    debug (default for run), profile or release (default"
+	@echo "                  for builds)"
+	@echo "  ARGS=...        More flags for flutter run or flutter build"
+
+check:
+	flutter pub get --enforce-lockfile
+	dart format --output=none --set-exit-if-changed .
+	@$(MAKE) --no-print-directory generated
+	flutter analyze
+	flutter test
+
+# Regenerates the code and fails if that changed it: the ARB files or the
+# tables were edited without `make generate`.
+generated:
+	@before=$$(cat $(GENERATED) | shasum); \
+	$(MAKE) --no-print-directory generate >/dev/null; \
+	after=$$(cat $(GENERATED) | shasum); \
+	if [ "$$before" != "$$after" ]; then \
+	  echo "The generated code was out of date and has been regenerated: review and commit it."; \
+	  exit 1; \
+	fi; \
+	echo "The generated code is up to date."
+
+test:
+	flutter test
+
+screens:
+	flutter test test_screens --update-goldens
+
+generate:
+	flutter gen-l10n
+	dart run build_runner build
+
+migrations:
+	dart run drift_dev make-migrations
+
+web-db:
+	tool/web_db_assets.sh
+
+web-check:
+	tool/web_db_check.sh
+
+icons:
+	python3 tool/icons.py
+
+devices:
+	flutter devices
+
+run:
+	flutter run $(if $(DEVICE),-d "$(DEVICE)",) --$(MODE) $(ARGS)
+
+run-web: web-db
+	flutter run -d chrome --$(MODE) $(ARGS)
+
+# Builds are release unless MODE is given on the command line.
+BUILD_MODE = --$(if $(filter command line,$(origin MODE)),$(MODE),release)
+
+build-android:
+	flutter build apk $(BUILD_MODE) $(ARGS)
+
+build-ios:
+	flutter build ios --no-codesign $(BUILD_MODE) $(ARGS)
+
+build-macos:
+	flutter build macos $(BUILD_MODE) $(ARGS)
+
+build-web: web-db
+	flutter build web $(BUILD_MODE) $(ARGS)
+
+build-windows:
+	flutter build windows $(BUILD_MODE) $(ARGS)
+
+build-linux:
+	flutter build linux $(BUILD_MODE) $(ARGS)

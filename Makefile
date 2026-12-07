@@ -110,10 +110,17 @@ help:
 	@echo ""
 	@echo "packages/zx_camera:"
 	@echo "  make camera-help     Its own tasks: camera-test, camera-core and others"
+	@echo ""
+	@echo "zxscanner/ (the app; no CI, checked here):"
+	@echo "  make zxscanner-help  Its own tasks: zxscanner-check, zxscanner-run and others"
 
 # The tasks of packages/zx_camera, for example `make camera-test`.
 camera-%:
 	@$(MAKE) --no-print-directory -C packages/zx_camera $*
+
+# The tasks of the app, for example `make zxscanner-check`.
+zxscanner-%:
+	@$(MAKE) --no-print-directory -C zxscanner $*
 
 publish:
 	./scripts/publish.sh $(ARGS)
