@@ -13,8 +13,8 @@ ARGS ?=
 help:
 	@echo "make test       Analyze and test the Dart code, with the real core"
 	@echo "make example-test"
-	@echo "                Analyze the example and run its tests (CI checks the"
-	@echo "                package alone)"
+	@echo "                Analyze the example and run its tests (CI only"
+	@echo "                formats and analyzes it)"
 	@echo "make wasm       Build what the web runs in WebAssembly (needs Emscripten)"
 	@echo "make web-test   The web tests of the example in headless Chrome and Firefox,"
 	@echo "                with their fake cameras: dart2js and dart2wasm"

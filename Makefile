@@ -44,7 +44,7 @@ help:
 	@echo "  make test            Run the Dart tests"
 	@echo "  make analyze         Run the analyzer"
 	@echo ""
-	@echo "  CI checks the package alone; the example is checked here:"
+	@echo "  CI builds and tests the package alone; the example here:"
 	@echo "  make example-test    Analyze the example and run its widget tests"
 	@echo "  make integration     Its integration tests on DEVICE (macos, an iPhone,"
 	@echo "                       an emulator...): the engine, the corpus, the UI"

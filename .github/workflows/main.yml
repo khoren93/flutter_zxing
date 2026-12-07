@@ -1,8 +1,8 @@
 name: Flutter CI
 
-# flutter_zxing itself, without its example app: the example is built and
-# tested locally (CONTRIBUTING.md: make example-test, make integration,
-# make web-test).
+# flutter_zxing itself. Its example app is formatted and analyzed here, which
+# takes seconds; it is built and tested locally (CONTRIBUTING.md: make
+# example-test, make integration, make web-test).
 #
 # Every push to main and pull request: lint, and every test on Linux. The
 # engine is built only when its sources change: the build hook's output is
@@ -10,8 +10,7 @@ name: Flutter CI
 # macOS and Windows and on the lowest supported Flutter.
 #
 # packages/ has a workflow of its own; zxscanner/ and website/ have none here
-# (pages.yml publishes the site). The parts of the example that the
-# package's tests import run it all the same.
+# (pages.yml publishes the site).
 on:
   pull_request:
     paths: &paths
@@ -19,10 +18,6 @@ on:
       - "!packages/**"
       - "!zxscanner/**"
       - "!website/**"
-      - "!example/**"
-      - "example/lib/corpus/**"
-      - "example/lib/diagnostics/**"
-      - "example/web/icons/**"
       - "!.github/workflows/pages.yml"
       - "!.github/workflows/zx_camera.yml"
       - "!**.md"
@@ -48,8 +43,8 @@ permissions:
   actions: write
 
 jobs:
-  # Format, the generated texts, the analyzer and the Dart samples of the
-  # documentation site: no build, so no zxing-cpp.
+  # Format, the generated texts, the analyzer (the example's too) and the Dart
+  # samples of the documentation site: no build, so no zxing-cpp.
   lint:
     name: "Lint"
     runs-on: ubuntu-latest
@@ -62,18 +57,19 @@ jobs:
           channel: "stable"
           cache: true
 
-      # The tools resolve against their committed lockfile; the plugin's own
-      # lockfile is git-ignored, as it should be for a published package.
+      # The example and the tools resolve against their committed lockfiles;
+      # the plugin's own lockfile is git-ignored, as it should be for a
+      # published package.
       - name: Get dependencies
         run: |
           flutter pub get
+          (cd example && flutter pub get --enforce-lockfile)
           (cd tool && dart pub get --enforce-lockfile)
 
-      # The package and its tools. The others get their dependencies in their
-      # own checks: without them the formatter would take another language
-      # version there.
+      # packages/ and zxscanner/ are left to their own checks: without their
+      # dependencies the formatter would take another language version there.
       - name: Format
-        run: git ls-files -z '*.dart' ':!:packages/**' ':!:zxscanner/**' ':!:example/**' | xargs -0 dart format --set-exit-if-changed
+        run: git ls-files -z '*.dart' ':!:packages/**' ':!:zxscanner/**' | xargs -0 dart format --set-exit-if-changed
 
       # The scanner's texts: the committed code is what the ARB files in
       # lib/l10n generate (make l10n), new files included.
@@ -84,7 +80,10 @@ jobs:
           test -z "$(git status --porcelain -- lib/src/scanning/l10n)"
 
       - name: Analyze
-        run: flutter analyze --no-pub
+        run: |
+          for dir in . example; do
+            (cd "$dir" && flutter analyze --no-pub)
+          done
 
       # Every Dart sample on the site compiles against the package.
       - name: Check the samples of the site

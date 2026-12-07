@@ -115,10 +115,10 @@ make fixtures                         # the test corpus, once (needs dwebp: brew
 flutter test --tags native            # the real engine on this computer
 ```
 
-CI checks the package alone: lint and every test on Linux, and by hand
-("Run workflow") the engine on macOS, Windows and the lowest supported
-Flutter. The example app is checked here, before a pull request that changes
-it and before a release:
+CI checks the package: lint (the example's format and analyzer too) and
+every test on Linux, and by hand ("Run workflow") the engine on macOS,
+Windows and the lowest supported Flutter. The example app is built and tested
+here, before a pull request that changes it and before a release:
 
 ```bash
 make example-test              # its analyzer and widget tests
@@ -167,8 +167,7 @@ fails when it does not match the ARB files.
 ## Pull requests
 
 - One change per pull request, with a test where it can have one.
-- `dart format .` and `flutter analyze` must be clean; CI checks both for
-  the package, `make example-test` for the example.
+- `dart format .` and `flutter analyze` must be clean; CI checks both.
 - Public API needs dartdoc. Do not change the public API without opening an
   issue first: after a release it can only change in a new major version.
 - Add a line to `CHANGELOG.md` under the unreleased version for anything a

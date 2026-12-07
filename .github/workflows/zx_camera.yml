@@ -1,9 +1,9 @@
 name: zx_camera CI
 
-# packages/zx_camera, a package of its own, without its example app: the
-# example is built and tested locally (make example-test, make web-test,
-# make run there). Runs when the package changes, and then only this
-# (main.yml leaves out packages/).
+# packages/zx_camera, a package of its own. Its example app is formatted and
+# analyzed here, which takes seconds; it is built and tested locally (make
+# example-test, make web-test, make run there). Runs when the package changes,
+# and then only this (main.yml leaves out packages/).
 #
 # Every push to main and pull request: lint, and the core and the Dart tests on
 # Linux, in Chrome too. "Run workflow" adds macOS and Windows, the generated
@@ -12,7 +12,6 @@ on:
   pull_request:
     paths: &paths
       - "packages/zx_camera/**"
-      - "!packages/zx_camera/example/**"
       - "!packages/zx_camera/**.md"
       - ".github/workflows/zx_camera.yml"
   push:
@@ -51,17 +50,17 @@ jobs:
       - name: Get dependencies
         run: |
           flutter pub get --no-example
+          (cd example && flutter pub get --enforce-lockfile)
           (cd tool && dart pub get --enforce-lockfile)
 
-      # The package and its tools: the example gets its dependencies where it
-      # is checked.
       - name: Format
-        run: git ls-files -z '*.dart' ':!:example/**' | xargs -0 dart format --set-exit-if-changed
+        run: dart format --set-exit-if-changed .
 
       - name: Analyze
         run: |
-          flutter analyze --no-pub lib test hook
-          (cd tool && flutter analyze --no-pub)
+          for dir in . example tool; do
+            (cd "$dir" && flutter analyze --no-pub)
+          done
 
       - name: Cancel the run
         if: failure()
