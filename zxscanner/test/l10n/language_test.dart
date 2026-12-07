@@ -54,8 +54,8 @@ void main() {
     await _pick(tester, 'Հայերեն');
     expect(find.text('Կարգավորումներ'), findsOneWidget);
     expect(find.text('Լեզու'), findsOneWidget);
-    // The library has no Armenian yet: its scanner speaks English (C0-06).
-    expect(_scanner(tester).localeName, 'en');
+    expect(_scanner(tester).localeName, 'hy');
+    expect(_scanner(tester).scanAgain, 'Նորից սկանավորել');
 
     await _pick(tester, 'Ինչպես համակարգում · English');
     expect(container.read(languageProvider), AppLanguage.system);
