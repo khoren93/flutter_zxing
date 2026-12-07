@@ -66,9 +66,11 @@ jobs:
           (cd zxscanner && flutter pub get --enforce-lockfile)
           (cd tool && dart pub get --enforce-lockfile)
 
-      # Format code and check for issues
+      # Format code and check for issues. packages/ has workflows of its own,
+      # which get its dependencies: without them the formatter would take
+      # another language version there.
       - name: Run Dart format
-        run: dart format --set-exit-if-changed .
+        run: git ls-files -z '*.dart' ':!:packages/**' | xargs -0 dart format --set-exit-if-changed
 
       # The scanner's texts: the committed code is what the ARB files in
       # lib/l10n generate (make l10n), new files included.
