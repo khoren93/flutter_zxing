@@ -34,7 +34,7 @@ body:
     id: version
     attributes:
       label: flutter_zxing version
-      placeholder: 4.0.0
+      placeholder: 4.0.1
     validations:
       required: true
   - type: dropdown

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.0.1
 
 * zxing-cpp 3.2.1 instead of 3.2.0: every PDF417 of several in one image is
   found, and Micro QR codes with a white bottom-right corner read again.
