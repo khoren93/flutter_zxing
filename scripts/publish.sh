@@ -4,7 +4,7 @@ set -euo pipefail
 
 # Publish flutter_zxing to pub.dev.
 #
-#   ./scripts/publish.sh [--dry-run] [--force]
+#   ./scripts/publish.sh [--dry-run] [--force] [--tagged]
 #
 # The version is deliberately not bumped here. Releasing needs a CHANGELOG entry
 # written for the new version anyway, and whoever writes it sets the version at
@@ -15,13 +15,19 @@ set -euo pipefail
 # assets/web/ is git-ignored (built by tool/build_wasm.sh), and without it the
 # package does not work on the web. The native engine needs nothing here: the
 # build hook compiles it in every app.
+#
+# A release is usually published by pushing its tag: .github/workflows/
+# publish.yml runs this script with --tagged. By hand, publish first and tag
+# after.
 
 usage() {
     cat >&2 <<'USAGE'
-Usage: scripts/publish.sh [--dry-run] [--force]
+Usage: scripts/publish.sh [--dry-run] [--force] [--tagged]
 
   --dry-run   Validate the package without publishing it
   --force     Skip pub.dev's interactive confirmation
+  --tagged    The commit is tagged v<version> already (publishing from the
+              tag, as publish.yml does)
 
 Before running, bump `version:` in pubspec.yaml and add the matching
 `## <version>` section to CHANGELOG.md, with nothing left under
@@ -32,11 +38,13 @@ USAGE
 
 DRY_RUN=0
 FORCE=0
+TAGGED=0
 
 for arg in "$@"; do
     case "$arg" in
         --dry-run) DRY_RUN=1 ;;
         --force)   FORCE=1 ;;
+        --tagged)  TAGGED=1 ;;
         -h|--help) usage ;;
         *) echo "error: unknown argument '$arg'" >&2; usage ;;
     esac
@@ -78,8 +86,16 @@ if [ -n "$UNRELEASED" ]; then
     exit 1
 fi
 
-# A version that has a tag was released already: pub.dev would refuse it.
-if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
+# Without --tagged, a version that has a tag was released already: pub.dev
+# would refuse it. With it, the tag must be this very commit.
+TAG_COMMIT="$(git rev-parse -q --verify "refs/tags/v$VERSION^{commit}" || true)"
+if [ "$TAGGED" -eq 1 ]; then
+    if [ "$TAG_COMMIT" != "$(git rev-parse HEAD)" ]; then
+        echo "error: v$VERSION does not tag this commit: the tag and 'version:'" >&2
+        echo "       in $PUBSPEC must agree." >&2
+        exit 1
+    fi
+elif [ -n "$TAG_COMMIT" ]; then
     echo "error: v$VERSION is tagged already; bump 'version:' in $PUBSPEC." >&2
     exit 1
 fi
@@ -130,7 +146,10 @@ echo ""
 if [ "$DRY_RUN" -eq 1 ]; then
     echo "Dry run passed. Re-run without --dry-run to publish $VERSION."
 else
-    # Pushed by name: `git push --follow-tags` skips lightweight tags.
-    echo "Published $VERSION. Tag it:"
-    echo "  git tag -a v$VERSION -m \"v$VERSION\" && git push origin v$VERSION"
+    echo "Published $VERSION."
+    if [ "$TAGGED" -eq 0 ]; then
+        # Pushed by name: `git push --follow-tags` skips lightweight tags.
+        echo "Tag it:"
+        echo "  git tag -a v$VERSION -m \"v$VERSION\" && git push origin v$VERSION"
+    fi
 fi

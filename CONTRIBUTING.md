@@ -193,6 +193,26 @@ differently. Update the version in `zxingCppVersion`
 (`lib/src/engine/barcode_engine.dart`, the engine tests compare it) and in
 `website/formats.md`.
 
+## Releasing
+
+For maintainers. A release is published by pushing its tag:
+
+1. Set `version:` in `pubspec.yaml`, turn `## Unreleased` in
+   `CHANGELOG.md` into `## <version>`, run `flutter pub get` in `example/`
+   and `dart pub get` in `tool/`, and commit on `main`.
+2. Check locally (`make example-test`, `make web-test`, `make site-check`,
+   `make publish-dry`), measure the phones (`make perf DEVICE=<id>`,
+   within the budgets), push, and run the CI by hand ("Run workflow") for
+   the engine on macOS, Windows and the lowest Flutter.
+3. Tag and push the tag:
+   `git tag -a v<version> -m "v<version>" && git push origin v<version>`.
+
+`.github/workflows/publish.yml` then waits for a maintainer's approval (the
+`pub.dev` environment), builds the WebAssembly engine, publishes to pub.dev
+and makes the GitHub release from the CHANGELOG section
+(`scripts/release_notes.py`). Without the workflow, `make publish` publishes
+from this computer, and the tag follows.
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the

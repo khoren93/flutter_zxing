@@ -1,0 +1,103 @@
+name: Publish to pub.dev
+
+# Publishes flutter_zxing when its version tag is pushed, then makes the
+# GitHub release from the CHANGELOG section:
+#
+#   git tag -a v4.1.1 -m "v4.1.1" && git push origin v4.1.1
+#
+# Before tagging: the version in pubspec.yaml and its CHANGELOG section are
+# committed on main, the CI is green there (with "Run workflow" for the
+# engine on macOS, Windows and the lowest Flutter), and `make perf` met the
+# budgets on the phones.
+#
+# pub.dev takes no secret from here: it trusts a short-lived OpenID Connect
+# token GitHub gives this run, for this repository, a tag `v{{version}}` and
+# the `pub.dev` environment (pub.dev -> flutter_zxing -> Admin -> Automated
+# publishing). The environment's required reviewer approves each run
+# (Settings -> Environments -> pub.dev).
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
+
+# Actions from outside GitHub are pinned by commit: a moved tag cannot run
+# new code with the token of a publication.
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: pub.dev
+    permissions:
+      # The OpenID Connect token pub.dev checks.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          # The tags, for publish.sh to see this one.
+          fetch-depth: 0
+
+      # Asks GitHub for the token and gives it to pub; flutter's pub reads
+      # the same token configuration.
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      # The WebAssembly engine is not committed and ships in the package:
+      # publish.sh builds it, from the cache of the site's workflow when the
+      # sources are the same.
+      - name: Hash the engine sources
+        id: wasm
+        run: echo "hash=$(tool/wasm_sources_hash.sh)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        id: wasm-cache
+        with:
+          path: |
+            assets/web/fzx.js
+            assets/web/fzx.wasm
+            assets/web/fzx_reader.js
+            assets/web/fzx_reader.wasm
+          key: wasm-engine-${{ steps.wasm.outputs.hash }}
+
+      - uses: actions/cache@v6
+        if: steps.wasm-cache.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/flutter_zxing/emsdk
+          key: emsdk-${{ hashFiles('tool/wasm_config.sh') }}
+
+      # Checks that the tag is this commit and names the version of
+      # pubspec.yaml, and that CHANGELOG.md has its section.
+      - name: Publish
+        run: ./scripts/publish.sh --force --tagged
+
+  release:
+    name: GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 scripts/release_notes.py "${TAG#v}" > notes.md
+          prerelease=()
+          [[ "$TAG" == *-* ]] && prerelease=(--prerelease)
+          gh release create "$TAG" --title "flutter_zxing ${TAG#v}" \
+            --notes-file notes.md --verify-tag "${prerelease[@]}"
