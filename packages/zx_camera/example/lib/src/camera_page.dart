@@ -10,6 +10,7 @@ import 'meter.dart';
 import 'vision/overlay.dart';
 import 'vision/seen.dart';
 import 'works_sheet.dart';
+import 'system.dart';
 import 'works.dart';
 
 /// The Camera tab.
@@ -20,11 +21,15 @@ class CameraPage extends StatelessWidget {
   /// The works offered here; Frames is a test of diagnostics only.
   static final works = [
     for (final w in Work.values)
-      if (w != Work.frames) w,
+      if (w != Work.frames && w.here) w,
   ];
 
-  /// The works with a button of their own: the first real tasks.
-  static final shortcuts = WorkGroup.real.works.take(5).toList();
+  /// The works with a button of their own: the first real tasks, or the
+  /// first pixel works where there are none.
+  static final shortcuts = [
+    for (final w in WorkGroup.here.first.works)
+      if (w != Work.frames) w,
+  ].take(5).toList();
 
   @override
   Widget build(BuildContext context) {
@@ -197,10 +202,17 @@ class _Numbers extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                _Tile('CPU', number(reading?.cpu, 0), '%', color),
+                _Tile(
+                  cpuCounted ? 'CPU' : 'Main thread',
+                  number(reading?.cpu, 0),
+                  '%',
+                  color,
+                ),
                 const SizedBox(width: 6),
-                _Tile('Memory', number(reading?.memory, 0), 'MB', color),
-                const SizedBox(width: 6),
+                if (memoryCounted) ...[
+                  _Tile('Memory', number(reading?.memory, 0), 'MB', color),
+                  const SizedBox(width: 6),
+                ],
                 _Tile(
                   'One frame',
                   frames

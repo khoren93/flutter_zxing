@@ -3,12 +3,13 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:zx_camera/ffi.dart';
 import 'package:zx_camera/zx_camera.dart';
 
 import 'dropdown.dart';
 import 'hub.dart';
 import 'look.dart';
+import 'runner.dart';
+import 'vision/models.dart';
 import 'works.dart';
 
 /// The Devices tab.
@@ -54,10 +55,7 @@ class _DevicesPageState extends State<DevicesPage> {
       (d) => setState(() => _devices = d),
     );
     _camera.addListener(_changed);
-    _frames = _camera.addNativeProcessor<Object>(
-      worksProcessor(Work.frames.code),
-      decode: (_) => null,
-    );
+    _frames = addWork(_camera, Work.frames, Models.none);
     // The frame rate.
     _tick = Timer.periodic(const Duration(seconds: 1), (_) => _changed());
   }

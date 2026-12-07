@@ -4,7 +4,6 @@
 // take turns within a test, and the order changes from test to test, so that
 // a phone that warms up favors neither.
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'lanes.dart';
 import 'meter.dart';
 import 'report.dart';
+import 'system.dart';
 import 'works.dart';
 
 /// What a run is doing.
@@ -63,6 +63,12 @@ enum TestSet {
     pixel => WorkGroup.pixel.description,
     all => 'Both sets, one after the other',
   };
+
+  /// The sets that run here: the pixel work alone on the web.
+  static List<TestSet> get here => [
+    for (final set in values)
+      if (!kIsWeb || set == pixel) set,
+  ];
 
   /// About how long it takes, with every plugin of this platform.
   Duration get length =>
@@ -171,7 +177,7 @@ class Diagnostics extends ChangeNotifier {
     final report = Report(
       time: DateTime.now(),
       device: deviceModel(),
-      system: '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+      system: systemName(),
       build: kReleaseMode
           ? 'release'
           : kProfileMode

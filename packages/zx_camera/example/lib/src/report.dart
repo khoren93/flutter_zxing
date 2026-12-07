@@ -1,14 +1,13 @@
 // What diagnostics found: every test on every plugin, with the readings of
 // each second, saved as JSON in the app's documents.
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 
 import 'lanes.dart';
 import 'meter.dart';
+import 'storage.dart';
 import 'works.dart';
 
 /// One test on one plugin.
@@ -205,6 +204,9 @@ class Report {
     'runs': [for (final run in runs) run.toJson()],
   };
 
+  /// Whether the system counted memory.
+  bool get hasMemory => runs.any((run) => run.ok && run.memory > 0);
+
   /// Whether the system counted energy.
   bool get hasEnergy => runs.any((run) => run.ok && run.energy != null);
 
@@ -220,14 +222,12 @@ class Report {
     ],
   );
 
-  static Future<File> _file() async => File(
-    '${(await getApplicationDocumentsDirectory()).path}/zx_camera_diagnostics.json',
-  );
+  static const _name = 'zx_camera_diagnostics.json';
 
   /// Saves it as the last report.
   Future<void> save() async {
     final text = const JsonEncoder.withIndent(' ').convert(toJson());
-    await (await _file()).writeAsString(text);
+    await saveText(_name, text);
     // For `make perf`, which reads the log: in base64, so that no log trims it.
     final coded = base64.encode(utf8.encode(jsonEncode(toJson())));
     const size = 800;
@@ -242,11 +242,9 @@ class Report {
   /// The last report, if there is one that this version can read.
   static Future<Report?> load() async {
     try {
-      final file = await _file();
-      if (!file.existsSync()) return null;
-      return fromJson(
-        jsonDecode(await file.readAsString()) as Map<String, Object?>,
-      );
+      final text = await loadText(_name);
+      if (text == null) return null;
+      return fromJson(jsonDecode(text) as Map<String, Object?>);
     } catch (_) {
       return null;
     }

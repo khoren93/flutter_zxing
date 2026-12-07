@@ -27,7 +27,8 @@ import threading
 
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLE = PACKAGE / 'example'
-TESTS = ['integration_test/web_camera_test.dart']
+TESTS = ['integration_test/web_camera_test.dart',
+         'integration_test/web_example_test.dart']
 TIMEOUT = 120  # seconds per test
 
 # What the test binding prints as each test runs, and at the end.

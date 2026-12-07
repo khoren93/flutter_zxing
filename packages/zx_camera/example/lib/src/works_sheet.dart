@@ -1,5 +1,6 @@
 // Every work on the Camera tab, in two groups: the real tasks and the pixel
 // work. The row of buttons holds only the first few.
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'look.dart';
@@ -33,7 +34,9 @@ class _Sheet extends StatelessWidget {
     WorkGroup.real:
         'OpenCV in Dart: an isolate over the frame on zx_camera, the main '
         'isolate over a copy on camera',
-    WorkGroup.pixel: 'C on every pixel, and Canny',
+    WorkGroup.pixel: kIsWeb
+        ? 'Dart on every pixel, on the main thread for both'
+        : 'C on every pixel, and Canny',
   };
 
   @override
@@ -88,7 +91,7 @@ class _Sheet extends StatelessWidget {
             controller: scroll,
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
             children: [
-              for (final group in WorkGroup.values) ...[
+              for (final group in WorkGroup.here) ...[
                 Padding(
                   padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
                   child: Column(
@@ -190,7 +193,7 @@ class _Row extends StatelessWidget {
                             ? work.engine
                             : work == Work.none
                             ? ''
-                            : 'C',
+                            : Work.language,
                         style: Txt.number(
                           11,
                           color: Look.muted,

@@ -11,6 +11,7 @@ import 'lanes.dart';
 import 'look.dart';
 import 'report.dart';
 import 'time_page.dart';
+import 'system.dart';
 import 'works.dart';
 
 /// The Results tab.
@@ -51,7 +52,7 @@ class _Empty extends StatefulWidget {
 }
 
 class _EmptyState extends State<_Empty> {
-  TestSet _set = TestSet.real;
+  TestSet _set = TestSet.here.first;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -109,7 +110,7 @@ class _EmptyState extends State<_Empty> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 8,
                       children: [
-                        for (final set in TestSet.values)
+                        for (final set in TestSet.here)
                           _SetCard(
                             set: set,
                             selected: set == _set,
@@ -268,9 +269,12 @@ enum Measure {
   memory('Memory'),
   frames('Frames done');
 
-  const Measure(this.label);
+  const Measure(this._label);
 
-  final String label;
+  final String _label;
+
+  /// Its name: on the web, CPU time is the main thread's.
+  String get label => this == cpu && !cpuCounted ? 'Main thread' : _label;
 
   double? of(Run? run) => run == null
       ? null
@@ -351,7 +355,9 @@ class _FoundState extends State<_Found> {
           label: 'Measure shown',
           values: [
             for (final m in Measure.values)
-              if (m != Measure.energy || report.hasEnergy) m,
+              if ((m != Measure.energy || report.hasEnergy) &&
+                  (m != Measure.memory || report.hasMemory))
+                m,
           ],
           selected: _measure,
           text: (m) => m.label,
@@ -363,6 +369,10 @@ class _FoundState extends State<_Found> {
         _Tests(report, _measure),
         const SizedBox(height: 10),
         Text(switch (_measure) {
+          Measure.cpu when !cpuCounted =>
+            'Time the work and the preparing of its frames hold the main '
+                'thread, where all of the Dart of a page runs: 100 % is the thread '
+                'busy all the time. Browsers do not tell CPU time.',
           Measure.cpu =>
             'CPU of the app, where 100 % is one core busy all the time.',
           Measure.energy => 'Power of the app, as the system estimates it: it counts which cores the work ran on and at what clock, which CPU time does not.',

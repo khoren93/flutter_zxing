@@ -173,8 +173,7 @@ jobs:
           - target: windows
             os: windows
             build: windows --debug
-          # The web comes back with the camera on the web: the example's work
-          # on frames is native code and OpenCV, which the web has not.
+          # The web: its own job, below.
     steps:
       - uses: actions/checkout@v7
 
@@ -209,6 +208,53 @@ jobs:
       - name: Cancel the run
         if: failure()
         shell: bash
+        run: gh run cancel ${{ github.run_id }} --repo ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # The web: the image conversion built with Emscripten, the example built
+  # with dart2js and dart2wasm, and the web tests in headless Chrome and
+  # Firefox with their fake cameras (both come with the runner image).
+  web:
+    name: "Web (Chrome, Firefox)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      EMSCRIPTEN_VERSION: "7.0.0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/emsdk
+          key: zx-camera-emsdk-${{ env.EMSCRIPTEN_VERSION }}
+
+      - name: Install Emscripten
+        run: |
+          [ -x ~/emsdk/emsdk ] || git clone -q https://github.com/emscripten-core/emsdk.git ~/emsdk
+          ~/emsdk/emsdk install "$EMSCRIPTEN_VERSION"
+          ~/emsdk/emsdk activate "$EMSCRIPTEN_VERSION"
+          echo "EMSDK=$HOME/emsdk" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: |
+          flutter pub get
+          tool/build_wasm.sh
+          cd example
+          flutter pub get --enforce-lockfile
+          flutter build web
+          flutter build web --wasm
+
+      - name: Test in the browsers
+        run: python3 tool/web_test.py
+
+      - name: Cancel the run
+        if: failure()
         run: gh run cancel ${{ github.run_id }} --repo ${{ github.repository }}
         env:
           GH_TOKEN: ${{ github.token }}

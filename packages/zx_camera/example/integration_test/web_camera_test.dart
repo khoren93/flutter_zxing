@@ -63,10 +63,7 @@ void main() {
     await until(tester, camera, (state) => state.isRunning);
 
     // The fake camera has no torch.
-    await expectLater(
-      camera.setTorch(true),
-      throwsA(isA<ZxCameraException>()),
-    );
+    await expectLater(camera.setTorch(true), throwsA(isA<ZxCameraException>()));
 
     await camera.close();
     await until(tester, camera, (s) => s.status == ZxCameraStatus.closed);
@@ -164,7 +161,9 @@ void main() {
     debugPrint('frames: ${seen.first}, ${camera.stats}, ${task.stats}');
     expect(
       seen.first,
-      matches(RegExp(r'^640x480 (nv12|i420|rgba|bgra) true 100x50 50x25 3750$')),
+      matches(
+        RegExp(r'^640x480 (nv12|i420|rgba|bgra) true 100x50 50x25 3750$'),
+      ),
     );
     expect(sequences, orderedEquals([...sequences]..sort()));
     expect(() => kept!.planes, throwsStateError);

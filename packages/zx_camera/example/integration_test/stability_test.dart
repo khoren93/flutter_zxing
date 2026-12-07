@@ -19,7 +19,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:zx_camera/zx_camera.dart';
 import 'package:zx_camera_example/native_brightness.dart';
 import 'package:zx_camera_example/src/diagnostics.dart' show screen;
-import 'package:zx_camera_example/src/works.dart';
+import 'package:zx_camera_example/src/system.dart';
 
 const _cycles = int.fromEnvironment('CYCLES');
 const _soak = int.fromEnvironment('SOAK');

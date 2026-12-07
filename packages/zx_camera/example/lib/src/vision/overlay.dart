@@ -11,7 +11,7 @@ import 'package:zx_camera/zx_camera.dart';
 
 import '../look.dart';
 import 'seen.dart';
-import 'vision.dart';
+import 'hue.dart';
 
 /// [seen] over a preview laid out as [layout], in [color].
 class SeenOverlay extends StatelessWidget {
@@ -328,8 +328,8 @@ class _Focus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // A scale to three times the level of a sharp picture.
-    const top = Sharpness.sharp * 3;
-    final sharp = level >= Sharpness.sharp;
+    const top = sharpLevel * 3;
+    final sharp = level >= sharpLevel;
     return Semantics(
       label: '${sharp ? 'In focus' : 'Blurred'}, ${level.round()}',
       excludeSemantics: true,
@@ -375,7 +375,7 @@ class _Focus extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        left: w * Sharpness.sharp / top - 1,
+                        left: w * sharpLevel / top - 1,
                         top: 0,
                         bottom: 0,
                         child: Container(width: 2, color: Look.text),
@@ -386,7 +386,7 @@ class _Focus extends StatelessWidget {
               },
             ),
             Text(
-              'blurred · sharp from ${Sharpness.sharp.round()}',
+              'blurred · sharp from ${sharpLevel.round()}',
               style: Txt.small,
             ),
           ],

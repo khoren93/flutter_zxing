@@ -9,6 +9,7 @@ import 'package:dartcv4/dartcv.dart' as cv;
 import 'package:ffi/ffi.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zx_camera/zx_camera.dart';
+import 'package:zx_camera_example/src/vision/hue.dart';
 import 'package:zx_camera_example/src/vision/models.dart';
 import 'package:zx_camera_example/src/vision/picture.dart';
 import 'package:zx_camera_example/src/vision/seen.dart';

@@ -3,6 +3,7 @@
 // gets to it.
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'lanes.dart';
@@ -188,7 +189,7 @@ class _Stack extends StatelessWidget {
       ('frame to the code', parts.delivery, side.color.withValues(alpha: 0.45)),
       if (side == Side.plugin)
         (
-          'copy to native memory',
+          kIsWeb ? 'gray of the RGBA' : 'copy to native memory',
           parts.copy,
           side.color.withValues(alpha: 0.7),
         ),

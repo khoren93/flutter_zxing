@@ -8,7 +8,7 @@ import 'package:dartcv4/dartcv.dart' as cv;
 import 'package:ffi/ffi.dart';
 import 'package:zx_camera/zx_camera.dart';
 
-import '../works.dart';
+import '../native/works_native.dart';
 
 /// One frame for a real task, valid while the task runs on it.
 class Picture {

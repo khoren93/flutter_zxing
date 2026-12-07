@@ -8,6 +8,7 @@ import 'dart:ui' show Offset;
 import 'package:dartcv4/dartcv.dart' as cv;
 
 import '../works.dart';
+import 'hue.dart';
 import 'models.dart';
 import 'picture.dart';
 import 'seen.dart';
@@ -656,7 +657,7 @@ class Markers extends Vision {
 /// How sharp the middle of the picture is: the variance of its Laplacian.
 class Sharpness extends Vision {
   /// The level above which a picture is sharp.
-  static const sharp = 100.0;
+  static const sharp = sharpLevel;
 
   @override
   Seen run(Picture picture) {
@@ -683,19 +684,6 @@ class Sharpness extends Vision {
       level: level,
     );
   }
-}
-
-/// The colors [ColorPatch] finds: hue ranges of OpenCV (0–180).
-enum Hue {
-  red('red', [(0, 10), (170, 180)]),
-  green('green', [(40, 85)]),
-  blue('blue', [(95, 130)]),
-  yellow('yellow', [(18, 35)]);
-
-  const Hue(this.label, this.ranges);
-
-  final String label;
-  final List<(int, int)> ranges;
 }
 
 /// The largest patch of one color, on a small upright picture.

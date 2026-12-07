@@ -24,7 +24,7 @@ void main(List<String> args) async {
     ).run(input: input, output: output);
     await CBuilder.library(
       name: 'works',
-      assetName: 'src/works.dart',
+      assetName: 'src/native/works_native.dart',
       sources: const ['native/works.c'],
       includes: const ['../src/include', 'native'],
       std: 'c11',

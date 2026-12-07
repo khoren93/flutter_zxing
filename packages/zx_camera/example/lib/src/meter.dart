@@ -1,13 +1,12 @@
 // What the comparison measures: the app's CPU time, its memory, and the
 // frames the work has finished, once a second.
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
 import 'lanes.dart';
-import 'works.dart';
+import 'system.dart';
 
 /// One reading: totals so far.
 class Sample {
@@ -27,7 +26,7 @@ class Sample {
   factory Sample.now(Lane? lane, Stopwatch clock) => Sample(
     time: clock.elapsedMicroseconds / 1e6,
     cpu: cpuSeconds(),
-    memory: ProcessInfo.currentRss,
+    memory: memoryBytes(),
     done: lane?.done ?? 0,
     slowFrames: SlowFrames.count,
     workTime: (lane?.workTime.inMicroseconds ?? 0) / 1000,

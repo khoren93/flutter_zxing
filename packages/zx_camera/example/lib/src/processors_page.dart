@@ -6,7 +6,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:zx_camera/zx_camera.dart';
 
-import '../native_brightness.dart';
+import 'brightness.dart';
 import 'hub.dart';
 import 'look.dart';
 import 'showcase.dart';
@@ -23,7 +23,7 @@ class ProcessorsPage extends StatefulWidget {
 
 class _ProcessorsPageState extends State<ProcessorsPage> {
   late final ZxCamera _camera = HubScope.read(context).showcase;
-  late final ZxFrameTask<double> _brightness = addNativeBrightness(_camera);
+  late final ZxFrameTask<double> _brightness = addBrightness(_camera);
   late final ZxFrameTask<GrayPicture> _edges = _camera.process(
     edgeMap,
     maxRate: 15,
@@ -183,7 +183,7 @@ class _ProcessorsPageState extends State<ProcessorsPage> {
           children: [
             _Card(
               title: 'Brightness',
-              detail: 'Native, in C · no copy',
+              detail: brightnessDetail,
               task: _brightness,
               onToggle: () =>
                   setState(() => _brightness.enabled = !_brightness.enabled),
