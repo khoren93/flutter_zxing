@@ -6,6 +6,10 @@
   found, and Micro QR codes with a white bottom-right corner read again.
 * Web: creating Aztec, PDF417, MicroPDF417 and DataBar Expanded codes no
   longer corrupts the engine's memory.
+* Known issue: zxing-cpp 3.2.1 fails on some blurred or small PDF417 codes,
+  and then nothing else in that image is read either; the app does not
+  crash. The fix belongs in zxing-cpp
+  ([#1205](https://github.com/zxing-cpp/zxing-cpp/issues/1205)).
 * Known issue on Windows and Linux: a closed result sheet can open again
   with a code that is no longer in view. `camera_desktop` 2.0.0 delivers an
   old frame when scanning resumes; the fix belongs in `camera_desktop`.
