@@ -1,8 +1,4 @@
-// The camera of a browser. Runs in Chrome with its fake camera:
-//
-//   make camera-web-test
-@TestOn('browser')
-library;
+// The camera of a browser, a part of web_test.dart.
 
 import 'dart:typed_data';
 

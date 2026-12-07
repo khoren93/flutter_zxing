@@ -27,9 +27,9 @@ import threading
 
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLE = PACKAGE / 'example'
-TESTS = ['integration_test/web_camera_test.dart',
-         'integration_test/web_example_test.dart']
-TIMEOUT = 120  # seconds per test
+# One page for all of them: each page is two builds.
+TESTS = ['integration_test/web_test.dart']
+TIMEOUT = 180  # seconds per page
 # A browser that starts but never runs the page (headless Firefox, now and
 # then): the run is tried again once. Not a test that fails.
 STARTS = 2

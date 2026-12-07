@@ -1,9 +1,5 @@
 // The example in a browser: the comparison with camera_web, the pixel work in
-// Dart, and the app. Runs in Chrome and Firefox with their fake cameras:
-//
-//   make camera-web-test
-@TestOn('browser')
-library;
+// Dart, and the app. A part of web_test.dart.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
