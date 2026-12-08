@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -268,7 +270,10 @@ void main() {
         sources: sources,
         readers: readers,
       );
-      showImportSources(tester.element(find.byType(CameraScan))).ignore();
+      // As the camera's photo button does: with the camera page's context
+      // and ref (its element is both).
+      final Element camera = tester.element(find.byType(CameraScan));
+      unawaited(showImportSources(camera, camera as WidgetRef));
       await tester.pumpAndSettle();
       expect(find.text('Read codes from'), findsOneWidget);
       return container;
@@ -331,6 +336,40 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Back'));
       await tester.pumpAndSettle();
       expect(find.text('Show 2 codes'), findsOneWidget, reason: 'the pages');
+    });
+
+    testWidgets('photos picked after the sheet closed are read', (
+      WidgetTester tester,
+    ) async {
+      final FakeImportSources sources = FakeImportSources()
+        ..nextPhotos = <ImportFile>[fakeFile('IMG_2.jpg')]
+        ..photosOpen = Completer<void>();
+      final ProviderContainer container = await openSources(
+        tester,
+        sources,
+        FakeCodeReaders(
+          images: <String, List<Barcode>>{
+            'IMG_2.jpg': <Barcode>[qr('LOT-7')],
+          },
+        ),
+      );
+      await tester.tap(find.text('Photos'));
+      // The sheet is gone while the picker is open.
+      await tester.pumpAndSettle();
+      expect(find.text('Read codes from'), findsNothing);
+
+      await tester.runAsync(() async {
+        sources.photosOpen!.complete();
+        for (int i = 0; i < 200; i++) {
+          if (container.read(importSessionProvider).phase == ImportPhase.done) {
+            break;
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      await tester.pumpAndSettle();
+      expect(path(container), importPath);
+      expect(find.text('LOT-7'), findsOneWidget);
     });
 
     testWidgets('a photo without a code tells why and offers another', (

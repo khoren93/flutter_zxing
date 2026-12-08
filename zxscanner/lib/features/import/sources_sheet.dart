@@ -12,25 +12,38 @@ import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import 'import_start.dart';
 
-/// Opens the sheet of sources over the camera (board ZxsScanSources):
-/// photos, files and the clipboard.
-Future<void> showImportSources(BuildContext context) =>
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (BuildContext context) => Theme(
-        data: buildTheme(
-          brightness: Brightness.dark,
-          highContrast: ZxTheme.of(context).highContrast,
-          latin: usesLatinScript(Localizations.localeOf(context)),
-        ),
-        child: const ImportSourcesSheet(),
-      ),
-    );
+/// Where the codes are read from.
+enum ImportSourceKind { photos, files, clipboard }
 
-/// The sources, each a row; the sheet closes before the picker opens.
+/// Opens the sheet of sources over the camera (board ZxsScanSources) and
+/// reads the one chosen: photos, files or the clipboard. [context] and
+/// [ref] are the page's, which outlives the sheet and the picker.
+Future<void> showImportSources(BuildContext context, WidgetRef ref) async {
+  final ImportSourceKind? source = await showModalBottomSheet<ImportSourceKind>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (BuildContext context) => Theme(
+      data: buildTheme(
+        brightness: Brightness.dark,
+        highContrast: ZxTheme.of(context).highContrast,
+        latin: usesLatinScript(Localizations.localeOf(context)),
+      ),
+      child: const ImportSourcesSheet(),
+    ),
+  );
+  if (source == null || !context.mounted) {
+    return;
+  }
+  await switch (source) {
+    ImportSourceKind.photos => photosImport(context, ref),
+    ImportSourceKind.files => filesImport(context, ref),
+    ImportSourceKind.clipboard => pasteImport(context, ref),
+  };
+}
+
+/// The sources, each a row; a tap closes the sheet with its source.
 class ImportSourcesSheet extends ConsumerWidget {
   const ImportSourcesSheet({super.key});
 
@@ -40,13 +53,7 @@ class ImportSourcesSheet extends ConsumerWidget {
     final ZxColors c = zx.colors;
     final AppLocalizations l10n = context.l10n;
     final bool photos = ref.watch(capabilitiesProvider).canPickPhotos;
-    // The page under the sheet, which stays when the sheet closes.
-    final NavigatorState root = Navigator.of(context);
-    void pick(Future<void> Function(BuildContext, WidgetRef) source) {
-      final BuildContext page = root.context;
-      root.pop();
-      unawaited(source(page, ref));
-    }
+    void pick(ImportSourceKind source) => Navigator.of(context).pop(source);
 
     return Container(
       decoration: BoxDecoration(
@@ -89,7 +96,7 @@ class ImportSourcesSheet extends ConsumerWidget {
               icon: ZxIcons.image,
               title: l10n.importPhotos,
               detail: l10n.importPhotosDetail,
-              onTap: () => pick(photosImport),
+              onTap: () => pick(ImportSourceKind.photos),
             ),
             const SizedBox(height: 10),
           ],
@@ -97,14 +104,14 @@ class ImportSourcesSheet extends ConsumerWidget {
             icon: ZxIcons.file,
             title: l10n.importFiles,
             detail: l10n.importFilesDetail,
-            onTap: () => pick(filesImport),
+            onTap: () => pick(ImportSourceKind.files),
           ),
           const SizedBox(height: 10),
           _Source(
             icon: ZxIcons.paste,
             title: l10n.importClipboard,
             detail: l10n.importClipboardDetail,
-            onTap: () => pick(pasteImport),
+            onTap: () => pick(ImportSourceKind.clipboard),
           ),
           const SizedBox(height: space4),
           Padding(

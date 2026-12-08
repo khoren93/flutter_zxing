@@ -67,7 +67,8 @@ class ImportPage extends ConsumerStatefulWidget {
 }
 
 class _ImportPageState extends ConsumerState<ImportPage> {
-  late final ImportSession _session = ref.read(importSessionProvider.notifier);
+  /// Kept from the start: [dispose] cannot read providers.
+  late final ImportSession _session;
 
   /// The pages of a PDF chosen on its page view; `null` until shown.
   Set<int>? _pages;
@@ -84,6 +85,7 @@ class _ImportPageState extends ConsumerState<ImportPage> {
   @override
   void initState() {
     super.initState();
+    _session = ref.read(importSessionProvider.notifier);
     // A request made before the page was built.
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       final PasswordRequest? request = ref.read(importSessionProvider).password;

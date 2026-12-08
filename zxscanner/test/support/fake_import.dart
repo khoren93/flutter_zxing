@@ -85,8 +85,15 @@ class FakeImportSources implements ImportSources {
   /// The clipboard: pictures, PDFs or text; empty when unset.
   List<ImportFile> Function(String name)? nextClipboard;
 
+  /// Holds the photo picker open until completed, as a person takes time
+  /// to pick; `null` answers at once.
+  Completer<void>? photosOpen;
+
   @override
-  Future<List<ImportFile>> photos() async => nextPhotos;
+  Future<List<ImportFile>> photos() async {
+    await photosOpen?.future;
+    return nextPhotos;
+  }
 
   @override
   Future<List<ImportFile>> files() async => nextFiles;
