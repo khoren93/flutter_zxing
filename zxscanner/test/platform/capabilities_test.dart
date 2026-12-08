@@ -24,4 +24,16 @@ void main() {
     }
     expect(on(TargetPlatform.iOS).canScanScreenArea, isFalse);
   });
+  test('the camera settings open where the system has a page for them', () {
+    for (final TargetPlatform platform in <TargetPlatform>[
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+    ]) {
+      expect(on(platform).canOpenCameraSettings, isTrue, reason: '$platform');
+      expect(on(platform, web: true).canOpenCameraSettings, isFalse);
+    }
+    expect(on(TargetPlatform.linux).canOpenCameraSettings, isFalse);
+  });
 }

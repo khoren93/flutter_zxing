@@ -124,12 +124,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
-  /// Stands where the camera preview will be.
-  ///
-  /// In en, this message translates to:
-  /// **'Camera'**
-  String get scanCamera;
-
   /// The ways to scan on a computer that can read an area of the screen.
   ///
   /// In en, this message translates to:
@@ -141,6 +135,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drop, paste, open files or webcam'**
   String get scanDesktopHintNoScreen;
+
+  /// The camera picker on the webcam page, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get scanCamera;
+
+  /// The button on a computer's Scan page that opens the webcam.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with the webcam'**
+  String get scanWithWebcam;
+
+  /// The title of the webcam page.
+  ///
+  /// In en, this message translates to:
+  /// **'Webcam'**
+  String get webcamTitle;
+
+  /// A switch on the webcam page: shows the camera picture as a mirror image.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror'**
+  String get webcamMirror;
+
+  /// A camera without a name that looks at the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Front camera'**
+  String get webcamFront;
+
+  /// A camera without a name that looks away from the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Back camera'**
+  String get webcamBack;
+
+  /// A camera the system gives no name, numbered in the camera picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera {number}'**
+  String webcamNumbered(int number);
+
+  /// The list beside the webcam of the codes read since the page opened.
+  ///
+  /// In en, this message translates to:
+  /// **'This session'**
+  String get webcamSession;
+
+  /// The empty list of the session.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a code up to the camera: it shows here.'**
+  String get webcamSessionEmpty;
+
+  /// The button that empties the session list.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the session'**
+  String get webcamClear;
+
+  /// Shown on the webcam under the code just read, which went into the session list.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get webcamAdded;
+
+  /// The button that goes back to the previous page.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
 
   /// The title of the page of one code.
   ///

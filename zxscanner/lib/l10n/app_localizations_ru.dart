@@ -22,15 +22,50 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settings => 'Настройки';
 
   @override
-  String get scanCamera => 'Камера';
-
-  @override
   String get scanDesktopHint =>
       'Перетащите, вставьте, откройте файл, область экрана или веб-камеру';
 
   @override
   String get scanDesktopHintNoScreen =>
       'Перетащите, вставьте, откройте файл или веб-камеру';
+
+  @override
+  String get scanCamera => 'Камера';
+
+  @override
+  String get scanWithWebcam => 'Сканировать веб-камерой';
+
+  @override
+  String get webcamTitle => 'Веб-камера';
+
+  @override
+  String get webcamMirror => 'Зеркало';
+
+  @override
+  String get webcamFront => 'Передняя камера';
+
+  @override
+  String get webcamBack => 'Задняя камера';
+
+  @override
+  String webcamNumbered(int number) {
+    return 'Камера $number';
+  }
+
+  @override
+  String get webcamSession => 'Этот сеанс';
+
+  @override
+  String get webcamSessionEmpty => 'Поднесите код к камере: он появится здесь.';
+
+  @override
+  String get webcamClear => 'Очистить сеанс';
+
+  @override
+  String get webcamAdded => 'Добавлен';
+
+  @override
+  String get back => 'Назад';
 
   @override
   String get resultTitle => 'Результат';

@@ -16,10 +16,6 @@
   "@settings": {
     "description": "The Settings page, its button and side bar item."
   },
-  "scanCamera": "Camera",
-  "@scanCamera": {
-    "description": "Stands where the camera preview will be."
-  },
   "scanDesktopHint": "Drop, paste, open files, screen area or webcam",
   "@scanDesktopHint": {
     "description": "The ways to scan on a computer that can read an area of the screen."
@@ -27,6 +23,59 @@
   "scanDesktopHintNoScreen": "Drop, paste, open files or webcam",
   "@scanDesktopHintNoScreen": {
     "description": "The ways to scan on a computer without the screen area."
+  },
+  "scanCamera": "Camera",
+  "@scanCamera": {
+    "description": "The camera picker on the webcam page, for screen readers."
+  },
+  "scanWithWebcam": "Scan with the webcam",
+  "@scanWithWebcam": {
+    "description": "The button on a computer's Scan page that opens the webcam."
+  },
+  "webcamTitle": "Webcam",
+  "@webcamTitle": {
+    "description": "The title of the webcam page."
+  },
+  "webcamMirror": "Mirror",
+  "@webcamMirror": {
+    "description": "A switch on the webcam page: shows the camera picture as a mirror image."
+  },
+  "webcamFront": "Front camera",
+  "@webcamFront": {
+    "description": "A camera without a name that looks at the user."
+  },
+  "webcamBack": "Back camera",
+  "@webcamBack": {
+    "description": "A camera without a name that looks away from the user."
+  },
+  "webcamNumbered": "Camera {number}",
+  "@webcamNumbered": {
+    "description": "A camera the system gives no name, numbered in the camera picker.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "webcamSession": "This session",
+  "@webcamSession": {
+    "description": "The list beside the webcam of the codes read since the page opened."
+  },
+  "webcamSessionEmpty": "Hold a code up to the camera: it shows here.",
+  "@webcamSessionEmpty": {
+    "description": "The empty list of the session."
+  },
+  "webcamClear": "Clear the session",
+  "@webcamClear": {
+    "description": "The button that empties the session list."
+  },
+  "webcamAdded": "Added",
+  "@webcamAdded": {
+    "description": "Shown on the webcam under the code just read, which went into the session list."
+  },
+  "back": "Back",
+  "@back": {
+    "description": "The button that goes back to the previous page."
   },
   "resultTitle": "Result",
   "@resultTitle": {

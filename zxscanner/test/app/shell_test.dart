@@ -23,7 +23,7 @@ void main() {
       final ProviderContainer container = await pumpApp(tester);
 
       expect(path(container), AppSection.scan.path);
-      expect(find.text('Camera'), findsOneWidget);
+      expect(find.text('camera preview'), findsOneWidget);
       expect(find.text('ZXScanner'), findsNothing, reason: 'no side bar');
       for (final String label in <String>['Scan', 'History', 'Create']) {
         expect(

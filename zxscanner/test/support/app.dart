@@ -4,8 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zxscanner/app/app.dart';
 import 'package:zxscanner/platform/capabilities.dart';
+import 'package:zxscanner/platform/scanners.dart';
 
 import 'fake_capabilities.dart';
+import 'fake_scanners.dart';
 
 /// A phone window in logical pixels.
 const Size phoneSize = Size(390, 844);
@@ -19,6 +21,7 @@ Future<ProviderContainer> pumpApp(
   WidgetTester tester, {
   Size size = phoneSize,
   Capabilities? capabilities,
+  Scanners? scanners,
 }) async {
   tester.view
     ..physicalSize = size
@@ -29,6 +32,7 @@ Future<ProviderContainer> pumpApp(
       capabilitiesProvider.overrideWithValue(
         capabilities ?? FakeCapabilities(),
       ),
+      scannersProvider.overrideWithValue(scanners ?? FakeScanners()),
     ],
   );
   await tester.pumpWidget(

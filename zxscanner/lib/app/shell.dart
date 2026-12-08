@@ -88,10 +88,14 @@ class _PhoneShell extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: <Widget>[
-          // Pages lay their content out above the floating tab bar.
+          // Pages lay their content out above the floating tab bar; the
+          // scanner places its controls by the view padding.
           MediaQuery(
             data: media.copyWith(
               padding: media.padding.copyWith(
+                bottom: bottom + _tabBarHeight + space3,
+              ),
+              viewPadding: media.viewPadding.copyWith(
                 bottom: bottom + _tabBarHeight + space3,
               ),
             ),
@@ -405,50 +409,37 @@ class _SideItem extends StatelessWidget {
   }
 }
 
-/// Opens Settings: top right of every section on a phone; on a tablet and a
-/// desktop it is at the bottom of the side bar.
+/// Opens Settings: top right of every section on a phone, top left over
+/// the camera; on a tablet and a desktop it is at the bottom of the side
+/// bar.
 class SettingsButton extends StatelessWidget {
   const SettingsButton({this.overCamera = false, super.key});
 
-  /// Dark glass over the camera.
+  /// The scanner's own glass button, in a scanner's foreground.
   final bool overCamera;
 
   @override
   Widget build(BuildContext context) {
     void open() => context.push(settingsPath);
-    if (!overCamera) {
-      return ZxIconButton(
+    if (overCamera) {
+      return ScannerButton(
         icon: ZxIcons.settings,
-        tooltip: context.l10n.settings,
+        label: context.l10n.settings,
         onPressed: open,
       );
     }
-    return Tappable(
-      onTap: open,
+    return ZxIconButton(
+      icon: ZxIcons.settings,
       tooltip: context.l10n.settings,
-      builder: (BuildContext context, TapState state) => PressFade(
-        state: state,
-        child: const ZxGlass(
-          shape: CircleBorder(),
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: Center(
-              child: ScannerIcon(ZxIcons.settings, color: Color(0xFFFFFFFF)),
-            ),
-          ),
-        ),
-      ),
+      onPressed: open,
     );
   }
 }
 
 /// The [SettingsButton] for a section's top bar: only where there is no side
 /// bar.
-List<Widget> sectionActions(BuildContext context, {bool overCamera = false}) =>
-    isWideLayout(context)
-    ? const <Widget>[]
-    : <Widget>[SettingsButton(overCamera: overCamera)];
+List<Widget> sectionActions(BuildContext context) =>
+    isWideLayout(context) ? const <Widget>[] : const <Widget>[SettingsButton()];
 
 /// The icon of [section] in the tab bar and the side bar.
 ScannerIconData sectionIcon(AppSection section) => switch (section) {

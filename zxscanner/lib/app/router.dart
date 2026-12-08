@@ -7,6 +7,7 @@ import '../features/create/create_page.dart';
 import '../features/history/history_page.dart';
 import '../features/result/result_page.dart';
 import '../features/scan/scan_page.dart';
+import '../features/scan/webcam_page.dart';
 import '../features/settings/components_page.dart';
 import '../features/settings/settings_page.dart';
 import 'routes.dart';
@@ -31,6 +32,14 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                   path: section.path,
                   builder: (BuildContext context, GoRouterState state) =>
                       _sectionPage(section),
+                  routes: <RouteBase>[
+                    if (section == AppSection.scan)
+                      GoRoute(
+                        path: webcamPath.substring(section.path.length + 1),
+                        builder: (BuildContext context, GoRouterState state) =>
+                            const WebcamPage(),
+                      ),
+                  ],
                 ),
               ],
             ),

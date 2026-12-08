@@ -22,15 +22,51 @@ class AppLocalizationsHy extends AppLocalizations {
   String get settings => 'Կարգավորումներ';
 
   @override
-  String get scanCamera => 'Տեսախցիկ';
-
-  @override
   String get scanDesktopHint =>
       'Քաշեք, տեղադրեք, բացեք ֆայլ, էկրանի հատված կամ վեբ-տեսախցիկ';
 
   @override
   String get scanDesktopHintNoScreen =>
       'Քաշեք, տեղադրեք, բացեք ֆայլ կամ վեբ-տեսախցիկ';
+
+  @override
+  String get scanCamera => 'Տեսախցիկ';
+
+  @override
+  String get scanWithWebcam => 'Սկանավորել վեբ-տեսախցիկով';
+
+  @override
+  String get webcamTitle => 'Վեբ-տեսախցիկ';
+
+  @override
+  String get webcamMirror => 'Հայելի';
+
+  @override
+  String get webcamFront => 'Առջևի տեսախցիկ';
+
+  @override
+  String get webcamBack => 'Հետևի տեսախցիկ';
+
+  @override
+  String webcamNumbered(int number) {
+    return 'Տեսախցիկ $number';
+  }
+
+  @override
+  String get webcamSession => 'Այս սեսիան';
+
+  @override
+  String get webcamSessionEmpty =>
+      'Մոտեցրեք կոդը տեսախցիկին՝ այն կհայտնվի այստեղ։';
+
+  @override
+  String get webcamClear => 'Մաքրել սեսիան';
+
+  @override
+  String get webcamAdded => 'Ավելացված է';
+
+  @override
+  String get back => 'Հետ';
 
   @override
   String get resultTitle => 'Արդյունք';

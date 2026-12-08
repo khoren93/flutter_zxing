@@ -22,14 +22,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
-  String get scanCamera => 'Camera';
-
-  @override
   String get scanDesktopHint =>
       'Drop, paste, open files, screen area or webcam';
 
   @override
   String get scanDesktopHintNoScreen => 'Drop, paste, open files or webcam';
+
+  @override
+  String get scanCamera => 'Camera';
+
+  @override
+  String get scanWithWebcam => 'Scan with the webcam';
+
+  @override
+  String get webcamTitle => 'Webcam';
+
+  @override
+  String get webcamMirror => 'Mirror';
+
+  @override
+  String get webcamFront => 'Front camera';
+
+  @override
+  String get webcamBack => 'Back camera';
+
+  @override
+  String webcamNumbered(int number) {
+    return 'Camera $number';
+  }
+
+  @override
+  String get webcamSession => 'This session';
+
+  @override
+  String get webcamSessionEmpty =>
+      'Hold a code up to the camera: it shows here.';
+
+  @override
+  String get webcamClear => 'Clear the session';
+
+  @override
+  String get webcamAdded => 'Added';
+
+  @override
+  String get back => 'Back';
 
   @override
   String get resultTitle => 'Result';

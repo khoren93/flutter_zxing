@@ -32,6 +32,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>ZXScanner reads codes with the camera on this device. The picture is never stored or sent.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>ZXScanner reads codes in the photos you choose, on this device.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

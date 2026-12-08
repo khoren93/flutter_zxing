@@ -1,5 +1,7 @@
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// What this system can do. Where it cannot, the app says so in its UI
 /// instead of failing quietly.
@@ -10,6 +12,14 @@ abstract interface class Capabilities {
 
   /// Reading a code from an area of the screen: desktop systems only.
   bool get canScanScreenArea;
+
+  /// Whether the system has a page where the user allows the camera for
+  /// this app: not on Linux, nor on the web, where the browser asks.
+  bool get canOpenCameraSettings;
+
+  /// Opens that page: the app's settings on Android and iOS, the camera's
+  /// privacy settings on macOS and Windows.
+  Future<void> openCameraSettings();
 }
 
 /// The capabilities of the system the app runs on.
@@ -38,6 +48,27 @@ class SystemCapabilities implements Capabilities {
       (platform == TargetPlatform.macOS ||
           platform == TargetPlatform.windows ||
           platform == TargetPlatform.linux);
+
+  @override
+  bool get canOpenCameraSettings =>
+      !isWeb &&
+      (_isMobile ||
+          platform == TargetPlatform.macOS ||
+          platform == TargetPlatform.windows);
+
+  @override
+  Future<void> openCameraSettings() async {
+    if (!canOpenCameraSettings) {
+      return;
+    }
+    if (platform == TargetPlatform.windows) {
+      await launchUrl(Uri.parse('ms-settings:privacy-webcam'));
+    } else if (platform == TargetPlatform.macOS) {
+      await AppSettings.openAppSettings(type: AppSettingsType.camera);
+    } else {
+      await AppSettings.openAppSettings();
+    }
+  }
 }
 
 /// The capabilities of this system; tests override it with a fake.
