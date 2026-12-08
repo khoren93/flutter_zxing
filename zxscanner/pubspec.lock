@@ -469,10 +469,9 @@ packages:
   flutter_zxing:
     dependency: "direct main"
     description:
-      name: flutter_zxing
-      sha256: "061168ee5d8343b79d667b7f35a729286e12a72f31de04a523e15807c1f69423"
-      url: "https://pub.dev"
-    source: hosted
+      path: ".."
+      relative: true
+    source: path
     version: "4.1.0"
   fuchsia_remote_debug_protocol:
     dependency: transitive

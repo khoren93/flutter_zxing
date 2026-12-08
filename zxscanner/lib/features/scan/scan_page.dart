@@ -24,6 +24,7 @@ import '../../ui/page.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../import/import_start.dart';
+import '../import/sources_sheet.dart';
 import 'scan_behaviour.dart';
 import 'scan_mode.dart';
 import 'scanner_look.dart';
@@ -232,6 +233,8 @@ class _CameraScanState extends ConsumerState<CameraScan> {
             .scanner(
               controller: _controller,
               template: template,
+              // Photos, files and the clipboard (board ZxsScanSources).
+              onPickImage: () => unawaited(showImportSources(context, ref)),
               foregroundBuilder: (BuildContext context, ScannerLayout layout) {
                 final EdgeInsets safe = MediaQuery.viewPaddingOf(context);
                 return Positioned.fill(

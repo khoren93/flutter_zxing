@@ -5,7 +5,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help check generated test integration screens generate migrations web-db web-check \
+.PHONY: help check generated test integration screens generate migrations web-db web-engine web-check \
 	icons devices run run-web build-android build-ios build-macos build-web \
 	build-windows build-linux
 
@@ -30,6 +30,8 @@ help:
 	@echo "                  drift_schemas/ and write the migration tests' helpers"
 	@echo "make web-db       Download sqlite3.wasm and drift_worker.js into web/ (the"
 	@echo "                  versions pubspec.lock names; not kept in git)"
+	@echo "make web-engine   Build the library's WebAssembly engine (the app uses the"
+	@echo "                  library of this repository, whose engine is not in git)"
 	@echo "make web-check    The database in Chrome, Firefox and Safari, with and"
 	@echo "                  without cross-origin isolation"
 	@echo "make icons        Redraw the app icon on every platform (needs Chrome, Pillow)"
@@ -84,6 +86,11 @@ migrations:
 web-db:
 	tool/web_db_assets.sh
 
+# The app depends on the library of this repository by path, and the
+# library's WebAssembly engine is not committed: build it once.
+web-engine:
+	@$(MAKE) --no-print-directory -C .. web-engine
+
 web-check:
 	tool/web_db_check.sh
 
@@ -96,7 +103,7 @@ devices:
 run:
 	flutter run $(if $(DEVICE),-d "$(DEVICE)",) --$(MODE) $(ARGS)
 
-run-web: web-db
+run-web: web-db web-engine
 	flutter run -d chrome --$(MODE) $(ARGS)
 
 # Builds are release unless MODE is given on the command line.
@@ -111,7 +118,7 @@ build-ios:
 build-macos:
 	flutter build macos $(BUILD_MODE) $(ARGS)
 
-build-web: web-db
+build-web: web-db web-engine
 	flutter build web $(BUILD_MODE) $(ARGS)
 
 build-windows:

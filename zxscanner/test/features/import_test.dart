@@ -20,6 +20,7 @@ import '../support/app.dart';
 import '../support/codes.dart';
 import '../support/fake_capabilities.dart';
 import '../support/fake_import.dart';
+import '../support/fake_scanners.dart';
 import '../support/fake_system_actions.dart';
 
 final ImportLabels _labels = ImportLabels(
@@ -260,6 +261,19 @@ void main() {
   });
 
   group('on a phone', () {
+    testWidgets('the photo button of the camera opens the sources', (
+      WidgetTester tester,
+    ) async {
+      final FakeScanners scanners = FakeScanners();
+      await pumpApp(tester, scanners: scanners);
+      scanners.onPickImage!();
+      await tester.pumpAndSettle();
+      expect(find.text('Read codes from'), findsOneWidget);
+      expect(find.text('Photos'), findsOneWidget);
+      expect(find.text('Files'), findsOneWidget);
+      expect(find.text('Clipboard'), findsOneWidget);
+    });
+
     Future<ProviderContainer> openSources(
       WidgetTester tester,
       FakeImportSources sources,

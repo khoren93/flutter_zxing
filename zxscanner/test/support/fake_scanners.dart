@@ -19,16 +19,21 @@ class FakeScanners extends Scanners {
   /// What the scanner shown last opens for a denied camera.
   VoidCallback? onOpenSettings;
 
+  /// What its photo button does.
+  VoidCallback? onPickImage;
+
   @override
   Widget scanner({
     required ScannerTemplate template,
     ScannerController? controller,
     ScannerOverlayBuilder? foregroundBuilder,
     VoidCallback? onOpenSettings,
+    VoidCallback? onPickImage,
   }) {
     this.template = template;
     this.controller = controller;
     this.onOpenSettings = onOpenSettings;
+    this.onPickImage = onPickImage;
     return _FakeScanner(
       controller: controller,
       foregroundBuilder: foregroundBuilder,

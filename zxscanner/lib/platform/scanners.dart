@@ -14,11 +14,13 @@ class Scanners {
     ScannerController? controller,
     ScannerOverlayBuilder? foregroundBuilder,
     VoidCallback? onOpenSettings,
+    VoidCallback? onPickImage,
   }) => BarcodeScanner(
     template: template,
     controller: controller,
     foregroundBuilder: foregroundBuilder,
     onOpenSettings: onOpenSettings,
+    onPickImage: onPickImage,
   );
 
   /// The cameras to choose from ([ScannerController.availableCameras]);
