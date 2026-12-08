@@ -20,9 +20,9 @@ class Stream;
 
 /// Turns a camera on and off, and passes its frames to the core and to the
 /// preview: those of V4L2, in buffers of the driver. Frames the core reads as
-/// they are go to it in those buffers; YUYV and MJPEG are turned into NV12 and
-/// I420 first. Everything is called on the queue of the cameras, unless it says
-/// otherwise.
+/// they are go to it in those buffers; packed YUV, RGB and MJPEG are turned
+/// into NV12, RGBA and I420 first. Everything is called on the queue of the
+/// cameras, unless it says otherwise.
 class FrameOutput {
  public:
   /// What happens to the frames. On the thread of frames.
@@ -63,7 +63,7 @@ class FrameOutput {
   /// On the thread of frames, until `stop` tells.
   void Run(std::shared_ptr<Stream> stream, int stop, Layout layout);
   void Deliver(const std::shared_ptr<Stream>& stream, const v4l2_buffer& buffer,
-               const Layout& layout);
+               const Bytes* bytes, int count, const Layout& layout);
   void Fail(int error);
 
   const Core* const core_;

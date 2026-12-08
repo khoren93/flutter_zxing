@@ -34,6 +34,9 @@ struct Device {
   /// Its node, /dev/video0: another one each time it is connected.
   std::string path;
   ZxCameraFacingMessage facing;
+  /// Whether it captures in planes of memory of their own: those of
+  /// V4L2_CAP_VIDEO_CAPTURE_MPLANE.
+  bool multiplanar = false;
   /// Empty if it could not be opened to read them, as `opening` (errno) tells.
   std::vector<Format> formats;
   int opening = 0;
@@ -44,10 +47,6 @@ namespace devices {
 
 /// In the order of their nodes: the first is the one apps take by default.
 std::vector<Device> All();
-
-/// Whether a pixel format is one the plugin reads, and how much work it is:
-/// as in ModeCandidate.
-std::optional<int> WorkOf(uint32_t pixel_format);
 
 /// The one that was asked for: by its id, or the first one facing the way
 /// asked for, or the first.

@@ -3,7 +3,7 @@
 #   cmake -S linux/test -B build/linux && cmake --build build/linux
 #   ctest --test-dir build/linux --output-on-failure
 cmake_minimum_required(VERSION 3.20)
-project(zx_camera_linux_tests CXX)
+project(zx_camera_linux_tests C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -25,12 +25,20 @@ if(NOT FLUTTER_LINUX_HEADERS)
     DIRECTORY)
 endif()
 
+# The core, which reads the frames as the app's does.
+find_package(Threads REQUIRED)
+add_library(zxc STATIC ../../src/zxc_camera.c ../../src/zxc_image.c
+  ../../src/zxc_os.c ../../src/zxc_task.c)
+set_target_properties(zxc PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
+target_include_directories(zxc PUBLIC ../../src ../../src/include)
+target_link_libraries(zxc PUBLIC Threads::Threads)
+
 add_executable(linux_test linux_test.cc ../mode_choice.cc ../pixels.cc
   ../permission.cc)
-target_include_directories(linux_test PRIVATE .. ../../src/include
-  ../../src/test ${FLUTTER_LINUX_HEADERS} ${GTK_INCLUDE_DIRS})
+target_include_directories(linux_test PRIVATE .. ../../src/test
+  ${FLUTTER_LINUX_HEADERS} ${GTK_INCLUDE_DIRS})
 target_compile_options(linux_test PRIVATE -Wall -Wextra -Werror)
-target_link_libraries(linux_test PRIVATE PkgConfig::JPEG)
+target_link_libraries(linux_test PRIVATE zxc PkgConfig::JPEG)
 
 enable_testing()
 add_test(NAME linux COMMAND linux_test)

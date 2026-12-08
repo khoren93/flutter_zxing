@@ -17,6 +17,8 @@
 #include <map>
 #include <utility>
 
+#include "pixels.h"
+
 namespace zx_camera {
 
 namespace {
@@ -42,8 +44,8 @@ int NumberOf(const std::string& name) {
 }
 
 /// The rates of a format at a size, in frames per second.
-std::vector<RateRange> RatesOf(int fd, uint32_t pixel_format, int width,
-                               int height) {
+std::vector<RateRange> RatesOf(int fd, uint32_t type, uint32_t pixel_format,
+                               int width, int height) {
   std::vector<RateRange> rates;
   v4l2_frmivalenum interval = {};
   interval.pixel_format = pixel_format;
@@ -68,7 +70,45 @@ std::vector<RateRange> RatesOf(int fd, uint32_t pixel_format, int width,
       break;
     }
   }
+  if (rates.empty() && interval.index == 0) {
+    // A driver that does not list them: the rate it has now.
+    double rate = 30;  // What cameras mostly give, if it does not say.
+    v4l2_streamparm parameters = {};
+    parameters.type = type;
+    if (Ioctl(fd, VIDIOC_G_PARM, &parameters) == 0) {
+      const v4l2_fract& f = parameters.parm.capture.timeperframe;
+      if (f.numerator != 0 && f.denominator != 0) {
+        rate = static_cast<double>(f.denominator) / f.numerator;
+      }
+    }
+    rates.push_back(RateRange{rate, rate});
+  }
   return rates;
+}
+
+/// Of a driver that does not list the sizes of a format: the size it has now,
+/// or the nearest one the format has.
+std::vector<std::pair<int, int>> SizeNow(int fd, uint32_t type,
+                                         uint32_t pixel_format) {
+  v4l2_format format = {};
+  format.type = type;
+  if (Ioctl(fd, VIDIOC_G_FMT, &format) != 0) return {};
+  const bool multiplanar = type == V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE;
+  // Both begin with the width, the height and the pixel format.
+  uint32_t& asked =
+      multiplanar ? format.fmt.pix_mp.pixelformat : format.fmt.pix.pixelformat;
+  if (asked != pixel_format) {
+    asked = pixel_format;
+    if (Ioctl(fd, VIDIOC_TRY_FMT, &format) != 0 || asked != pixel_format) {
+      return {};
+    }
+  }
+  const uint32_t width =
+      multiplanar ? format.fmt.pix_mp.width : format.fmt.pix.width;
+  const uint32_t height =
+      multiplanar ? format.fmt.pix_mp.height : format.fmt.pix.height;
+  if (width == 0 || height == 0) return {};
+  return {{static_cast<int>(width), static_cast<int>(height)}};
 }
 
 /// What a sensible camera would do with sizes it gives as a range: the usual
@@ -93,13 +133,13 @@ std::vector<std::pair<int, int>> SizesWithin(const v4l2_frmsize_stepwise& s) {
   return sizes;
 }
 
-std::vector<Format> FormatsOf(int fd) {
+std::vector<Format> FormatsOf(int fd, uint32_t type) {
   std::vector<Format> formats;
   v4l2_fmtdesc description = {};
-  description.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+  description.type = type;
   for (description.index = 0; Ioctl(fd, VIDIOC_ENUM_FMT, &description) == 0;
        description.index++) {
-    const std::optional<int> work = devices::WorkOf(description.pixelformat);
+    const std::optional<int> work = WorkOf(description.pixelformat);
     if (!work) continue;
     v4l2_frmsizeenum size = {};
     size.pixel_format = description.pixelformat;
@@ -114,9 +154,11 @@ std::vector<Format> FormatsOf(int fd) {
         break;
       }
     }
+    // None listed, or none of the usual ones within its range.
+    if (sizes.empty()) sizes = SizeNow(fd, type, description.pixelformat);
     for (const auto& [width, height] : sizes) {
       std::vector<RateRange> rates =
-          RatesOf(fd, description.pixelformat, width, height);
+          RatesOf(fd, type, description.pixelformat, width, height);
       if (rates.empty()) continue;
       formats.push_back(Format{description.pixelformat, width, height,
                                std::move(rates), *work});
@@ -128,22 +170,6 @@ std::vector<Format> FormatsOf(int fd) {
 }  // namespace
 
 namespace devices {
-
-std::optional<int> WorkOf(uint32_t pixel_format) {
-  switch (pixel_format) {
-    case V4L2_PIX_FMT_NV12:
-    case V4L2_PIX_FMT_NV21:
-    case V4L2_PIX_FMT_YUV420:
-      return 0;
-    case V4L2_PIX_FMT_YUYV:
-      return 1;
-    case V4L2_PIX_FMT_MJPEG:
-    case V4L2_PIX_FMT_JPEG:
-      return 2;
-    default:
-      return std::nullopt;
-  }
-}
 
 ZxCameraFacingMessage FacingOf(const std::string& removable,
                                const std::string& panel) {
@@ -182,17 +208,24 @@ std::vector<Device> All() {
       const uint32_t caps = (capability.capabilities & V4L2_CAP_DEVICE_CAPS)
                                 ? capability.device_caps
                                 : capability.capabilities;
-      // Only nodes that capture video in one plane and stream it: not those
-      // of metadata, not codecs.
-      if ((caps & V4L2_CAP_VIDEO_CAPTURE) == 0 ||
-          (caps & V4L2_CAP_STREAMING) == 0 ||
-          (caps & (V4L2_CAP_VIDEO_M2M | V4L2_CAP_VIDEO_OUTPUT)) != 0) {
+      // Only nodes that capture video and stream it: not those of metadata,
+      // not codecs. Those of planes of memory of their own as well, as of
+      // cameras of phones and boards.
+      const bool single = (caps & V4L2_CAP_VIDEO_CAPTURE) != 0;
+      const bool multiple = (caps & V4L2_CAP_VIDEO_CAPTURE_MPLANE) != 0;
+      if ((!single && !multiple) || (caps & V4L2_CAP_STREAMING) == 0 ||
+          (caps & (V4L2_CAP_VIDEO_M2M | V4L2_CAP_VIDEO_M2M_MPLANE |
+                   V4L2_CAP_VIDEO_OUTPUT | V4L2_CAP_VIDEO_OUTPUT_MPLANE)) !=
+              0) {
         close(fd);
         continue;
       }
+      device.multiplanar = !single;
       device.name = reinterpret_cast<const char*>(capability.card);
       bus = reinterpret_cast<const char*>(capability.bus_info);
-      device.formats = FormatsOf(fd);
+      device.formats =
+          FormatsOf(fd, single ? V4L2_BUF_TYPE_VIDEO_CAPTURE
+                               : V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE);
       close(fd);
     } else {
       // Not ours to open: shown, and refused when opened.
