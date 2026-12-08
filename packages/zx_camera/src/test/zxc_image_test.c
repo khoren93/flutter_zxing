@@ -15,7 +15,8 @@ typedef struct picture {
 static picture picture_create(int32_t width, int32_t height, int32_t channels) {
   const picture p = {
       width, height, channels,
-      calloc((size_t)(width * height * channels), sizeof(double))};
+      calloc((size_t)width * (size_t)height * (size_t)channels,
+             sizeof(double))};
   return p;
 }
 
@@ -104,7 +105,8 @@ static uint8_t noise(void) {
 static uint8_t* plane(zxc_plane* p, int32_t width, int32_t height,
                       int32_t row_stride, int32_t pixel_stride, int32_t last) {
   const size_t size =
-      (size_t)((height - 1) * row_stride + (width - 1) * pixel_stride + last);
+      (size_t)(height - 1) * (size_t)row_stride +
+      (size_t)(width - 1) * (size_t)pixel_stride + (size_t)last;
   uint8_t* memory = malloc(size);
   for (size_t i = 0; i < size; i++) memory[i] = noise();
   *p = (zxc_plane){memory, width, height, row_stride, pixel_stride};
