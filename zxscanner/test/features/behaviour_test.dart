@@ -1,0 +1,238 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_zxing/scanner.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zxscanner/app/shell.dart';
+import 'package:zxscanner/data/db/database.dart';
+import 'package:zxscanner/data/providers.dart';
+import 'package:zxscanner/features/scan/scan_behaviour.dart';
+import 'package:zxscanner/features/scan/scan_mode.dart';
+import 'package:zxscanner/platform/system_actions.dart';
+import 'package:zxscanner/ui/controls.dart';
+import 'package:zxscanner/ui/dropdown.dart';
+
+import '../data/support.dart';
+import '../support/app.dart';
+import '../support/codes.dart';
+import '../support/fake_capabilities.dart';
+import '../support/fake_scanners.dart';
+import '../support/fake_system_actions.dart';
+
+const String _otp =
+    'otpauth://totp/GitHub:anna?secret=JBSWY3DPEHPK3PXP&issuer=GitHub';
+
+/// The switch of the row [label].
+Finder _switch(String label) => find.byWidgetPredicate(
+  (Widget w) => w is ZxSwitch && w.semanticLabel == label,
+);
+
+/// Picks [label] in the dropdown of type [T] of Settings.
+Future<void> _pick<T>(WidgetTester tester, String label) async {
+  await tester.tap(find.byType(ZxDropdown<T>));
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(
+      of: find.byType(CompositedTransformFollower),
+      matching: find.text(label),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('a code taken', () {
+    late AppDatabase db;
+    late FakeSystemActions system;
+    late ProviderContainer container;
+
+    setUp(() {
+      db = testDatabase();
+      system = FakeSystemActions();
+      container = ProviderContainer.test(
+        overrides: <Override>[
+          databaseProvider.overrideWithValue(db),
+          systemActionsProvider.overrideWithValue(system),
+        ],
+      );
+    });
+
+    tearDown(() => db.close());
+
+    Future<List<String>> saved() async => <String>[
+      for (final CodeRow c in await db.select(db.codes).get()) c.kind,
+    ];
+
+    Future<void> take(String text) =>
+        container.read(scanActionsProvider).taken(qr(text), CodeOrigin.camera);
+
+    test('is saved to History, and by default nothing else', () async {
+      await take('https://pub.dev');
+      expect(await saved(), <String>['url']);
+      expect(system.copied, isEmpty);
+      expect(system.opened, isEmpty);
+    });
+
+    test('is copied and its web link opened when the settings say', () async {
+      container
+          .read(scanBehaviourProvider.notifier)
+          .update(
+            (ScanBehaviour b) =>
+                b.copyWith(copy: true, afterScan: AfterScan.openLinks),
+          );
+      await take('https://pub.dev');
+      await take('LOT-42');
+      await take('ftp://example.com/file');
+      expect(system.copied, <String>[
+        'https://pub.dev',
+        'LOT-42',
+        'ftp://example.com/file',
+      ]);
+      expect(system.opened, <Uri>[Uri.parse('https://pub.dev')]);
+      expect(await saved(), hasLength(3));
+    });
+
+    test('holding a secret is saved but never copied', () async {
+      container
+          .read(scanBehaviourProvider.notifier)
+          .update((ScanBehaviour b) => b.copyWith(copy: true));
+      await take(_otp);
+      expect(await saved(), <String>['otp']);
+      expect(system.copied, isEmpty);
+    });
+  });
+
+  group('feedback', () {
+    const ScannerTemplate template = ScannerTemplate.minimal();
+
+    test('on phones is the scanner’s own, as the settings say', () {
+      final FakeSystemActions system = FakeSystemActions();
+      final ScannerTemplate t = withFeedback(
+        template,
+        const ScanBehaviour(sound: false),
+        FakeCapabilities(),
+        system,
+      );
+      expect(t.haptics, isTrue);
+      expect(t.sound, isFalse);
+      expect(t.onFeedback, isNull);
+    });
+
+    test('elsewhere is the app’s sound, high for a code and low for a '
+        'refusal', () {
+      final FakeSystemActions system = FakeSystemActions();
+      final ScannerTemplate t = withFeedback(
+        template,
+        const ScanBehaviour(),
+        FakeCapabilities(canVibrate: false),
+        system,
+      );
+      expect(t.haptics, isFalse);
+      expect(t.sound, isFalse);
+      t.onFeedback!(ScanFeedback.found);
+      t.onFeedback!(ScanFeedback.rejected);
+      expect(system.sounds, <bool>[true, false]);
+
+      withFeedback(
+        template,
+        const ScanBehaviour(sound: false),
+        FakeCapabilities(canVibrate: false),
+        system,
+      ).onFeedback!(ScanFeedback.found);
+      expect(system.sounds, hasLength(2), reason: 'sound off');
+    });
+  });
+
+  group('camera', () {
+    testWidgets('single mode saves each code; a batch waits for Done', (
+      WidgetTester tester,
+    ) async {
+      final FakeScanners scanners = FakeScanners();
+      final ProviderContainer container = await pumpApp(
+        tester,
+        scanners: scanners,
+      );
+      final AppDatabase db = container.read(databaseProvider);
+      expect(await scanners.template!.check!(qr('LOT-42')), isNull);
+      await tester.runAsync(() async {
+        while ((await db.select(db.codes).get()).isEmpty) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+
+      container.read(scanModeProvider.notifier).choose(ScanMode.batch);
+      await tester.pumpAndSettle();
+      expect(scanners.template!.check, isNull);
+    });
+
+    testWidgets('the same code is skipped for the gap of the settings', (
+      WidgetTester tester,
+    ) async {
+      final FakeScanners scanners = FakeScanners();
+      final ProviderContainer container = await pumpApp(
+        tester,
+        scanners: scanners,
+      );
+      expect(scanners.controller!.repeatAfter, const Duration(seconds: 10));
+      container
+          .read(scanBehaviourProvider.notifier)
+          .update(
+            (ScanBehaviour b) =>
+                b.copyWith(repeatGap: const Duration(minutes: 1)),
+          );
+      await tester.pumpAndSettle();
+      expect(scanners.controller!.repeatAfter, const Duration(minutes: 1));
+    });
+  });
+
+  group('settings', () {
+    Future<ProviderContainer> openSettings(
+      WidgetTester tester, {
+      FakeCapabilities? capabilities,
+    }) async {
+      final ProviderContainer container = await pumpApp(
+        tester,
+        capabilities: capabilities,
+      );
+      await tester.tap(find.byType(SettingsButton));
+      await tester.pumpAndSettle();
+      return container;
+    }
+
+    testWidgets('Scanning changes what a scan does', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer container = await openSettings(tester);
+      expect(find.text('SCANNING'), findsOneWidget);
+      expect(find.text('Show the result'), findsOneWidget);
+      expect(find.text('Skip for 10 s'), findsOneWidget);
+
+      await tester.tap(_switch('Sound'));
+      await tester.tap(_switch('Copy each code'));
+      await tester.pumpAndSettle();
+      await _pick<AfterScan>(tester, 'Open links at once');
+      await _pick<Duration>(tester, 'Skip for 1 min');
+
+      final ScanBehaviour b = container.read(scanBehaviourProvider);
+      expect(b.sound, isFalse);
+      expect(b.copy, isTrue);
+      expect(b.vibration, isTrue);
+      expect(b.afterScan, AfterScan.openLinks);
+      expect(b.repeatGap, const Duration(minutes: 1));
+      expect(find.text('Skip for 1 min'), findsOneWidget);
+    });
+
+    testWidgets('Vibration is off where the device cannot vibrate', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer container = await openSettings(
+        tester,
+        capabilities: FakeCapabilities(canVibrate: false),
+      );
+      expect(find.text('This device does not vibrate'), findsOneWidget);
+      await tester.tap(_switch('Vibration'));
+      await tester.pumpAndSettle();
+      expect(container.read(scanBehaviourProvider).vibration, isTrue);
+    });
+  });
+}

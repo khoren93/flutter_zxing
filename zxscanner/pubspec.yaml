@@ -44,6 +44,8 @@ dependencies:
   intl: any
   camera_desktop: ^2.0.0
   app_settings: ^9.1.0
+  # The scan tone in browsers (Web Audio).
+  web: ^1.1.2
   url_launcher: ^6.3.3
 
 dev_dependencies:
@@ -59,7 +61,6 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
   drift_dev: ^2.35.3
   build_runner: ^2.17.1
-  web: ^1.1.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

@@ -29,5 +29,18 @@
   "languageSystem": "Как в системе · {language}",
   "settingsDebug": "Отладка",
   "settingsComponents": "Компоненты",
-  "settingsComponentsDetail": "Все компоненты, для сверки с макетом"
+  "settingsComponentsDetail": "Все компоненты, для сверки с макетом",
+  "settingsScanning": "Сканирование",
+  "settingsSound": "Звук",
+  "settingsVibration": "Вибрация",
+  "settingsNoVibration": "Это устройство не вибрирует",
+  "settingsAfterScan": "После сканирования",
+  "afterScanResult": "Показать результат",
+  "afterScanOpenLinks": "Сразу открывать ссылки",
+  "settingsRepeat": "Тот же код снова",
+  "settingsCopy": "Копировать каждый код",
+  "settingsCopyDetail": "Сразу после чтения",
+  "repeatSkip": "Пропускать {duration}",
+  "durationSeconds": "{count} с",
+  "durationMinutes": "{count} мин"
 }

@@ -1,0 +1,150 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_zxing/scanner.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/db/tables.dart';
+import '../../data/history.dart';
+import '../../data/providers.dart';
+import '../../data/scanned.dart';
+import '../../platform/capabilities.dart';
+import '../../platform/system_actions.dart';
+
+/// What happens after a code is taken, besides saving it.
+enum AfterScan {
+  /// The result shows.
+  showResult,
+
+  /// A web link opens at once; the result shows as well.
+  openLinks,
+}
+
+/// How long the same code is skipped once read: the gap the scanner waits
+/// for, after the code left the view, before it reports it again.
+const List<Duration> repeatGaps = <Duration>[
+  Duration(seconds: 1),
+  Duration(seconds: 3),
+  Duration(seconds: 10),
+  Duration(seconds: 30),
+  Duration(minutes: 1),
+];
+
+/// Settings › Scanning (board ZxsSettingsMain).
+@immutable
+final class ScanBehaviour {
+  const ScanBehaviour({
+    this.sound = true,
+    this.vibration = true,
+    this.afterScan = AfterScan.showResult,
+    this.repeatGap = const Duration(seconds: 10),
+    this.copy = false,
+  });
+
+  final bool sound;
+  final bool vibration;
+  final AfterScan afterScan;
+
+  /// One of [repeatGaps].
+  final Duration repeatGap;
+
+  /// Every code goes to the clipboard as soon as it is read.
+  final bool copy;
+
+  ScanBehaviour copyWith({
+    bool? sound,
+    bool? vibration,
+    AfterScan? afterScan,
+    Duration? repeatGap,
+    bool? copy,
+  }) => ScanBehaviour(
+    sound: sound ?? this.sound,
+    vibration: vibration ?? this.vibration,
+    afterScan: afterScan ?? this.afterScan,
+    repeatGap: repeatGap ?? this.repeatGap,
+    copy: copy ?? this.copy,
+  );
+}
+
+/// The scanning settings. Kept between launches in C3 (Settings).
+final NotifierProvider<ScanBehaviourNotifier, ScanBehaviour>
+scanBehaviourProvider = NotifierProvider<ScanBehaviourNotifier, ScanBehaviour>(
+  ScanBehaviourNotifier.new,
+);
+
+/// Holds the [ScanBehaviour].
+class ScanBehaviourNotifier extends Notifier<ScanBehaviour> {
+  @override
+  ScanBehaviour build() => const ScanBehaviour();
+
+  /// Changes the settings with [change].
+  void update(ScanBehaviour Function(ScanBehaviour) change) =>
+      state = change(state);
+}
+
+/// [template] with the feedback of the settings: on phones and tablets the
+/// scanner's own haptic and click; elsewhere the app's sound, as the
+/// scanner has none there.
+ScannerTemplate withFeedback(
+  ScannerTemplate template,
+  ScanBehaviour behaviour,
+  Capabilities capabilities,
+  SystemActions system,
+) {
+  if (capabilities.canVibrate) {
+    return template.copyWith(
+      haptics: behaviour.vibration,
+      sound: behaviour.sound,
+      onFeedback: () => null,
+    );
+  }
+  return template.copyWith(
+    haptics: false,
+    sound: false,
+    onFeedback: () => (ScanFeedback kind) {
+      if (behaviour.sound) {
+        system.scanSound(
+          good: kind == ScanFeedback.found || kind == ScanFeedback.accepted,
+        );
+      }
+    },
+  );
+}
+
+/// What the app does with each code a scanner takes one at a time: saves
+/// it to History, and as the settings say copies it and opens its link.
+class ScanActions {
+  ScanActions(this._ref);
+
+  final Ref _ref;
+
+  /// Handles [barcode], read from [origin].
+  Future<void> taken(Barcode barcode, CodeOrigin origin) async {
+    final ScanBehaviour behaviour = _ref.read(scanBehaviourProvider);
+    final SystemActions system = _ref.read(systemActionsProvider);
+    final NewCode? entry = scannedCode(barcode, origin);
+    // A code History does not keep is not copied or opened by itself
+    // either: it may hold a secret.
+    if (entry == null || entry.payload.isEmpty) {
+      if (entry != null) {
+        await _ref.read(historyProvider).add(entry);
+      }
+      return;
+    }
+    if (behaviour.copy) {
+      unawaited(system.copy(barcode.text));
+    }
+    if (behaviour.afterScan == AfterScan.openLinks) {
+      if (barcode.content case UrlContent(:final Uri url)
+          when url.isScheme('http') || url.isScheme('https')) {
+        unawaited(system.openLink(url));
+      }
+    }
+    await _ref.read(historyProvider).add(entry);
+  }
+}
+
+/// The app's [ScanActions].
+final Provider<ScanActions> scanActionsProvider = Provider<ScanActions>(
+  ScanActions.new,
+);

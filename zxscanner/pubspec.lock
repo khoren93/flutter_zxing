@@ -1051,7 +1051,7 @@ packages:
     source: hosted
     version: "1.2.1"
   web:
-    dependency: "direct dev"
+    dependency: "direct main"
     description:
       name: web
       sha256: e119e82ac4795c7925103b7cf3768191f33941b99e7ccffbd6c645201d9f606b

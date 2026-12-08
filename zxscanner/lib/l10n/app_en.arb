@@ -141,5 +141,73 @@
   "settingsComponentsDetail": "Every component, to check against the canvas",
   "@settingsComponentsDetail": {
     "description": "Second line of the Components row."
+  },
+  "settingsScanning": "Scanning",
+  "@settingsScanning": {
+    "description": "Settings section: what happens when a code is read."
+  },
+  "settingsSound": "Sound",
+  "@settingsSound": {
+    "description": "Settings switch: a sound when a code is read."
+  },
+  "settingsVibration": "Vibration",
+  "@settingsVibration": {
+    "description": "Settings switch: the phone vibrates when a code is read."
+  },
+  "settingsNoVibration": "This device does not vibrate",
+  "@settingsNoVibration": {
+    "description": "Second line of the Vibration row on computers and in browsers, where it is off."
+  },
+  "settingsAfterScan": "After a scan",
+  "@settingsAfterScan": {
+    "description": "Settings row that picks what happens once a code is read."
+  },
+  "afterScanResult": "Show the result",
+  "@afterScanResult": {
+    "description": "After a scan: the result of the code shows."
+  },
+  "afterScanOpenLinks": "Open links at once",
+  "@afterScanOpenLinks": {
+    "description": "After a scan: a web link opens in the browser at once."
+  },
+  "settingsRepeat": "Same code again",
+  "@settingsRepeat": {
+    "description": "Settings row: how long a code just read is not read again."
+  },
+  "settingsCopy": "Copy each code",
+  "@settingsCopy": {
+    "description": "Settings switch: every code read goes to the clipboard."
+  },
+  "settingsCopyDetail": "As soon as it is read",
+  "@settingsCopyDetail": {
+    "description": "Second line of the Copy each code row."
+  },
+  "repeatSkip": "Skip for {duration}",
+  "@repeatSkip": {
+    "description": "A choice of Same code again: the code is not read again for this long.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "10 s"
+      }
+    }
+  },
+  "durationSeconds": "{count} s",
+  "@durationSeconds": {
+    "description": "A short length of time in seconds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{count} min",
+  "@durationMinutes": {
+    "description": "A short length of time in minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

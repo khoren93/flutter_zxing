@@ -7,10 +7,12 @@ import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/platform/capabilities.dart';
 import 'package:zxscanner/platform/scanners.dart';
+import 'package:zxscanner/platform/system_actions.dart';
 
 import '../data/support.dart';
 import 'fake_capabilities.dart';
 import 'fake_scanners.dart';
+import 'fake_system_actions.dart';
 
 /// A phone window in logical pixels.
 const Size phoneSize = Size(390, 844);
@@ -25,6 +27,7 @@ Future<ProviderContainer> pumpApp(
   Size size = phoneSize,
   Capabilities? capabilities,
   Scanners? scanners,
+  SystemActions? system,
 }) async {
   tester.view
     ..physicalSize = size
@@ -39,6 +42,7 @@ Future<ProviderContainer> pumpApp(
         capabilities ?? FakeCapabilities(),
       ),
       scannersProvider.overrideWithValue(scanners ?? FakeScanners()),
+      systemActionsProvider.overrideWithValue(system ?? FakeSystemActions()),
     ],
   );
   await tester.pumpWidget(

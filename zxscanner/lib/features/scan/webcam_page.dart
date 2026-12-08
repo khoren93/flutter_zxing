@@ -8,9 +8,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
 import '../../app/layout.dart';
+import '../../data/db/tables.dart';
 import '../../data/scanned.dart';
 import '../../platform/capabilities.dart';
 import '../../platform/scanners.dart';
+import '../../platform/system_actions.dart';
 import '../../ui/buttons.dart';
 import '../../ui/controls.dart';
 import '../../ui/dropdown.dart';
@@ -18,6 +20,7 @@ import '../../ui/icons.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import 'scan_behaviour.dart';
 import 'scanner_look.dart';
 import 'webcam_session.dart';
 
@@ -87,6 +90,7 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
       return null;
     }
     ref.read(webcamSessionProvider.notifier).add(barcode, DateTime.now());
+    unawaited(ref.read(scanActionsProvider).taken(barcode, CodeOrigin.camera));
     return ScanVerdict.accept(
       title: codeTitle(barcode),
       message: context.l10n.webcamAdded,
@@ -105,6 +109,8 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
     final Capabilities capabilities = ref.watch(capabilitiesProvider);
+    final ScanBehaviour behaviour = ref.watch(scanBehaviourProvider);
+    _controller.repeatAfter = behaviour.repeatGap;
     final bool wide = isWideLayout(context);
     final Widget camera = ClipRRect(
       borderRadius: BorderRadius.circular(radiusXl),
@@ -114,9 +120,14 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
             .watch(scannersProvider)
             .scanner(
               controller: _controller,
-              template: _template.copyWith(
-                theme: appScannerTheme(context),
-                hint: () => ScannerLocalizations.of(context).hintCode,
+              template: withFeedback(
+                _template.copyWith(
+                  theme: appScannerTheme(context),
+                  hint: () => ScannerLocalizations.of(context).hintCode,
+                ),
+                behaviour,
+                capabilities,
+                ref.read(systemActionsProvider),
               ),
               onOpenSettings: capabilities.canOpenCameraSettings
                   ? capabilities.openCameraSettings

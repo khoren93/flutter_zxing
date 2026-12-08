@@ -76,6 +76,11 @@ abstract final class ZxIcons {
     stroke: 'M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z',
   );
 
+  /// `code`
+  static const ScannerIconData code = ScannerIconData(
+    stroke: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
+  );
+
   /// `coin`
   static const ScannerIconData coin = ScannerIconData(
     stroke: 'M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12ZM9.5 8h4a2 2 0 0 1 0 4h-4m0 0h4.5a2 2 0 0 1 0 4H9.5zM11 6v2M11 16v2',
@@ -104,6 +109,11 @@ abstract final class ZxIcons {
   /// `eye`
   static const ScannerIconData eye = ScannerIconData(
     stroke: 'M2 12C2 12 5.5 5 12 5C18.5 5 22 12 22 12C22 12 18.5 19 12 19C5.5 19 2 12 2 12ZM9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z',
+  );
+
+  /// `eye_off`
+  static const ScannerIconData eyeOff = ScannerIconData(
+    stroke: 'M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6C17.5 6 21 12 21 12A17 17 0 0 1 18 15.6M6.4 7.6A16 16 0 0 0 3 12C3 12 6.5 18 12 18A9.6 9.6 0 0 0 16.2 17',
   );
 
   /// `faceid`
@@ -143,6 +153,16 @@ abstract final class ZxIcons {
     stroke: 'M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12ZM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',
   );
 
+  /// `hash`
+  static const ScannerIconData hash = ScannerIconData(
+    stroke: 'M5 9h14M5 15h14M10 4L8 20M16 4l-2 16',
+  );
+
+  /// `heart`
+  static const ScannerIconData heart = ScannerIconData(
+    stroke: 'M12 20C12 20 4.5 15.4 3 10.5C2 7 4.5 4.5 7.3 4.5C9.3 4.5 10.8 5.7 12 7.3C13.2 5.7 14.7 4.5 16.7 4.5C19.5 4.5 22 7 21 10.5C19.5 15.4 12 20 12 20Z',
+  );
+
   /// `history`
   static const ScannerIconData history = ScannerIconData(
     stroke: 'M3.5 12A8.5 8.5 0 1 0 20.5 12A8.5 8.5 0 1 0 3.5 12ZM12 7.5V12l3 2',
@@ -158,6 +178,11 @@ abstract final class ZxIcons {
     stroke: 'M5 5H19A2 2 0 0 1 21 7V17A2 2 0 0 1 19 19H5A2 2 0 0 1 3 17V7A2 2 0 0 1 5 5ZM7 11A2 2 0 1 0 11 11A2 2 0 1 0 7 11ZM6 16a3 3 0 0 1 6 0M14 10h4M14 14h4',
   );
 
+  /// `image`
+  static const ScannerIconData image = ScannerIconData(
+    stroke: 'M6 4H18A3 3 0 0 1 21 7V17A3 3 0 0 1 18 20H6A3 3 0 0 1 3 17V7A3 3 0 0 1 6 4ZM7 10A2 2 0 1 0 11 10A2 2 0 1 0 7 10ZM21 16l-5-5-9 9',
+  );
+
   /// `info`
   static const ScannerIconData info = ScannerIconData(
     stroke: 'M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12ZM12 11v5M12 8v.5',
@@ -166,6 +191,16 @@ abstract final class ZxIcons {
   /// `key`
   static const ScannerIconData key = ScannerIconData(
     stroke: 'M4 15A4 4 0 1 0 12 15A4 4 0 1 0 4 15ZM11 12l9-9M16 7l3 3',
+  );
+
+  /// `keyboard`
+  static const ScannerIconData keyboard = ScannerIconData(
+    stroke: 'M5 6H19A2.5 2.5 0 0 1 21.5 8.5V15.5A2.5 2.5 0 0 1 19 18H5A2.5 2.5 0 0 1 2.5 15.5V8.5A2.5 2.5 0 0 1 5 6ZM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10',
+  );
+
+  /// `lang`
+  static const ScannerIconData lang = ScannerIconData(
+    stroke: 'M3 5h10M8 3v2M5 5c0 4 3 7 7 8M11 5c0 3-3 7-7 8M13 21l4-9 4 9M14.5 18h5',
   );
 
   /// `laptop`
@@ -193,6 +228,14 @@ abstract final class ZxIcons {
     stroke: 'M5 5H19A2 2 0 0 1 21 7V17A2 2 0 0 1 19 19H5A2 2 0 0 1 3 17V7A2 2 0 0 1 5 5ZM3 7l9 6 9-6',
   );
 
+  /// `menubar`
+  static const ScannerIconData menubar = ScannerIconData(
+    stroke: 'M5.5 4H18.5A2.5 2.5 0 0 1 21 6.5V17.5A2.5 2.5 0 0 1 18.5 20H5.5A2.5 2.5 0 0 1 3 17.5V6.5A2.5 2.5 0 0 1 5.5 4ZM3 8.5h18',
+  );
+
+  /// `minus`
+  static const ScannerIconData minus = ScannerIconData(stroke: 'M5 12h14');
+
   /// `more`
   static const ScannerIconData more = ScannerIconData(
     stroke: 'M3.7 12A1.3 1.3 0 1 0 6.3 12A1.3 1.3 0 1 0 3.7 12ZM10.7 12A1.3 1.3 0 1 0 13.3 12A1.3 1.3 0 1 0 10.7 12ZM17.7 12A1.3 1.3 0 1 0 20.3 12A1.3 1.3 0 1 0 17.7 12Z',
@@ -201,6 +244,11 @@ abstract final class ZxIcons {
   /// `msg`
   static const ScannerIconData msg = ScannerIconData(
     stroke: 'M4 5h16v11H8l-4 4z',
+  );
+
+  /// `new`
+  static const ScannerIconData newIcon = ScannerIconData(
+    stroke: 'M12 3l1.8 4.6 4.7 1.9-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.9zM18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z',
   );
 
   /// `note`
@@ -217,6 +265,11 @@ abstract final class ZxIcons {
   /// `open`
   static const ScannerIconData open = ScannerIconData(
     stroke: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  );
+
+  /// `palette`
+  static const ScannerIconData palette = ScannerIconData(
+    stroke: 'M12 3a9 9 0 1 0 0 18c1.2 0 1.7-1 1.2-1.9-.5-1-.1-2.1 1.1-2.1H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10zM6.4 11.5A1.1 1.1 0 1 0 8.6 11.5A1.1 1.1 0 1 0 6.4 11.5ZM9.4 7.5A1.1 1.1 0 1 0 11.6 7.5A1.1 1.1 0 1 0 9.4 7.5ZM13.9 8A1.1 1.1 0 1 0 16.1 8A1.1 1.1 0 1 0 13.9 8Z',
   );
 
   /// `paste`
@@ -249,6 +302,16 @@ abstract final class ZxIcons {
     stroke: 'M12 5v14M5 12h14',
   );
 
+  /// `power`
+  static const ScannerIconData power = ScannerIconData(
+    stroke: 'M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0',
+  );
+
+  /// `printer`
+  static const ScannerIconData printer = ScannerIconData(
+    stroke: 'M7 8V3h10v5M5 8H19A2 2 0 0 1 21 10V15A2 2 0 0 1 19 17H5A2 2 0 0 1 3 15V10A2 2 0 0 1 5 8ZM7 14h10v7H7z',
+  );
+
   /// `qr`
   static const ScannerIconData qr = ScannerIconData(
     stroke: 'M5 4H9A1 1 0 0 1 10 5V9A1 1 0 0 1 9 10H5A1 1 0 0 1 4 9V5A1 1 0 0 1 5 4ZM15 4H19A1 1 0 0 1 20 5V9A1 1 0 0 1 19 10H15A1 1 0 0 1 14 9V5A1 1 0 0 1 15 4ZM5 14H9A1 1 0 0 1 10 15V19A1 1 0 0 1 9 20H5A1 1 0 0 1 4 19V15A1 1 0 0 1 5 14ZM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18h2',
@@ -279,6 +342,11 @@ abstract final class ZxIcons {
     stroke: 'M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6',
   );
 
+  /// `sheet`
+  static const ScannerIconData sheet = ScannerIconData(
+    stroke: 'M6 3H18A2 2 0 0 1 20 5V19A2 2 0 0 1 18 21H6A2 2 0 0 1 4 19V5A2 2 0 0 1 6 3ZM4 9h16M4 15h16M12 3v18',
+  );
+
   /// `shield`
   static const ScannerIconData shield = ScannerIconData(
     stroke: 'M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM9 12l2 2 4-4',
@@ -303,6 +371,11 @@ abstract final class ZxIcons {
   /// `sun`
   static const ScannerIconData sun = ScannerIconData(
     stroke: 'M8.5 12A3.5 3.5 0 1 0 15.5 12A3.5 3.5 0 1 0 8.5 12ZM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4',
+  );
+
+  /// `table`
+  static const ScannerIconData table = ScannerIconData(
+    stroke: 'M5 4H19A2 2 0 0 1 21 6V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18V6A2 2 0 0 1 5 4ZM3 10h18M9 4v16',
   );
 
   /// `tag`
@@ -351,6 +424,17 @@ abstract final class ZxIcons {
     stroke: 'M8 8A4 4 0 1 0 16 8A4 4 0 1 0 8 8ZM4 21a8 8 0 0 1 16 0',
   );
 
+  /// `vibrate`
+  static const ScannerIconData vibrate = ScannerIconData(
+    stroke: 'M10 3H14A2 2 0 0 1 16 5V19A2 2 0 0 1 14 21H10A2 2 0 0 1 8 19V5A2 2 0 0 1 10 3ZM4 8v8M20 8v8',
+  );
+
+  /// `volume`
+  static const ScannerIconData volume = ScannerIconData(
+    stroke:
+        'M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+  );
+
   /// `wallet`
   static const ScannerIconData wallet = ScannerIconData(
     stroke: 'M3 7a2 2 0 0 1 2-2h13v4M5 7H19A2 2 0 0 1 21 9V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18V9A2 2 0 0 1 5 7ZM16 13.5h2',
@@ -377,6 +461,11 @@ abstract final class ZxIcons {
         'M3.5 12A8.5 8.5 0 1 0 20.5 12A8.5 8.5 0 1 0 3.5 12ZM9 9l6 6M15 9l-6 6',
   );
 
+  /// `zip`
+  static const ScannerIconData zip = ScannerIconData(
+    stroke: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M10 7h1M10 10h1M10 13h1',
+  );
+
   /// Every icon by its canvas name.
   static const Map<String, ScannerIconData> all = <String, ScannerIconData>{
     'area': area,
@@ -394,12 +483,14 @@ abstract final class ZxIcons {
     'chev_down': chevDown,
     'close': close,
     'cloud': cloud,
+    'code': code,
     'coin': coin,
     'copy': copy,
     'create': create,
     'device': device,
     'download': download,
     'eye': eye,
+    'eye_off': eyeOff,
     'faceid': faceid,
     'file': file,
     'filter': filter,
@@ -407,38 +498,51 @@ abstract final class ZxIcons {
     'focus': focus,
     'folder': folder,
     'globe': globe,
+    'hash': hash,
+    'heart': heart,
     'history': history,
     'home': home,
     'idcard': idcard,
+    'image': image,
     'info': info,
     'key': key,
+    'keyboard': keyboard,
+    'lang': lang,
     'laptop': laptop,
     'link': link,
     'list': list,
     'lock': lock,
     'mail': mail,
+    'menubar': menubar,
+    'minus': minus,
     'more': more,
     'msg': msg,
+    'new': newIcon,
     'note': note,
     'okcircle': okcircle,
     'open': open,
+    'palette': palette,
     'paste': paste,
     'phone': phone,
     'photo': photo,
     'pin': pin,
     'plane': plane,
     'plus': plus,
+    'power': power,
+    'printer': printer,
     'qr': qr,
     'refresh': refresh,
     'scan': scan,
     'search': search,
     'settings': settings,
     'share': share,
+    'sheet': sheet,
     'shield': shield,
     'sim': sim,
     'stack': stack,
     'star': star,
     'sun': sun,
+    'table': table,
     'tag': tag,
     'text': text,
     'torch': torch,
@@ -448,10 +552,13 @@ abstract final class ZxIcons {
     'unlock': unlock,
     'upload': upload,
     'user': user,
+    'vibrate': vibrate,
+    'volume': volume,
     'wallet': wallet,
     'warn': warn,
     'webcam': webcam,
     'wifi': wifi,
     'xcircle': xcircle,
+    'zip': zip,
   };
 }

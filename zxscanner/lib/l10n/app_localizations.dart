@@ -279,6 +279,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every component, to check against the canvas'**
   String get settingsComponentsDetail;
+
+  /// Settings section: what happens when a code is read.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning'**
+  String get settingsScanning;
+
+  /// Settings switch: a sound when a code is read.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get settingsSound;
+
+  /// Settings switch: the phone vibrates when a code is read.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get settingsVibration;
+
+  /// Second line of the Vibration row on computers and in browsers, where it is off.
+  ///
+  /// In en, this message translates to:
+  /// **'This device does not vibrate'**
+  String get settingsNoVibration;
+
+  /// Settings row that picks what happens once a code is read.
+  ///
+  /// In en, this message translates to:
+  /// **'After a scan'**
+  String get settingsAfterScan;
+
+  /// After a scan: the result of the code shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the result'**
+  String get afterScanResult;
+
+  /// After a scan: a web link opens in the browser at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Open links at once'**
+  String get afterScanOpenLinks;
+
+  /// Settings row: how long a code just read is not read again.
+  ///
+  /// In en, this message translates to:
+  /// **'Same code again'**
+  String get settingsRepeat;
+
+  /// Settings switch: every code read goes to the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy each code'**
+  String get settingsCopy;
+
+  /// Second line of the Copy each code row.
+  ///
+  /// In en, this message translates to:
+  /// **'As soon as it is read'**
+  String get settingsCopyDetail;
+
+  /// A choice of Same code again: the code is not read again for this long.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for {duration}'**
+  String repeatSkip(String duration);
+
+  /// A short length of time in seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String durationSeconds(int count);
+
+  /// A short length of time in minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String durationMinutes(int count);
 }
 
 class _AppLocalizationsDelegate

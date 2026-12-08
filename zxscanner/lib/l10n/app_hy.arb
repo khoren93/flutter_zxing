@@ -29,5 +29,18 @@
   "languageSystem": "Ինչպես համակարգում · {language}",
   "settingsDebug": "Վրիպազերծում",
   "settingsComponents": "Բաղադրիչներ",
-  "settingsComponentsDetail": "Բոլոր բաղադրիչները՝ մակետի հետ համեմատելու համար"
+  "settingsComponentsDetail": "Բոլոր բաղադրիչները՝ մակետի հետ համեմատելու համար",
+  "settingsScanning": "Սկանավորում",
+  "settingsSound": "Ձայն",
+  "settingsVibration": "Թրթռոց",
+  "settingsNoVibration": "Այս սարքը չի թրթռում",
+  "settingsAfterScan": "Սկանավորումից հետո",
+  "afterScanResult": "Ցույց տալ արդյունքը",
+  "afterScanOpenLinks": "Հղումները բացել անմիջապես",
+  "settingsRepeat": "Նույն կոդը կրկին",
+  "settingsCopy": "Պատճենել յուրաքանչյուր կոդ",
+  "settingsCopyDetail": "Կարդալուն պես",
+  "repeatSkip": "Բաց թողնել {duration}",
+  "durationSeconds": "{count} վ",
+  "durationMinutes": "{count} ր"
 }

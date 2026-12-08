@@ -13,6 +13,9 @@ abstract interface class Capabilities {
   /// Reading a code from an area of the screen: desktop systems only.
   bool get canScanScreenArea;
 
+  /// Phones and tablets: the scanner's own haptic and click sound.
+  bool get canVibrate;
+
   /// Whether the system has a page where the user allows the camera for
   /// this app: not on Linux, nor on the web, where the browser asks.
   bool get canOpenCameraSettings;
@@ -41,6 +44,9 @@ class SystemCapabilities implements Capabilities {
 
   @override
   bool get startsOnCamera => !isWeb && _isMobile;
+
+  @override
+  bool get canVibrate => !isWeb && _isMobile;
 
   @override
   bool get canScanScreenArea =>

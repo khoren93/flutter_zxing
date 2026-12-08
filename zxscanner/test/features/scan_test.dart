@@ -14,23 +14,12 @@ import 'package:zxscanner/features/scan/webcam_session.dart';
 import 'package:zxscanner/ui/tokens.dart';
 
 import '../support/app.dart';
+import '../support/codes.dart';
 import '../support/fake_capabilities.dart';
 import '../support/fake_scanners.dart';
 
 String path(ProviderContainer container) =>
     container.read(routerProvider).state.uri.path;
-
-Barcode qr(String text) => Barcode(
-  format: BarcodeFormat.qrCode,
-  text: text,
-  bytes: Uint8List.fromList(text.codeUnits),
-  position: const BarcodePosition(
-    topLeft: Offset.zero,
-    topRight: Offset(10, 0),
-    bottomRight: Offset(10, 10),
-    bottomLeft: Offset(0, 10),
-  ),
-);
 
 void main() {
   group('camera', () {

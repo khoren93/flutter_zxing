@@ -116,4 +116,49 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsComponentsDetail => 'Все компоненты, для сверки с макетом';
+
+  @override
+  String get settingsScanning => 'Сканирование';
+
+  @override
+  String get settingsSound => 'Звук';
+
+  @override
+  String get settingsVibration => 'Вибрация';
+
+  @override
+  String get settingsNoVibration => 'Это устройство не вибрирует';
+
+  @override
+  String get settingsAfterScan => 'После сканирования';
+
+  @override
+  String get afterScanResult => 'Показать результат';
+
+  @override
+  String get afterScanOpenLinks => 'Сразу открывать ссылки';
+
+  @override
+  String get settingsRepeat => 'Тот же код снова';
+
+  @override
+  String get settingsCopy => 'Копировать каждый код';
+
+  @override
+  String get settingsCopyDetail => 'Сразу после чтения';
+
+  @override
+  String repeatSkip(String duration) {
+    return 'Пропускать $duration';
+  }
+
+  @override
+  String durationSeconds(int count) {
+    return '$count с';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count мин';
+  }
 }

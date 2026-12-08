@@ -15,12 +15,14 @@ import '../../data/providers.dart';
 import '../../data/scanned.dart';
 import '../../platform/capabilities.dart';
 import '../../platform/scanners.dart';
+import '../../platform/system_actions.dart';
 import '../../ui/buttons.dart';
 import '../../ui/dropdown.dart';
 import '../../ui/icons.dart';
 import '../../ui/page.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import 'scan_behaviour.dart';
 import 'scan_mode.dart';
 import 'scanner_look.dart';
 
@@ -103,21 +105,40 @@ class _CameraScanState extends ConsumerState<CameraScan> {
     super.dispose();
   }
 
-  ScannerTemplate _template(ScanMode mode, Capabilities capabilities) {
+  ScannerTemplate _template(
+    ScanMode mode,
+    Capabilities capabilities,
+    ScanBehaviour behaviour,
+  ) {
     final ScannerTemplate single = ScannerTemplate.minimal(
       theme: appScannerTheme(context),
       closeButton: false,
+      check: _taken,
       onOpenSettings: capabilities.canOpenCameraSettings
           ? capabilities.openCameraSettings
           : null,
     );
-    return switch (mode) {
-      ScanMode.single => single,
-      ScanMode.batch => single.copyWith(
-        mode: ScannerMode.collect,
-        onDone: () => _saveBatch,
-      ),
-    };
+    return withFeedback(
+      switch (mode) {
+        ScanMode.single => single,
+        // A batch is saved only when it is done.
+        ScanMode.batch => single.copyWith(
+          mode: ScannerMode.collect,
+          check: () => null,
+          onDone: () => _saveBatch,
+        ),
+      },
+      behaviour,
+      capabilities,
+      ref.read(systemActionsProvider),
+    );
+  }
+
+  /// A code taken in single mode: saved, and copied or opened as the
+  /// settings say. The result shows whatever the app does with it.
+  ScanVerdict? _taken(Barcode barcode) {
+    unawaited(ref.read(scanActionsProvider).taken(barcode, CodeOrigin.camera));
+    return null;
   }
 
   /// Saves the batch to History as a folder of its own, in the order the
@@ -160,9 +181,13 @@ class _CameraScanState extends ConsumerState<CameraScan> {
   Widget build(BuildContext context) {
     final Capabilities capabilities = ref.watch(capabilitiesProvider);
     final ScanMode mode = ref.watch(scanModeProvider);
-    final ScannerTemplate template = _template(mode, capabilities);
+    final ScanBehaviour behaviour = ref.watch(scanBehaviourProvider);
+    final ScannerTemplate template = _template(mode, capabilities, behaviour);
+    // The app owns the controller, so the scanner does not copy these from
+    // the template.
+    _controller.repeatAfter = behaviour.repeatGap;
     ref.listen(scanModeProvider, (ScanMode? before, ScanMode now) {
-      final ScannerTemplate next = _template(now, capabilities);
+      final ScannerTemplate next = _template(now, capabilities, behaviour);
       _controller
         ..detection = next.detection
         ..maxBarcodes = next.maxBarcodes;

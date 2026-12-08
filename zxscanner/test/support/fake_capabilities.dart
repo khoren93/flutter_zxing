@@ -6,6 +6,7 @@ class FakeCapabilities implements Capabilities {
     this.startsOnCamera = true,
     this.canScanScreenArea = false,
     this.canOpenCameraSettings = true,
+    this.canVibrate = true,
   });
 
   @override
@@ -16,6 +17,9 @@ class FakeCapabilities implements Capabilities {
 
   @override
   bool canOpenCameraSettings;
+
+  @override
+  bool canVibrate;
 
   /// How many times the camera settings were opened.
   int cameraSettingsOpened = 0;

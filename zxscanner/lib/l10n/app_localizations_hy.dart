@@ -116,4 +116,49 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get settingsComponentsDetail =>
       'Բոլոր բաղադրիչները՝ մակետի հետ համեմատելու համար';
+
+  @override
+  String get settingsScanning => 'Սկանավորում';
+
+  @override
+  String get settingsSound => 'Ձայն';
+
+  @override
+  String get settingsVibration => 'Թրթռոց';
+
+  @override
+  String get settingsNoVibration => 'Այս սարքը չի թրթռում';
+
+  @override
+  String get settingsAfterScan => 'Սկանավորումից հետո';
+
+  @override
+  String get afterScanResult => 'Ցույց տալ արդյունքը';
+
+  @override
+  String get afterScanOpenLinks => 'Հղումները բացել անմիջապես';
+
+  @override
+  String get settingsRepeat => 'Նույն կոդը կրկին';
+
+  @override
+  String get settingsCopy => 'Պատճենել յուրաքանչյուր կոդ';
+
+  @override
+  String get settingsCopyDetail => 'Կարդալուն պես';
+
+  @override
+  String repeatSkip(String duration) {
+    return 'Բաց թողնել $duration';
+  }
+
+  @override
+  String durationSeconds(int count) {
+    return '$count վ';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count ր';
+  }
 }

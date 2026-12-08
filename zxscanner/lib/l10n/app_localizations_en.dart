@@ -115,4 +115,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsComponentsDetail =>
       'Every component, to check against the canvas';
+
+  @override
+  String get settingsScanning => 'Scanning';
+
+  @override
+  String get settingsSound => 'Sound';
+
+  @override
+  String get settingsVibration => 'Vibration';
+
+  @override
+  String get settingsNoVibration => 'This device does not vibrate';
+
+  @override
+  String get settingsAfterScan => 'After a scan';
+
+  @override
+  String get afterScanResult => 'Show the result';
+
+  @override
+  String get afterScanOpenLinks => 'Open links at once';
+
+  @override
+  String get settingsRepeat => 'Same code again';
+
+  @override
+  String get settingsCopy => 'Copy each code';
+
+  @override
+  String get settingsCopyDetail => 'As soon as it is read';
+
+  @override
+  String repeatSkip(String duration) {
+    return 'Skip for $duration';
+  }
+
+  @override
+  String durationSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count min';
+  }
 }
