@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help test example-test web-test wasm core generate run perf stability package models
+.PHONY: help test example-test web-test wasm core linux-test generate run perf stability package models
 
 # The sanitizers of `make core`: none, address,undefined or thread.
 SANITIZE ?=
@@ -19,6 +19,9 @@ help:
 	@echo "make web-test   The web tests of the example in headless Chrome and Firefox,"
 	@echo "                with their fake cameras: dart2js and dart2wasm"
 	@echo "make core       Test the core in C, SANITIZE=address,undefined or thread"
+	@echo "make linux-test The Linux plugin's own logic, without a camera (needs"
+	@echo "                libjpeg, GTK and, for those of PipeWire, its headers);"
+	@echo "                SANITIZE=address,undefined"
 	@echo "make generate   Generate the bindings to the core and the messages to the"
 	@echo "                platforms after a change of src/*.h or tool/messages.dart"
 	@echo "make run        Run the example, on DEVICE=<id>; ARGS=--release and others"
@@ -52,6 +55,11 @@ core:
 	cmake -S src/test -B build/core/$(or $(SANITIZE),plain) -DSANITIZE=$(SANITIZE)
 	cmake --build build/core/$(or $(SANITIZE),plain)
 	ctest --test-dir build/core/$(or $(SANITIZE),plain) --output-on-failure
+
+linux-test:
+	cmake -S linux/test -B build/linux/$(or $(SANITIZE),plain) -DSANITIZE=$(SANITIZE)
+	cmake --build build/linux/$(or $(SANITIZE),plain)
+	ctest --test-dir build/linux/$(or $(SANITIZE),plain) --output-on-failure
 
 generate:
 	cd tool && dart pub get && dart run ffigen.dart && dart run pigeon --input messages.dart

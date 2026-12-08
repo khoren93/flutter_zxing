@@ -2,11 +2,21 @@
 #
 #   cmake -S linux/test -B build/linux && cmake --build build/linux
 #   ctest --test-dir build/linux --output-on-failure
+#
+# or `make linux-test`. -DSANITIZE=address,undefined builds them with
+# sanitizers. Those of PipeWire are built where its headers are.
 cmake_minimum_required(VERSION 3.20)
 project(zx_camera_linux_tests C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(SANITIZE "" CACHE STRING "Sanitizers, as -fsanitize takes them")
+if(SANITIZE)
+  add_compile_options(-fsanitize=${SANITIZE} -fno-omit-frame-pointer -g
+                      -fno-sanitize-recover=all)
+  add_link_options(-fsanitize=${SANITIZE})
+endif()
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(JPEG REQUIRED IMPORTED_TARGET libjpeg)

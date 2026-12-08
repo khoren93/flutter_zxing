@@ -111,6 +111,20 @@ jobs:
         if: matrix.os == 'ubuntu'
         run: flutter test --platform chrome test/*_test.dart
 
+      # The Linux plugin's own logic, which needs no camera: frames of V4L2
+      # through the core, the formats PipeWire tells, the answers of the
+      # portal. With GCC, and with clang, which Flutter builds the plugin with,
+      # and sanitizers. The headers of flutter_linux come with its artifacts.
+      - name: Test the Linux plugin
+        if: matrix.os == 'ubuntu'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgtk-3-dev libjpeg-dev libpipewire-0.3-dev
+          flutter precache --linux
+          make linux-test
+          CC=clang CXX=clang++ make linux-test SANITIZE=address,undefined
+
       # The same tool on the same system as in development.
       - name: Check the generated code
         if: matrix.os == 'macos'
