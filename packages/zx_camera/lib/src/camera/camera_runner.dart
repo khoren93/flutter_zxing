@@ -145,6 +145,11 @@ final class CameraRunner implements TurnTaker {
   /// See `ZxCamera.configure`.
   Future<void> configure(ZxCameraConfig config) {
     if (config != _config) {
+      // Another device is asked for: if it is unplugged while it opens, the
+      // camera does not wait for the one it had.
+      if (config.selector != _config.selector) {
+        _lastDevice = null;
+      }
       _config = config;
       _focus = null;
       for (final setting in _settings) {

@@ -917,6 +917,23 @@ void main() {
       await second.close();
     });
 
+    test('another device unplugged while it opens fails, not waits for the '
+        'one before', () async {
+      await camera.open();
+      platform.failNext('open', unplugged);
+      await expectLater(
+        camera.configure(
+          const ZxCameraConfig(selector: ZxCameraSelector.front),
+        ),
+        throwsA(unplugged),
+      );
+      expect(camera.value.status, ZxCameraStatus.failed);
+      platform.takeLog();
+      // The device before coming and going changes nothing.
+      await connect(const [back]);
+      expect(platform.log, isEmpty);
+    });
+
     test('when opening, fails', () async {
       platform.failNext('open', unplugged);
       await expectLater(camera.open(), throwsA(unplugged));
