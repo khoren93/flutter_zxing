@@ -65,6 +65,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webcamAdded => 'Added';
 
   @override
+  String get scanMode => 'Mode';
+
+  @override
+  String get scanModeSingle => 'Single';
+
+  @override
+  String get scanModeBatch => 'Batch';
+
+  @override
+  String batchFolder(String date) {
+    return 'Batch, $date';
+  }
+
+  @override
+  String batchSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count codes saved to History',
+      one: '$count code saved to History',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get back => 'Back';
 
   @override

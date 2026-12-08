@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
 import '../../app/layout.dart';
+import '../../data/scanned.dart';
 import '../../platform/capabilities.dart';
 import '../../platform/scanners.dart';
 import '../../ui/buttons.dart';
@@ -87,7 +88,7 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
     }
     ref.read(webcamSessionProvider.notifier).add(barcode, DateTime.now());
     return ScanVerdict.accept(
-      title: codeLabel(barcode),
+      title: codeTitle(barcode),
       message: context.l10n.webcamAdded,
     );
   }
@@ -352,7 +353,7 @@ class _Session extends ConsumerWidget {
                       leading: ExcludeSemantics(
                         child: BarcodeThumbnail(barcode, size: 44),
                       ),
-                      title: codeLabel(barcode),
+                      title: codeTitle(barcode),
                       detail:
                           '${texts.kindOf(barcode.content)} · '
                           '${barcode.format.displayName} · $time',

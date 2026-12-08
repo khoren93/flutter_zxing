@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zxscanner/app/router.dart';
 import 'package:zxscanner/app/routes.dart';
 import 'package:zxscanner/app/shell.dart';
+import 'package:zxscanner/data/db/database.dart';
+import 'package:zxscanner/data/providers.dart';
+import 'package:zxscanner/features/scan/scan_mode.dart';
 import 'package:zxscanner/features/scan/webcam_session.dart';
 import 'package:zxscanner/ui/tokens.dart';
 
@@ -95,6 +99,77 @@ void main() {
     });
   });
 
+  group('modes', () {
+    testWidgets('the pill at the top switches to Batch over the same camera', (
+      WidgetTester tester,
+    ) async {
+      final FakeScanners scanners = FakeScanners();
+      await pumpApp(tester, scanners: scanners);
+      expect(scanners.template!.mode, ScannerMode.single);
+      final ScannerController camera = scanners.controller!;
+
+      await tester.tap(find.bySemanticsLabel(RegExp('^Mode')));
+      await tester.pumpAndSettle();
+      expect(find.text('Single'), findsNWidgets(2), reason: 'pill and list');
+      await tester.tap(find.text('Batch'));
+      await tester.pumpAndSettle();
+
+      expect(scanners.template!.mode, ScannerMode.collect);
+      expect(scanners.template!.onDone, isNotNull);
+      expect(scanners.controller, same(camera), reason: 'the camera goes on');
+      expect(find.text('Batch'), findsOneWidget);
+    });
+
+    testWidgets('Done saves the batch to History as a folder, in the order '
+        'read', (WidgetTester tester) async {
+      final FakeScanners scanners = FakeScanners();
+      final ProviderContainer container = await pumpApp(
+        tester,
+        scanners: scanners,
+      );
+      container.read(scanModeProvider.notifier).choose(ScanMode.batch);
+      await tester.pumpAndSettle();
+
+      final AppDatabase db = container.read(databaseProvider);
+      await tester.runAsync(() async {
+        // The list sheet gives the latest first.
+        scanners.template!.onDone!(<CollectedBarcode>[
+          CollectedBarcode(qr('https://pub.dev'), 1),
+          CollectedBarcode(qr('LOT-42'), 3),
+        ]);
+        while ((await db.select(db.codes).get()).length < 2) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      await tester.pump();
+
+      final List<CodeRow> codes =
+          await tester.runAsync(
+            () =>
+                (db.select(db.codes)
+                      ..orderBy(<OrderClauseGenerator<$CodesTable>>[
+                        ($CodesTable t) =>
+                            OrderingTerm(expression: t.createdAt),
+                      ]))
+                    .get(),
+          ) ??
+          <CodeRow>[];
+      expect(codes.map((CodeRow c) => c.payload), <String>[
+        'LOT-42',
+        'https://pub.dev',
+      ]);
+      final List<FolderRow> folders =
+          await tester.runAsync(() => db.select(db.folders).get()) ??
+          <FolderRow>[];
+      expect(folders.single.name, startsWith('Batch, '));
+      expect(
+        codes.every((CodeRow c) => c.folderId == folders.single.id),
+        isTrue,
+      );
+      expect(find.text('2 codes saved to History'), findsOneWidget);
+    });
+  });
+
   group('webcam', () {
     Future<ProviderContainer> openWebcam(
       WidgetTester tester, {
@@ -149,7 +224,7 @@ void main() {
         qr('https://pub.dev'),
       ))!;
       expect(verdict.kind, ScanVerdictKind.accept);
-      expect(verdict.title, 'https://pub.dev');
+      expect(verdict.title, 'pub.dev');
       expect(verdict.message, 'Added');
       await template.check!(qr('LOT-42'));
       await template.check!(qr('https://pub.dev'));
@@ -160,7 +235,7 @@ void main() {
         session.map((SessionCode c) => (c.barcode.text, c.count)),
         <(String, int)>[('https://pub.dev', 2), ('LOT-42', 1)],
       );
-      expect(find.text('https://pub.dev'), findsOneWidget);
+      expect(find.text('pub.dev'), findsOneWidget);
       expect(find.text('×2'), findsOneWidget);
       expect(find.textContaining('Link · QR Code · '), findsOneWidget);
 

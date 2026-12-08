@@ -40,10 +40,3 @@ class WebcamSession extends Notifier<List<SessionCode>> {
 /// The webcam's session list.
 final NotifierProvider<WebcamSession, List<SessionCode>> webcamSessionProvider =
     NotifierProvider<WebcamSession, List<SessionCode>>(WebcamSession.new);
-
-/// The text that stands for [barcode] in a list: who a one-time password is
-/// for rather than its secret, otherwise the code's text on one line.
-String codeLabel(Barcode barcode) => switch (barcode.content) {
-  OtpContent(:final String? issuer, :final String account) => issuer ?? account,
-  _ => barcode.text.replaceAll(RegExp(r'\s+'), ' ').trim(),
-};

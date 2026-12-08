@@ -66,6 +66,31 @@ class AppLocalizationsHy extends AppLocalizations {
   String get webcamAdded => 'Ավելացված է';
 
   @override
+  String get scanMode => 'Ռեժիմ';
+
+  @override
+  String get scanModeSingle => 'Սովորական';
+
+  @override
+  String get scanModeBatch => 'Փաթեթ';
+
+  @override
+  String batchFolder(String date) {
+    return 'Փաթեթ, $date';
+  }
+
+  @override
+  String batchSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count կոդ պահվեց Պատմությունում',
+      one: '$count կոդ պահվեց Պատմությունում',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get back => 'Հետ';
 
   @override

@@ -99,6 +99,16 @@ class HistoryRepository {
   }
 
   /// The code [id], or `null` when there is none or it is deleted.
+  /// Adds [codes] in one transaction, in their order.
+  Future<List<CodeRow>> addAll(Iterable<NewCode> codes) =>
+      _db.transaction(() async {
+        final List<CodeRow> rows = <CodeRow>[];
+        for (final NewCode code in codes) {
+          rows.add(await add(code));
+        }
+        return rows;
+      });
+
   Future<CodeRow?> byId(String id) => _live(id).getSingleOrNull();
 
   /// The code [id] as it changes; `null` once deleted.

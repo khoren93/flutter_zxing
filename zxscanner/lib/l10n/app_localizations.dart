@@ -202,6 +202,36 @@ abstract class AppLocalizations {
   /// **'Added'**
   String get webcamAdded;
 
+  /// The mode picker at the top of the camera, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get scanMode;
+
+  /// A mode of the camera: one code at a time, with its result.
+  ///
+  /// In en, this message translates to:
+  /// **'Single'**
+  String get scanModeSingle;
+
+  /// A mode of the camera: every code goes into a list with counts; Done saves the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch'**
+  String get scanModeBatch;
+
+  /// The name of the History folder a batch is saved in.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch, {date}'**
+  String batchFolder(String date);
+
+  /// Shown over the camera once Done saved a batch.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} code saved to History} other{{count} codes saved to History}}'**
+  String batchSaved(int count);
+
   /// The button that goes back to the previous page.
   ///
   /// In en, this message translates to:

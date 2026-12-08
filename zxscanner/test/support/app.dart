@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zxscanner/app/app.dart';
+import 'package:zxscanner/data/db/database.dart';
+import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/platform/capabilities.dart';
 import 'package:zxscanner/platform/scanners.dart';
 
+import '../data/support.dart';
 import 'fake_capabilities.dart';
 import 'fake_scanners.dart';
 
@@ -27,8 +30,11 @@ Future<ProviderContainer> pumpApp(
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  final AppDatabase db = testDatabase();
+  addTearDown(db.close);
   final ProviderContainer container = ProviderContainer.test(
     overrides: <Override>[
+      databaseProvider.overrideWithValue(db),
       capabilitiesProvider.overrideWithValue(
         capabilities ?? FakeCapabilities(),
       ),

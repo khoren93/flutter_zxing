@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'glass.dart';
 import 'icons.dart';
 import 'tappable.dart';
 import 'theme.dart';
@@ -41,6 +42,7 @@ class ZxDropdown<T> extends StatefulWidget {
     required this.onChanged,
     required this.semanticLabel,
     this.inline = false,
+    this.overCamera = false,
     this.placeholder,
     super.key,
   });
@@ -58,6 +60,9 @@ class ZxDropdown<T> extends StatefulWidget {
 
   /// Quiet, without a box: the value at the end of a settings row.
   final bool inline;
+
+  /// A glass pill over the camera, with its list dark in both themes.
+  final bool overCamera;
 
   final String? placeholder;
 
@@ -125,7 +130,11 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
       _rowHeight + 12,
       math.min(want, _above ? above : below),
     );
-    _width = widget.inline ? math.max(box.size.width, 240) : box.size.width;
+    _width = widget.inline
+        ? math.max(box.size.width, 240)
+        : widget.overCamera
+        ? math.max(box.size.width, 200)
+        : box.size.width;
     _alignRight = topLeft.dx + _width > media.size.width - _margin;
     setState(() {
       _active = _selectedIndex < 0 ? 0 : _selectedIndex;
@@ -262,8 +271,42 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
       expanded: _open,
       controlsNodes: _open ? <String>{_listId} : null,
       excludeChildSemantics: true,
-      focusRadius: BorderRadius.circular(radiusMd),
+      focusRadius: BorderRadius.circular(widget.overCamera ? 999 : radiusMd),
       builder: (BuildContext context, TapState state) {
+        if (widget.overCamera) {
+          return PressFade(
+            state: state,
+            child: ZxGlass(
+              child: SizedBox(
+                height: 44,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 18, right: 12),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Flexible(
+                        child: Text(
+                          shown,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: zx.text.row.copyWith(
+                            color: const Color(0xFFFFFFFF),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const ScannerIcon(
+                        ZxIcons.chevDown,
+                        size: 18,
+                        color: Color(0xB3FFFFFF),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
         final Color ink = widget.inline && !_open ? c.inkMuted : c.ink;
         final BorderSide side = _open
             ? BorderSide(
@@ -331,12 +374,22 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
         link: _link,
         child: OverlayPortal(
           controller: _portal,
-          overlayChildBuilder: _list,
+          overlayChildBuilder: widget.overCamera ? _darkList : _list,
           child: button,
         ),
       ),
     );
   }
+
+  /// The list of a dropdown over the camera: dark in both themes.
+  Widget _darkList(BuildContext context) => Theme(
+    data: buildTheme(
+      brightness: Brightness.dark,
+      highContrast: ZxTheme.of(context).highContrast,
+      latin: usesLatinScript(Localizations.localeOf(context)),
+    ),
+    child: Builder(builder: _list),
+  );
 
   Widget _list(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);

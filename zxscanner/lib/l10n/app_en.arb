@@ -73,6 +73,37 @@
   "@webcamAdded": {
     "description": "Shown on the webcam under the code just read, which went into the session list."
   },
+  "scanMode": "Mode",
+  "@scanMode": {
+    "description": "The mode picker at the top of the camera, for screen readers."
+  },
+  "scanModeSingle": "Single",
+  "@scanModeSingle": {
+    "description": "A mode of the camera: one code at a time, with its result."
+  },
+  "scanModeBatch": "Batch",
+  "@scanModeBatch": {
+    "description": "A mode of the camera: every code goes into a list with counts; Done saves the list."
+  },
+  "batchFolder": "Batch, {date}",
+  "@batchFolder": {
+    "description": "The name of the History folder a batch is saved in.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 8, 2026, 14:32"
+      }
+    }
+  },
+  "batchSaved": "{count, plural, one{{count} code saved to History} other{{count} codes saved to History}}",
+  "@batchSaved": {
+    "description": "Shown over the camera once Done saved a batch.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "back": "Back",
   "@back": {
     "description": "The button that goes back to the previous page."

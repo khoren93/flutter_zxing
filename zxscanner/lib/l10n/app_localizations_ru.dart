@@ -65,6 +65,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String get webcamAdded => 'Добавлен';
 
   @override
+  String get scanMode => 'Режим';
+
+  @override
+  String get scanModeSingle => 'Обычный';
+
+  @override
+  String get scanModeBatch => 'Пакет';
+
+  @override
+  String batchFolder(String date) {
+    return 'Пакет, $date';
+  }
+
+  @override
+  String batchSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count кода сохранены в Историю',
+      many: '$count кодов сохранены в Историю',
+      few: '$count кода сохранены в Историю',
+      one: '$count код сохранён в Историю',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get back => 'Назад';
 
   @override
