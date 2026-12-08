@@ -405,5 +405,6 @@ void main() {
     expect(stops[TargetPlatform.iOS], isTrue);
     expect(stops[TargetPlatform.macOS], isFalse);
     expect(stops[TargetPlatform.windows], isFalse);
+    expect(stops[TargetPlatform.linux], isFalse);
   });
 }

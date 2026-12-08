@@ -17,15 +17,14 @@ final task = camera.process(meanBrightness);
 task.results.listen(print);
 ```
 
-| | Android | iOS | macOS | Windows | Web |
-|---|---|---|---|---|---|
-| Needs | Android 7 (API 24) | iOS 15 | macOS 12 | Windows 10 | Chrome, Edge, Safari 16.4, Firefox 132 |
-| Preview, frames, camera choice, resolution, frame rate | yes | yes | yes | yes | yes |
-| Zoom, torch, exposure | yes | yes | no | no | where the browser can |
-| Focus on a point | yes | yes | where the camera can | no | Chrome |
-| Lenses as one camera, with the zooms where they switch | where the device tells | yes | — | — | — |
+| | Android | iOS | macOS | Windows | Linux | Web |
+|---|---|---|---|---|---|---|
+| Needs | Android 7 (API 24) | iOS 15 | macOS 12 | Windows 10 | a camera of V4L2, libjpeg | Chrome, Edge, Safari 16.4, Firefox 132 |
+| Preview, frames, camera choice, resolution, frame rate | yes | yes | yes | yes | yes | yes |
+| Zoom, torch, exposure | yes | yes | no | no | no | where the browser can |
+| Focus on a point | yes | yes | where the camera can | no | no | Chrome |
+| Lenses as one camera, with the zooms where they switch | where the device tells | yes | — | — | — | — |
 
-Linux is planned; there `ZxCamera.isSupported` is false.
 Photos come in 0.2, video recording later. There is no audio.
 
 ## Why another camera
@@ -178,6 +177,14 @@ dependencies:
 - **Windows:** nothing. Where the privacy settings keep the camera from
   desktop apps, the camera fails with `permissionDenied`, and
   `ZxCamera.openSettings` opens that page.
+- **Linux:** libjpeg to build the app, for cameras that send JPEG:
+  `sudo apt install libjpeg-dev` on Debian and Ubuntu,
+  `sudo dnf install libjpeg-turbo-devel` on Fedora. The user needs to be
+  allowed to open the camera's node in `/dev`: the desktop of most distributions
+  allows the one at the computer, otherwise the user has to be in the group
+  that owns it, often `video`. Without that, `checkPermission` says `blocked`,
+  the camera fails with `permissionDenied`, and `ZxCamera.openSettings` fails
+  with `unsupported`: Linux has no setting for it.
 - **Web:** nothing, but a page that browsers give the camera to: one on HTTPS,
   or on `localhost` while you develop. Where the user blocked the camera, the
   browser's own settings for the site allow it again: `ZxCamera.openSettings`
@@ -185,7 +192,7 @@ dependencies:
 
 The core of the package is C, compiled by a build hook when the app is built:
 it needs Flutter 3.41 or newer, and nothing beyond what Flutter itself needs to
-build for the platform. On the web the part of it that converts images comes
+build for the platform, but libjpeg on Linux. On the web the part of it that converts images comes
 built for WebAssembly, in the package.
 
 ## A preview
@@ -550,6 +557,9 @@ of a `testWidgets` stands still: wait for results in `tester.runAsync` there.
   `ZxCamera.requestPermission`, not on `checkPermission`.
 - On a computer the camera keeps running while the app's windows are hidden or
   behind others.
+- Linux: the plugin reads cameras through V4L2, which webcams of USB have.
+  Cameras that only libcamera drives, such as those on the camera port of a
+  Raspberry Pi and in some laptops, are not listed yet.
 - iPad: in Split View and Slide Over the camera runs where iPadOS allows it,
   and is `interrupted` with `multitasking` where it does not.
 - Browsers give the frames in their own formats: YUV (`nv12` or `i420`) in

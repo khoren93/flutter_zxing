@@ -19,7 +19,8 @@ abstract interface class CameraPlatform {
         TargetPlatform.android ||
         TargetPlatform.iOS ||
         TargetPlatform.macOS ||
-        TargetPlatform.windows when !kIsWeb => PigeonCameraPlatform(),
+        TargetPlatform.windows ||
+        TargetPlatform.linux when !kIsWeb => PigeonCameraPlatform(),
         _ => const _NoCameraPlatform(),
       };
 

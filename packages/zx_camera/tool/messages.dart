@@ -14,6 +14,9 @@ import 'package:pigeon/pigeon.dart';
     cppHeaderOut: 'windows/messages.g.h',
     cppSourceOut: 'windows/messages.g.cpp',
     cppOptions: CppOptions(namespace: 'zx_camera'),
+    gobjectHeaderOut: 'linux/messages.g.h',
+    gobjectSourceOut: 'linux/messages.g.cc',
+    gobjectOptions: GObjectOptions(module: 'ZxCamera'),
   ),
 )
 enum FacingMessage { back, front, external }

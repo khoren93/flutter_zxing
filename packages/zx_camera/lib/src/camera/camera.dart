@@ -82,7 +82,8 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   }
 
   /// Whether there is a camera implementation for this platform: Android, iOS,
-  /// macOS, Windows and the web, on a secure page of a browser with cameras.
+  /// macOS, Windows, Linux and the web, on a secure page of a browser with
+  /// cameras.
   /// Elsewhere [devices] is empty, and [open] and the calls about permissions
   /// throw [ZxCameraErrorCode.unsupported].
   static bool get isSupported => CameraPlatform.instance.isSupported;
