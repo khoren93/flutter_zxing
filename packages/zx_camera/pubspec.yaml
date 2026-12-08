@@ -1,10 +1,15 @@
 name: zx_camera
-description: "A fast camera: frames without copies for native code and background isolates, a smooth preview and full camera control."
-version: 0.0.1
-publish_to: none
+description: "The camera for apps that work on its frames: no copies for native code, OpenCV and background isolates, a smooth preview and full camera control."
+version: 0.1.0
 
 repository: https://github.com/khoren93/flutter_zxing/tree/main/packages/zx_camera
 issue_tracker: https://github.com/khoren93/flutter_zxing/issues
+topics:
+  - camera
+  - image-processing
+  - opencv
+  - computer-vision
+  - ffi
 
 environment:
   sdk: '>=3.11.0 <4.0.0'

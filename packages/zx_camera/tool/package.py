@@ -8,6 +8,9 @@ it would take, as they are now.
 
     tool/package.py
 
+Builds the WebAssembly of the web first (tool/build_wasm.sh: emcc on PATH or
+the emsdk in $EMSDK), which git does not keep and the package has to carry.
+
 Prints where the copy is: `dart pub publish` there publishes it.
 """
 import os
@@ -17,14 +20,18 @@ import sys
 import tempfile
 
 PACKAGE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Built, not committed, and published.
+BUILT = ['assets/web/zxc.wasm']
 
 
 def main():
+    if subprocess.run(['tool/build_wasm.sh'], cwd=PACKAGE).returncode != 0:
+        return 1
     listed = subprocess.run(
         ['git', 'ls-files', '-co', '--exclude-standard', '-z', '--', '.'],
         cwd=PACKAGE, check=True, capture_output=True).stdout
     copy = tempfile.mkdtemp(prefix='zx_camera-')
-    for name in listed.decode().split('\0'):
+    for name in listed.decode().split('\0') + BUILT:
         source = os.path.join(PACKAGE, name)
         # A file that was deleted and not committed yet is still listed.
         if not name or not os.path.isfile(source):

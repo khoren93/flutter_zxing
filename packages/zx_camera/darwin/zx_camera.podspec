@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'zx_camera'
-  s.version          = '0.0.1'
+  s.version          = '0.1.0'
   s.summary          = 'A fast camera: frames without copies for native code and background isolates, a smooth preview and full camera control.'
   s.description      = <<-DESC
 A fast camera: frames without copies for native code and background isolates, a smooth preview and full camera control.

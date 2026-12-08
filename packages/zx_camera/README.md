@@ -1,9 +1,47 @@
 # zx_camera
 
-A camera for Flutter whose frames are read where they are in memory: by native
-code on a thread of its own, by Dart in a background isolate, or as plain copies.
-With a preview that stays smooth whatever is done with the frames, and the
-controls of a camera app.
+[![pub package](https://img.shields.io/pub/v/zx_camera.svg)](https://pub.dev/packages/zx_camera)
+[![CI](https://github.com/khoren93/flutter_zxing/actions/workflows/zx_camera.yml/badge.svg)](https://github.com/khoren93/flutter_zxing/actions/workflows/zx_camera.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**The Flutter camera for apps that work on its frames:** OpenCV, machine
+learning, computer vision, code reading. Every frame reaches your code where
+the camera wrote it, on a thread of its own, without a copy and without work
+for the isolate that draws the UI. The preview stays smooth, the phone stays
+cool, and the same work gets through more frames than with the `camera`
+plugin.
+
+<p align="center">
+<img src="https://khoren.dev/flutter_zxing/zx_camera/shots/camera-zx.png" width="150" alt="The example app: edges found on every frame with zx_camera, and what it costs">
+<img src="https://khoren.dev/flutter_zxing/zx_camera/shots/camera-plugin.png" width="150" alt="The same work on the camera plugin, and what it costs">
+<img src="https://khoren.dev/flutter_zxing/zx_camera/shots/diagnostics.png" width="150" alt="Diagnostics: the same tests on both plugins, one after the other">
+<img src="https://khoren.dev/flutter_zxing/zx_camera/shots/results.png" width="150" alt="The results: zx_camera against the camera plugin">
+<img src="https://khoren.dev/flutter_zxing/zx_camera/shots/time.png" width="150" alt="Where the time of a frame goes on each plugin">
+</p>
+
+<p align="center"><sub>The example app, which measures both plugins on your own phone.</sub></p>
+
+## At a glance
+
+The same phone doing the same work on every 1080p frame, 30 frames a second,
+with `zx_camera` and with `camera` 0.12.2:
+
+| On every frame | Phone | `zx_camera` | `camera` | |
+|---|---|---|---|---|
+| Frames delivered to Dart, no work | Pixel 4a | **54 %** of a core | 219 % | 4.1× less CPU |
+| Frames delivered to Dart, no work | Pixel 4a | **10 MB** more memory | 167 MB | 17× less memory |
+| OpenCV: a document's outline | Pixel 4a | **64 %** of a core | 228 % | 3.6× less CPU |
+| OpenCV: faces with YuNet | Pixel 4a | **21** frames a second | 14 | 1.5× more frames |
+| OpenCV: faces with YuNet | iPhone 17 Pro Max | **357 mW** | 1697 mW | 4.8× less energy |
+| OpenCV: a document's outline | iPhone 17 Pro Max | **47 mW** | 793 mW | 17× less energy |
+| Conversion to RGBA | iPhone 17 Pro Max | **85 mW** | 465 mW | 5.5× less energy |
+
+The OpenCV rows are work of the example app, written with
+[`dartcv4`](https://pub.dev/packages/dartcv4), the same code for both plugins:
+`zx_camera` finds no faces or documents itself. It gives the frames, and what is
+done with them is yours. All the numbers, and how they were measured, are
+[below](#measured-against-camera); the example app runs the same comparison on
+your own phone.
 
 ```dart
 final camera = ZxCamera();
@@ -17,17 +55,19 @@ final task = camera.process(meanBrightness);
 task.results.listen(print);
 ```
 
-| | Android | iOS | macOS | Windows | Linux | Web |
-|---|---|---|---|---|---|---|
-| Needs | Android 7 (API 24) | iOS 15 | macOS 12 | Windows 10 | a camera of V4L2, libjpeg | Chrome, Edge, Safari 16.4, Firefox 132 |
-| Preview, frames, camera choice, resolution, frame rate | yes | yes | yes | yes | yes | yes |
-| Zoom, torch, exposure | yes | yes | no | no | no | where the browser can |
-| Focus on a point | yes | yes | where the camera can | no | no | Chrome |
-| Lenses as one camera, with the zooms where they switch | where the device tells | yes | — | — | — | — |
+### All the lenses of an iPhone, as in its Camera app
 
-Photos come in 0.2, video recording later. There is no audio.
+On an iPhone with several back lenses, `zx_camera` opens them as one camera,
+the virtual device of AVFoundation (`builtInTripleCamera`, or
+`builtInDualWideCamera` and `builtInDualCamera` where there are fewer lenses),
+as the Camera app does: zoom goes from the ultra-wide at 0.5× to the
+telephoto, and the system changes the lens by itself, by the zoom, the
+distance and the light, with no stop in the picture. `state.device.lensZooms`
+tells where the lenses change, for 0.5×, 1× and 4× buttons. The `camera`
+plugin lists each lens as a camera of its own: its zoom stays within one lens,
+and another lens is another camera, opened anew.
 
-## Why another camera
+## Why it is faster
 
 The `camera` plugin hands every frame to the main isolate as a copy. That is
 simple, and it is the cost: on a Pixel 4a, 1080p frames 30 times a second take
@@ -40,7 +80,8 @@ it to, and the code that wants it comes to the frame:
 - **A native processor** (C, C++, Rust: anything that makes C functions) runs on
   a thread of its own. No Dart code runs per frame; Dart gets only the results.
 - **A Dart processor** runs in a background isolate and reads the pixels through
-  `Uint8List` views or by address, for FFI libraries such as OpenCV.
+  `Uint8List` views, or by address for FFI libraries such as OpenCV: a `cv.Mat`
+  over the camera's own buffer.
 - **`images()`** is a stream of copies, converted, cropped and scaled in native
   code first, for when simple is enough.
 
@@ -48,98 +89,35 @@ Each processor has its own pace: a slow one skips frames and slows down neither
 the camera nor the preview nor the others. While nothing wants frames the camera
 makes none, and the preview alone costs what a preview costs.
 
-### Measured against `camera`
+## What you get
 
-The example app measures both plugins on the same phone, one after the other,
-doing the same work on every frame at 1080p and 30 frames a second. `zx_camera` ·
-`camera` 0.12.2, profile builds, medians of 3 passes:
+- **Frames without copies**, for native code, Dart isolates and OpenCV, and on
+  Apple platforms the `CVPixelBuffer` for Vision, Core ML and Metal.
+- **Several processors at once**, each at its own rate, with statistics: frames
+  processed and skipped, time a frame, latency.
+- **A camera that follows the app:** it stops in the background and comes back
+  on its own, also after a call or another app took the camera, when a camera on
+  a cable is plugged in again, and when the user allows the camera in the
+  settings. No `didChangeAppLifecycleState`.
+- **A preview that is upright** however the device is held, with an overlay
+  that knows where every pixel of a frame is on the screen.
+- **The lenses of a phone as one camera,** changed by the system as in its
+  Camera app, with the zooms where they switch; torch, tap to focus, exposure,
+  resolution and frame rate.
+- **Six platforms:** Android, iOS, macOS, Windows, Linux and the web, where the
+  same C processors run built for WebAssembly, in a worker.
+- **Cameras for tests** that run the real core and the real processors, with no
+  device.
 
-**Pixel 4a, Android 13**
+| | Android | iOS | macOS | Windows | Linux | Web |
+|---|---|---|---|---|---|---|
+| Needs | Android 7 (API 24) | iOS 15 | macOS 12 | Windows 10 | a camera of V4L2, libjpeg | Chrome, Edge, Safari 16.4, Firefox 132 |
+| Preview, frames, camera choice, resolution, frame rate | yes | yes | yes | yes | yes | yes |
+| Zoom, torch, exposure | yes | yes | no | no | no | where the browser can |
+| Focus on a point | yes | yes | where the camera can | no | no | Chrome |
+| Lenses as one camera, with the zooms where they switch | where the device tells | yes | — | — | — | — |
 
-| On every frame | CPU, % of a core | Frames done a second | Memory added, MB |
-|---|---|---|---|
-| Nothing: preview only | 41 · 44 | — | 17 · 3 |
-| Frames delivered, no work | 54 · 219 | 30 · 30 | 10 · 167 |
-| Mean brightness | 56 · 225 | 30 · 29 | 10 · 147 |
-| Sobel edges | 75 · 203 | 30 · 27 | 10 · 114 |
-| Box blur | 70 · 210 | 30 · 28 | 10 · 145 |
-| Conversion to RGBA | 111 · 181 | 30 · 20 | 16 · 101 |
-| OpenCV Canny | 127 · 216 | 30 · 22 | 21 · 143 |
-
-**iPhone 17 Pro Max, iOS 27**
-
-| On every frame | CPU, % of a core | Energy of the app, mW | Frames done a second |
-|---|---|---|---|
-| Nothing: preview only | 39 · 39 | 24 · 24 | — |
-| Frames delivered, no work | 39 · 80 | 24 · 81 | 30 · 30 |
-| Mean brightness | 41 · 82 | 26 · 84 | 30 · 30 |
-| Sobel edges | 48 · 92 | 44 · 101 | 30 · 30 |
-| Box blur | 43 · 86 | 32 · 92 | 30 · 30 |
-| Conversion to RGBA | 64 · 65 | 80 · 423 | 30 · 30 |
-| OpenCV Canny | 64 · 100 | 60 · 122 | 30 · 30 |
-
-The same with real tasks, in OpenCV through `dartcv4`: medians of 2 passes,
-each test begun on a cool phone.
-
-**Pixel 4a, Android 13**
-
-| On every frame | CPU, % of a core | Frames done a second | Memory added, MB |
-|---|---|---|---|
-| Faces, YuNet | 228 · 221 | 21 · 14 | 30 · 112 |
-| QR codes, WeChat QR | 211 · 210 | 23 · 15 | 0 · 106 |
-| A document's outline | 64 · 228 | 30 · 29 | 10 · 144 |
-| Objects, NanoDet-Plus | 202 · 189 | 5 · 6 | 9 · 56 |
-| Motion | 64 · 222 | 30 · 30 | 12 · 169 |
-| Tracked points | 76 · 229 | 30 · 29 | 2 · 115 |
-| ArUco markers | 131 · 218 | 30 · 25 | 13 · 115 |
-| Sharpness | 57 · 221 | 30 · 29 | 7 · 138 |
-| A color | 59 · 222 | 30 · 30 | 9 · 131 |
-
-**iPhone 17 Pro Max, iOS 27**
-
-| On every frame | CPU, % of a core | Energy of the app, mW | Frames done a second |
-|---|---|---|---|
-| Faces, YuNet | 108 · 99 | 223 · 1191 | 30 · 30 |
-| QR codes, WeChat QR | 96 · 86 | 166 · 904 | 30 · 30 |
-| A document's outline | 52 · 111 | 43 · 647 | 30 · 30 |
-| Objects, NanoDet-Plus | 131 · 160 | 3618 · 3379 | 30 · 30 |
-| Motion | 44 · 91 | 35 · 111 | 30 · 30 |
-| Tracked points | 52 · 99 | 46 · 116 | 30 · 30 |
-| ArUco markers | 71 · 117 | 80 · 164 | 30 · 30 |
-| Sharpness | 44 · 92 | 33 · 104 | 30 · 30 |
-| A color | 43 · 90 | 30 · 108 | 30 · 30 |
-
-Where a frame's work takes longer than a frame, as faces, codes and objects do
-on the Pixel, the processor is busy on both sides, and the frames column tells
-how many frames the work got through.
-
-How it was measured:
-
-- The work is the same C function on both sides, and OpenCV through `dartcv4`.
-  With `zx_camera` it runs in a native processor on the frame where it is
-  (OpenCV: in a Dart processor in a background isolate). With `camera` the frame
-  arrives in the main isolate as Dart bytes, is copied to native memory, which
-  the function needs, and the function is called there. The example times that
-  copy: 0.6 to 1.2 ms a frame on the Pixel.
-- CPU is the processor time of the whole app over 25 seconds, after 5 seconds of
-  warm-up, in percent of one core. Energy is what iOS itself counts for the app;
-  Android has no such counter. Memory is how much the app holds during a run
-  over what it held before the camera was opened. Diagnostics now let the
-  phone cool down for up to 3 minutes before each test, as in the real tasks:
-  a hot phone lowers its clocks, and its numbers.
-- On the iPhone the system runs a lightly loaded thread on its efficiency cores,
-  where the same work takes more processor time and far less energy: read the
-  energy column there, not the CPU column.
-- The numbers are those of these two phones on one day. Measure your own:
-  the example app has the same runs behind a button, and `make perf
-  DEVICE=<id>` in the repository runs them on a connected device and prints
-  the table.
-
-Size is not in the tables. It was measured apart, on three apps made with
-`flutter create --empty` and built for release: an empty one, one with
-`zx_camera` and one with `camera`. The arm64 APK grows by 0.73 MB with
-`zx_camera` and by 1.04 MB with `camera`; the zipped `Runner.app` of iOS by
-0.22 MB and 0.18 MB.
+Photos come in 0.2, video recording later. There is no audio.
 
 ## Setting up
 
@@ -355,7 +333,7 @@ double? meanBrightness(ZxFrame frame) {
 }
 
 final task = camera.process(meanBrightness, maxRate: 10);
-task.results.listen((brightness) => ...);
+task.results.listen((brightness) => debugPrint('$brightness'));
 ```
 
 The function runs in an isolate of its own; what it returns arrives in
@@ -394,9 +372,7 @@ final task = camera.addProcessor(Detector.new);
 ```
 
 `frame.crop` cuts out a part without a copy, `frame.convert` makes a copy in
-another format, scaled and turned upright if asked, in native code. For FFI
-libraries `package:zx_camera/ffi.dart` gives the address of a plane:
-`plane.pointer`.
+another format, scaled and turned upright if asked, in native code.
 
 On the web there is no other isolate that could read the frames: processors in
 Dart run in the app's own, on the page's main thread, with the same API. A slow
@@ -407,6 +383,55 @@ A task has `enabled`, `maxRate`, `send`, `stats` (frames processed and skipped,
 time a frame, latency) and `cancel`. It belongs to the `ZxCamera`, not to the opened
 camera: it keeps running when the camera is closed and opened again or
 exchanged for another one.
+
+### With OpenCV
+
+`package:zx_camera/ffi.dart` gives the address of each plane, `plane.pointer`:
+an OpenCV `Mat` over it reads the frame in the camera's own buffer. Here with
+[`dartcv4`](https://pub.dev/packages/dartcv4), in a background isolate:
+
+```dart
+import 'package:dartcv4/dartcv.dart' as cv;
+import 'package:zx_camera/ffi.dart';
+import 'package:zx_camera/zx_camera.dart';
+
+class Edges extends ZxFrameProcessor<double> {
+  final cv.Mat _edges = cv.Mat.empty();
+
+  @override
+  double process(ZxFrame frame) {
+    final y = frame.planes.first; // the gray picture of a YUV frame
+    final rows = cv.Mat.fromBuffer(
+      y.height,
+      y.bytesPerRow,
+      cv.MatType.CV_8UC1,
+      y.pointer.cast(),
+    );
+    final gray = rows.region(cv.Rect(0, 0, y.width, y.height));
+    try {
+      cv.canny(gray, 50, 150, edges: _edges);
+      return cv.countNonZero(_edges) / (y.width * y.height);
+    } finally {
+      gray.dispose();
+      rows.dispose();
+    }
+  }
+
+  @override
+  void stop() => _edges.dispose();
+}
+
+final task = camera.addProcessor(Edges.new);
+```
+
+No byte of the frame is copied, and the UI isolate does nothing per frame:
+that is where the CPU, memory and energy of the tables go. To compare the two
+plugins on real work, the example app does nine tasks this way: faces
+(YuNet), QR codes (WeChat QR), a document's outline, objects (NanoDet-Plus),
+motion, tracked points, ArUco markers, sharpness and a color. They are the
+example's code, not part of `zx_camera`. For color work,
+`frame.convert(ZxPixelFormat.rgb, width: 320, upright: true)` makes a small
+upright copy in native code first.
 
 ### In native code
 
@@ -425,6 +450,8 @@ static void process(zxc_processor* self, const zxc_frame* frame,
 ```
 
 ```dart
+import 'dart:ffi';
+
 import 'package:zx_camera/ffi.dart';
 
 @Native<Pointer<ZxcProcessor> Function()>()
@@ -474,7 +501,8 @@ has no threads of its own there, and of WASI only the clocks, random numbers and
 ```dart
 camera
     .images(format: ZxPixelFormat.rgba, width: 320, upright: true, maxRate: 5)
-    .listen((image) => ...); // image.bytes are yours to keep
+    .listen((image) => debugPrint('${image.width}×${image.height}'));
+// image.bytes are yours to keep
 ```
 
 Converted, cropped and scaled in native code before anything is copied to Dart.
@@ -511,6 +539,99 @@ And back: `layout.viewRectToPicture(window)` is the part of the picture behind
 a window on the screen, to crop frames to. Outside of the widgets, where a
 stream of images or a processor needs it, `onLayout` of the preview tells the
 layout whenever it changes.
+
+## Measured against `camera`
+
+The example app measures both plugins on the same phone, one after the other,
+doing the same work on every frame at 1080p and 30 frames a second. `zx_camera` ·
+`camera` 0.12.2, profile builds, medians of 3 passes:
+
+**Pixel 4a, Android 13**
+
+| On every frame | CPU, % of a core | Frames done a second | Memory added, MB |
+|---|---|---|---|
+| Nothing: preview only | 41 · 44 | — | 17 · 3 |
+| Frames delivered, no work | 54 · 219 | 30 · 30 | 10 · 167 |
+| Mean brightness | 56 · 225 | 30 · 29 | 10 · 147 |
+| Sobel edges | 75 · 203 | 30 · 27 | 10 · 114 |
+| Box blur | 70 · 210 | 30 · 28 | 10 · 145 |
+| Conversion to RGBA | 111 · 181 | 30 · 20 | 16 · 101 |
+| OpenCV Canny | 127 · 216 | 30 · 22 | 21 · 143 |
+
+**iPhone 17 Pro Max, iOS 27**
+
+| On every frame | CPU, % of a core | Energy of the app, mW | Frames done a second |
+|---|---|---|---|
+| Nothing: preview only | 39 · 40 | 24 · 25 | — |
+| Frames delivered, no work | 40 · 92 | 26 · 110 | 30 · 30 |
+| Mean brightness | 41 · 90 | 28 · 106 | 30 · 30 |
+| Sobel edges | 47 · 99 | 46 · 128 | 30 · 30 |
+| Box blur | 43 · 94 | 34 · 125 | 30 · 30 |
+| Conversion to RGBA | 65 · 68 | 85 · 465 | 30 · 30 |
+| OpenCV Canny | 66 · 98 | 64 · 241 | 30 · 30 |
+
+The same with real tasks: the example's own code in OpenCV through `dartcv4`,
+not part of the package. Medians of 2 passes, each test begun on a cool phone.
+
+**Pixel 4a, Android 13**
+
+| On every frame | CPU, % of a core | Frames done a second | Memory added, MB |
+|---|---|---|---|
+| Faces, YuNet | 228 · 221 | 21 · 14 | 30 · 112 |
+| QR codes, WeChat QR | 211 · 210 | 23 · 15 | 0 · 106 |
+| A document's outline | 64 · 228 | 30 · 29 | 10 · 144 |
+| Objects, NanoDet-Plus | 202 · 189 | 5 · 6 | 9 · 56 |
+| Motion | 64 · 222 | 30 · 30 | 12 · 169 |
+| Tracked points | 76 · 229 | 30 · 29 | 2 · 115 |
+| ArUco markers | 131 · 218 | 30 · 25 | 13 · 115 |
+| Sharpness | 57 · 221 | 30 · 29 | 7 · 138 |
+| A color | 59 · 222 | 30 · 30 | 9 · 131 |
+
+**iPhone 17 Pro Max, iOS 27**
+
+| On every frame | CPU, % of a core | Energy of the app, mW | Frames done a second |
+|---|---|---|---|
+| Faces, YuNet | 95 · 89 | 357 · 1697 | 30 · 30 |
+| QR codes, WeChat QR | 95 · 76 | 174 · 1276 | 30 · 30 |
+| A document's outline | 51 · 99 | 47 · 793 | 30 · 30 |
+| Objects, NanoDet-Plus | 142 · 180 | 3046 · 2534 | 30 · 30 |
+| Motion | 45 · 98 | 40 · 149 | 30 · 30 |
+| Tracked points | 52 · 100 | 48 · 184 | 30 · 30 |
+| ArUco markers | 68 · 95 | 79 · 284 | 30 · 30 |
+| Sharpness | 44 · 96 | 34 · 165 | 30 · 30 |
+| A color | 42 · 95 | 32 · 129 | 30 · 30 |
+
+Where a frame's work takes longer than a frame, as faces, codes and objects do
+on the Pixel, the processor is busy on both sides, and the frames column tells
+how many frames the work got through.
+
+How it was measured:
+
+- The work is the same C function on both sides, and OpenCV through `dartcv4`.
+  With `zx_camera` it runs in a native processor on the frame where it is
+  (OpenCV: in a Dart processor in a background isolate). With `camera` the frame
+  arrives in the main isolate as Dart bytes, is copied to native memory, which
+  the function needs, and the function is called there. The example times that
+  copy: 0.6 to 1.2 ms a frame on the Pixel.
+- CPU is the processor time of the whole app over 25 seconds, after 5 seconds of
+  warm-up, in percent of one core. Energy is what iOS itself counts for the app;
+  Android has no such counter. Memory is how much the app holds during a run
+  over what it held before the camera was opened. Diagnostics now let the
+  phone cool down for up to 3 minutes before each test, as in the real tasks:
+  a hot phone lowers its clocks, and its numbers.
+- On the iPhone the system runs a lightly loaded thread on its efficiency cores,
+  where the same work takes more processor time and far less energy: read the
+  energy column there, not the CPU column.
+- The numbers are those of these two phones on one day. Measure your own:
+  the example app has the same runs behind a button, and `make perf
+  DEVICE=<id>` in the repository runs them on a connected device and prints
+  the table.
+
+Size is not in the tables. It was measured apart, on three apps made with
+`flutter create --empty` and built for release: an empty one, one with
+`zx_camera` and one with `camera`. The arm64 APK grows by 0.73 MB with
+`zx_camera` and by 1.04 MB with `camera`; the zipped `Runner.app` of iOS by
+0.22 MB and 0.18 MB.
 
 ## Coming from `camera`
 
@@ -590,7 +711,8 @@ that frames are cropped to, the cameras of the device, and the measurements
 above, against the `camera` plugin, on your own device. Besides the pixel work
 of the tables it does nine real tasks with OpenCV on both plugins, each with
 what it found drawn over the preview: faces, QR codes, a document, objects,
-motion, tracked points, ArUco markers, sharpness and a color. Their networks
+motion, tracked points, ArUco markers, sharpness and a color. They are there to
+compare the plugins on real work, and are not part of the package. Their networks
 are not in the package: `make camera-models` in the repository downloads them.
 On the web it compares the pixel work, in Dart for both plugins, with
 `camera_web`; the real tasks are not on the web yet.

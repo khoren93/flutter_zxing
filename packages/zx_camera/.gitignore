@@ -31,3 +31,7 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 /build/
 /coverage/
+
+# Built by `make wasm` (tool/build_wasm.sh) and published with the package: pub
+# does not read this file, as the package has a .pubignore.
+/assets/web/zxc.wasm
