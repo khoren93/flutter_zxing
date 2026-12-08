@@ -47,9 +47,17 @@ dependencies:
   # The scan tone in browsers (Web Audio).
   web: ^1.1.2
   url_launcher: ^6.3.3
+  pdfrx: ^3.5.0
+  file_picker: ^13.5.0
+  image_picker: ^1.2.4
+  share_plus: ^13.3.1
+  desktop_drop: ^0.8.0
+  pasteboard: ^0.6.2
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to

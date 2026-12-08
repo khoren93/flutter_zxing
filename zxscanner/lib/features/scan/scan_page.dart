@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:go_router/go_router.dart';
@@ -22,6 +23,7 @@ import '../../ui/icons.dart';
 import '../../ui/page.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../import/import_start.dart';
 import 'scan_behaviour.dart';
 import 'scan_mode.dart';
 import 'scanner_look.dart';
@@ -56,11 +58,29 @@ class ScanPage extends ConsumerWidget {
                 style: zx.text.body.copyWith(color: zx.colors.inkMuted),
               ),
               const SizedBox(height: space4),
-              ZxButton(
-                label: context.l10n.scanWithWebcam,
-                icon: ZxIcons.webcam,
-                kind: ZxButtonKind.primary,
-                onPressed: () => context.push(webcamPath),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: space2,
+                runSpacing: space2,
+                children: <Widget>[
+                  ZxButton(
+                    label: context.l10n.importOpenFiles,
+                    icon: ZxIcons.file,
+                    kind: ZxButtonKind.primary,
+                    onPressed: () => unawaited(filesImport(context, ref)),
+                  ),
+                  ZxButton(
+                    label: context.l10n.importPaste,
+                    icon: ZxIcons.paste,
+                    shortcut: _pasteKeys,
+                    onPressed: () => unawaited(pasteImport(context, ref)),
+                  ),
+                  ZxButton(
+                    label: context.l10n.scanWithWebcam,
+                    icon: ZxIcons.webcam,
+                    onPressed: () => context.push(webcamPath),
+                  ),
+                ],
               ),
             ],
           ),
@@ -69,6 +89,13 @@ class ScanPage extends ConsumerWidget {
     );
   }
 }
+
+/// ⌘V on Apple systems, Ctrl+V elsewhere.
+String get _pasteKeys =>
+    defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.iOS
+    ? '⌘V'
+    : 'Ctrl+V';
 
 /// The library's scanner filling the Scan section: the torch at the top
 /// right, photo, zoom and camera switch at the bottom, the app's Settings

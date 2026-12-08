@@ -160,4 +160,253 @@ class AppLocalizationsEn extends AppLocalizations {
   String durationMinutes(int count) {
     return '$count min';
   }
+
+  @override
+  String get importReadFrom => 'Read codes from';
+
+  @override
+  String get importPhotos => 'Photos';
+
+  @override
+  String get importPhotosDetail => 'One or several at once';
+
+  @override
+  String get importFiles => 'Files';
+
+  @override
+  String get importFilesDetail => 'Images and PDF, every page';
+
+  @override
+  String get importClipboard => 'Clipboard';
+
+  @override
+  String get importClipboardDetail => 'An image or text you copied';
+
+  @override
+  String get importDropHint =>
+      'On a tablet or a computer, drop files anywhere in the app.';
+
+  @override
+  String get importClipboardEmpty => 'The clipboard has no image or text';
+
+  @override
+  String get importOpenFiles => 'Open files';
+
+  @override
+  String get importPaste => 'Paste';
+
+  @override
+  String get importStop => 'Stop';
+
+  @override
+  String get importFoundSoFar => 'Found so far';
+
+  @override
+  String get importCopyAll => 'Copy all';
+
+  @override
+  String get importShareAll => 'Share all';
+
+  @override
+  String get importCopied => 'Copied';
+
+  @override
+  String get importSaved => 'Saved to History.';
+
+  @override
+  String get importColCode => 'Code';
+
+  @override
+  String get importColKind => 'Kind';
+
+  @override
+  String get importColFormat => 'Format';
+
+  @override
+  String get importColWhere => 'Where';
+
+  @override
+  String get importStopped => 'Stopped: the codes found are kept.';
+
+  @override
+  String get importAllPages => 'All pages';
+
+  @override
+  String get importWithCodes => 'With codes';
+
+  @override
+  String get importNoCodePhoto => 'No code found in this photo';
+
+  @override
+  String get importNoCodePhotoWhy =>
+      'If there is one, it may be too small, blurred or cut off.';
+
+  @override
+  String get importNoCodes => 'No codes found';
+
+  @override
+  String get importTipSharper => 'Sharper';
+
+  @override
+  String get importTipSharperDetail =>
+      'Hold still, or tap the code before the photo';
+
+  @override
+  String get importTipCloser => 'Closer';
+
+  @override
+  String get importTipCloserDetail =>
+      'The code should fill about a third of the photo';
+
+  @override
+  String get importTipLight => 'Even light';
+
+  @override
+  String get importTipLightDetail => 'No glare on glossy paper or screens';
+
+  @override
+  String get importAnotherPhoto => 'Another photo';
+
+  @override
+  String get importOtherFiles => 'Other files';
+
+  @override
+  String get importPassword => 'Password';
+
+  @override
+  String get importPasswordBody =>
+      'Type it to read the codes inside. It is used once and not kept.';
+
+  @override
+  String get importPasswordWrong => 'Wrong password. Try again.';
+
+  @override
+  String get importOpen => 'Open';
+
+  @override
+  String get importSkipFile => 'Skip this file';
+
+  @override
+  String get importDropRelease => 'Release to read the files';
+
+  @override
+  String importReading(String file) {
+    return 'Reading $file';
+  }
+
+  @override
+  String importReadingPage(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String importAbout(String duration) {
+    return 'About $duration';
+  }
+
+  @override
+  String importSoFar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count codes so far',
+      one: '1 code so far',
+      zero: 'No codes yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count codes',
+      one: '1 code',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importPageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCodesOnPages(String codes, String pages) {
+    return '$codes on $pages';
+  }
+
+  @override
+  String importCodesInFiles(String codes, String files) {
+    return '$codes in $files';
+  }
+
+  @override
+  String importPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String importWhere(String file, int page) {
+    return '$file · p. $page';
+  }
+
+  @override
+  String importShowCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count codes',
+      one: 'Show 1 code',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSavedFolder(String folder) {
+    return 'Saved to History in the folder “$folder”.';
+  }
+
+  @override
+  String importNoCodesIn(String file) {
+    return 'Nothing was found in $file.';
+  }
+
+  @override
+  String importUnreadable(String file) {
+    return '$file is not a picture or a PDF the app can read.';
+  }
+
+  @override
+  String importLocked(String file) {
+    return '$file was skipped: it has a password.';
+  }
+
+  @override
+  String importPasswordTitle(String file) {
+    return '$file has a password';
+  }
+
+  @override
+  String importFolderFiles(String date) {
+    return 'Files, $date';
+  }
 }

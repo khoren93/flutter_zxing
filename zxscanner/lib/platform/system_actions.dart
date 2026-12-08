@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'tone.dart';
 
-/// What the app asks of the system after a scan: copy, open a link, play a
+/// What the app asks of the system: copy, share, open a link, play a
 /// sound. Tests put a recorder in its place.
 class SystemActions {
   const SystemActions();
@@ -19,6 +20,11 @@ class SystemActions {
   /// Opens [url] in the browser or the app it belongs to.
   Future<void> openLink(Uri url) async {
     await launchUrl(url, mode: LaunchMode.externalApplication);
+  }
+
+  /// Opens the system share sheet with [text].
+  Future<void> share(String text) async {
+    await SharePlus.instance.share(ShareParams(text: text));
   }
 
   /// The scan sound where the scanner has none of its own: a tone in

@@ -5,7 +5,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help check generated test screens generate migrations web-db web-check \
+.PHONY: help check generated test integration screens generate migrations web-db web-check \
 	icons devices run run-web build-android build-ios build-macos build-web \
 	build-windows build-linux
 
@@ -20,6 +20,8 @@ help:
 	@echo "make check        Everything before a commit: the locked packages, format,"
 	@echo "                  generated code up to date, analysis, tests"
 	@echo "make test         The tests"
+	@echo "make integration  On DEVICE (or the one flutter picks): reading pictures"
+	@echo "                  and PDFs with the real engine and pdfrx"
 	@echo "make screens      Render the screens into build/screens/ to compare with"
 	@echo "                  the design canvas (real fonts; not kept in git)"
 	@echo "make generate     The texts from lib/l10n/*.arb and the database code from"
@@ -65,6 +67,9 @@ generated:
 
 test:
 	flutter test
+
+integration:
+	flutter test integration_test $(if $(DEVICE),-d $(DEVICE))
 
 screens:
 	flutter test test_screens --update-goldens

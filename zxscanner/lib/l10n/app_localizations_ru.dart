@@ -161,4 +161,263 @@ class AppLocalizationsRu extends AppLocalizations {
   String durationMinutes(int count) {
     return '$count мин';
   }
+
+  @override
+  String get importReadFrom => 'Читать коды из';
+
+  @override
+  String get importPhotos => 'Фото';
+
+  @override
+  String get importPhotosDetail => 'Одно или несколько сразу';
+
+  @override
+  String get importFiles => 'Файлы';
+
+  @override
+  String get importFilesDetail => 'Картинки и PDF, все страницы';
+
+  @override
+  String get importClipboard => 'Буфер обмена';
+
+  @override
+  String get importClipboardDetail => 'Скопированная картинка или текст';
+
+  @override
+  String get importDropHint =>
+      'На планшете и компьютере файлы можно перетащить в любое место приложения.';
+
+  @override
+  String get importClipboardEmpty => 'В буфере обмена нет картинки или текста';
+
+  @override
+  String get importOpenFiles => 'Открыть файлы';
+
+  @override
+  String get importPaste => 'Вставить';
+
+  @override
+  String get importStop => 'Стоп';
+
+  @override
+  String get importFoundSoFar => 'Найдено';
+
+  @override
+  String get importCopyAll => 'Копировать все';
+
+  @override
+  String get importShareAll => 'Поделиться всеми';
+
+  @override
+  String get importCopied => 'Скопировано';
+
+  @override
+  String get importSaved => 'Сохранено в Историю.';
+
+  @override
+  String get importColCode => 'Код';
+
+  @override
+  String get importColKind => 'Вид';
+
+  @override
+  String get importColFormat => 'Формат';
+
+  @override
+  String get importColWhere => 'Где';
+
+  @override
+  String get importStopped => 'Остановлено: найденные коды сохранены.';
+
+  @override
+  String get importAllPages => 'Все страницы';
+
+  @override
+  String get importWithCodes => 'С кодами';
+
+  @override
+  String get importNoCodePhoto => 'На этом фото код не найден';
+
+  @override
+  String get importNoCodePhotoWhy =>
+      'Если он есть, он может быть слишком мелким, размытым или обрезанным.';
+
+  @override
+  String get importNoCodes => 'Коды не найдены';
+
+  @override
+  String get importTipSharper => 'Резче';
+
+  @override
+  String get importTipSharperDetail =>
+      'Держите неподвижно или коснитесь кода перед снимком';
+
+  @override
+  String get importTipCloser => 'Ближе';
+
+  @override
+  String get importTipCloserDetail =>
+      'Код должен занимать примерно треть кадра';
+
+  @override
+  String get importTipLight => 'Ровный свет';
+
+  @override
+  String get importTipLightDetail => 'Без бликов на глянце и экранах';
+
+  @override
+  String get importAnotherPhoto => 'Другое фото';
+
+  @override
+  String get importOtherFiles => 'Другие файлы';
+
+  @override
+  String get importPassword => 'Пароль';
+
+  @override
+  String get importPasswordBody =>
+      'Введите его, чтобы прочитать коды. Он используется один раз и не сохраняется.';
+
+  @override
+  String get importPasswordWrong => 'Неверный пароль. Попробуйте ещё раз.';
+
+  @override
+  String get importOpen => 'Открыть';
+
+  @override
+  String get importSkipFile => 'Пропустить файл';
+
+  @override
+  String get importDropRelease => 'Отпустите, чтобы прочитать файлы';
+
+  @override
+  String importReading(String file) {
+    return 'Читаю $file';
+  }
+
+  @override
+  String importReadingPage(int page, int count) {
+    return 'Страница $page из $count';
+  }
+
+  @override
+  String importAbout(String duration) {
+    return 'Около $duration';
+  }
+
+  @override
+  String importSoFar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Пока $count кода',
+      many: 'Пока $count кодов',
+      few: 'Пока $count кода',
+      one: 'Пока $count код',
+      zero: 'Пока кодов нет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count кода',
+      many: '$count кодов',
+      few: '$count кода',
+      one: '$count код',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count файла',
+      many: '$count файлов',
+      few: '$count файла',
+      one: '$count файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importPageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count страницы',
+      many: '$count страниц',
+      few: '$count страницы',
+      one: '$count страница',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCodesOnPages(String codes, String pages) {
+    return '$codes на $pages';
+  }
+
+  @override
+  String importCodesInFiles(String codes, String files) {
+    return '$codes в $files';
+  }
+
+  @override
+  String importPage(int page) {
+    return 'Страница $page';
+  }
+
+  @override
+  String importWhere(String file, int page) {
+    return '$file · с. $page';
+  }
+
+  @override
+  String importShowCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Показать $count кода',
+      many: 'Показать $count кодов',
+      few: 'Показать $count кода',
+      one: 'Показать $count код',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSavedFolder(String folder) {
+    return 'Сохранено в Историю, в папку «$folder».';
+  }
+
+  @override
+  String importNoCodesIn(String file) {
+    return 'В $file ничего не найдено.';
+  }
+
+  @override
+  String importUnreadable(String file) {
+    return '$file — не картинка и не PDF, которые приложение может прочитать.';
+  }
+
+  @override
+  String importLocked(String file) {
+    return '$file пропущен: он защищён паролем.';
+  }
+
+  @override
+  String importPasswordTitle(String file) {
+    return '$file защищён паролем';
+  }
+
+  @override
+  String importFolderFiles(String date) {
+    return 'Файлы, $date';
+  }
 }

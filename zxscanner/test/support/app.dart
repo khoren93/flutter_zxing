@@ -6,11 +6,14 @@ import 'package:zxscanner/app/app.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/platform/capabilities.dart';
+import 'package:zxscanner/platform/code_readers.dart';
+import 'package:zxscanner/platform/import_sources.dart';
 import 'package:zxscanner/platform/scanners.dart';
 import 'package:zxscanner/platform/system_actions.dart';
 
 import '../data/support.dart';
 import 'fake_capabilities.dart';
+import 'fake_import.dart';
 import 'fake_scanners.dart';
 import 'fake_system_actions.dart';
 
@@ -28,6 +31,8 @@ Future<ProviderContainer> pumpApp(
   Capabilities? capabilities,
   Scanners? scanners,
   SystemActions? system,
+  CodeReaders? readers,
+  ImportSources? sources,
 }) async {
   tester.view
     ..physicalSize = size
@@ -43,6 +48,8 @@ Future<ProviderContainer> pumpApp(
       ),
       scannersProvider.overrideWithValue(scanners ?? FakeScanners()),
       systemActionsProvider.overrideWithValue(system ?? FakeSystemActions()),
+      codeReadersProvider.overrideWithValue(readers ?? FakeCodeReaders()),
+      importSourcesProvider.overrideWithValue(sources ?? FakeImportSources()),
     ],
   );
   await tester.pumpWidget(

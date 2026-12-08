@@ -1,0 +1,89 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/l10n.dart';
+import '../../app/routes.dart';
+import '../../platform/import_sources.dart';
+import 'import_models.dart';
+import 'import_session.dart';
+
+/// The words an import saves with, in the language of [context].
+ImportLabels importLabels(BuildContext context) {
+  final AppLocalizations l10n = context.l10n;
+  final MaterialLocalizations dates = MaterialLocalizations.of(context);
+  final bool h24 = MediaQuery.alwaysUse24HourFormatOf(context);
+  return ImportLabels(
+    where: (String file, int? page) =>
+        page == null ? file : l10n.importWhere(file, page),
+    folder: (List<String> files) {
+      if (files.length == 1) {
+        return files.single;
+      }
+      final DateTime now = DateTime.now();
+      return l10n.importFolderFiles(
+        '${dates.formatMediumDate(now)}, '
+        '${dates.formatTimeOfDay(TimeOfDay.fromDateTime(now), alwaysUse24HourFormat: h24)}',
+      );
+    },
+  );
+}
+
+/// Reads [files] and opens the page of the import; nothing for none.
+void startImport(BuildContext context, WidgetRef ref, List<ImportFile> files) {
+  if (files.isEmpty || !context.mounted) {
+    return;
+  }
+  unawaited(
+    ref
+        .read(importSessionProvider.notifier)
+        .start(files, importLabels(context)),
+  );
+  final GoRouter router = GoRouter.of(context);
+  if (router.state.uri.path != importPath) {
+    unawaited(router.push(importPath));
+  }
+}
+
+/// Reads the clipboard; says so when it holds nothing to read.
+Future<void> pasteImport(BuildContext context, WidgetRef ref) async {
+  final List<ImportFile> files = await ref
+      .read(importSourcesProvider)
+      .clipboard(context.l10n.importClipboard);
+  if (!context.mounted) {
+    return;
+  }
+  if (files.isEmpty) {
+    showNotice(context, context.l10n.importClipboardEmpty);
+    return;
+  }
+  startImport(context, ref, files);
+}
+
+/// Picks photos and reads them.
+Future<void> photosImport(BuildContext context, WidgetRef ref) async {
+  final List<ImportFile> files = await ref.read(importSourcesProvider).photos();
+  if (context.mounted) {
+    startImport(context, ref, files);
+  }
+}
+
+/// Picks files and reads them.
+Future<void> filesImport(BuildContext context, WidgetRef ref) async {
+  final List<ImportFile> files = await ref.read(importSourcesProvider).files();
+  if (context.mounted) {
+    startImport(context, ref, files);
+  }
+}
+
+/// A short message at the bottom of the window.
+void showNotice(BuildContext context, String text) {
+  final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(context);
+  messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(content: Text(text), behavior: SnackBarBehavior.floating),
+    );
+}

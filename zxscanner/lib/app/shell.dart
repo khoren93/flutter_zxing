@@ -6,6 +6,7 @@ import 'package:flutter_zxing/scanner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/import/drop_target.dart';
 import '../ui/buttons.dart';
 import '../ui/glass.dart';
 import '../ui/icons.dart';
@@ -62,10 +63,12 @@ class AppShell extends StatelessWidget {
     final Widget body = isWideLayout(context)
         ? _WideShell(shell: shell, onOpen: _open, apple: apple)
         : _PhoneShell(shell: shell, onOpen: _open);
-    return CallbackShortcuts(
-      bindings: keys,
-      // Keeps keyboard shortcuts working when nothing else has focus.
-      child: Focus(autofocus: true, child: BackdropGroup(child: body)),
+    return ImportDropTarget(
+      child: CallbackShortcuts(
+        bindings: keys,
+        // Keeps keyboard shortcuts working when nothing else has focus.
+        child: Focus(autofocus: true, child: BackdropGroup(child: body)),
+      ),
     );
   }
 }

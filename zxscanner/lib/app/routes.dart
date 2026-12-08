@@ -13,6 +13,9 @@ enum AppSection {
 /// The webcam, opened from the Scan page of a computer or the web.
 const String webcamPath = '/scan/webcam';
 
+/// The files being read and the codes found in them.
+const String importPath = '/scan/import';
+
 /// Settings, opened from every section.
 const String settingsPath = '/settings';
 

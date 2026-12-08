@@ -16,6 +16,18 @@ abstract interface class Capabilities {
   /// Phones and tablets: the scanner's own haptic and click sound.
   bool get canVibrate;
 
+  /// A photo library to pick from: phones and tablets. Elsewhere photos
+  /// are files.
+  bool get canPickPhotos;
+
+  /// A system share sheet: not on Linux.
+  bool get canShare;
+
+  /// Files dropped on the app are read: from other apps or the desktop.
+  /// Not on iOS and iPadOS yet: `desktop_drop` gains them in 0.9, which
+  /// needs a `cross_file` that share_plus and file_picker do not take yet.
+  bool get canDropFiles;
+
   /// Whether the system has a page where the user allows the camera for
   /// this app: not on Linux, nor on the web, where the browser asks.
   bool get canOpenCameraSettings;
@@ -47,6 +59,15 @@ class SystemCapabilities implements Capabilities {
 
   @override
   bool get canVibrate => !isWeb && _isMobile;
+
+  @override
+  bool get canPickPhotos => !isWeb && _isMobile;
+
+  @override
+  bool get canShare => isWeb || platform != TargetPlatform.linux;
+
+  @override
+  bool get canDropFiles => isWeb || platform != TargetPlatform.iOS;
 
   @override
   bool get canScanScreenArea =>

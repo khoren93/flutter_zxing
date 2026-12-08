@@ -209,5 +209,356 @@
         "type": "int"
       }
     }
+  },
+  "importReadFrom": "Read codes from",
+  "@importReadFrom": {
+    "description": "Title of the sheet of sources over the camera."
+  },
+  "importPhotos": "Photos",
+  "@importPhotos": {
+    "description": "Source: the photo library."
+  },
+  "importPhotosDetail": "One or several at once",
+  "@importPhotosDetail": {
+    "description": "Second line of Photos."
+  },
+  "importFiles": "Files",
+  "@importFiles": {
+    "description": "Source: the file picker."
+  },
+  "importFilesDetail": "Images and PDF, every page",
+  "@importFilesDetail": {
+    "description": "Second line of Files."
+  },
+  "importClipboard": "Clipboard",
+  "@importClipboard": {
+    "description": "Source: the clipboard; also the name of what came from it."
+  },
+  "importClipboardDetail": "An image or text you copied",
+  "@importClipboardDetail": {
+    "description": "Second line of Clipboard."
+  },
+  "importDropHint": "On a tablet or a computer, drop files anywhere in the app.",
+  "@importDropHint": {
+    "description": "Note under the sources."
+  },
+  "importClipboardEmpty": "The clipboard has no image or text",
+  "@importClipboardEmpty": {
+    "description": "Shown when Paste finds nothing to read."
+  },
+  "importOpenFiles": "Open files",
+  "@importOpenFiles": {
+    "description": "Button on the Scan page of computers."
+  },
+  "importPaste": "Paste",
+  "@importPaste": {
+    "description": "Button on the Scan page of computers: reads the clipboard."
+  },
+  "importStop": "Stop",
+  "@importStop": {
+    "description": "Stops reading; what was found is kept."
+  },
+  "importFoundSoFar": "Found so far",
+  "@importFoundSoFar": {
+    "description": "Section over the codes found while reading."
+  },
+  "importCopyAll": "Copy all",
+  "@importCopyAll": {
+    "description": "Copies the text of every code found."
+  },
+  "importShareAll": "Share all",
+  "@importShareAll": {
+    "description": "Shares the text of every code found."
+  },
+  "importCopied": "Copied",
+  "@importCopied": {
+    "description": "Shown once the codes were copied."
+  },
+  "importSaved": "Saved to History.",
+  "@importSaved": {
+    "description": "Note under the codes found."
+  },
+  "importColCode": "Code",
+  "@importColCode": {
+    "description": "Column of the table of codes found."
+  },
+  "importColKind": "Kind",
+  "@importColKind": {
+    "description": "Column of the table of codes found."
+  },
+  "importColFormat": "Format",
+  "@importColFormat": {
+    "description": "Column of the table of codes found."
+  },
+  "importColWhere": "Where",
+  "@importColWhere": {
+    "description": "Column of the table of codes found: file and page."
+  },
+  "importStopped": "Stopped: the codes found are kept.",
+  "@importStopped": {
+    "description": "Shown after Stop."
+  },
+  "importAllPages": "All pages",
+  "@importAllPages": {
+    "description": "Filter of the pages of a PDF."
+  },
+  "importWithCodes": "With codes",
+  "@importWithCodes": {
+    "description": "Filter of the pages of a PDF."
+  },
+  "importNoCodePhoto": "No code found in this photo",
+  "@importNoCodePhoto": {
+    "description": "Title when a photo has no code."
+  },
+  "importNoCodePhotoWhy": "If there is one, it may be too small, blurred or cut off.",
+  "@importNoCodePhotoWhy": {
+    "description": "Under the title."
+  },
+  "importNoCodes": "No codes found",
+  "@importNoCodes": {
+    "description": "Title when files have no code."
+  },
+  "importTipSharper": "Sharper",
+  "@importTipSharper": {
+    "description": "Tip for a better photo."
+  },
+  "importTipSharperDetail": "Hold still, or tap the code before the photo",
+  "@importTipSharperDetail": {
+    "description": "Tip for a better photo."
+  },
+  "importTipCloser": "Closer",
+  "@importTipCloser": {
+    "description": "Tip for a better photo."
+  },
+  "importTipCloserDetail": "The code should fill about a third of the photo",
+  "@importTipCloserDetail": {
+    "description": "Tip for a better photo."
+  },
+  "importTipLight": "Even light",
+  "@importTipLight": {
+    "description": "Tip for a better photo."
+  },
+  "importTipLightDetail": "No glare on glossy paper or screens",
+  "@importTipLightDetail": {
+    "description": "Tip for a better photo."
+  },
+  "importAnotherPhoto": "Another photo",
+  "@importAnotherPhoto": {
+    "description": "Picks another photo."
+  },
+  "importOtherFiles": "Other files",
+  "@importOtherFiles": {
+    "description": "Picks other files."
+  },
+  "importPassword": "Password",
+  "@importPassword": {
+    "description": "Field of the password of a PDF."
+  },
+  "importPasswordBody": "Type it to read the codes inside. It is used once and not kept.",
+  "@importPasswordBody": {
+    "description": "Body of the password dialog."
+  },
+  "importPasswordWrong": "Wrong password. Try again.",
+  "@importPasswordWrong": {
+    "description": "Under the password field."
+  },
+  "importOpen": "Open",
+  "@importOpen": {
+    "description": "Opens the PDF with the password."
+  },
+  "importSkipFile": "Skip this file",
+  "@importSkipFile": {
+    "description": "Goes on without the locked PDF."
+  },
+  "importDropRelease": "Release to read the files",
+  "@importDropRelease": {
+    "description": "Shown while files are dragged over the app."
+  },
+  "importReading": "Reading {file}",
+  "@importReading": {
+    "description": "Title while a file is read.",
+    "placeholders": {
+      "file": {
+        "type": "String",
+        "example": "invoice.pdf"
+      }
+    }
+  },
+  "importReadingPage": "Page {page} of {count}",
+  "@importReadingPage": {
+    "description": "Progress in a PDF.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importAbout": "About {duration}",
+  "@importAbout": {
+    "description": "The time left.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "20 s"
+      }
+    }
+  },
+  "importSoFar": "{count, plural, =0{No codes yet} one{1 code so far} other{{count} codes so far}}",
+  "@importSoFar": {
+    "description": "How many codes were found while reading.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCodes": "{count, plural, one{1 code} other{{count} codes}}",
+  "@importCodes": {
+    "description": "A number of codes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importFileCount": "{count, plural, one{1 file} other{{count} files}}",
+  "@importFileCount": {
+    "description": "A number of files.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importPageCount": "{count, plural, one{1 page} other{{count} pages}}",
+  "@importPageCount": {
+    "description": "A number of pages.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCodesOnPages": "{codes} on {pages}",
+  "@importCodesOnPages": {
+    "description": "Codes and the pages they are on, as in \"5 codes on 3 pages\".",
+    "placeholders": {
+      "codes": {
+        "type": "String",
+        "example": "5 codes"
+      },
+      "pages": {
+        "type": "String",
+        "example": "3 pages"
+      }
+    }
+  },
+  "importCodesInFiles": "{codes} in {files}",
+  "@importCodesInFiles": {
+    "description": "Codes and their files, as in \"6 codes in 2 files\".",
+    "placeholders": {
+      "codes": {
+        "type": "String",
+        "example": "6 codes"
+      },
+      "files": {
+        "type": "String",
+        "example": "2 files"
+      }
+    }
+  },
+  "importPage": "Page {page}",
+  "@importPage": {
+    "description": "A page of a PDF.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "importWhere": "{file} · p. {page}",
+  "@importWhere": {
+    "description": "Where a code was found: its file and page.",
+    "placeholders": {
+      "file": {
+        "type": "String",
+        "example": "invoice.pdf"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "importShowCodes": "{count, plural, one{Show 1 code} other{Show {count} codes}}",
+  "@importShowCodes": {
+    "description": "Button under the pages of a PDF.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSavedFolder": "Saved to History in the folder “{folder}”.",
+  "@importSavedFolder": {
+    "description": "Note under the codes found.",
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "example": "invoice.pdf"
+      }
+    }
+  },
+  "importNoCodesIn": "Nothing was found in {file}.",
+  "@importNoCodesIn": {
+    "description": "Shown when a file has no codes.",
+    "placeholders": {
+      "file": {
+        "type": "String",
+        "example": "invoice.pdf"
+      }
+    }
+  },
+  "importUnreadable": "{file} is not a picture or a PDF the app can read.",
+  "@importUnreadable": {
+    "description": "A file that could not be read.",
+    "placeholders": {
+      "file": {
+        "type": "String",
+        "example": "notes.docx"
+      }
+    }
+  },
+  "importLocked": "{file} was skipped: it has a password.",
+  "@importLocked": {
+    "description": "A PDF skipped without its password.",
+    "placeholders": {
+      "file": {
+        "type": "String",
+        "example": "invoice.pdf"
+      }
+    }
+  },
+  "importPasswordTitle": "{file} has a password",
+  "@importPasswordTitle": {
+    "description": "Title of the password dialog.",
+    "placeholders": {
+      "file": {
+        "type": "String",
+        "example": "invoice.pdf"
+      }
+    }
+  },
+  "importFolderFiles": "Files, {date}",
+  "@importFolderFiles": {
+    "description": "Name of the History folder of codes from several files.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 8, 2026, 14:05"
+      }
+    }
   }
 }

@@ -161,4 +161,253 @@ class AppLocalizationsHy extends AppLocalizations {
   String durationMinutes(int count) {
     return '$count ր';
   }
+
+  @override
+  String get importReadFrom => 'Կարդալ կոդերը';
+
+  @override
+  String get importPhotos => 'Լուսանկարներ';
+
+  @override
+  String get importPhotosDetail => 'Մեկը կամ մի քանիսը միանգամից';
+
+  @override
+  String get importFiles => 'Ֆայլեր';
+
+  @override
+  String get importFilesDetail => 'Նկարներ և PDF, բոլոր էջերը';
+
+  @override
+  String get importClipboard => 'Սեղմատախտակ';
+
+  @override
+  String get importClipboardDetail => 'Պատճենված նկար կամ տեքստ';
+
+  @override
+  String get importDropHint =>
+      'Պլանշետում և համակարգչում ֆայլերը կարելի է քաշել հավելվածի ցանկացած տեղ։';
+
+  @override
+  String get importClipboardEmpty => 'Սեղմատախտակում նկար կամ տեքստ չկա';
+
+  @override
+  String get importOpenFiles => 'Բացել ֆայլեր';
+
+  @override
+  String get importPaste => 'Տեղադրել';
+
+  @override
+  String get importStop => 'Կանգնեցնել';
+
+  @override
+  String get importFoundSoFar => 'Գտնվել է';
+
+  @override
+  String get importCopyAll => 'Պատճենել բոլորը';
+
+  @override
+  String get importShareAll => 'Կիսվել բոլորով';
+
+  @override
+  String get importCopied => 'Պատճենված է';
+
+  @override
+  String get importSaved => 'Պահված է Պատմության մեջ։';
+
+  @override
+  String get importColCode => 'Կոդ';
+
+  @override
+  String get importColKind => 'Տեսակ';
+
+  @override
+  String get importColFormat => 'Ձևաչափ';
+
+  @override
+  String get importColWhere => 'Որտեղ';
+
+  @override
+  String get importStopped => 'Կանգնեցված է․ գտնված կոդերը պահված են։';
+
+  @override
+  String get importAllPages => 'Բոլոր էջերը';
+
+  @override
+  String get importWithCodes => 'Կոդերով';
+
+  @override
+  String get importNoCodePhoto => 'Այս լուսանկարում կոդ չի գտնվել';
+
+  @override
+  String get importNoCodePhotoWhy =>
+      'Եթե այն կա, կարող է լինել շատ փոքր, աղոտ կամ կտրված։';
+
+  @override
+  String get importNoCodes => 'Կոդեր չեն գտնվել';
+
+  @override
+  String get importTipSharper => 'Ավելի հստակ';
+
+  @override
+  String get importTipSharperDetail =>
+      'Պահեք անշարժ կամ հպեք կոդին նախքան լուսանկարելը';
+
+  @override
+  String get importTipCloser => 'Ավելի մոտ';
+
+  @override
+  String get importTipCloserDetail =>
+      'Կոդը պետք է զբաղեցնի լուսանկարի մոտ մեկ երրորդը';
+
+  @override
+  String get importTipLight => 'Հավասար լույս';
+
+  @override
+  String get importTipLightDetail => 'Առանց փայլի փայլուն թղթի և էկրանների վրա';
+
+  @override
+  String get importAnotherPhoto => 'Այլ լուսանկար';
+
+  @override
+  String get importOtherFiles => 'Այլ ֆայլեր';
+
+  @override
+  String get importPassword => 'Գաղտնաբառ';
+
+  @override
+  String get importPasswordBody =>
+      'Մուտքագրեք այն՝ կոդերը կարդալու համար։ Այն օգտագործվում է մեկ անգամ և չի պահվում։';
+
+  @override
+  String get importPasswordWrong => 'Սխալ գաղտնաբառ։ Փորձեք կրկին։';
+
+  @override
+  String get importOpen => 'Բացել';
+
+  @override
+  String get importSkipFile => 'Բաց թողնել ֆայլը';
+
+  @override
+  String get importDropRelease => 'Բաց թողեք՝ ֆայլերը կարդալու համար';
+
+  @override
+  String importReading(String file) {
+    return 'Կարդում եմ $file';
+  }
+
+  @override
+  String importReadingPage(int page, int count) {
+    return 'Էջ $page՝ $count-ից';
+  }
+
+  @override
+  String importAbout(String duration) {
+    return 'Մոտ $duration';
+  }
+
+  @override
+  String importSoFar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Առայժմ $count կոդ',
+      one: 'Առայժմ $count կոդ',
+      zero: 'Դեռ կոդեր չկան',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count կոդ',
+      one: '$count կոդ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ֆայլ',
+      one: '$count ֆայլ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importPageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count էջ',
+      one: '$count էջ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCodesOnPages(String codes, String pages) {
+    return '$codes $pages-ում';
+  }
+
+  @override
+  String importCodesInFiles(String codes, String files) {
+    return '$codes $files-ում';
+  }
+
+  @override
+  String importPage(int page) {
+    return 'Էջ $page';
+  }
+
+  @override
+  String importWhere(String file, int page) {
+    return '$file · էջ $page';
+  }
+
+  @override
+  String importShowCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ցույց տալ $count կոդ',
+      one: 'Ցույց տալ $count կոդ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSavedFolder(String folder) {
+    return 'Պահված է Պատմության մեջ՝ «$folder» թղթապանակում։';
+  }
+
+  @override
+  String importNoCodesIn(String file) {
+    return '$file-ում ոչինչ չի գտնվել։';
+  }
+
+  @override
+  String importUnreadable(String file) {
+    return '$file-ը նկար կամ PDF չէ, որ հավելվածը կարող է կարդալ։';
+  }
+
+  @override
+  String importLocked(String file) {
+    return '$file-ը բաց է թողնված․ այն գաղտնաբառով է։';
+  }
+
+  @override
+  String importPasswordTitle(String file) {
+    return '$file-ը գաղտնաբառով է';
+  }
+
+  @override
+  String importFolderFiles(String date) {
+    return 'Ֆայլեր, $date';
+  }
 }

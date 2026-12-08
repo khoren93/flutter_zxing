@@ -11,7 +11,7 @@ Map<String, Object?> _arb(String locale) =>
         as Map<String, Object?>;
 
 Set<String> _placeholders(String text) => <String>{
-  for (final RegExpMatch m in RegExp(r'\{(\w+)').allMatches(text)) m[1]!,
+  for (final RegExpMatch m in RegExp(r'\{(\w+)[},]').allMatches(text)) m[1]!,
 };
 
 void main() {

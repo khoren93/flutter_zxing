@@ -357,6 +357,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} min'**
   String durationMinutes(int count);
+
+  /// Title of the sheet of sources over the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Read codes from'**
+  String get importReadFrom;
+
+  /// Source: the photo library.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get importPhotos;
+
+  /// Second line of Photos.
+  ///
+  /// In en, this message translates to:
+  /// **'One or several at once'**
+  String get importPhotosDetail;
+
+  /// Source: the file picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get importFiles;
+
+  /// Second line of Files.
+  ///
+  /// In en, this message translates to:
+  /// **'Images and PDF, every page'**
+  String get importFilesDetail;
+
+  /// Source: the clipboard; also the name of what came from it.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard'**
+  String get importClipboard;
+
+  /// Second line of Clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'An image or text you copied'**
+  String get importClipboardDetail;
+
+  /// Note under the sources.
+  ///
+  /// In en, this message translates to:
+  /// **'On a tablet or a computer, drop files anywhere in the app.'**
+  String get importDropHint;
+
+  /// Shown when Paste finds nothing to read.
+  ///
+  /// In en, this message translates to:
+  /// **'The clipboard has no image or text'**
+  String get importClipboardEmpty;
+
+  /// Button on the Scan page of computers.
+  ///
+  /// In en, this message translates to:
+  /// **'Open files'**
+  String get importOpenFiles;
+
+  /// Button on the Scan page of computers: reads the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get importPaste;
+
+  /// Stops reading; what was found is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get importStop;
+
+  /// Section over the codes found while reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Found so far'**
+  String get importFoundSoFar;
+
+  /// Copies the text of every code found.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all'**
+  String get importCopyAll;
+
+  /// Shares the text of every code found.
+  ///
+  /// In en, this message translates to:
+  /// **'Share all'**
+  String get importShareAll;
+
+  /// Shown once the codes were copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get importCopied;
+
+  /// Note under the codes found.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to History.'**
+  String get importSaved;
+
+  /// Column of the table of codes found.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get importColCode;
+
+  /// Column of the table of codes found.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get importColKind;
+
+  /// Column of the table of codes found.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get importColFormat;
+
+  /// Column of the table of codes found: file and page.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get importColWhere;
+
+  /// Shown after Stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped: the codes found are kept.'**
+  String get importStopped;
+
+  /// Filter of the pages of a PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'All pages'**
+  String get importAllPages;
+
+  /// Filter of the pages of a PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'With codes'**
+  String get importWithCodes;
+
+  /// Title when a photo has no code.
+  ///
+  /// In en, this message translates to:
+  /// **'No code found in this photo'**
+  String get importNoCodePhoto;
+
+  /// Under the title.
+  ///
+  /// In en, this message translates to:
+  /// **'If there is one, it may be too small, blurred or cut off.'**
+  String get importNoCodePhotoWhy;
+
+  /// Title when files have no code.
+  ///
+  /// In en, this message translates to:
+  /// **'No codes found'**
+  String get importNoCodes;
+
+  /// Tip for a better photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharper'**
+  String get importTipSharper;
+
+  /// Tip for a better photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold still, or tap the code before the photo'**
+  String get importTipSharperDetail;
+
+  /// Tip for a better photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Closer'**
+  String get importTipCloser;
+
+  /// Tip for a better photo.
+  ///
+  /// In en, this message translates to:
+  /// **'The code should fill about a third of the photo'**
+  String get importTipCloserDetail;
+
+  /// Tip for a better photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Even light'**
+  String get importTipLight;
+
+  /// Tip for a better photo.
+  ///
+  /// In en, this message translates to:
+  /// **'No glare on glossy paper or screens'**
+  String get importTipLightDetail;
+
+  /// Picks another photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Another photo'**
+  String get importAnotherPhoto;
+
+  /// Picks other files.
+  ///
+  /// In en, this message translates to:
+  /// **'Other files'**
+  String get importOtherFiles;
+
+  /// Field of the password of a PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get importPassword;
+
+  /// Body of the password dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Type it to read the codes inside. It is used once and not kept.'**
+  String get importPasswordBody;
+
+  /// Under the password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password. Try again.'**
+  String get importPasswordWrong;
+
+  /// Opens the PDF with the password.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get importOpen;
+
+  /// Goes on without the locked PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this file'**
+  String get importSkipFile;
+
+  /// Shown while files are dragged over the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to read the files'**
+  String get importDropRelease;
+
+  /// Title while a file is read.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading {file}'**
+  String importReading(String file);
+
+  /// Progress in a PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String importReadingPage(int page, int count);
+
+  /// The time left.
+  ///
+  /// In en, this message translates to:
+  /// **'About {duration}'**
+  String importAbout(String duration);
+
+  /// How many codes were found while reading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No codes yet} one{1 code so far} other{{count} codes so far}}'**
+  String importSoFar(int count);
+
+  /// A number of codes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 code} other{{count} codes}}'**
+  String importCodes(int count);
+
+  /// A number of files.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 file} other{{count} files}}'**
+  String importFileCount(int count);
+
+  /// A number of pages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 page} other{{count} pages}}'**
+  String importPageCount(int count);
+
+  /// Codes and the pages they are on, as in "5 codes on 3 pages".
+  ///
+  /// In en, this message translates to:
+  /// **'{codes} on {pages}'**
+  String importCodesOnPages(String codes, String pages);
+
+  /// Codes and their files, as in "6 codes in 2 files".
+  ///
+  /// In en, this message translates to:
+  /// **'{codes} in {files}'**
+  String importCodesInFiles(String codes, String files);
+
+  /// A page of a PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String importPage(int page);
+
+  /// Where a code was found: its file and page.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} · p. {page}'**
+  String importWhere(String file, int page);
+
+  /// Button under the pages of a PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Show 1 code} other{Show {count} codes}}'**
+  String importShowCodes(int count);
+
+  /// Note under the codes found.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to History in the folder “{folder}”.'**
+  String importSavedFolder(String folder);
+
+  /// Shown when a file has no codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was found in {file}.'**
+  String importNoCodesIn(String file);
+
+  /// A file that could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} is not a picture or a PDF the app can read.'**
+  String importUnreadable(String file);
+
+  /// A PDF skipped without its password.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} was skipped: it has a password.'**
+  String importLocked(String file);
+
+  /// Title of the password dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} has a password'**
+  String importPasswordTitle(String file);
+
+  /// Name of the History folder of codes from several files.
+  ///
+  /// In en, this message translates to:
+  /// **'Files, {date}'**
+  String importFolderFiles(String date);
 }
 
 class _AppLocalizationsDelegate

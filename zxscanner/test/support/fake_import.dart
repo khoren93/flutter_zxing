@@ -1,0 +1,97 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_zxing/scanner.dart';
+import 'package:zxscanner/features/import/import_models.dart';
+import 'package:zxscanner/platform/code_readers.dart';
+import 'package:zxscanner/platform/import_sources.dart';
+
+/// A file whose bytes are its name, so the fake reader knows it.
+ImportFile fakeFile(String name) => ImportFile.data(
+  name: name,
+  kind: importKindOf(name) ?? ImportKind.image,
+  bytes: Uint8List.fromList(utf8.encode(name)),
+);
+
+/// [CodeReaders] that answer from tables keyed by file name.
+class FakeCodeReaders implements CodeReaders {
+  FakeCodeReaders({
+    this.images = const <String, List<Barcode>>{},
+    this.pdfs = const <String, List<List<Barcode>>>{},
+    this.passwords = const <String, String>{},
+  });
+
+  /// The codes of each picture; a name missing here is not a picture.
+  final Map<String, List<Barcode>> images;
+
+  /// The codes of each page of each PDF.
+  final Map<String, List<List<Barcode>>> pdfs;
+
+  /// The password of each locked PDF.
+  final Map<String, String> passwords;
+
+  /// Called before each page is read, with its index.
+  void Function(int page)? beforePage;
+
+  @override
+  Future<List<Barcode>> readImage(Uint8List bytes) async {
+    final List<Barcode>? codes = images[utf8.decode(bytes)];
+    if (codes == null) {
+      throw const ImageDecodeException('not a picture');
+    }
+    return codes;
+  }
+
+  @override
+  Future<OpenPdf> openPdf(Uint8List bytes, {String? password}) async {
+    final String name = utf8.decode(bytes);
+    final List<List<Barcode>>? pages = pdfs[name];
+    if (pages == null) {
+      throw const FormatException('not a PDF');
+    }
+    final String? wanted = passwords[name];
+    if (wanted != null && password != wanted) {
+      throw PdfPasswordNeeded(wrong: password != null);
+    }
+    return _FakePdf(pages, this);
+  }
+}
+
+class _FakePdf implements OpenPdf {
+  _FakePdf(this._pages, this._readers);
+
+  final List<List<Barcode>> _pages;
+  final FakeCodeReaders _readers;
+
+  @override
+  int get pageCount => _pages.length;
+
+  @override
+  Future<PageRead> readPage(int index) async {
+    _readers.beforePage?.call(index);
+    return PageRead(codes: _pages[index]);
+  }
+
+  @override
+  Future<void> close() async {}
+}
+
+/// [ImportSources] that give what a test set.
+class FakeImportSources implements ImportSources {
+  List<ImportFile> nextPhotos = const <ImportFile>[];
+  List<ImportFile> nextFiles = const <ImportFile>[];
+
+  /// The clipboard: pictures, PDFs or text; empty when unset.
+  List<ImportFile> Function(String name)? nextClipboard;
+
+  @override
+  Future<List<ImportFile>> photos() async => nextPhotos;
+
+  @override
+  Future<List<ImportFile>> files() async => nextFiles;
+
+  @override
+  Future<List<ImportFile>> clipboard(String name) async =>
+      nextClipboard?.call(name) ?? const <ImportFile>[];
+}
