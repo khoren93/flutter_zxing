@@ -10,7 +10,8 @@ namespace zx_camera {
 
 /// Whether the app may use the camera. Linux has no permission of apps, only
 /// of users: the nodes of the cameras belong to a group, often "video", that
-/// the user must be in. Nothing asks the user.
+/// the user must be in. Nothing asks the user, but in the sandbox of Flatpak,
+/// where the portal does.
 namespace permission {
 
 ZxCameraPermissionMessage Check();

@@ -2,6 +2,9 @@
 
 #include <utility>
 
+#include "frame_output.h"
+#include "pipewire.h"
+
 namespace zx_camera {
 
 namespace {
@@ -29,6 +32,7 @@ bool Has(const std::vector<Device>& devices, const Device& device) {
 
 std::shared_ptr<Camera> Camera::Open(int64_t number,
                                      ZxCameraOpenMessage* message,
+                                     const Sources& sources,
                                      std::shared_ptr<PreviewTexture> texture,
                                      std::shared_ptr<CameraEvents> events,
                                      TaskQueue* queue, CameraError* error) {
@@ -40,10 +44,20 @@ std::shared_ptr<Camera> Camera::Open(int64_t number,
     return nullptr;
   }
   Device device;
-  if (auto refused = devices::Choose(zx_camera_open_message_get_facing(message),
-                                     zx_camera_open_message_get_device(message),
-                                     &device)) {
+  if (auto refused = devices::Choose(
+          sources, zx_camera_open_message_get_facing(message),
+          zx_camera_open_message_get_device(message), &device)) {
     *error = *refused;
+    return nullptr;
+  }
+  if (device.id == kPortalCamera) {
+    *error = CameraError{ZX_CAMERA_ERROR_MESSAGE_PERMISSION_DENIED,
+                         "The user has not let the app have the camera."};
+    return nullptr;
+  }
+  if (!device.node.empty() && !sources.pipewire) {
+    *error = CameraError{ZX_CAMERA_ERROR_MESSAGE_DISCONNECTED,
+                         device.name + " is not there any more."};
     return nullptr;
   }
   if (device.formats.empty()) {
@@ -78,16 +92,18 @@ std::shared_ptr<Camera> Camera::Open(int64_t number,
   }
   const Format format = device.formats[choice->index];
   std::shared_ptr<Camera> camera(
-      new Camera(number, std::move(device), format, choice->max_rate, mirrored,
-                 std::move(texture), std::move(events), queue));
+      new Camera(number, sources, std::move(device), format, choice->max_rate,
+                 mirrored, std::move(texture), std::move(events), queue));
   camera->Begin(core, session);
   return camera;
 }
 
-Camera::Camera(int64_t number, Device device, Format format, double rate,
-               bool mirrored, std::shared_ptr<PreviewTexture> texture,
+Camera::Camera(int64_t number, Sources sources, Device device, Format format,
+               double rate, bool mirrored,
+               std::shared_ptr<PreviewTexture> texture,
                std::shared_ptr<CameraEvents> events, TaskQueue* queue)
     : number_(number),
+      sources_(std::move(sources)),
       device_(std::move(device)),
       format_(std::move(format)),
       rate_(rate),
@@ -106,7 +122,7 @@ Camera::~Camera() {
 void Camera::Begin(const Core* core, zxc_session* session) {
   std::weak_ptr<Camera> weak = weak_from_this();
   TaskQueue* queue = queue_;
-  FrameOutput::Listener listener;
+  Output::Listener listener;
   listener.on_disposed = [weak, queue] {
     queue->Post([weak] {
       auto camera = weak.lock();
@@ -115,8 +131,13 @@ void Camera::Begin(const Core* core, zxc_session* session) {
       }
     });
   };
-  frames_ = std::make_unique<FrameOutput>(core, session, texture_, mirrored_,
-                                          std::move(listener));
+  if (device_.node.empty()) {
+    frames_ = std::make_unique<FrameOutput>(core, session, texture_, mirrored_,
+                                            std::move(listener));
+  } else {
+    frames_ = NewPipeWireOutput(sources_.pipewire, core, session, texture_,
+                                mirrored_, std::move(listener));
+  }
 }
 
 ZxCameraOpenedMessage* Camera::Opened() const {
@@ -247,7 +268,7 @@ void Camera::OnError(int run, int error) {
   Later(
       [run, error](Camera& camera) {
         if (camera.run_ != run || camera.has_failed_) return;
-        if (!Has(devices::All(), camera.device_)) {
+        if (!Has(devices::All(camera.sources_), camera.device_)) {
           camera.Fail(CameraError{ZX_CAMERA_ERROR_MESSAGE_DISCONNECTED,
                                   camera.device_.name + " was disconnected."});
         } else {

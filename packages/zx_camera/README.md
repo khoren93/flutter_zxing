@@ -185,6 +185,18 @@ dependencies:
   that owns it, often `video`. Without that, `checkPermission` says `blocked`,
   the camera fails with `permissionDenied`, and `ZxCamera.openSettings` fails
   with `unsupported`: Linux has no setting for it.
+
+  With the headers of PipeWire too (`libpipewire-0.3-dev` on Debian and
+  Ubuntu, `pipewire-devel` on Fedora), the app also reads the cameras that
+  only libcamera drives, and in a Flatpak the cameras the desktop gives it.
+  The app does not need PipeWire to run: it uses it where it is there.
+
+  A Flatpak app gets the camera from the desktop, which asks the user once,
+  when the app opens a camera or calls `requestPermission`. Until then
+  `ZxCamera.devices` lists one camera that stands for all of them, and
+  `checkPermission` says `denied`. The desktop keeps the answer: after a no,
+  `requestPermission` says `blocked`, and only the privacy settings of the
+  desktop allow the camera again.
 - **Web:** nothing, but a page that browsers give the camera to: one on HTTPS,
   or on `localhost` while you develop. Where the user blocked the camera, the
   browser's own settings for the site allow it again: `ZxCamera.openSettings`
@@ -553,15 +565,16 @@ of a `testWidgets` stands still: wait for results in `tester.runAsync` there.
 
 - A processor that holds frames for long takes them from the others: the camera
   has a few buffers. `camera.stats.lost` counts the frames lost that way.
-- Android tells that the user blocked the camera only after
-  `ZxCamera.requestPermission`, not on `checkPermission`.
+- Android, and Linux in a Flatpak, tell that the user blocked the camera only
+  after `ZxCamera.requestPermission`, not on `checkPermission`.
 - On a computer the camera keeps running while the app's windows are hidden or
   behind others.
 - Linux: the plugin reads cameras through V4L2, which webcams of USB have,
   in frames of YUV, RGB or MJPEG. Cameras that give none of them, such as the
-  infrared ones of face login, are not listed. Neither are, yet, cameras that
-  only libcamera drives, such as those on the camera port of a Raspberry Pi
-  and in some laptops.
+  infrared ones of face login, are not listed. Cameras that only libcamera
+  drives, such as those on the camera port of a Raspberry Pi and in some
+  laptops, come through PipeWire, where its plugin for libcamera is installed,
+  and the app was built with the headers of PipeWire.
 - iPad: in Split View and Slide Over the camera runs where iPadOS allows it,
   and is `interrupted` with `multitasking` where it does not.
 - Browsers give the frames in their own formats: YUV (`nv12` or `i420`) in

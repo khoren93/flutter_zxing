@@ -20,18 +20,12 @@ namespace zx_camera {
 
 namespace {
 
-/// The most frames that the tasks of an app hold.
-constexpr int32_t kMaxFrames = 4;
-
 /// Buffers of the driver: those the tasks may hold, and some for the driver to
 /// fill meanwhile.
-constexpr uint32_t kBuffers = kMaxFrames + 2;
+constexpr uint32_t kBuffers = FrameSink::kMaxFrames + 2;
 
 /// How long to wait when every buffer is held: V4L2 tells it by an error.
 constexpr int kHeldWaitMs = 5;
-
-/// Frames in a row that cannot be read before the log tells.
-constexpr int kUnreadableTold = 30;
 
 int Ioctl(int fd, unsigned long request, void* arg) {
   int result;
@@ -255,11 +249,7 @@ struct Lent {
 FrameOutput::FrameOutput(const Core* core, zxc_session* session,
                          std::shared_ptr<PreviewTexture> texture, bool mirrored,
                          Listener listener)
-    : core_(core),
-      session_(session),
-      texture_(std::move(texture)),
-      mirrored_(mirrored),
-      listener_(std::move(listener)) {}
+    : sink_(core, session, std::move(texture), mirrored, std::move(listener)) {}
 
 FrameOutput::~FrameOutput() { Stop(); }
 
@@ -345,16 +335,7 @@ int FrameOutput::Start(const Device& device, const Format& format, double rate,
   const int stop = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
   if (stop < 0) return errno;
 
-  {
-    std::lock_guard<std::mutex> guard(lock_);
-    on_ = true;
-    disposed_ = false;
-    on_first_ = std::move(on_first);
-    on_error_ = std::move(on_error);
-  }
-  core_->Start(session_, kMaxFrames);
-  core_started_ = true;
-  unreadable_ = 0;
+  sink_.Arm(std::move(on_first), std::move(on_error));
   stream_ = stream;
   stop_ = stop;
   thread_ =
@@ -365,12 +346,7 @@ int FrameOutput::Start(const Device& device, const Format& format, double rate,
 }
 
 void FrameOutput::Stop() {
-  {
-    std::lock_guard<std::mutex> guard(lock_);
-    on_ = false;
-    on_first_ = nullptr;
-    on_error_ = nullptr;
-  }
+  sink_.Silence();
   if (thread_.joinable()) {
     const uint64_t one = 1;
     (void)!write(stop_, &one, sizeof one);
@@ -384,24 +360,16 @@ void FrameOutput::Stop() {
     stream_->Close();
     stream_.reset();
   }
-  if (core_started_) {
-    core_started_ = false;
-    core_->Stop(session_);
-  }
+  sink_.Disarm();
 }
 
 void FrameOutput::End() {
   Stop();
-  if (!ended_) {
-    ended_ = true;
-    core_->End(session_);
-  }
+  ended_ = true;
+  sink_.End();
 }
 
-void FrameOutput::Want(bool wanted) {
-  std::lock_guard<std::mutex> guard(lock_);
-  wanted_ = wanted;
-}
+void FrameOutput::Want(bool wanted) { sink_.Want(wanted); }
 
 void FrameOutput::Run(std::shared_ptr<Stream> stream, int stop, Layout layout) {
   pthread_setname_np(pthread_self(), "zx_camera_frame");
@@ -409,7 +377,7 @@ void FrameOutput::Run(std::shared_ptr<Stream> stream, int stop, Layout layout) {
   while (true) {
     if (poll(fds, 2, -1) < 0) {
       if (errno == EINTR) continue;
-      Fail(errno);
+      sink_.Fail(errno);
       return;
     }
     if (fds[1].revents != 0) return;
@@ -418,7 +386,7 @@ void FrameOutput::Run(std::shared_ptr<Stream> stream, int stop, Layout layout) {
     int count;
     if (const int error = stream->Dequeue(&buffer, bytes, &count)) {
       if (error != EAGAIN) {
-        Fail(error);
+        sink_.Fail(error);
         return;
       }
       // Every buffer is held: the driver has none to fill.
@@ -438,18 +406,14 @@ void FrameOutput::Deliver(const std::shared_ptr<Stream>& stream,
                           const v4l2_buffer& buffer, const Bytes* bytes,
                           int count, const Layout& layout) {
   const uint32_t index = buffer.index;
-  bool for_core;
-  {
-    std::lock_guard<std::mutex> guard(lock_);
-    for_core = wanted_ && !disposed_;
-  }
+  const bool for_core = sink_.ForCore();
 
   // Of a camera whose frames the core does not read as they are: a copy that
   // it does, which lets the buffer go back to the driver at once.
   zxc_frame frame = {};
   void* copy = nullptr;
   bool readable = true;
-  if (texture_ || for_core) {
+  if (sink_.has_preview() || for_core) {
     const size_t size = CopySize(layout);
     if (size != 0) copy = std::malloc(size);
     readable =
@@ -460,50 +424,15 @@ void FrameOutput::Deliver(const std::shared_ptr<Stream>& stream,
   if (!lend) stream->Requeue(index);
   if (!readable) {
     std::free(copy);
-    // Cameras of USB break a frame of JPEG now and then, the first ones most.
-    if (++unreadable_ == kUnreadableTold) {
-      g_warning("zx_camera: the camera gives frames that cannot be read.");
-    }
+    sink_.Unreadable();
     return;
   }
-  unreadable_ = 0;
   frame.time_ns = TimeOf(buffer);
-  frame.mirrored = mirrored_ ? 1 : 0;
-  if (texture_) texture_->Show(frame);
-
-  bool gone;
-  if (for_core) {
-    gone = copy != nullptr ? !core_->Submit(session_, &frame, std::free, copy)
-                           : !core_->Submit(session_, &frame, Lent::Release,
-                                            new Lent{stream, index});
+  if (lend) {
+    sink_.Hand(&frame, true, Lent::Release, new Lent{stream, index});
   } else {
-    std::free(copy);
-    // Nothing for the core, which still tells whether it is gone.
-    gone = core_->IsDisposed(session_);
+    sink_.Hand(&frame, for_core, std::free, copy);
   }
-  std::function<void()> first;
-  bool told_gone = false;
-  {
-    std::lock_guard<std::mutex> guard(lock_);
-    if (on_) first = std::exchange(on_first_, nullptr);
-    if (gone && !disposed_) {
-      disposed_ = true;
-      told_gone = true;
-    }
-  }
-  if (first) first();
-  if (told_gone) listener_.on_disposed();
-}
-
-void FrameOutput::Fail(int error) {
-  std::function<void(int error)> on_error;
-  {
-    std::lock_guard<std::mutex> guard(lock_);
-    if (!on_) return;
-    on_ = false;
-    on_error = std::exchange(on_error_, nullptr);
-  }
-  if (on_error) on_error(error);
 }
 
 }  // namespace zx_camera

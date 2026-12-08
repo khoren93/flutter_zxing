@@ -12,6 +12,8 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(JPEG REQUIRED IMPORTED_TARGET libjpeg)
 # For the types of the messages only: nothing of GTK is linked.
 pkg_check_modules(GTK REQUIRED gtk+-3.0)
+# D-Bus, for the portal the permissions of a Flatpak app come from.
+pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-unix-2.0)
 set(FLUTTER_LINUX_HEADERS "" CACHE PATH
   "The folder with flutter_linux/, of the engine's artifacts")
 if(NOT FLUTTER_LINUX_HEADERS)
@@ -34,11 +36,26 @@ target_include_directories(zxc PUBLIC ../../src ../../src/include)
 target_link_libraries(zxc PUBLIC Threads::Threads)
 
 add_executable(linux_test linux_test.cc ../mode_choice.cc ../pixels.cc
-  ../permission.cc)
+  ../permission.cc ../portal.cc)
 target_include_directories(linux_test PRIVATE .. ../../src/test
   ${FLUTTER_LINUX_HEADERS} ${GTK_INCLUDE_DIRS})
 target_compile_options(linux_test PRIVATE -Wall -Wextra -Werror)
-target_link_libraries(linux_test PRIVATE zxc PkgConfig::JPEG)
+target_link_libraries(linux_test PRIVATE zxc PkgConfig::JPEG PkgConfig::GIO)
 
 enable_testing()
 add_test(NAME linux COMMAND linux_test)
+
+# What PipeWire tells, read: only with its headers, as the plugin.
+pkg_check_modules(PIPEWIRE QUIET libpipewire-0.3)
+if(PIPEWIRE_FOUND)
+  add_executable(pipewire_test pipewire_test.cc ../spa_formats.cc
+    ../mode_choice.cc ../pixels.cc)
+  target_include_directories(pipewire_test PRIVATE .. ../../src/test
+    ${PIPEWIRE_INCLUDE_DIRS} ${FLUTTER_LINUX_HEADERS} ${GTK_INCLUDE_DIRS})
+  target_compile_options(pipewire_test PRIVATE -Wall -Wextra -Werror
+    ${PIPEWIRE_CFLAGS_OTHER})
+  target_link_libraries(pipewire_test PRIVATE zxc PkgConfig::JPEG)
+  add_test(NAME pipewire COMMAND pipewire_test)
+else()
+  message(STATUS "No libpipewire-0.3 headers: no tests of PipeWire")
+endif()

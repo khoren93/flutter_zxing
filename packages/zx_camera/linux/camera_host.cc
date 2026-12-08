@@ -3,6 +3,8 @@
 #include <utility>
 
 #include "permission.h"
+#include "pipewire.h"
+#include "portal.h"
 #include "preview_texture.h"
 
 namespace zx_camera {
@@ -56,10 +58,10 @@ ZxCameraZxCameraHostApiCheckPermissionResponse* OnCheckPermission(gpointer) {
       permission::Check());
 }
 
-void OnRequestPermission(Handle* handle, gpointer) {
-  // Linux does not ask: the groups of the user say.
-  zx_camera_zx_camera_host_api_respond_request_permission(handle,
-                                                          permission::Check());
+void OnRequestPermission(Handle* handle, gpointer data) {
+  HostOf(data)->RequestPermission(CameraHost::Reply(
+      handle, nullptr,
+      zx_camera_zx_camera_host_api_respond_error_request_permission));
 }
 
 void OnOpenSettings(Handle* handle, gpointer) {
@@ -172,11 +174,15 @@ CameraHost::CameraHost(FlBinaryMessenger* messenger,
                        std::shared_ptr<MainThread> main_thread)
     : main_thread_(std::move(main_thread)),
       textures_(FL_TEXTURE_REGISTRAR(g_object_ref(textures))),
-      events_(std::make_shared<CameraEvents>(messenger, main_thread_)) {
+      events_(std::make_shared<CameraEvents>(messenger, main_thread_)),
+      portal_(portal::IsUsed() && PipeWire::IsAvailable()),
+      self_(std::make_shared<CameraHost*>(this)) {
+  sources_.v4l2 = !portal_;
   // Always: an open camera fails when it is disconnected, also while it is
   // off.
   watcher_ = std::make_unique<DeviceWatcher>(
       [this] { queue_.Post([this] { OnDevicesChanged(); }); });
+  queue_.Post([this] { Connect(); });
 }
 
 CameraHost::~CameraHost() {
@@ -188,9 +194,53 @@ CameraHost::~CameraHost() {
 void CameraHost::Detach() {
   if (detached_) return;
   detached_ = true;
+  self_.reset();
   watcher_.reset();
-  queue_.Sync([this] { CloseAll(); });
+  queue_.Sync([this] {
+    CloseAll();
+    // Its thread tells nothing any more.
+    sources_.pipewire.reset();
+  });
   queue_.Stop();
+}
+
+void CameraHost::Connect() {
+  if (sources_.pipewire && sources_.pipewire->IsConnected()) return;
+  auto on_change = [this] { queue_.Post([this] { OnDevicesChanged(); }); };
+  if (portal_) {
+    sources_.pipewire.reset();
+    const int fd = portal::OpenPipeWire();
+    if (fd >= 0) {
+      sources_.pipewire =
+          PipeWire::Connect(fd, PipeWire::Which::kAll, std::move(on_change));
+    }
+    sources_.portal_unopened = !sources_.pipewire;
+    return;
+  }
+  // Once, and again when the daemon went: it comes back with the session.
+  if (tried_pipewire_ && !sources_.pipewire) return;
+  tried_pipewire_ = true;
+  sources_.pipewire =
+      PipeWire::Connect(-1, PipeWire::Which::kLibcamera, std::move(on_change));
+}
+
+void CameraHost::RequestPermission(Reply reply) {
+  if (!portal_) {
+    // Linux does not ask: the groups of the user say.
+    zx_camera_zx_camera_host_api_respond_request_permission(
+        reply.handle(), permission::Check());
+    return;
+  }
+  std::weak_ptr<CameraHost*> weak = self_;
+  portal::Request([weak, reply](ZxCameraPermissionMessage permission) {
+    zx_camera_zx_camera_host_api_respond_request_permission(reply.handle(),
+                                                            permission);
+    auto self = weak.lock();
+    if (!self || permission != ZX_CAMERA_PERMISSION_MESSAGE_GRANTED) return;
+    // The cameras of the portal, which stood for by one until now.
+    CameraHost* host = *self;
+    host->queue_.Post([host] { host->OnDevicesChanged(); });
+  });
 }
 
 void CameraHost::CloseAll() {
@@ -215,7 +265,8 @@ void CameraHost::OnDevicesChanged() {
   devices_check_due_ = true;
   queue_.PostAfter(kDevicesSettle, [this] {
     devices_check_due_ = false;
-    const std::vector<Device> all = devices::All();
+    Connect();
+    const std::vector<Device> all = devices::All(sources_);
     for (auto& [number, camera] : cameras_) camera->DevicesChanged(all);
     if (watching_) events_->DevicesChanged(MessagesOf(all));
   });
@@ -248,7 +299,9 @@ void CameraHost::Reset(Reply reply) {
 
 void CameraHost::Devices(Reply reply) {
   queue_.Post([this, reply = std::move(reply)] {
-    std::shared_ptr<FlValue> list(MessagesOf(devices::All()), fl_value_unref);
+    Connect();
+    std::shared_ptr<FlValue> list(MessagesOf(devices::All(sources_)),
+                                  fl_value_unref);
     main_thread_->Post([reply, list] {
       zx_camera_zx_camera_host_api_respond_devices(reply.handle(), list.get());
     });
@@ -277,9 +330,10 @@ void CameraHost::Open(int64_t number, ZxCameraOpenMessage* message,
                                 g_object_unref);
   queue_.Post([this, number, held, texture, reply = std::move(reply)] {
     CameraError error;
+    Connect();
     std::shared_ptr<Camera> camera =
-        Camera::Open(number, ZX_CAMERA_OPEN_MESSAGE(held.get()), texture,
-                     events_, &queue_, &error);
+        Camera::Open(number, ZX_CAMERA_OPEN_MESSAGE(held.get()), sources_,
+                     texture, events_, &queue_, &error);
     if (!camera) {
       if (texture) texture->Unregister();
       Answer(reply, error);

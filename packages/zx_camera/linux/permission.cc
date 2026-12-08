@@ -5,10 +5,19 @@
 
 #include <cstring>
 
+#include "portal.h"
+
 namespace zx_camera {
 namespace permission {
 
 ZxCameraPermissionMessage Check() {
+  if (portal::IsUsed()) {
+    // The portal opens PipeWire for an app the user let have the cameras.
+    const int fd = portal::OpenPipeWire();
+    if (fd < 0) return ZX_CAMERA_PERMISSION_MESSAGE_DENIED;
+    close(fd);
+    return ZX_CAMERA_PERMISSION_MESSAGE_GRANTED;
+  }
   std::vector<std::string> paths;
   if (DIR* dir = opendir("/sys/class/video4linux")) {
     while (const dirent* entry = readdir(dir)) {

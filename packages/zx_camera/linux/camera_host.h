@@ -55,6 +55,9 @@ class CameraHost {
 
   void Reset(Reply reply);
   void Devices(Reply reply);
+  /// On the platform thread: asks the user through the portal, or answers
+  /// what the nodes of the cameras allow.
+  void RequestPermission(Reply reply);
   void WatchDevices(bool watch);
   void Open(int64_t camera, ZxCameraOpenMessage* message, Reply reply);
   void Start(int64_t camera, Reply reply);
@@ -66,6 +69,9 @@ class CameraHost {
 
  private:
   // Of the queue of the cameras.
+  /// Connects to PipeWire if it is not: through the portal once the user lets
+  /// the app have the cameras, otherwise for those only libcamera drives.
+  void Connect();
   void CloseAll();
   void Keep(int64_t number, std::shared_ptr<Camera> camera);
   void OnDevicesChanged();
@@ -83,9 +89,17 @@ class CameraHost {
   TaskQueue queue_;
   std::unique_ptr<DeviceWatcher> watcher_;
   bool detached_ = false;
+  /// Whether the cameras come through the portal.
+  const bool portal_;
+  /// Of the platform thread: gone with the host, for answers of the portal
+  /// that come later.
+  std::shared_ptr<CameraHost*> self_;
 
   // Of the queue.
   std::map<int64_t, std::shared_ptr<Camera>> cameras_;
+  Sources sources_;
+  /// Whether the daemon of PipeWire was tried, outside the portal.
+  bool tried_pipewire_ = false;
   bool watching_ = false;
   bool devices_check_due_ = false;
 };

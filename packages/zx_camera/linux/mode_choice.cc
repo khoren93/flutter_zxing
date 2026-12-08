@@ -52,6 +52,27 @@ std::vector<double> Key(const ModeCandidate& mode, int width, int height,
 
 }  // namespace
 
+std::vector<std::pair<int, int>> UsualSizesWithin(int min_width, int min_height,
+                                                  int max_width, int max_height,
+                                                  int step_width,
+                                                  int step_height) {
+  static const int kSizes[][2] = {{3840, 2160}, {2560, 1440}, {1920, 1080},
+                                  {1600, 1200}, {1280, 960},  {1280, 720},
+                                  {1024, 768},  {800, 600},   {640, 480},
+                                  {640, 360},   {320, 240}};
+  std::vector<std::pair<int, int>> sizes;
+  for (const auto& size : kSizes) {
+    const int w = size[0], h = size[1];
+    if (w < min_width || w > max_width || h < min_height || h > max_height) {
+      continue;
+    }
+    if (step_width > 1 && (w - min_width) % step_width != 0) continue;
+    if (step_height > 1 && (h - min_height) % step_height != 0) continue;
+    sizes.emplace_back(w, h);
+  }
+  return sizes;
+}
+
 std::optional<ModeChoice> ChooseMode(
     const std::vector<ModeCandidate>& candidates, int width, int height,
     double min_rate, double max_rate) {

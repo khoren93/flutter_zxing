@@ -2,7 +2,9 @@
 #define ZX_CAMERA_MODE_CHOICE_H_
 
 #include <cstddef>
+#include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace zx_camera {
@@ -12,6 +14,24 @@ struct RateRange {
   double min;
   double max;
 };
+
+/// A format of a camera: a pixel format of V4L2 at one size, with the rates it
+/// has there. Those of PipeWire are told as the same pixel formats.
+struct Format {
+  uint32_t pixel_format;
+  int width;
+  int height;
+  std::vector<RateRange> rates;
+  /// As in ModeCandidate.
+  int work;
+};
+
+/// What a sensible camera would do with sizes it gives as a range: the usual
+/// ones within it.
+std::vector<std::pair<int, int>> UsualSizesWithin(int min_width, int min_height,
+                                                  int max_width, int max_height,
+                                                  int step_width,
+                                                  int step_height);
 
 /// A format of a camera, as far as it matters for the choice of one.
 struct ModeCandidate {

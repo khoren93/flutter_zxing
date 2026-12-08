@@ -10,8 +10,8 @@
 #include "camera_error.h"
 #include "camera_events.h"
 #include "devices.h"
-#include "frame_output.h"
 #include "messages.g.h"
+#include "output.h"
 #include "preview_texture.h"
 #include "threads.h"
 
@@ -26,6 +26,7 @@ class Camera : public std::enable_shared_from_this<Camera> {
   /// is registered. Null, and why in `error`, if it cannot be opened.
   static std::shared_ptr<Camera> Open(int64_t number,
                                       ZxCameraOpenMessage* message,
+                                      const Sources& sources,
                                       std::shared_ptr<PreviewTexture> texture,
                                       std::shared_ptr<CameraEvents> events,
                                       TaskQueue* queue, CameraError* error);
@@ -56,8 +57,8 @@ class Camera : public std::enable_shared_from_this<Camera> {
   std::function<void()> on_disposed;
 
  private:
-  Camera(int64_t number, Device device, Format format, double rate,
-         bool mirrored, std::shared_ptr<PreviewTexture> texture,
+  Camera(int64_t number, Sources sources, Device device, Format format,
+         double rate, bool mirrored, std::shared_ptr<PreviewTexture> texture,
          std::shared_ptr<CameraEvents> events, TaskQueue* queue);
 
   /// Creates the output, which calls back through a weak pointer.
@@ -80,6 +81,7 @@ class Camera : public std::enable_shared_from_this<Camera> {
              std::chrono::milliseconds delay = std::chrono::milliseconds(0));
 
   const int64_t number_;
+  const Sources sources_;
   const Device device_;
   const Format format_;
   const double rate_;
@@ -87,7 +89,7 @@ class Camera : public std::enable_shared_from_this<Camera> {
   const std::shared_ptr<PreviewTexture> texture_;
   const std::shared_ptr<CameraEvents> events_;
   TaskQueue* const queue_;
-  std::unique_ptr<FrameOutput> frames_;
+  std::unique_ptr<Output> frames_;
 
   int32_t width_;
   int32_t height_;

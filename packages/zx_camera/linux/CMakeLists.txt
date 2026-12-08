@@ -22,12 +22,28 @@ list(APPEND PLUGIN_SOURCES
   "frame_output.cc"
   "messages.g.cc"
   "mode_choice.cc"
+  "output.cc"
   "permission.cc"
   "pixels.cc"
+  "portal.cc"
   "preview_texture.cc"
   "threads.cc"
   "zx_camera_plugin.cc"
 )
+
+# Cameras through PipeWire: those of the portal in the sandbox of Flatpak, and
+# those that only libcamera drives. Only the headers are needed: libpipewire is
+# loaded when the app runs, if it is there. Without them, none of those.
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(ZX_CAMERA_PIPEWIRE QUIET libpipewire-0.3)
+if(ZX_CAMERA_PIPEWIRE_FOUND)
+  list(APPEND PLUGIN_SOURCES "pipewire_api.cc" "pipewire_connection.cc"
+    "pipewire_output.cc" "spa_formats.cc")
+else()
+  message(STATUS "zx_camera: no libpipewire-0.3 headers, so no cameras of "
+    "PipeWire: those of Flatpak's portal and of libcamera")
+  list(APPEND PLUGIN_SOURCES "pipewire_none.cc")
+endif()
 
 # Define the plugin library target. Its name must not be changed (see comment
 # on PLUGIN_NAME above).
@@ -58,6 +74,12 @@ target_include_directories(${PLUGIN_NAME} INTERFACE
 target_include_directories(${PLUGIN_NAME} PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/../src"
   "${CMAKE_CURRENT_SOURCE_DIR}/../src/include")
+if(ZX_CAMERA_PIPEWIRE_FOUND)
+  target_include_directories(${PLUGIN_NAME} PRIVATE
+    ${ZX_CAMERA_PIPEWIRE_INCLUDE_DIRS})
+  target_compile_options(${PLUGIN_NAME} PRIVATE
+    ${ZX_CAMERA_PIPEWIRE_CFLAGS_OTHER})
+endif()
 target_link_libraries(${PLUGIN_NAME} PRIVATE flutter PkgConfig::GTK
   PkgConfig::ZX_CAMERA_JPEG Threads::Threads ${CMAKE_DL_LIBS})
 

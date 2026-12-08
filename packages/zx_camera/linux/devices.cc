@@ -17,6 +17,7 @@
 #include <map>
 #include <utility>
 
+#include "pipewire.h"
 #include "pixels.h"
 
 namespace zx_camera {
@@ -119,28 +120,6 @@ std::vector<std::pair<int, int>> SizeNow(int fd, uint32_t type,
   return {{static_cast<int>(width), static_cast<int>(height)}};
 }
 
-/// What a sensible camera would do with sizes it gives as a range: the usual
-/// ones within it.
-std::vector<std::pair<int, int>> SizesWithin(const v4l2_frmsize_stepwise& s) {
-  static const int kSizes[][2] = {{3840, 2160}, {2560, 1440}, {1920, 1080},
-                                  {1600, 1200}, {1280, 960},  {1280, 720},
-                                  {1024, 768},  {800, 600},   {640, 480},
-                                  {640, 360},   {320, 240}};
-  std::vector<std::pair<int, int>> sizes;
-  for (const auto& size : kSizes) {
-    const auto w = static_cast<uint32_t>(size[0]);
-    const auto h = static_cast<uint32_t>(size[1]);
-    if (w < s.min_width || w > s.max_width || h < s.min_height ||
-        h > s.max_height) {
-      continue;
-    }
-    if (s.step_width > 1 && (w - s.min_width) % s.step_width != 0) continue;
-    if (s.step_height > 1 && (h - s.min_height) % s.step_height != 0) continue;
-    sizes.emplace_back(size[0], size[1]);
-  }
-  return sizes;
-}
-
 std::vector<Format> FormatsOf(int fd, uint32_t type) {
   std::vector<Format> formats;
   v4l2_fmtdesc description = {};
@@ -158,7 +137,13 @@ std::vector<Format> FormatsOf(int fd, uint32_t type) {
         sizes.emplace_back(static_cast<int>(size.discrete.width),
                            static_cast<int>(size.discrete.height));
       } else {
-        sizes = SizesWithin(size.stepwise);
+        const v4l2_frmsize_stepwise& range = size.stepwise;
+        sizes = UsualSizesWithin(static_cast<int>(range.min_width),
+                                 static_cast<int>(range.min_height),
+                                 static_cast<int>(range.max_width),
+                                 static_cast<int>(range.max_height),
+                                 static_cast<int>(range.step_width),
+                                 static_cast<int>(range.step_height));
         break;
       }
     }
@@ -177,6 +162,8 @@ std::vector<Format> FormatsOf(int fd, uint32_t type) {
 
 }  // namespace
 
+const char kPortalCamera[] = "portal";
+
 namespace devices {
 
 ZxCameraFacingMessage FacingOf(const std::string& removable,
@@ -186,7 +173,30 @@ ZxCameraFacingMessage FacingOf(const std::string& removable,
                          : ZX_CAMERA_FACING_MESSAGE_FRONT;
 }
 
-std::vector<Device> All() {
+ZxCameraFacingMessage FacingOfNode(const std::string& name) {
+  const std::string usb = "/sys/class/video4linux/" + name + "/device/..";
+  return FacingOf(ReadLine(usb + "/removable"),
+                  ReadLine(usb + "/port/physical_location/panel"));
+}
+
+std::vector<Device> All(const Sources& sources) {
+  std::vector<Device> all;
+  if (sources.v4l2) all = OfV4l2();
+  if (sources.pipewire) {
+    for (Device& device : sources.pipewire->Cameras()) {
+      all.push_back(std::move(device));
+    }
+  } else if (sources.portal_unopened) {
+    Device device;
+    device.id = kPortalCamera;
+    device.name = "Camera";
+    device.facing = ZX_CAMERA_FACING_MESSAGE_FRONT;
+    all.push_back(std::move(device));
+  }
+  return all;
+}
+
+std::vector<Device> OfV4l2() {
   std::vector<std::string> names;
   if (DIR* dir = opendir("/sys/class/video4linux")) {
     while (const dirent* entry = readdir(dir)) {
@@ -242,17 +252,18 @@ std::vector<Device> All() {
     // camera for faces: still counted, which keeps the ids of the others.
     if (fd >= 0 && device.formats.empty()) continue;
     device.id = index == 0 ? bus : bus + "#" + std::to_string(index);
-    const std::string usb = "/sys/class/video4linux/" + name + "/device/..";
-    device.facing = FacingOf(ReadLine(usb + "/removable"),
-                             ReadLine(usb + "/port/physical_location/panel"));
+    device.facing = FacingOfNode(name);
     all.push_back(std::move(device));
   }
   return all;
 }
 
-std::optional<CameraError> Choose(const ZxCameraFacingMessage* facing,
+std::optional<CameraError> Choose(const Sources& sources,
+                                  const ZxCameraFacingMessage* facing,
                                   const char* id, Device* chosen) {
-  std::vector<Device> all = All();
+  std::vector<Device> all = All(sources);
+  // The one that stood for those of the portal: now the one it gives first.
+  if (id != nullptr && std::strcmp(id, kPortalCamera) == 0) id = nullptr;
   if (id != nullptr) {
     for (Device& device : all) {
       if (device.id == id) {
