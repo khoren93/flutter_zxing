@@ -539,7 +539,27 @@ void Permission() {
 
 }  // namespace
 
+// What /dev/video* nodes are cameras, by their capabilities.
+void CameraNodes() {
+  constexpr uint32_t kStreams = V4L2_CAP_STREAMING;
+  // A camera of USB; one of planes of memory of their own, as of boards.
+  CHECK(IsCameraNode(V4L2_CAP_VIDEO_CAPTURE | kStreams |
+                     V4L2_CAP_EXT_PIX_FORMAT));
+  CHECK(IsCameraNode(V4L2_CAP_VIDEO_CAPTURE_MPLANE | kStreams));
+  // Its node of metadata; one without streaming.
+  CHECK(!IsCameraNode(V4L2_CAP_META_CAPTURE | kStreams));
+  CHECK(!IsCameraNode(V4L2_CAP_VIDEO_CAPTURE | V4L2_CAP_READWRITE));
+  // A codec; a loopback for output.
+  CHECK(!IsCameraNode(V4L2_CAP_VIDEO_M2M_MPLANE | kStreams));
+  CHECK(
+      !IsCameraNode(V4L2_CAP_VIDEO_CAPTURE | V4L2_CAP_VIDEO_OUTPUT | kStreams));
+  // Of the media controller, as those of vimc or of a sensor of a board.
+  CHECK(!IsCameraNode(V4L2_CAP_VIDEO_CAPTURE | kStreams |
+                      V4L2_CAP_EXT_PIX_FORMAT | V4L2_CAP_IO_MC));
+}
+
 int main() {
+  CameraNodes();
   TheRateGoesBeforeTheWork();
   FramesAsTheyAre();
   Yuyv();

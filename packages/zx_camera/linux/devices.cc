@@ -208,18 +208,12 @@ std::vector<Device> All() {
       const uint32_t caps = (capability.capabilities & V4L2_CAP_DEVICE_CAPS)
                                 ? capability.device_caps
                                 : capability.capabilities;
-      // Only nodes that capture video and stream it: not those of metadata,
-      // not codecs. Those of planes of memory of their own as well, as of
-      // cameras of phones and boards.
-      const bool single = (caps & V4L2_CAP_VIDEO_CAPTURE) != 0;
-      const bool multiple = (caps & V4L2_CAP_VIDEO_CAPTURE_MPLANE) != 0;
-      if ((!single && !multiple) || (caps & V4L2_CAP_STREAMING) == 0 ||
-          (caps & (V4L2_CAP_VIDEO_M2M | V4L2_CAP_VIDEO_M2M_MPLANE |
-                   V4L2_CAP_VIDEO_OUTPUT | V4L2_CAP_VIDEO_OUTPUT_MPLANE)) !=
-              0) {
+      // Those of sensors that libcamera drives come through PipeWire.
+      if (!IsCameraNode(caps)) {
         close(fd);
         continue;
       }
+      const bool single = (caps & V4L2_CAP_VIDEO_CAPTURE) != 0;
       device.multiplanar = !single;
       device.name = reinterpret_cast<const char*>(capability.card);
       bus = reinterpret_cast<const char*>(capability.bus_info);

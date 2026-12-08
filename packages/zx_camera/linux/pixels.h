@@ -30,6 +30,13 @@ struct Bytes {
   size_t used = 0;
 };
 
+/// Whether a node of V4L2 with these capabilities (its device_caps) is a
+/// camera: one that captures video and streams it, in one plane of memory or
+/// in several. Not those of metadata, codecs, nor those of the media
+/// controller (V4L2_CAP_IO_MC), whose input is set up in the graph of the
+/// media device: those of sensors that libcamera drives.
+bool IsCameraNode(uint32_t caps);
+
 /// Whether the plugin reads frames of a pixel format of V4L2, and how much work
 /// it is, as in ModeCandidate: 0 for those the core reads as they are, 1 for a
 /// copy, 2 for JPEG.

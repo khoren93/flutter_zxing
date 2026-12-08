@@ -167,6 +167,15 @@ void OnJpegMessage(j_common_ptr) {}
 
 }  // namespace
 
+bool IsCameraNode(uint32_t caps) {
+  return (caps & (V4L2_CAP_VIDEO_CAPTURE | V4L2_CAP_VIDEO_CAPTURE_MPLANE)) !=
+             0 &&
+         (caps & V4L2_CAP_STREAMING) != 0 &&
+         (caps & (V4L2_CAP_VIDEO_M2M | V4L2_CAP_VIDEO_M2M_MPLANE |
+                  V4L2_CAP_VIDEO_OUTPUT | V4L2_CAP_VIDEO_OUTPUT_MPLANE |
+                  V4L2_CAP_IO_MC)) == 0;
+}
+
 std::optional<int> WorkOf(uint32_t pixel_format) {
   if (PlanarOf(pixel_format)) return 0;
   if (PackedOf(pixel_format) || RgbOf(pixel_format)) return 1;
