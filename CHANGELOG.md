@@ -5,6 +5,9 @@
 * `BarcodeScanner.onPickImage`: the template's photo button calls the app
   instead of opening the photo picker, so the app can offer its own
   sources, such as several photos, files or the clipboard.
+* Fixed: a widget of the app that listens to the `ScannerController` and
+  is built in the same frame as the `BarcodeScanner` no longer fails with
+  "setState() called during build" in debug.
 
 ## 4.1.0
 

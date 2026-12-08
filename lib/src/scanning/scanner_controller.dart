@@ -1541,8 +1541,38 @@ class ScannerController extends ValueNotifier<ScannerState> {
     _widgets++;
     if (autoStart && value.status == ScannerStatus.idle) {
       _startedByWidget = true;
-      unawaited(start());
+      // Starting changes the state at once, but its listeners hear of it
+      // right after the build that shows the scanner, not in it: the app's
+      // widgets built before the scanner in that frame listen too.
+      _quiet = true;
+      try {
+        unawaited(start());
+      } finally {
+        _quiet = false;
+      }
+      if (_heldBack) {
+        _heldBack = false;
+        scheduleMicrotask(() {
+          if (!_disposed) {
+            notifyListeners();
+          }
+        });
+      }
     }
+  }
+
+  /// Listeners are not told now ([_attach]); [_heldBack] when they missed
+  /// a change.
+  bool _quiet = false;
+  bool _heldBack = false;
+
+  @override
+  void notifyListeners() {
+    if (_quiet) {
+      _heldBack = true;
+      return;
+    }
+    super.notifyListeners();
   }
 
   void _detach() {

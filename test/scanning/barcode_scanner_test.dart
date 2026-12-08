@@ -52,6 +52,33 @@ void main() {
     expect(camera.isOpen, isFalse);
   });
 
+  testWidgets('starts without notifying listeners during the build that '
+      'shows it', (WidgetTester tester) async {
+    // An app's own widget listens to the controller and is built in the
+    // same frame as the scanner, before it: the scanner starting from its
+    // initState must not make that widget rebuild mid-build.
+    final ScannerController controller = ScannerController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      host(
+        Column(
+          children: <Widget>[
+            ValueListenableBuilder<ScannerState>(
+              valueListenable: controller,
+              builder: (BuildContext context, ScannerState state, Widget? _) =>
+                  Text(state.status.name),
+            ),
+            Expanded(child: BarcodeScanner(controller: controller)),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(camera.isOpen, isTrue);
+    expect(find.text('running'), findsOneWidget);
+  });
+
   testWidgets('rebuilds the preview when it turns but keeps its shape', (
     WidgetTester tester,
   ) async {
