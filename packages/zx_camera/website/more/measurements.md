@@ -10,13 +10,13 @@ doing the same work on every frame at 1080p and 30 frames a second. `zx_camera` 
 
 | On every frame | CPU, % of a core | Frames done a second | Memory added, MB |
 |---|---|---|---|
-| Nothing: preview only | 41 · 44 | — | 17 · 3 |
-| Frames delivered, no work | 54 · 219 | 30 · 30 | 10 · 167 |
-| Mean brightness | 56 · 225 | 30 · 29 | 10 · 147 |
-| Sobel edges | 75 · 203 | 30 · 27 | 10 · 114 |
-| Box blur | 70 · 210 | 30 · 28 | 10 · 145 |
-| Conversion to RGBA | 111 · 181 | 30 · 20 | 16 · 101 |
-| OpenCV Canny | 127 · 216 | 30 · 22 | 21 · 143 |
+| Nothing: preview only | 41 · 45 | — | 15 · 3 |
+| Frames delivered, no work | 50 · 228 | 30 · 29 | 9 · 169 |
+| Mean brightness | 52 · 224 | 30 · 29 | 9 · 167 |
+| Sobel edges | 62 · 218 | 30 · 29 | 10 · 128 |
+| Box blur | 60 · 219 | 30 · 29 | 11 · 137 |
+| Conversion to RGBA | 94 · 185 | 30 · 24 | 16 · 98 |
+| OpenCV Canny | 121 · 218 | 30 · 25 | 25 · 132 |
 
 ### iPhone 17 Pro Max, iOS 27
 
@@ -39,15 +39,15 @@ not part of the package. Medians of 2 passes, each test begun on a cool phone.
 
 | On every frame | CPU, % of a core | Frames done a second | Memory added, MB |
 |---|---|---|---|
-| Faces, YuNet | 228 · 221 | 21 · 14 | 30 · 112 |
-| QR codes, WeChat QR | 211 · 210 | 23 · 15 | 0 · 106 |
-| A document's outline | 64 · 228 | 30 · 29 | 10 · 144 |
-| Objects, NanoDet-Plus | 202 · 189 | 5 · 6 | 9 · 56 |
-| Motion | 64 · 222 | 30 · 30 | 12 · 169 |
-| Tracked points | 76 · 229 | 30 · 29 | 2 · 115 |
-| ArUco markers | 131 · 218 | 30 · 25 | 13 · 115 |
-| Sharpness | 57 · 221 | 30 · 29 | 7 · 138 |
-| A color | 59 · 222 | 30 · 30 | 9 · 131 |
+| Faces, YuNet | 231 · 218 | 21 · 14 | 28 · 108 |
+| QR codes, WeChat QR | 214 · 217 | 25 · 15 | 0 · 100 |
+| A document's outline | 66 · 225 | 30 · 29 | 10 · 148 |
+| Objects, NanoDet-Plus | 199 · 189 | 5 · 5 | 7 · 62 |
+| Motion | 59 · 221 | 30 · 28 | 12 · 159 |
+| Tracked points | 89 · 226 | 30 · 28 | 0 · 176 |
+| ArUco markers | 107 · 220 | 30 · 27 | 14 · 142 |
+| Sharpness | 60 · 222 | 30 · 29 | 9 · 132 |
+| A color | 55 · 224 | 30 · 29 | 8 · 149 |
 
 ### iPhone 17 Pro Max, iOS 27
 
@@ -74,7 +74,7 @@ how many frames the work got through.
   (OpenCV: in a Dart processor in a background isolate). With `camera` the frame
   arrives in the main isolate as Dart bytes, is copied to native memory, which
   the function needs, and the function is called there. The example times that
-  copy: 0.6 to 1.2 ms a frame on the Pixel.
+  copy: 0.6 to 1.1 ms a frame on the Pixel.
 - CPU is the processor time of the whole app over 25 seconds, after 5 seconds of
   warm-up, in percent of one core. Energy is what iOS itself counts for the app;
   Android has no such counter. Memory is how much the app holds during a run

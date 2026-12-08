@@ -80,8 +80,8 @@ const shots = [
 ]
 
 const stats = [
-  { n: '4.1×', text: 'less CPU to get the frames to Dart', where: 'Pixel 4a' },
-  { n: '17×', text: 'less memory for them', where: 'Pixel 4a' },
+  { n: '4.6×', text: 'less CPU to get the frames to Dart', where: 'Pixel 4a' },
+  { n: '19×', text: 'less memory for them', where: 'Pixel 4a' },
   { n: '4.8×', text: 'less energy finding faces with OpenCV', where: 'iPhone 17 Pro Max' },
   { n: '17×', text: 'less energy outlining a document', where: 'iPhone 17 Pro Max' },
 ]
