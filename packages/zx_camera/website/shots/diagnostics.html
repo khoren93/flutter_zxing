@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- A screen of the example app, from its design (Claude Design, "zx_camera
+     example", board Diagnostics), with measured numbers. tool/render_shots.py
+     renders it to public/shots/diagnostics.png. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5CE1E6}a:hover{color:#9BF0F2}
+</style>
+</head>
+<body>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #E8EAED; display: flex; flex-direction: column">
+
+  <div style="flex: 1; position: relative; background: #20262C; overflow: hidden">
+    <div aria-hidden="true" style="position: absolute; left: 80px; top: 130px; width: 220px; height: 140px; border-radius: 10px; background: #D9D4C7; transform: rotate(-4deg)"></div>
+    <div aria-hidden="true" style="position: absolute; left: 80px; top: 130px; width: 220px; height: 140px; border: 1.5px solid #FFB547; border-radius: 10px; transform: rotate(-4deg)"></div>
+    <div style="position: absolute; left: 12px; right: 12px; top: 50px; display: flex; justify-content: space-between; align-items: center">
+      <h1 style="margin: 0; padding: 8px 12px; border-radius: 12px; background: rgba(11,13,16,0.72); backdrop-filter: blur(14px); font-size: 17px; font-weight: 600">Diagnostics</h1>
+      <button style="height: 38px; padding: 0 14px; border-radius: 19px; border: 1px solid rgba(255,255,255,0.14); background: rgba(11,13,16,0.72); backdrop-filter: blur(14px); color: #E8EAED; font: 500 13px Inter, sans-serif">Cancel</button>
+    </div>
+    <div style="position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 12px; border-radius: 14px; background: rgba(11,13,16,0.78); backdrop-filter: blur(14px); display: flex; flex-direction: column; gap: 8px">
+      <span style="align-self: flex-start; padding: 4px 9px; border-radius: 8px; background: #FFB547; color: #0B0D10; font: 700 12px 'JetBrains Mono', monospace">camera · Edges (Sobel)</span>
+        <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 600">Test 11 of 14 · measuring</span><span style="font: 500 12px 'JetBrains Mono', monospace; color: #9AA3AD">1:42 left</span></div>
+        <div role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100" aria-label="Diagnostics" style="height: 8px; border-radius: 4px; background: #2A3038; overflow: hidden; display: flex"><div style="width: 50%; background: #5CE1E6"></div><div style="width: 25%; background: #FFB547"></div></div>
+        <span style="font-size: 12px; color: #9AA3AD">Keep the phone still; the screen stays on.</span>
+    </div>
+  </div>
+
+  <div style="flex: 1; padding: 12px 12px 0; display: flex; flex-direction: column; overflow: hidden">
+    <div style="border-radius: 16px; background: #14181D; border: 1px solid rgba(255,255,255,0.08); overflow: hidden">
+      <div style="display: grid; grid-template-columns: 20px 1fr 52px 52px; gap: 8px; padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 10px; color: #9AA3AD"><span></span><span>CPU, 25 s each</span><span style="text-align: right; color: #5CE1E6">zx_camera</span><span style="text-align: right; color: #FFB547">camera</span></div>
+      <div style="display: grid; grid-template-columns: 20px 1fr 52px 52px; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#5CE1E6" stroke-width="1.8" aria-label="done"><path d="M3 8.5l3 3 7-7"></path></svg><span>Only preview</span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #5CE1E6">39 %</span></span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #FFB547">40 %</span></span></div>
+      <div style="display: grid; grid-template-columns: 20px 1fr 52px 52px; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#5CE1E6" stroke-width="1.8" aria-label="done"><path d="M3 8.5l3 3 7-7"></path></svg><span>Only get the frames</span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #5CE1E6">40 %</span></span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #FFB547">92 %</span></span></div>
+      <div style="display: grid; grid-template-columns: 20px 1fr 52px 52px; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#5CE1E6" stroke-width="1.8" aria-label="done"><path d="M3 8.5l3 3 7-7"></path></svg><span>Brightness</span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #5CE1E6">41 %</span></span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #FFB547">90 %</span></span></div>
+      <div style="display: grid; grid-template-columns: 20px 1fr 52px 52px; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(255,181,71,0.08); border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px"><span aria-label="running" style="width: 12px; height: 12px; border-radius: 6px; border: 2px solid #FFB547; border-right-color: transparent; display: inline-block"></span><span>Edges (Sobel)</span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #5CE1E6">47 %</span></span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #FFB547">0:18</span></span></div>
+      <div style="display: grid; grid-template-columns: 20px 1fr 52px 52px; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2A3038; display: inline-block; margin: 0 4px"></span><span>Blur</span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #5CE1E6">43 %</span></span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #4A525B">—</span></span></div>
+      <div style="display: grid; grid-template-columns: 20px 1fr 52px 52px; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2A3038; display: inline-block; margin: 0 4px"></span><span>Color RGBA</span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #5CE1E6">65 %</span></span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #4A525B">—</span></span></div>
+      <div style="display: grid; grid-template-columns: 20px 1fr 52px 52px; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2A3038; display: inline-block; margin: 0 4px"></span><span>OpenCV, Canny</span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #5CE1E6">66 %</span></span><span style="font: 500 12px 'JetBrains Mono', monospace; text-align: right"><span style="color: #4A525B">—</span></span></div>
+    </div>
+  </div>
+
+  <div style="height: 30px; flex-shrink: 0"></div>
+</div>
+</body>
+</html>

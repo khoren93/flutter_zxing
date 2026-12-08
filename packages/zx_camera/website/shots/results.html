@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- A screen of the example app, from its design (Claude Design, "zx_camera
+     example", board Report), with measured numbers. tool/render_shots.py
+     renders it to public/shots/results.png. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5CE1E6}a:hover{color:#9BF0F2}
+</style>
+</head>
+<body>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #E8EAED; display: flex; flex-direction: column">
+
+  <div style="flex: 1; padding: 54px 12px 0; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 2px">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 600">Results</h1>
+      <a href="Diagnostics.dc.html" style="height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid rgba(255,255,255,0.14); color: #E8EAED; font: 500 13px Inter, sans-serif; display: flex; align-items: center; text-decoration: none">Run again</a>
+    </div>
+
+    <div style="padding: 16px; border-radius: 16px; background: linear-gradient(135deg, rgba(92,225,230,0.16), rgba(92,225,230,0.04)); border: 1px solid rgba(92,225,230,0.35); display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+      <span style="grid-column: 1 / -1; font-size: 12px; color: #C9CED4">Edges (Sobel), on every frame</span>
+      <div style="display: flex; flex-direction: column"><span style="font: 700 28px 'JetBrains Mono', monospace; color: #5CE1E6">2.1×</span><span style="font-size: 12px; color: #C9CED4">less CPU</span></div>
+      <div style="display: flex; flex-direction: column"><span style="font: 700 28px 'JetBrains Mono', monospace; color: #5CE1E6">6 MB</span><span style="font-size: 12px; color: #C9CED4">less memory</span></div>
+      <div style="display: flex; flex-direction: column"><span style="font: 700 28px 'JetBrains Mono', monospace; color: #5CE1E6">7.3×</span><span style="font-size: 12px; color: #C9CED4">faster per frame</span></div>
+      <div style="display: flex; flex-direction: column"><span style="font: 700 28px 'JetBrains Mono', monospace; color: #5CE1E6">2.8×</span><span style="font-size: 12px; color: #C9CED4">less energy</span></div>
+      <span style="grid-column: 1 / -1; font-size: 11px; color: #9AA3AD">Edges (Sobel) · iPhone 17 Pro Max · iOS 27.2 · profile</span>
+    </div>
+
+    <div role="radiogroup" aria-label="Show" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #14181D">
+      <button role="radio" aria-checked="false" style="height: 36px; border-radius: 10px; border: 0; white-space: nowrap; background: transparent; color: #C9CED4; font: 500 13px Inter, sans-serif">CPU</button>
+      <button role="radio" aria-checked="true" style="height: 36px; border-radius: 10px; border: 0; white-space: nowrap; background: #5CE1E6; color: #0B0D10; font: 600 13px Inter, sans-serif">Energy</button>
+      <button role="radio" aria-checked="false" style="height: 36px; border-radius: 10px; border: 0; white-space: nowrap; background: transparent; color: #C9CED4; font: 500 13px Inter, sans-serif">Memory</button>
+      <button role="radio" aria-checked="false" style="height: 36px; border-radius: 10px; border: 0; white-space: nowrap; background: transparent; color: #C9CED4; font: 500 12px Inter, sans-serif">Frames done</button>
+    </div>
+
+    <div style="border-radius: 16px; background: #14181D; border: 1px solid rgba(255,255,255,0.08); padding: 4px 14px">
+      <div style="display: flex; flex-direction: column; gap: 5px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06)">
+        <div style="display: flex; justify-content: space-between; font-size: 13px"><span>Only get the frames</span><span style="font: 500 12px 'JetBrains Mono', monospace"><span style="color: #5CE1E6">26 mW</span> · <span style="color: #FFB547">110 mW</span></span></div>
+        <div style="display: flex; flex-direction: column; gap: 3px"><div style="height: 6px; width: 6%; border-radius: 3px; background: #5CE1E6"></div><div style="height: 6px; width: 24%; border-radius: 3px; background: #FFB547"></div></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 5px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06)">
+        <div style="display: flex; justify-content: space-between; font-size: 13px"><span>Edges (Sobel)</span><span style="font: 500 12px 'JetBrains Mono', monospace"><span style="color: #5CE1E6">46 mW</span> · <span style="color: #FFB547">128 mW</span></span></div>
+        <div style="display: flex; flex-direction: column; gap: 3px"><div style="height: 6px; width: 10%; border-radius: 3px; background: #5CE1E6"></div><div style="height: 6px; width: 28%; border-radius: 3px; background: #FFB547"></div></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 5px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06)">
+        <div style="display: flex; justify-content: space-between; font-size: 13px"><span>Color RGBA</span><span style="font: 500 12px 'JetBrains Mono', monospace"><span style="color: #5CE1E6">85 mW</span> · <span style="color: #FFB547">465 mW</span></span></div>
+        <div style="display: flex; flex-direction: column; gap: 3px"><div style="height: 6px; width: 18%; border-radius: 3px; background: #5CE1E6"></div><div style="height: 6px; width: 100%; border-radius: 3px; background: #FFB547"></div></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 5px; padding: 10px 0">
+        <div style="display: flex; justify-content: space-between; font-size: 13px"><span>OpenCV, Canny</span><span style="font: 500 12px 'JetBrains Mono', monospace"><span style="color: #5CE1E6">64 mW</span> · <span style="color: #FFB547">241 mW</span></span></div>
+        <div style="display: flex; flex-direction: column; gap: 3px"><div style="height: 6px; width: 14%; border-radius: 3px; background: #5CE1E6"></div><div style="height: 6px; width: 52%; border-radius: 3px; background: #FFB547"></div></div>
+      </div>
+    </div>
+
+    <span style="font-size: 11px; line-height: 16px; color: #9AA3AD">Power of the app, as the system estimates it: it counts which cores the work ran on and at what clock, which CPU time does not. Middle of three rounds.</span>
+
+    <div style="display: grid; margin-top: auto; padding-bottom: 12px">
+      <a href="Time.dc.html" style="height: 48px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); background: #14181D; color: #E8EAED; font: 500 14px Inter, sans-serif; display: flex; align-items: center; justify-content: center; text-decoration: none">Where time goes</a>
+    </div>
+  </div>
+
+  <nav aria-label="Sections" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px 12px 30px; border-top: 1px solid rgba(255,255,255,0.08); background: #0B0D10">
+    <a href="Main.dc.html" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 11px; color: #9AA3AD"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="5" width="16" height="12" rx="3"></rect><circle cx="10" cy="11" r="3.2"></circle><path d="M7 5l1.5-2h3L13 5"></path></svg>Camera</a>
+    <a href="Report.dc.html" aria-current="page" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 11px; color: #5CE1E6"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 17V9M8 17V4M13 17v-6M18 17V7"></path></svg>Results</a>
+    <a href="Processors.dc.html" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 11px; color: #9AA3AD"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2"></rect><path d="M8 2v3M12 2v3M8 15v3M12 15v3M2 8h3M2 12h3M15 8h3M15 12h3"></path></svg>Processors</a>
+    <a href="Devices.dc.html" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 11px; color: #9AA3AD"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9"></path></svg>Devices</a>
+  </nav>
+</div>
+</body>
+</html>

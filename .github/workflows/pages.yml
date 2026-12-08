@@ -4,6 +4,9 @@ name: Site and demo
 #
 #   /flutter_zxing/       the documentation site (website/, VitePress)
 #   /flutter_zxing/demo/  the demo app (example/lib/main.dart) on the web
+#   /flutter_zxing/zx_camera/
+#                         the site of packages/zx_camera (its website/), with
+#                         the screenshots of its README, rendered here
 #
 # The site embeds the demo next to its code samples, and shows screenshots of
 # the scanner templates rendered here by test/tool/scanner_shots_test.dart.
@@ -22,6 +25,8 @@ on:
       - main
     paths:
       - "website/**"
+      - "packages/zx_camera/website/**"
+      - "packages/zx_camera/pubspec.yaml"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -54,11 +59,15 @@ jobs:
           flutter pub get
           (cd example && flutter pub get --enforce-lockfile)
           (cd tool && dart pub get --enforce-lockfile)
+          (cd packages/zx_camera && flutter pub get --no-example)
+          (cd packages/zx_camera/tool && dart pub get --enforce-lockfile)
 
       # Every Dart sample on the site compiles against the package (main.yml
       # checks them on a change of the package).
       - name: Check the samples of the site
-        run: cd tool && dart run check_site_snippets.dart
+        run: |
+          (cd tool && dart run check_site_snippets.dart)
+          (cd packages/zx_camera/tool && dart run check_site_snippets.dart)
 
       # The WebAssembly engine is not committed: the modules are cached by the
       # hash of their sources, and the pinned Emscripten is restored only for
@@ -104,8 +113,18 @@ jobs:
       - name: Build the site
         run: cd website && npm ci && npm run build
 
-      - name: Put the demo under the site
-        run: cp -R example/build/web website/.vitepress/dist/demo
+      # The screens of the example app that its README and site show, from
+      # their pages in packages/zx_camera/website/shots/ (headless Chrome).
+      - name: Build the site of zx_camera
+        run: |
+          cd packages/zx_camera
+          python3 tool/render_shots.py
+          cd website && npm ci && npm run build
+
+      - name: Put the demo and zx_camera under the site
+        run: |
+          cp -R example/build/web website/.vitepress/dist/demo
+          cp -R packages/zx_camera/website/.vitepress/dist website/.vitepress/dist/zx_camera
 
       - uses: actions/upload-pages-artifact@v5
         with:

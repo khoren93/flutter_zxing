@@ -1,0 +1,136 @@
+/*
+ * The design of the site (Claude Design, "zx_camera example", Docs) on
+ * VitePress's default theme: neutral surfaces, the zx_camera accent, amber
+ * for the camera plugin where the two are compared, Sora / Instrument Sans /
+ * JetBrains Mono, and code that is dark in both themes.
+ */
+
+:root {
+  --zx-accent: #5ce1e6;
+  --zx-on-accent: #04282a;
+  --zx-accent-ink: #0b6f75;
+  --zx-accent-soft: rgba(92, 225, 230, 0.18);
+  --zx-camera-ink: #8a5a00;
+  --zx-danger: #c4271f;
+  --zx-ink: #0e1218;
+  --zx-ink-muted: #4b5563;
+  --zx-surface: #f4f6f9;
+  --zx-surface-raised: #ffffff;
+  --zx-line: #dfe4eb;
+  --zx-focus: #2563eb;
+  --zx-phone: #1a1e25;
+  --zx-code: #0e1218;
+  --zx-code-line: #283039;
+
+  --vp-font-family-base: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --vp-font-family-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --zx-font-display: Sora, 'Avenir Next', 'Segoe UI', sans-serif;
+
+  --vp-c-brand-1: var(--zx-accent-ink);
+  --vp-c-brand-2: #08575c;
+  --vp-c-brand-3: var(--zx-accent);
+  --vp-c-brand-soft: var(--zx-accent-soft);
+
+  --vp-c-bg: var(--zx-surface-raised);
+  --vp-c-bg-alt: var(--zx-surface);
+  --vp-c-bg-elv: var(--zx-surface-raised);
+  --vp-c-bg-soft: var(--zx-surface);
+  --vp-c-text-1: var(--zx-ink);
+  --vp-c-text-2: var(--zx-ink-muted);
+  --vp-c-text-3: var(--zx-ink-muted);
+  --vp-c-divider: var(--zx-line);
+  --vp-c-gutter: var(--zx-line);
+  --vp-c-border: var(--zx-line);
+
+  --vp-button-brand-border: var(--zx-accent);
+  --vp-button-brand-text: var(--zx-on-accent);
+  --vp-button-brand-bg: var(--zx-accent);
+  --vp-button-brand-hover-border: #4dd0d5;
+  --vp-button-brand-hover-text: var(--zx-on-accent);
+  --vp-button-brand-hover-bg: #4dd0d5;
+  --vp-button-brand-active-border: #3fbcc1;
+  --vp-button-brand-active-text: var(--zx-on-accent);
+  --vp-button-brand-active-bg: #3fbcc1;
+
+  --vp-code-block-bg: var(--zx-code);
+  --vp-code-block-divider-color: var(--zx-code-line);
+  --vp-code-copy-code-bg: #161a21;
+  --vp-code-copy-code-hover-bg: #1f252e;
+  --vp-code-lang-color: #a7b0bd;
+  --vp-code-color: var(--zx-accent-ink);
+  --vp-code-bg: var(--zx-accent-soft);
+
+  --vp-c-tip-1: var(--zx-accent-ink);
+  --vp-c-tip-soft: var(--zx-accent-soft);
+  --vp-c-warning-1: var(--zx-camera-ink);
+  --vp-c-danger-1: var(--zx-danger);
+
+  --vp-home-hero-name-color: var(--zx-ink);
+}
+
+.dark {
+  --zx-accent-ink: #7feaee;
+  --zx-accent-soft: rgba(92, 225, 230, 0.14);
+  --zx-camera-ink: #ffc857;
+  --zx-danger: #ff7a70;
+  --zx-ink: #eef1f5;
+  --zx-ink-muted: #a7b0bd;
+  --zx-surface: #0b0e13;
+  --zx-surface-raised: #161a21;
+  --zx-line: #283039;
+  --zx-focus: #7cb2ff;
+  --zx-code: #11151b;
+
+  --vp-c-brand-2: #a6f2f4;
+  --vp-c-bg: var(--zx-surface);
+  --vp-c-bg-alt: #0f1318;
+  --vp-c-bg-elv: var(--zx-surface-raised);
+  --vp-c-bg-soft: var(--zx-surface-raised);
+}
+
+/* Headings in the display face. */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.VPNavBarTitle .title {
+  font-family: var(--zx-font-display);
+  letter-spacing: -0.01em;
+}
+
+.vp-doc h1 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Keyboard focus: 2px solid, 2px offset. */
+:focus-visible {
+  outline: 2px solid var(--zx-focus);
+  outline-offset: 2px;
+}
+
+/* Code blocks: dark, rounded, in both themes. */
+.vp-doc div[class*='language-'] {
+  border-radius: 16px;
+}
+
+/* Inline code reads as API names. */
+.vp-doc :not(pre) > code {
+  font-size: 0.875em;
+}
+
+/* Pill buttons. */
+.VPButton {
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+}
+
+/* Tables scroll in their own box on a phone. */
+.vp-doc table {
+  display: block;
+  overflow-x: auto;
+}
+
+/* Numbers in tables line up. */
+.vp-doc td {
+  font-variant-numeric: tabular-nums;
+}

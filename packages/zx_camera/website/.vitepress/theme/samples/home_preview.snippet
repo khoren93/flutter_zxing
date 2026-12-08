@@ -1,0 +1,28 @@
+import 'package:flutter/widgets.dart';
+import 'package:zx_camera/zx_camera.dart';
+
+class CameraPage extends StatefulWidget {
+  const CameraPage({super.key});
+
+  @override
+  State<CameraPage> createState() => _CameraPageState();
+}
+
+class _CameraPageState extends State<CameraPage> {
+  final camera = ZxCamera();
+
+  @override
+  void initState() {
+    super.initState();
+    camera.open().ignore(); // asks for the camera if it has to
+  }
+
+  @override
+  void dispose() {
+    camera.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ZxCameraPreview(camera);
+}

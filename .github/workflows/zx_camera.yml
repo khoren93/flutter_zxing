@@ -62,6 +62,11 @@ jobs:
             (cd "$dir" && flutter analyze --no-pub)
           done
 
+      # Every Dart sample of the site compiles against the package (pages.yml
+      # checks them on a change of the site).
+      - name: Check the samples of the site
+        run: cd tool && dart run check_site_snippets.dart
+
       - name: Cancel the run
         if: failure()
         run: gh run cancel ${{ github.run_id }} --repo ${{ github.repository }}

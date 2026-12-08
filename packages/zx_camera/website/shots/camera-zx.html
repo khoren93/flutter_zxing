@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- A screen of the example app, from its design (Claude Design, "zx_camera
+     example", board Main), with measured numbers. tool/render_shots.py
+     renders it to public/shots/camera-zx.png. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5CE1E6}a:hover{color:#9BF0F2}
+</style>
+</head>
+<body>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #E8EAED; display: flex; flex-direction: column">
+
+  <div style="flex: 1; position: relative; overflow: hidden; background: #20262C">
+    <div aria-hidden="true" style="position: absolute; left: -40px; top: 500px; width: 470px; height: 400px; background: #2B3239; transform: rotate(-6deg)"></div>
+    <div aria-hidden="true" style="position: absolute; left: 70px; top: 390px; width: 240px; height: 150px; border-radius: 10px; background: #D9D4C7; transform: rotate(-4deg)"></div>
+    <div aria-hidden="true" style="position: absolute; left: 96px; top: 416px; width: 80px; height: 80px; background: repeating-linear-gradient(90deg, #1B1B1B 0 6px, #D9D4C7 6px 10px); transform: rotate(-4deg)"></div>
+    <div aria-hidden="true">
+    <div style="position: absolute; left: 70px; top: 390px; width: 240px; height: 150px; border: 1.5px solid #5CE1E6; border-radius: 10px; transform: rotate(-4deg)"></div>
+    <div style="position: absolute; left: 96px; top: 416px; width: 80px; height: 80px; border-left: 1.5px solid #5CE1E6; border-right: 1.5px solid #5CE1E6; transform: rotate(-4deg)"></div>
+    </div>
+
+    <div role="radiogroup" aria-label="Camera plugin" style="position: absolute; left: 12px; right: 12px; top: 50px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: rgba(11,13,16,0.72); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.10)">
+      <button role="radio" aria-checked="true" style="height: 44px; border-radius: 12px; border: 0; background: #5CE1E6; color: #0B0D10; font: 700 15px 'JetBrains Mono', monospace">zx_camera</button>
+      <button role="radio" aria-checked="false" style="height: 44px; border-radius: 12px; border: 0; background: transparent; color: #C9CED4; font: 500 15px 'JetBrains Mono', monospace">camera</button>
+    </div>
+
+    <div style="position: absolute; left: 12px; right: 12px; top: 112px; padding: 10px; border-radius: 16px; background: rgba(11,13,16,0.72); backdrop-filter: blur(14px); border: 1px solid #5CE1E655; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: #9AA3AD"><span>Live</span><span>Sobel, every pixel, in C</span></div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px">
+        <div style="display: flex; flex-direction: column; gap: 2px; padding: 7px; border-radius: 12px; background: rgba(255,255,255,0.04); min-width: 0">
+          <span style="font-size: 10px; color: #9AA3AD; white-space: nowrap">CPU</span>
+          <span style="font: 600 15px 'JetBrains Mono', monospace; color: #5CE1E6; white-space: nowrap">47<span style="font-size: 10px; color: #C9CED4"> %</span></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px; padding: 7px; border-radius: 12px; background: rgba(255,255,255,0.04); min-width: 0">
+          <span style="font-size: 10px; color: #9AA3AD; white-space: nowrap">Memory</span>
+          <span style="font: 600 15px 'JetBrains Mono', monospace; color: #5CE1E6; white-space: nowrap">138<span style="font-size: 10px; color: #C9CED4"> MB</span></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px; padding: 7px; border-radius: 12px; background: rgba(255,255,255,0.04); min-width: 0">
+          <span style="font-size: 10px; color: #9AA3AD; white-space: nowrap">One frame</span>
+          <span style="font: 600 15px 'JetBrains Mono', monospace; color: #5CE1E6; white-space: nowrap">2.66<span style="font-size: 10px; color: #C9CED4"> ms</span></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px; padding: 7px; border-radius: 12px; background: rgba(255,255,255,0.04); min-width: 0">
+          <span style="font-size: 10px; color: #9AA3AD; white-space: nowrap">Frames</span>
+          <span style="font: 600 15px 'JetBrains Mono', monospace; color: #5CE1E6; white-space: nowrap">30<span style="font-size: 10px; color: #C9CED4"> /s</span></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px; padding: 7px; border-radius: 12px; background: rgba(255,255,255,0.04); min-width: 0">
+          <span style="font-size: 10px; color: #9AA3AD; white-space: nowrap">Energy</span>
+          <span style="font: 600 15px 'JetBrains Mono', monospace; color: #5CE1E6; white-space: nowrap">46<span style="font-size: 10px; color: #C9CED4"> mW</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 10px">
+      <div style="font-size: 11px; color: #C9CED4; padding: 0 2px">Work on every frame, the same code for both</div>
+      <div role="radiogroup" aria-label="Work on every frame" style="display: flex; gap: 6px; overflow: hidden"><button role="radio" aria-checked="false" style="flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid rgba(255,255,255,0.14); background: rgba(11,13,16,0.62); color: #E8EAED; font: 500 13px Inter, sans-serif">None</button><button role="radio" aria-checked="false" style="flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid rgba(255,255,255,0.14); background: rgba(11,13,16,0.62); color: #E8EAED; font: 500 13px Inter, sans-serif">Brightness</button><button role="radio" aria-checked="true" style="flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: 17px; border: 0; background: #E8EAED; color: #0B0D10; font: 600 13px Inter, sans-serif">Edges</button><button role="radio" aria-checked="false" style="flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid rgba(255,255,255,0.14); background: rgba(11,13,16,0.62); color: #E8EAED; font: 500 13px Inter, sans-serif">Blur</button><button role="radio" aria-checked="false" style="flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid rgba(255,255,255,0.14); background: rgba(11,13,16,0.62); color: #E8EAED; font: 500 13px Inter, sans-serif">Color RGBA</button><button role="radio" aria-checked="false" style="flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid rgba(255,255,255,0.14); background: rgba(11,13,16,0.62); color: #E8EAED; font: 500 13px Inter, sans-serif">OpenCV</button></div>
+    </div>
+  </div>
+
+  <nav aria-label="Sections" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px 12px 30px; border-top: 1px solid rgba(255,255,255,0.08); background: #0B0D10">
+    <a href="Main.dc.html" aria-current="page" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 11px; color: #5CE1E6"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="5" width="16" height="12" rx="3"></rect><circle cx="10" cy="11" r="3.2"></circle><path d="M7 5l1.5-2h3L13 5"></path></svg>Camera</a>
+    <a href="Report.dc.html" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 11px; color: #9AA3AD"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 17V9M8 17V4M13 17v-6M18 17V7"></path></svg>Results</a>
+    <a href="Processors.dc.html" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 11px; color: #9AA3AD"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2"></rect><path d="M8 2v3M12 2v3M8 15v3M12 15v3M2 8h3M2 12h3M15 8h3M15 12h3"></path></svg>Processors</a>
+    <a href="Devices.dc.html" style="height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 11px; color: #9AA3AD"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9"></path></svg>Devices</a>
+  </nav>
+</div>
+</body>
+</html>

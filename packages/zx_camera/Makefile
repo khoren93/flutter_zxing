@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help test example-test web-test wasm core linux-test generate run perf stability package models
+.PHONY: help test example-test web-test wasm core linux-test generate run perf stability package models site site-build site-shots site-check
 
 # The sanitizers of `make core`: none, address,undefined or thread.
 SANITIZE ?=
@@ -37,6 +37,12 @@ help:
 	@echo "make package    What pub would publish, and what it says about it: in a"
 	@echo "                copy of the files, for the rules of the repository hide"
 	@echo "                packages/ from pub. The package is published from there"
+	@echo "make site       The documentation site (website/) at localhost:5173,"
+	@echo "                with its screenshots"
+	@echo "make site-build The site as Pages serves it, in website/.vitepress/dist/"
+	@echo "make site-shots The screenshots of the site and the README (headless"
+	@echo "                Chrome), into website/public/shots/: not committed"
+	@echo "make site-check That every Dart sample of the site compiles"
 
 test:
 	flutter analyze
@@ -83,3 +89,15 @@ package:
 
 models:
 	python3 tool/models.py
+
+site: site-shots
+	cd website && npm install && npm run dev
+
+site-build: site-shots site-check
+	cd website && npm ci && npm run build
+
+site-shots:
+	python3 tool/render_shots.py
+
+site-check:
+	cd tool && dart run check_site_snippets.dart

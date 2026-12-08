@@ -35,3 +35,10 @@ migrate_working_dir/
 # Built by `make wasm` (tool/build_wasm.sh) and published with the package: pub
 # does not read this file, as the package has a .pubignore.
 /assets/web/zxc.wasm
+
+# The documentation site (website/): its dependencies and output, and the
+# screenshots tool/render_shots.py renders from website/shots/.
+/website/node_modules/
+/website/.vitepress/cache/
+/website/.vitepress/dist/
+/website/public/shots/

@@ -1,0 +1,23 @@
+import 'package:zx_camera/zx_camera.dart';
+
+class Brightness extends ZxFrameProcessor<double> {
+  @override
+  double process(ZxFrame frame) {
+    final y = frame.planes.first; // the camera's buffer, not a copy
+    var sum = 0;
+    for (var row = 0; row < y.height; row += 8) {
+      for (var x = 0; x < y.width; x += 8) {
+        sum += y.bytes[row * y.bytesPerRow + x * y.bytesPerPixel];
+      }
+    }
+    return sum / ((y.height / 8).ceil() * (y.width / 8).ceil()) / 255;
+  }
+}
+
+void watch(ZxCamera camera) {
+  // In a background isolate, ten times a second:
+  camera
+      .addProcessor(Brightness.new, maxRate: 10)
+      .results
+      .listen((brightness) => print('$brightness'));
+}

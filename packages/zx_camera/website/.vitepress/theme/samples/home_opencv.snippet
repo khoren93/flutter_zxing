@@ -1,0 +1,28 @@
+import 'package:dartcv4/dartcv.dart' as cv;
+import 'package:zx_camera/ffi.dart';
+import 'package:zx_camera/zx_camera.dart';
+
+class Edges extends ZxFrameProcessor<double> {
+  final cv.Mat _edges = cv.Mat.empty();
+
+  @override
+  double process(ZxFrame frame) {
+    final y = frame.planes.first;
+    // A Mat over the frame itself: no byte is copied.
+    final rows = cv.Mat.fromBuffer(
+      y.height,
+      y.bytesPerRow,
+      cv.MatType.CV_8UC1,
+      y.pointer.cast(),
+    );
+    final gray = rows.region(cv.Rect(0, 0, y.width, y.height));
+    cv.canny(gray, 50, 150, edges: _edges);
+    final share = cv.countNonZero(_edges) / (y.width * y.height);
+    gray.dispose();
+    rows.dispose();
+    return share;
+  }
+
+  @override
+  void stop() => _edges.dispose();
+}

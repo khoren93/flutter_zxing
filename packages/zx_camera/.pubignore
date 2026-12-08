@@ -1,6 +1,8 @@
 # What is published: the rules of .gitignore, which pub does not read in a
 # directory that has this file, and the tools of the repository.
 /tool/
+# The documentation site, served apart.
+/website/
 
 # Miscellaneous
 *.class
