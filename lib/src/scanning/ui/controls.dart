@@ -94,7 +94,12 @@ class ScannerCloseButton extends StatelessWidget {
 /// no permission.
 class PickImageButton extends StatelessWidget {
   /// Creates the button.
-  const PickImageButton(this.controller, {super.key, this.onResult});
+  const PickImageButton(
+    this.controller, {
+    super.key,
+    this.onResult,
+    this.onPressed,
+  });
 
   /// The controller that reads the photo.
   final ScannerController controller;
@@ -104,11 +109,15 @@ class PickImageButton extends StatelessWidget {
   /// the picker cannot open.
   final ValueChanged<BarcodeCapture?>? onResult;
 
+  /// Called on tap instead of picking a photo: the app picks and reads
+  /// images itself. [onResult] is then not called.
+  final VoidCallback? onPressed;
+
   @override
   Widget build(BuildContext context) => ScannerButton(
     icon: ScannerTheme.of(context).icons.photo,
     label: ScannerLocalizations.of(context).pickImage,
-    onPressed: () => unawaited(_pick()),
+    onPressed: onPressed ?? () => unawaited(_pick()),
   );
 
   Future<void> _pick() async {

@@ -39,6 +39,7 @@ class TemplateOverlay extends StatefulWidget {
     this.drawPlaceholder = true,
     this.drawError = true,
     this.onOpenSettings,
+    this.onPickImage,
   });
 
   /// The template.
@@ -55,6 +56,10 @@ class TemplateOverlay extends StatefulWidget {
 
   /// Opens the app's settings from the error view.
   final VoidCallback? onOpenSettings;
+
+  /// Called by the photo buttons instead of the built-in photo picker;
+  /// see [BarcodeScanner.onPickImage].
+  final VoidCallback? onPickImage;
 
   @override
   State<TemplateOverlay> createState() => _TemplateOverlayState();
@@ -1451,7 +1456,7 @@ class _TemplateOverlayState extends State<TemplateOverlay>
               onRetry: () => unawaited(controller.start()),
               onOpenSettings: widget.onOpenSettings,
               onPickImage: template.photoButton
-                  ? () => unawaited(_pickPhoto())
+                  ? widget.onPickImage ?? () => unawaited(_pickPhoto())
                   : null,
             ),
         ] else if (widget.drawPlaceholder)
@@ -1806,7 +1811,11 @@ class _TemplateOverlayState extends State<TemplateOverlay>
   ) {
     final List<Widget> start = <Widget>[
       if (template.photoButton)
-        PickImageButton(controller, onResult: _photoRead),
+        PickImageButton(
+          controller,
+          onResult: _photoRead,
+          onPressed: widget.onPickImage,
+        ),
     ];
     final List<Widget> end = <Widget>[
       if (template.switchCameraButton) SwitchCameraButton(controller),
@@ -1859,7 +1868,11 @@ class _TemplateOverlayState extends State<TemplateOverlay>
           spacing: 16,
           children: <Widget>[
             if (template.photoButton)
-              PickImageButton(controller, onResult: _photoRead),
+              PickImageButton(
+                controller,
+                onResult: _photoRead,
+                onPressed: widget.onPickImage,
+              ),
             if (template.zoomButtons)
               ZoomButtons(controller, direction: Axis.vertical),
             // Hidden without a second camera or a torch: no gap.

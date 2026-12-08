@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* `BarcodeScanner.onPickImage`: the template's photo button calls the app
+  instead of opening the photo picker, so the app can offer its own
+  sources, such as several photos, files or the clipboard.
+
 ## 4.1.0
 
 * Scanner: with several codes in view, a one-code template (`single`)

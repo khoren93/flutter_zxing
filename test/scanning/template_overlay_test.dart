@@ -60,6 +60,7 @@ void main() {
     WidgetTester t,
     ScannerTemplate template, {
     ValueChanged<BarcodeCapture>? onDetect,
+    VoidCallback? onPickImage,
     EdgeInsets safe = EdgeInsets.zero,
     Size size = _phone,
   }) async {
@@ -69,7 +70,12 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(
       _host(
-        BarcodeScanner(controller: c, template: template, onDetect: onDetect),
+        BarcodeScanner(
+          controller: c,
+          template: template,
+          onDetect: onDetect,
+          onPickImage: onPickImage,
+        ),
         safe: safe,
         size: size,
       ),
@@ -326,6 +332,36 @@ void main() {
     await t.pump();
     expect(t.takeException(), isNull);
     expect(c.value.status, ScannerStatus.running);
+    await close(t);
+  });
+
+  testWidgets('onPickImage replaces the photo picker', (WidgetTester t) async {
+    const MethodChannel picker = MethodChannel(
+      'plugins.flutter.io/image_picker',
+    );
+    int opened = 0;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(picker, (
+      MethodCall call,
+    ) async {
+      opened++;
+      return null;
+    });
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        picker,
+        null,
+      ),
+    );
+    int asked = 0;
+    await open(
+      t,
+      const ScannerTemplate(photoButton: true),
+      onPickImage: () => asked++,
+    );
+    await t.tap(find.byType(PickImageButton));
+    await t.pump();
+    expect(asked, 1);
+    expect(opened, 0);
     await close(t);
   });
 }

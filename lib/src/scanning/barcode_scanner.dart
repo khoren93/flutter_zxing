@@ -45,6 +45,7 @@ class BarcodeScanner extends StatefulWidget {
     this.errorBuilder,
     this.placeholderBuilder,
     this.onOpenSettings,
+    this.onPickImage,
     this.fit = BoxFit.cover,
     this.tapToFocus = true,
     this.pinchToZoom = true,
@@ -100,6 +101,13 @@ class BarcodeScanner extends StatefulWidget {
   /// settings needs a plugin such as `app_settings`; default
   /// [ScannerTemplate.onOpenSettings].
   final VoidCallback? onOpenSettings;
+
+  /// Called by the [template]'s photo button, and by its error view's,
+  /// instead of the built-in photo picker: the app offers its own sources,
+  /// such as several photos, files or the clipboard, and reads them itself
+  /// (for instance with [ScannerController.readImage]). The button shows
+  /// only with [ScannerTemplate.photoButton].
+  final VoidCallback? onPickImage;
 
   /// Shown instead of the preview when the camera cannot be used. Default
   /// [ScannerErrorView].
@@ -558,6 +566,7 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
               drawPlaceholder: widget.placeholderBuilder == null,
               drawError: widget.errorBuilder == null,
               onOpenSettings: widget.onOpenSettings ?? template.onOpenSettings,
+              onPickImage: widget.onPickImage,
             );
           }
           return widget.overlayBuilder?.call(context, layout) ??
