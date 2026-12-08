@@ -5,7 +5,7 @@ Runs example/integration_test/stability_test.dart in a profile build, as close
 to what a user has as a test gets, one scenario at a time. It does to the device
 what a test asks for (leaves the app, answers the question about the camera),
 and measures the app from outside where it can: the memory and the objects of
-Android, the leaks of macOS.
+Android, the leaks of macOS. On Linux it tells only whether the test passes.
 
   python3 tool/stability.py DEVICE [SCENARIO...]
 
@@ -15,11 +15,11 @@ Scenarios, all that the device can do by default:
   leaves      10 times to the home screen or the system's camera, and back
   permission  the user closes the question, says no twice, then yes in the
               settings (Android)
-  hidden      150 seconds with the app hidden: frames as before (macOS)
+  hidden      150 seconds with the app hidden: frames as before (macOS, Linux)
   exit        the app is closed with a preview on: no crash after it (Android)
 
 CYCLES, SOAK, HIDDEN (seconds) and LEAVES in the environment change the numbers.
-DEVICE is an adb serial, the UDID of an iPhone or iPad, or macos. Keep the phone
+DEVICE is an adb serial, the UDID of an iPhone or iPad, macos or linux. Keep the phone
 unlocked, an iPhone on a cable, and do not touch it meanwhile. Logs go to
 build/stability/.
 """
@@ -39,6 +39,8 @@ OUT = os.path.join(ROOT, 'build', 'stability')
 ANDROID_APP = 'com.markosyan.zx_camera_example'
 IOS_APP = 'com.markosyan.zxCameraExample'
 MAC_APP = 'zx_camera_example'
+# As Linux names the process: its first 15 characters.
+LINUX_APP = 'zx_camera_examp'
 CAMERA = 'android.permission.CAMERA'
 WINDOW = '/sdcard/zx_window.xml'
 
@@ -70,6 +72,7 @@ OF_KIND = {
     'android': ['cycles', 'soak', 'leaves', 'permission', 'exit'],
     'ios': ['cycles', 'soak', 'leaves'],
     'macos': ['cycles', 'soak', 'hidden'],
+    'linux': ['cycles', 'soak', 'hidden'],
 }
 
 
@@ -275,6 +278,12 @@ class Mac(Device):
         return misses
 
 
+class Linux(Device):
+    def prepare(self, scenario):
+        # One that a run left behind would keep the camera.
+        sh('pkill', '-x', LINUX_APP)
+
+
 def pump(stream, lines):
     for line in stream:
         lines.put(line)
@@ -373,6 +382,8 @@ def main():
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     if device == 'macos':
         kind, platform = 'macos', Mac(stamp)
+    elif device == 'linux':
+        kind, platform = 'linux', Linux()
     elif device in sh('adb', 'devices'):
         kind, platform = 'android', Android(device, stamp)
     else:
