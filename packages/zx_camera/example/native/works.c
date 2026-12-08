@@ -16,6 +16,9 @@
 #include <malloc.h>
 #include <stdio.h>
 #include <sys/system_properties.h>
+#elif defined(__linux__)
+#include <malloc.h>
+#include <stdio.h>
 #elif defined(_WIN32)
 #include <windows.h>
 #pragma comment(lib, "advapi32.lib")
@@ -309,6 +312,8 @@ void works_trim(void) {
   // mallopt is there from Android 8 (API 26), the example from API 24.
   int (*option)(int, int) = (int (*)(int, int))dlsym(RTLD_DEFAULT, "mallopt");
   if (option != NULL) option(M_PURGE, 0);
+#elif defined(__linux__)
+  malloc_trim(0);
 #endif
 }
 
@@ -326,6 +331,18 @@ int32_t works_device_model(char* out, int32_t size) {
   __system_property_get("ro.product.manufacturer", maker);
   __system_property_get("ro.product.model", model);
   snprintf(out, (size_t)size, "%s %s", maker, model);
+#elif defined(__linux__)
+  // What the maker calls the computer ("XPS 13 9310"), as on Windows; of a
+  // board without it, what its device tree says ("Raspberry Pi 5 Model B").
+  static const char* const kNames[] = {"/sys/class/dmi/id/product_name",
+                                       "/proc/device-tree/model"};
+  for (size_t i = 0; i < sizeof kNames / sizeof kNames[0] && !out[0]; i++) {
+    FILE* file = fopen(kNames[i], "r");
+    if (file == NULL) continue;
+    if (fgets(out, size, file) == NULL) out[0] = 0;
+    fclose(file);
+    out[strcspn(out, "\n")] = 0;
+  }
 #elif defined(_WIN32)
   // What the maker calls the computer ("Macmini7,1", "XPS 13 9310").
   DWORD length = (DWORD)size;

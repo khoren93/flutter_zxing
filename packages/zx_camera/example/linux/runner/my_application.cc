@@ -2,14 +2,53 @@
 
 #include <flutter_linux/flutter_linux.h>
 
+#include <cstring>
+
 #include "flutter/generated_plugin_registrant.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
+  GtkWindow* window;
+  // What the example asks of the window: zx_camera_example/screen.
+  FlMethodChannel* screen;
+  // Of keeping the screen on; 0 while it is not.
+  guint inhibition;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
+
+// Hides the window and shows it again, and keeps the screen on, for the
+// stability test and the comparison.
+static void screen_call_cb(FlMethodChannel* channel, FlMethodCall* call,
+                           gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  const gchar* method = fl_method_call_get_name(call);
+  if (strcmp(method, "hide") == 0) {
+    gtk_window_iconify(self->window);
+  } else if (strcmp(method, "show") == 0) {
+    gtk_window_deiconify(self->window);
+    gtk_window_present(self->window);
+  } else if (strcmp(method, "keepOn") == 0) {
+    FlValue* on = fl_method_call_get_args(call);
+    const bool keep =
+        fl_value_get_type(on) == FL_VALUE_TYPE_BOOL && fl_value_get_bool(on);
+    if (keep && self->inhibition == 0) {
+      self->inhibition = gtk_application_inhibit(
+          GTK_APPLICATION(self), self->window,
+          static_cast<GtkApplicationInhibitFlags>(
+              GTK_APPLICATION_INHIBIT_IDLE | GTK_APPLICATION_INHIBIT_SUSPEND),
+          "The example measures the camera.");
+    } else if (!keep && self->inhibition != 0) {
+      gtk_application_uninhibit(GTK_APPLICATION(self), self->inhibition);
+      self->inhibition = 0;
+    }
+  } else {
+    fl_method_call_respond_not_implemented(call, nullptr);
+    return;
+  }
+  fl_method_call_respond_success(call, nullptr, nullptr);
+}
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
@@ -55,6 +94,14 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+
+  self->window = window;
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  self->screen = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "zx_camera_example/screen", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(self->screen, screen_call_cb, self,
+                                            nullptr);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -102,6 +149,7 @@ static void my_application_shutdown(GApplication* application) {
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+  g_clear_object(&self->screen);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 
