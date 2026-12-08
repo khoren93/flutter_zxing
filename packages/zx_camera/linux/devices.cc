@@ -94,12 +94,20 @@ std::vector<std::pair<int, int>> SizeNow(int fd, uint32_t type,
   format.type = type;
   if (Ioctl(fd, VIDIOC_G_FMT, &format) != 0) return {};
   const bool multiplanar = type == V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE;
-  // Both begin with the width, the height and the pixel format.
-  uint32_t& asked =
-      multiplanar ? format.fmt.pix_mp.pixelformat : format.fmt.pix.pixelformat;
-  if (asked != pixel_format) {
-    asked = pixel_format;
-    if (Ioctl(fd, VIDIOC_TRY_FMT, &format) != 0 || asked != pixel_format) {
+  // Both begin with the width, the height and the pixel format. Fields of
+  // packed structs: read and written, never referred to.
+  const auto format_now = [&] {
+    return multiplanar ? format.fmt.pix_mp.pixelformat
+                       : format.fmt.pix.pixelformat;
+  };
+  if (format_now() != pixel_format) {
+    if (multiplanar) {
+      format.fmt.pix_mp.pixelformat = pixel_format;
+    } else {
+      format.fmt.pix.pixelformat = pixel_format;
+    }
+    if (Ioctl(fd, VIDIOC_TRY_FMT, &format) != 0 ||
+        format_now() != pixel_format) {
       return {};
     }
   }
