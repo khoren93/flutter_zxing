@@ -236,6 +236,9 @@ std::vector<Device> All() {
     if (device.name.empty()) device.name = name;
     // A camera with two capturing nodes has the same connection for both.
     const int index = seen[bus]++;
+    // One that gives nothing the plugin reads, as the infrared one of a
+    // camera for faces: still counted, which keeps the ids of the others.
+    if (fd >= 0 && device.formats.empty()) continue;
     device.id = index == 0 ? bus : bus + "#" + std::to_string(index);
     const std::string usb = "/sys/class/video4linux/" + name + "/device/..";
     device.facing = FacingOf(ReadLine(usb + "/removable"),

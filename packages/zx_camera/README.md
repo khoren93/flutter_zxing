@@ -557,9 +557,11 @@ of a `testWidgets` stands still: wait for results in `tester.runAsync` there.
   `ZxCamera.requestPermission`, not on `checkPermission`.
 - On a computer the camera keeps running while the app's windows are hidden or
   behind others.
-- Linux: the plugin reads cameras through V4L2, which webcams of USB have.
-  Cameras that only libcamera drives, such as those on the camera port of a
-  Raspberry Pi and in some laptops, are not listed yet.
+- Linux: the plugin reads cameras through V4L2, which webcams of USB have,
+  in frames of YUV, RGB or MJPEG. Cameras that give none of them, such as the
+  infrared ones of face login, are not listed. Neither are, yet, cameras that
+  only libcamera drives, such as those on the camera port of a Raspberry Pi
+  and in some laptops.
 - iPad: in Split View and Slide Over the camera runs where iPadOS allows it,
   and is `interrupted` with `multitasking` where it does not.
 - Browsers give the frames in their own formats: YUV (`nv12` or `i420`) in

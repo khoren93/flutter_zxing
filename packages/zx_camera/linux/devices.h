@@ -46,6 +46,7 @@ struct Device {
 namespace devices {
 
 /// In the order of their nodes: the first is the one apps take by default.
+/// Not those that give no frames the plugin reads, as infrared ones.
 std::vector<Device> All();
 
 /// The one that was asked for: by its id, or the first one facing the way
