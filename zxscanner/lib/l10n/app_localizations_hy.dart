@@ -410,4 +410,36 @@ class AppLocalizationsHy extends AppLocalizations {
   String importFolderFiles(String date) {
     return 'Ֆայլեր, $date';
   }
+
+  @override
+  String get importPhoto => 'Լուսանկար';
+
+  @override
+  String get importCrop => 'Կտրել մինչև կոդը';
+
+  @override
+  String get importCropHint =>
+      'Քաշեք շրջանակը կոդի վրա, իսկ անկյունը՝ չափը փոխելու համար';
+
+  @override
+  String get importCropRead => 'Կարդալ այս հատվածը';
+
+  @override
+  String get importCropFrame => 'Կարդալու հատվածը';
+
+  @override
+  String get importCropFrameHint =>
+      'Սլաքները տեղաշարժում են այն, Shift-ը սլաքներով՝ փոխում չափը';
+
+  @override
+  String get importCropNothing => 'Այս հատվածում կոդ չկա';
+
+  @override
+  String get importCropNothingDetail =>
+      'Տեղափոխեք շրջանակը կոդի վրա և նորից կարդացեք։';
+
+  @override
+  String importPart(String file) {
+    return '$file · հատված';
+  }
 }

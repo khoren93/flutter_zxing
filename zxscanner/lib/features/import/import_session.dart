@@ -18,8 +18,9 @@ import 'import_models.dart';
 final class ImportLabels {
   const ImportLabels({required this.where, required this.folder});
 
-  /// Where a code was found: its file and page.
-  final String Function(String file, int? page) where;
+  /// Where a code was found: its file, and its page or that it was in a
+  /// part of a photo.
+  final String Function(FoundCode code) where;
 
   /// The name of the folder for the codes of [files].
   final String Function(List<String> files) folder;
@@ -93,8 +94,14 @@ class ImportSession extends Notifier<ImportState> {
 
   Future<FileOutcome> _image(CodeReaders readers, ImportFile file) async {
     try {
-      _found(await readers.readImage(file.bytes!), file.name, null);
-      return FileOutcome(name: file.name, kind: file.kind);
+      final List<Barcode> codes = await readers.readImage(file.bytes!);
+      _found(codes, file.name, null);
+      return FileOutcome(
+        name: file.name,
+        kind: file.kind,
+        // Kept to read a part of it (Crop to the code).
+        bytes: codes.isEmpty ? file.bytes : null,
+      );
     } on ImageDecodeException {
       return FileOutcome(
         name: file.name,
@@ -186,7 +193,12 @@ class ImportSession extends Notifier<ImportState> {
     }
   }
 
-  void _found(List<Barcode> codes, String file, int? page) {
+  void _found(
+    List<Barcode> codes,
+    String file,
+    int? page, {
+    bool part = false,
+  }) {
     if (codes.isEmpty) {
       return;
     }
@@ -194,9 +206,35 @@ class ImportSession extends Notifier<ImportState> {
       found: <FoundCode>[
         ...state.found,
         for (final Barcode b in codes)
-          FoundCode(barcode: b, file: file, page: page),
+          FoundCode(barcode: b, file: file, page: page, part: part),
       ],
     );
+  }
+
+  /// Reads [part] of the one photo without codes ([ImportState.croppable]),
+  /// in fractions of its width and height, and saves what it finds as any
+  /// import does. Gives how many codes were found: none leaves the import
+  /// as it was.
+  Future<int> readPart(Rect part, ImportLabels labels) async {
+    final FileOutcome? photo = state.croppable;
+    if (photo == null || state.phase != ImportPhase.done) {
+      return 0;
+    }
+    final int run = _run;
+    final List<Barcode> codes;
+    try {
+      codes = await ref.read(codeReadersProvider).readPart(photo.bytes!, part);
+    } on ImageDecodeException {
+      return 0;
+    } on EngineException {
+      return 0;
+    }
+    if (run != _run || codes.isEmpty) {
+      return 0;
+    }
+    _found(codes, photo.name, null, part: true);
+    await _save(run, labels);
+    return codes.length;
   }
 
   Future<void> _save(int run, ImportLabels labels) async {
@@ -225,7 +263,7 @@ class ImportSession extends Notifier<ImportState> {
           _ => CodeOrigin.image,
         },
         folderId: folder,
-        sourceDetail: labels.where(code.file, code.page),
+        sourceDetail: labels.where(code),
       );
       if (entry != null) {
         kept.add(i);

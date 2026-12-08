@@ -409,4 +409,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String importFolderFiles(String date) {
     return 'Files, $date';
   }
+
+  @override
+  String get importPhoto => 'Photo';
+
+  @override
+  String get importCrop => 'Crop to the code';
+
+  @override
+  String get importCropHint =>
+      'Drag the frame onto the code; drag a corner to change its size';
+
+  @override
+  String get importCropRead => 'Read this part';
+
+  @override
+  String get importCropFrame => 'The part to read';
+
+  @override
+  String get importCropFrameHint =>
+      'Arrows move it; Shift with arrows changes its size';
+
+  @override
+  String get importCropNothing => 'No code in this part';
+
+  @override
+  String get importCropNothingDetail =>
+      'Move the frame onto the code and read again.';
+
+  @override
+  String importPart(String file) {
+    return '$file · part';
+  }
 }

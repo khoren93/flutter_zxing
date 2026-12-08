@@ -420,4 +420,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String importFolderFiles(String date) {
     return 'Файлы, $date';
   }
+
+  @override
+  String get importPhoto => 'Фото';
+
+  @override
+  String get importCrop => 'Обрезать до кода';
+
+  @override
+  String get importCropHint =>
+      'Перетащите рамку на код, а угол — чтобы изменить размер';
+
+  @override
+  String get importCropRead => 'Прочитать эту часть';
+
+  @override
+  String get importCropFrame => 'Часть для чтения';
+
+  @override
+  String get importCropFrameHint =>
+      'Стрелки двигают её, Shift со стрелками меняет размер';
+
+  @override
+  String get importCropNothing => 'В этой части кода нет';
+
+  @override
+  String get importCropNothingDetail =>
+      'Передвиньте рамку на код и прочитайте ещё раз.';
+
+  @override
+  String importPart(String file) {
+    return '$file · часть';
+  }
 }

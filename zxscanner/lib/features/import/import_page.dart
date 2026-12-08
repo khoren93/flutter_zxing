@@ -21,6 +21,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import 'crop_page.dart';
 import 'import_models.dart';
 import 'import_session.dart';
 import 'import_start.dart';
@@ -186,7 +187,9 @@ class _ImportPageState extends ConsumerState<ImportPage> {
         final bool photo = state.files.every(
           (FileOutcome f) => f.kind == ImportKind.image && f.problem == null,
         );
-        title = photo && state.files.length == 1
+        title = state.croppable != null
+            ? l10n.importPhoto
+            : photo && state.files.length == 1
             ? l10n.importNoCodePhoto
             : l10n.importNoCodes;
         subtitle = state.files.length == 1 ? state.files.single.name : null;
@@ -215,7 +218,9 @@ class _ImportPageState extends ConsumerState<ImportPage> {
       case ImportPhase.done:
         title = l10n.importCodes(shown.length);
         subtitle = state.files.length == 1
-            ? state.files.single.name
+            ? (state.found.every((FoundCode c) => c.part)
+                  ? l10n.importPart(state.files.single.name)
+                  : state.files.single.name)
             : l10n.importCodesInFiles(
                 l10n.importCodes(state.found.length),
                 l10n.importFileCount(state.files.length),
@@ -675,7 +680,8 @@ class _TableRow extends StatelessWidget {
 }
 
 /// Nothing found: why a photo may have failed and how to take a better
-/// one; another photo or other files.
+/// one; another photo or other files. One photo is shown, and a part of
+/// it can be read: Crop to the code (board ZxsStatesErrors M).
 class _Nothing extends ConsumerWidget {
   const _Nothing(this.state, {required this.photo});
 
@@ -689,35 +695,106 @@ class _Nothing extends ConsumerWidget {
     final ZxTheme zx = ZxTheme.of(context);
     final AppLocalizations l10n = context.l10n;
     final bool photos = ref.watch(capabilitiesProvider).canPickPhotos;
+    final FileOutcome? croppable = state.croppable;
+    final Widget tips = ZxGroup(
+      children: <Widget>[
+        ZxRow(
+          leading: const ZxIconTile(ZxIcons.focus),
+          title: l10n.importTipSharper,
+          detail: l10n.importTipSharperDetail,
+        ),
+        ZxRow(
+          leading: const ZxIconTile(ZxIcons.scan),
+          title: l10n.importTipCloser,
+          detail: l10n.importTipCloserDetail,
+        ),
+        ZxRow(
+          leading: const ZxIconTile(ZxIcons.sun),
+          title: l10n.importTipLight,
+          detail: l10n.importTipLightDetail,
+        ),
+      ],
+    );
+    final Widget why = Text(
+      l10n.importNoCodePhotoWhy,
+      style: zx.text.body.copyWith(color: zx.colors.inkMuted),
+    );
+    // Beside Crop to the code: another photo, or other files where photos
+    // cannot be picked.
+    final Widget more = photos
+        ? ZxButton(
+            label: l10n.importAnotherPhoto,
+            onPressed: () => unawaited(photosImport(context, ref)),
+          )
+        : ZxButton(
+            label: l10n.importOtherFiles,
+            onPressed: () => unawaited(filesImport(context, ref)),
+          );
+    if (croppable != null) {
+      return ListView(
+        padding: _listPadding(context),
+        children: <Widget>[
+          Semantics(
+            image: true,
+            label: croppable.name,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(radiusLg),
+              child: SizedBox(
+                height: 210,
+                child: ColoredBox(
+                  color: cameraColor,
+                  child: Image(
+                    image: ResizeImage(
+                      MemoryImage(croppable.bytes!),
+                      width: 1024,
+                      height: 1024,
+                      policy: ResizeImagePolicy.fit,
+                    ),
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                    errorBuilder: (
+                      BuildContext context,
+                      Object error,
+                      StackTrace? s,
+                    ) => const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: space4),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.importNoCodePhoto,
+              style: zx.text.title.copyWith(color: zx.colors.ink),
+            ),
+          ),
+          const SizedBox(height: space1),
+          why,
+          const SizedBox(height: space4),
+          Wrap(
+            spacing: space2,
+            runSpacing: space2,
+            children: <Widget>[
+              ZxButton(
+                label: l10n.importCrop,
+                icon: ZxIcons.area,
+                kind: ZxButtonKind.primary,
+                onPressed: () => unawaited(showCropPage(context)),
+              ),
+              more,
+            ],
+          ),
+          const SizedBox(height: space4),
+          tips,
+        ],
+      );
+    }
     return ListView(
       padding: _listPadding(context),
       children: <Widget>[
-        if (photo) ...<Widget>[
-          Text(
-            l10n.importNoCodePhotoWhy,
-            style: zx.text.body.copyWith(color: zx.colors.inkMuted),
-          ),
-          const SizedBox(height: space4),
-          ZxGroup(
-            children: <Widget>[
-              ZxRow(
-                leading: const ZxIconTile(ZxIcons.focus),
-                title: l10n.importTipSharper,
-                detail: l10n.importTipSharperDetail,
-              ),
-              ZxRow(
-                leading: const ZxIconTile(ZxIcons.scan),
-                title: l10n.importTipCloser,
-                detail: l10n.importTipCloserDetail,
-              ),
-              ZxRow(
-                leading: const ZxIconTile(ZxIcons.sun),
-                title: l10n.importTipLight,
-                detail: l10n.importTipLightDetail,
-              ),
-            ],
-          ),
-        ] else
+        if (photo) ...<Widget>[why, const SizedBox(height: space4), tips] else
           ..._problems(context, state),
         if (state.stopped) _Note(l10n.importStopped),
         const SizedBox(height: space5),

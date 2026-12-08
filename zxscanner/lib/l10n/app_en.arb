@@ -560,5 +560,47 @@
         "example": "Dec 8, 2026, 14:05"
       }
     }
+  },
+  "importPhoto": "Photo",
+  "@importPhoto": {
+    "description": "The title of the page of one photo without a code."
+  },
+  "importCrop": "Crop to the code",
+  "@importCrop": {
+    "description": "Opens the photo to choose the part with the code, and the title of that screen."
+  },
+  "importCropHint": "Drag the frame onto the code; drag a corner to change its size",
+  "@importCropHint": {
+    "description": "Under the photo on the crop screen."
+  },
+  "importCropRead": "Read this part",
+  "@importCropRead": {
+    "description": "Reads the part of the photo in the frame."
+  },
+  "importCropFrame": "The part to read",
+  "@importCropFrame": {
+    "description": "What a screen reader says for the frame on the photo."
+  },
+  "importCropFrameHint": "Arrows move it; Shift with arrows changes its size",
+  "@importCropFrameHint": {
+    "description": "How to move the frame from the keyboard."
+  },
+  "importCropNothing": "No code in this part",
+  "@importCropNothing": {
+    "description": "The part of the photo had no code."
+  },
+  "importCropNothingDetail": "Move the frame onto the code and read again.",
+  "@importCropNothingDetail": {
+    "description": "Under importCropNothing."
+  },
+  "importPart": "{file} · part",
+  "@importPart": {
+    "description": "Where a code was found: a part of a photo.",
+    "placeholders": {
+      "file": {
+        "type": "String",
+        "example": "IMG_2041.jpg"
+      }
+    }
   }
 }

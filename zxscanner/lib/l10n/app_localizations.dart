@@ -711,6 +711,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Files, {date}'**
   String importFolderFiles(String date);
+
+  /// The title of the page of one photo without a code.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get importPhoto;
+
+  /// Opens the photo to choose the part with the code, and the title of that screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop to the code'**
+  String get importCrop;
+
+  /// Under the photo on the crop screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the frame onto the code; drag a corner to change its size'**
+  String get importCropHint;
+
+  /// Reads the part of the photo in the frame.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this part'**
+  String get importCropRead;
+
+  /// What a screen reader says for the frame on the photo.
+  ///
+  /// In en, this message translates to:
+  /// **'The part to read'**
+  String get importCropFrame;
+
+  /// How to move the frame from the keyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrows move it; Shift with arrows changes its size'**
+  String get importCropFrameHint;
+
+  /// The part of the photo had no code.
+  ///
+  /// In en, this message translates to:
+  /// **'No code in this part'**
+  String get importCropNothing;
+
+  /// Under importCropNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the frame onto the code and read again.'**
+  String get importCropNothingDetail;
+
+  /// Where a code was found: a part of a photo.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} · part'**
+  String importPart(String file);
 }
 
 class _AppLocalizationsDelegate

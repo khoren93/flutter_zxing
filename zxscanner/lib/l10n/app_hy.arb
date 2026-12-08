@@ -101,5 +101,14 @@
   "importUnreadable": "{file}-ը նկար կամ PDF չէ, որ հավելվածը կարող է կարդալ։",
   "importLocked": "{file}-ը բաց է թողնված․ այն գաղտնաբառով է։",
   "importPasswordTitle": "{file}-ը գաղտնաբառով է",
-  "importFolderFiles": "Ֆայլեր, {date}"
+  "importFolderFiles": "Ֆայլեր, {date}",
+  "importPhoto": "Լուսանկար",
+  "importCrop": "Կտրել մինչև կոդը",
+  "importCropHint": "Քաշեք շրջանակը կոդի վրա, իսկ անկյունը՝ չափը փոխելու համար",
+  "importCropRead": "Կարդալ այս հատվածը",
+  "importCropFrame": "Կարդալու հատվածը",
+  "importCropFrameHint": "Սլաքները տեղաշարժում են այն, Shift-ը սլաքներով՝ փոխում չափը",
+  "importCropNothing": "Այս հատվածում կոդ չկա",
+  "importCropNothingDetail": "Տեղափոխեք շրջանակը կոդի վրա և նորից կարդացեք։",
+  "importPart": "{file} · հատված"
 }

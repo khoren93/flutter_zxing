@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +25,11 @@ import '../support/fake_scanners.dart';
 import '../support/fake_system_actions.dart';
 
 final ImportLabels _labels = ImportLabels(
-  where: (String file, int? page) => page == null ? file : '$file p$page',
+  where: (FoundCode code) => code.part
+      ? '${code.file} part'
+      : code.page == null
+      ? code.file
+      : '${code.file} p${code.page}',
   folder: (List<String> files) =>
       files.length == 1 ? files.single : 'Files ${files.length}',
 );
@@ -69,6 +74,60 @@ void main() {
       expect(row.origin, CodeOrigin.image);
       expect(row.sourceDetail, 'label.jpg');
       expect(row.folderId, isNull);
+    });
+
+    test('reads a part of a photo without codes and saves it as a '
+        'part', () async {
+      final FakeCodeReaders readers = FakeCodeReaders(
+        images: <String, List<Barcode>>{'label.jpg': <Barcode>[]},
+        parts: <String, List<Barcode>>{
+          'label.jpg': <Barcode>[qr('SMALL-7')],
+        },
+      );
+      make(readers);
+      await session().start(<ImportFile>[fakeFile('label.jpg')], _labels);
+      expect(state().found, isEmpty);
+      expect(state().croppable?.name, 'label.jpg');
+
+      const Rect part = Rect.fromLTRB(0.5, 0.1, 0.9, 0.4);
+      expect(await session().readPart(part, _labels), 1);
+
+      expect(readers.lastPart, part);
+      expect(state().found.single.part, isTrue);
+      expect(state().found.single.id, isNotNull);
+      expect(state().croppable, isNull, reason: 'codes were found');
+      final CodeRow row = (await rows()).single;
+      expect(row.origin, CodeOrigin.image);
+      expect(row.sourceDetail, 'label.jpg part');
+    });
+
+    test('a part without codes leaves the import as it was', () async {
+      make(
+        FakeCodeReaders(
+          images: <String, List<Barcode>>{'label.jpg': <Barcode>[]},
+        ),
+      );
+      await session().start(<ImportFile>[fakeFile('label.jpg')], _labels);
+
+      expect(
+        await session().readPart(const Rect.fromLTRB(0, 0, 1, 1), _labels),
+        0,
+      );
+      expect(state().found, isEmpty);
+      expect(state().croppable, isNotNull);
+      expect(await rows(), isEmpty);
+    });
+
+    test('keeps no picture that had codes', () async {
+      make(
+        FakeCodeReaders(
+          images: <String, List<Barcode>>{
+            'label.jpg': <Barcode>[qr('A')],
+          },
+        ),
+      );
+      await session().start(<ImportFile>[fakeFile('label.jpg')], _labels);
+      expect(state().files.single.bytes, isNull);
     });
 
     test('of a PDF reads every page and saves to a folder named after '
@@ -403,6 +462,94 @@ void main() {
       expect(find.text('No code found in this photo'), findsOneWidget);
       expect(find.text('Even light'), findsOneWidget);
       expect(find.text('Another photo'), findsOneWidget);
+    });
+
+    testWidgets('Crop to the code reads the part in the frame: nothing there '
+        'is told in place, a code there is shown as a part', (
+      WidgetTester tester,
+    ) async {
+      final FakeImportSources sources = FakeImportSources()
+        ..nextPhotos = <ImportFile>[fakeFile('IMG_1.jpg')];
+      final Map<String, List<Barcode>> parts = <String, List<Barcode>>{};
+      final FakeCodeReaders readers = FakeCodeReaders(
+        images: <String, List<Barcode>>{'IMG_1.jpg': <Barcode>[]},
+        parts: parts,
+      );
+      final ProviderContainer container = await openSources(
+        tester,
+        sources,
+        readers,
+      );
+      await pick(tester, container, 'Photos');
+      expect(find.text('Photo'), findsOneWidget, reason: 'the title');
+
+      await tester.tap(find.text('Crop to the code'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Drag the frame onto the code; drag a corner to change its size',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Read this part'));
+      await tester.pumpAndSettle();
+      expect(readers.lastPart, const Rect.fromLTRB(0.25, 0.25, 0.75, 0.75));
+      expect(find.text('No code in this part'), findsOneWidget);
+      expect(find.text('Read this part'), findsOneWidget, reason: 'stays');
+
+      parts['IMG_1.jpg'] = <Barcode>[qr('SMALL-7')];
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Read this part'));
+        await tester.pump();
+        for (int i = 0; i < 200; i++) {
+          if (container.read(importSessionProvider).found.firstOrNull?.id !=
+              null) {
+            break;
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Read this part'), findsNothing, reason: 'closed');
+      expect(find.text('1 code'), findsOneWidget);
+      expect(find.text('IMG_1.jpg · part'), findsOneWidget);
+      expect(find.text('SMALL-7'), findsOneWidget);
+    });
+
+    testWidgets('the frame moves and grows with the keyboard; Esc closes', (
+      WidgetTester tester,
+    ) async {
+      final FakeImportSources sources = FakeImportSources()
+        ..nextPhotos = <ImportFile>[fakeFile('IMG_1.jpg')];
+      final FakeCodeReaders readers = FakeCodeReaders(
+        images: <String, List<Barcode>>{'IMG_1.jpg': <Barcode>[]},
+      );
+      final ProviderContainer container = await openSources(
+        tester,
+        sources,
+        readers,
+      );
+      await pick(tester, container, 'Photos');
+      await tester.tap(find.text('Crop to the code'));
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      final Rect part = readers.lastPart!;
+      expect(part.left, closeTo(0.27, 1e-9));
+      expect(part.right, closeTo(0.77, 1e-9));
+      expect(part.top, closeTo(0.25, 1e-9));
+      expect(part.bottom, closeTo(0.77, 1e-9));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('Read this part'), findsNothing);
+      expect(find.text('No code found in this photo'), findsOneWidget);
     });
 
     testWidgets('a locked PDF asks for its password in a dialog', (

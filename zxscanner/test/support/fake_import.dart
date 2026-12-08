@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/painting.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:zxscanner/features/import/import_models.dart';
 import 'package:zxscanner/platform/code_readers.dart';
@@ -20,6 +21,7 @@ class FakeCodeReaders implements CodeReaders {
     this.images = const <String, List<Barcode>>{},
     this.pdfs = const <String, List<List<Barcode>>>{},
     this.passwords = const <String, String>{},
+    this.parts = const <String, List<Barcode>>{},
   });
 
   /// The codes of each picture; a name missing here is not a picture.
@@ -31,6 +33,12 @@ class FakeCodeReaders implements CodeReaders {
   /// The password of each locked PDF.
   final Map<String, String> passwords;
 
+  /// The codes in a part of each picture, wherever the part is.
+  final Map<String, List<Barcode>> parts;
+
+  /// The last part read.
+  Rect? lastPart;
+
   /// Called before each page is read, with its index.
   void Function(int page)? beforePage;
 
@@ -41,6 +49,16 @@ class FakeCodeReaders implements CodeReaders {
       throw const ImageDecodeException('not a picture');
     }
     return codes;
+  }
+
+  @override
+  Future<List<Barcode>> readPart(Uint8List bytes, Rect part) async {
+    lastPart = part;
+    final String name = utf8.decode(bytes);
+    if (!images.containsKey(name)) {
+      throw const ImageDecodeException('not a picture');
+    }
+    return parts[name] ?? const <Barcode>[];
   }
 
   @override

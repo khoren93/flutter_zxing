@@ -101,5 +101,14 @@
   "importUnreadable": "{file} — не картинка и не PDF, которые приложение может прочитать.",
   "importLocked": "{file} пропущен: он защищён паролем.",
   "importPasswordTitle": "{file} защищён паролем",
-  "importFolderFiles": "Файлы, {date}"
+  "importFolderFiles": "Файлы, {date}",
+  "importPhoto": "Фото",
+  "importCrop": "Обрезать до кода",
+  "importCropHint": "Перетащите рамку на код, а угол — чтобы изменить размер",
+  "importCropRead": "Прочитать эту часть",
+  "importCropFrame": "Часть для чтения",
+  "importCropFrameHint": "Стрелки двигают её, Shift со стрелками меняет размер",
+  "importCropNothing": "В этой части кода нет",
+  "importCropNothingDetail": "Передвиньте рамку на код и прочитайте ещё раз.",
+  "importPart": "{file} · часть"
 }

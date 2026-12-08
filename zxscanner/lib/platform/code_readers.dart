@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -30,6 +32,13 @@ abstract interface class CodeReaders {
   /// one that is not a picture.
   Future<List<Barcode>> readImage(Uint8List bytes);
 
+  /// Every code in [part] of an encoded picture, [part] in fractions of
+  /// its width and height (as the picture is shown, turned by its EXIF
+  /// orientation). The part is enlarged first, so a code too small for the
+  /// whole picture has a few pixels a module. Throws
+  /// [ImageDecodeException] for one that is not a picture.
+  Future<List<Barcode>> readPart(Uint8List bytes, Rect part);
+
   /// Opens a PDF. Throws [PdfPasswordNeeded] when it has a password and
   /// [password] is missing or wrong, and [FormatException] when it is not
   /// a PDF.
@@ -43,6 +52,11 @@ const int _pageSide = 3000;
 /// The longest side of a page's small picture.
 const int _thumbSide = 240;
 
+/// The longest side a part of a photo is enlarged to, at most
+/// [_partEnlarge] times: a small code then has a few pixels a module.
+const double _partSide = 1500;
+const double _partEnlarge = 4;
+
 /// [CodeReaders] with the library's reader and pdfrx.
 class SystemCodeReaders implements CodeReaders {
   const SystemCodeReaders();
@@ -52,6 +66,74 @@ class SystemCodeReaders implements CodeReaders {
   @override
   Future<List<Barcode>> readImage(Uint8List bytes) =>
       const BarcodeReader().readAll(bytes);
+
+  @override
+  Future<List<Barcode>> readPart(Uint8List bytes, Rect part) async {
+    final ui.Image image;
+    try {
+      final ui.Codec codec = await ui.instantiateImageCodec(bytes);
+      image = (await codec.getNextFrame()).image;
+      codec.dispose();
+    } on Exception catch (e) {
+      throw ImageDecodeException('$e');
+    }
+    try {
+      final Rect whole = Rect.fromLTWH(
+        0,
+        0,
+        image.width.toDouble(),
+        image.height.toDouble(),
+      );
+      final Rect source = Rect.fromLTRB(
+        part.left * image.width,
+        part.top * image.height,
+        part.right * image.width,
+        part.bottom * image.height,
+      ).intersect(whole);
+      if (source.width < 1 || source.height < 1) {
+        return const <Barcode>[];
+      }
+      final double side = math.max(source.width, source.height);
+      final double scale = side < _partSide
+          ? math.min(_partEnlarge, _partSide / side)
+          : math.min(1, _pageSide / side);
+      final int width = math.max(1, (source.width * scale).round());
+      final int height = math.max(1, (source.height * scale).round());
+      final ui.PictureRecorder recorder = ui.PictureRecorder();
+      // White under a picture with transparency: dark codes on nothing
+      // would be dark on black.
+      Canvas(recorder)
+        ..drawColor(const Color(0xFFFFFFFF), BlendMode.src)
+        ..drawImageRect(
+          image,
+          source,
+          Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
+          Paint()..filterQuality = FilterQuality.high,
+        );
+      final ui.Picture picture = recorder.endRecording();
+      final ui.Image enlarged = await picture.toImage(width, height);
+      picture.dispose();
+      final ByteData? rgba;
+      try {
+        rgba = await enlarged.toByteData();
+      } finally {
+        enlarged.dispose();
+      }
+      if (rgba == null) {
+        return const <Barcode>[];
+      }
+      return await const BarcodeReader().readAllPixels(
+        PixelBuffer(
+          rgba.buffer.asUint8List(),
+          width: width,
+          height: height,
+          layout: PixelLayout.rgba,
+        ),
+      );
+    } finally {
+      image.dispose();
+    }
+  }
 
   @override
   Future<OpenPdf> openPdf(Uint8List bytes, {String? password}) async {

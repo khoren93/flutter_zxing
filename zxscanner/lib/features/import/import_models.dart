@@ -73,6 +73,7 @@ final class FoundCode {
     required this.barcode,
     required this.file,
     this.page,
+    this.part = false,
     this.id,
   });
 
@@ -84,11 +85,14 @@ final class FoundCode {
   /// Its page in a PDF, from 1.
   final int? page;
 
+  /// Found in a part of a photo, cropped to the code.
+  final bool part;
+
   /// Its id in History, once saved.
   final String? id;
 
   FoundCode saved(String id) =>
-      FoundCode(barcode: barcode, file: file, page: page, id: id);
+      FoundCode(barcode: barcode, file: file, page: page, part: part, id: id);
 }
 
 /// A page of a PDF as read: how many codes, and a small picture of it.
@@ -126,10 +130,14 @@ final class FileOutcome {
     required this.kind,
     this.pages = const <PageRead>[],
     this.problem,
+    this.bytes,
   });
 
   final String name;
   final ImportKind kind;
+
+  /// A picture without codes, kept to read a part of it.
+  final Uint8List? bytes;
 
   /// The pages of a PDF, as far as they were read.
   final List<PageRead> pages;
@@ -196,6 +204,16 @@ final class ImportState {
 
   /// Stop was pressed: what was found is kept.
   final bool stopped;
+
+  /// The one picture of this import without codes, which a part of can
+  /// be read; `null` once codes are found.
+  FileOutcome? get croppable =>
+      found.isEmpty &&
+          files.length == 1 &&
+          files.single.kind == ImportKind.image &&
+          files.single.bytes != null
+      ? files.single
+      : null;
 
   /// The one PDF of this import, if it is the only file.
   FileOutcome? get singlePdf =>

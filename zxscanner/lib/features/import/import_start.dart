@@ -16,8 +16,11 @@ ImportLabels importLabels(BuildContext context) {
   final MaterialLocalizations dates = MaterialLocalizations.of(context);
   final bool h24 = MediaQuery.alwaysUse24HourFormatOf(context);
   return ImportLabels(
-    where: (String file, int? page) =>
-        page == null ? file : l10n.importWhere(file, page),
+    where: (FoundCode code) => code.part
+        ? l10n.importPart(code.file)
+        : code.page == null
+        ? code.file
+        : l10n.importWhere(code.file, code.page!),
     folder: (List<String> files) {
       if (files.length == 1) {
         return files.single;
