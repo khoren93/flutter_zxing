@@ -52,7 +52,11 @@ if [ "$(emcc_version)" != "$FZX_EMSCRIPTEN_VERSION" ]; then
     if [ ! -x "$OWN/emsdk" ]; then
       git clone -q https://github.com/emscripten-core/emsdk.git "$OWN"
     fi
-    installed "$OWN" || "$OWN/emsdk" install "$FZX_EMSCRIPTEN_VERSION"
+    if ! installed "$OWN"; then
+      # A version newer than the clone: emsdk learns it by a pull.
+      git -C "$OWN" pull -q --ff-only
+      "$OWN/emsdk" install "$FZX_EMSCRIPTEN_VERSION"
+    fi
     # Our own emsdk: activating it changes nothing else.
     "$OWN/emsdk" activate "$FZX_EMSCRIPTEN_VERSION" >/dev/null
     # shellcheck disable=SC1091
