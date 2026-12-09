@@ -327,9 +327,10 @@ void main() {
       'torch gain: free $free, locked $locked, after a pause $resumed, '
       'after reset $reset',
     );
-    expect(locked, greaterThan(free + 10));
-    expect(resumed, greaterThan(free + 10));
-    expect(reset, lessThan(locked - 10));
+    // Brightness from 0 to 1.
+    expect(locked, greaterThan(free + 0.1));
+    expect(resumed, greaterThan(free + 0.1));
+    expect(reset, lessThan(locked - 0.1));
   });
 
   testWidgets('the preview', (tester) async {
