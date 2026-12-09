@@ -61,21 +61,21 @@ jobs:
           python3 tool/release_notes.py "$version" > /dev/null
 
       # The WebAssembly of the web is not committed and ships in the package:
-      # built with the Emscripten the repository's engine uses.
+      # built with the Emscripten the package pins.
       - uses: actions/cache@v6
         with:
           path: ~/.cache/flutter_zxing/emsdk
-          key: emsdk-${{ hashFiles('tool/wasm_config.sh') }}
+          key: emsdk-${{ hashFiles('packages/zx_camera/tool/wasm_config.sh') }}
 
       - name: Emscripten
         working-directory: .
         run: |
-          source tool/wasm_config.sh
+          source packages/zx_camera/tool/wasm_config.sh
           emsdk="$HOME/.cache/flutter_zxing/emsdk"
           [ -x "$emsdk/emsdk" ] ||
             git clone -q https://github.com/emscripten-core/emsdk.git "$emsdk"
-          "$emsdk/emsdk" install "$FZX_EMSCRIPTEN_VERSION"
-          "$emsdk/emsdk" activate "$FZX_EMSCRIPTEN_VERSION" > /dev/null
+          "$emsdk/emsdk" install "$ZXC_EMSCRIPTEN_VERSION"
+          "$emsdk/emsdk" activate "$ZXC_EMSCRIPTEN_VERSION" > /dev/null
           echo "EMSDK=$emsdk" >> "$GITHUB_ENV"
 
       # From a copy outside of the repository, whose rules hide packages/

@@ -56,3 +56,6 @@ source tool/wasm_config.sh
 latest=$(git ls-remote --tags --refs https://github.com/emscripten-core/emsdk 2>/dev/null |
   sed 's|.*/||' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
 echo "  Emscripten   $FZX_EMSCRIPTEN_VERSION, latest ${latest:-?} (tool/wasm_config.sh)"
+# shellcheck source=packages/zx_camera/tool/wasm_config.sh
+source packages/zx_camera/tool/wasm_config.sh
+echo "  zx_camera    Emscripten $ZXC_EMSCRIPTEN_VERSION (packages/zx_camera/tool/wasm_config.sh): bump it with the engine's"

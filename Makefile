@@ -117,9 +117,12 @@ help:
 	@echo "zxscanner/ (the app; no CI, checked here):"
 	@echo "  make zxscanner-help  Its own tasks: zxscanner-check, zxscanner-run and others"
 
-# The tasks of packages/zx_camera, for example `make camera-test`.
+# The tasks of packages/zx_camera, for example `make camera-test`. Its
+# WebAssembly is built with the emsdk of tool/build_wasm.sh when EMSDK is not
+# set and that one has the version the package pins.
 camera-%:
-	@$(MAKE) --no-print-directory -C packages/zx_camera $*
+	@EMSDK="$${EMSDK:-$${XDG_CACHE_HOME:-$$HOME/.cache}/flutter_zxing/emsdk}" \
+		$(MAKE) --no-print-directory -C packages/zx_camera $*
 
 # The tasks of the app, for example `make zxscanner-check`.
 zxscanner-%:

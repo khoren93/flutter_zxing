@@ -7,17 +7,34 @@
 #     built as an app builds its own: see ZxCamera.addWasmProcessor.
 # `make wasm` builds them, and so do the web tests (`make web-test`).
 #
-# Needs Emscripten: `emcc` on PATH, or the emsdk in $EMSDK.
+# Needs the Emscripten of tool/wasm_config.sh: its `emcc` on PATH, or an emsdk
+# in $EMSDK with that version installed. Built again when the version there
+# changes.
 #
 # usage: tool/build_wasm.sh [--force]
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# shellcheck source=SCRIPTDIR/wasm_config.sh
+source tool/wasm_config.sh
 
 force="${1:-}"
 
-emcc=$(command -v emcc || true)
-if [ -z "$emcc" ] && [ -n "${EMSDK:-}" ]; then
-  emcc="$EMSDK/upstream/emscripten/emcc"
+version_of() { "$1" --version 2>/dev/null | head -1 | sed -E 's/.* ([0-9]+\.[0-9]+\.[0-9]+) .*/\1/'; }
+
+# The emcc of the pinned version: from PATH, or else from $EMSDK.
+emcc=""
+found=""
+for candidate in "$(command -v emcc || true)" "${EMSDK:+$EMSDK/upstream/emscripten/emcc}"; do
+  [ -n "$candidate" ] && [ -x "$candidate" ] || continue
+  version=$(version_of "$candidate")
+  if [ "$version" = "$ZXC_EMSCRIPTEN_VERSION" ]; then
+    emcc=$candidate
+    break
+  fi
+  found="$found $version ($candidate)"
+done
+if [ -n "$emcc" ] && [ "$emcc" != "$(command -v emcc || true)" ]; then
+  export EM_CONFIG="$EMSDK/.emscripten"
 fi
 
 # Whether <out> is older than any of the files after it.
@@ -25,12 +42,14 @@ stale() {
   local out=$1
   shift
   [ "$force" = "--force" ] || [ ! -f "$out" ] ||
-    [ -n "$(find "$@" tool/build_wasm.sh -newer "$out" | head -1)" ]
+    [ -n "$(find "$@" tool/build_wasm.sh tool/wasm_config.sh -newer "$out" | head -1)" ]
 }
 
 build() {
-  if [ -z "$emcc" ] || [ ! -x "$emcc" ]; then
-    echo "No Emscripten: put emcc on PATH or set EMSDK." >&2
+  if [ -z "$emcc" ]; then
+    echo "Needs Emscripten $ZXC_EMSCRIPTEN_VERSION (tool/wasm_config.sh), found:${found:- none}." >&2
+    echo "Put its emcc on PATH, or set EMSDK to an emsdk with it:" >&2
+    echo "  emsdk install $ZXC_EMSCRIPTEN_VERSION && emsdk activate $ZXC_EMSCRIPTEN_VERSION" >&2
     exit 1
   fi
   "$emcc" "$@"
