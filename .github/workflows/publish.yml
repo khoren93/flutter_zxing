@@ -8,7 +8,8 @@ name: Publish to pub.dev
 # Before tagging: the version in pubspec.yaml and its CHANGELOG section are
 # committed on main, the CI is green there (with "Run workflow" for the
 # engine on macOS, Windows and the lowest Flutter), and `make perf` met the
-# budgets on the phones.
+# budgets on the phones after the last change that can touch speed: the
+# engine, the reading options or the camera path.
 #
 # pub.dev takes no secret from here: it trusts a short-lived OpenID Connect
 # token GitHub gives this run, for this repository and a tag `v{{version}}`

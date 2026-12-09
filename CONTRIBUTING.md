@@ -201,9 +201,11 @@ For maintainers. A release is published by pushing its tag:
    `CHANGELOG.md` into `## <version>`, run `flutter pub get` in `example/`
    and `dart pub get` in `tool/`, and commit on `main`.
 2. Check locally (`make example-test`, `make web-test`, `make site-check`,
-   `make publish-dry`), measure the phones (`make perf DEVICE=<id>`,
-   within the budgets), push, and run the CI by hand ("Run workflow") for
-   the engine on macOS, Windows and the lowest Flutter.
+   `make publish-dry`), push, and run the CI by hand ("Run workflow") for
+   the engine on macOS, Windows and the lowest Flutter. Measure the phones
+   (`make perf DEVICE=<id>`, within the budgets) when the engine, the
+   reading options or the camera path changed since the last measurement;
+   a release without such changes keeps those numbers.
 3. Tag and push the tag:
    `git tag -a v<version> -m "v<version>" && git push origin v<version>`.
 
