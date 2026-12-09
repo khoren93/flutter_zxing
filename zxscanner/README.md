@@ -41,7 +41,7 @@ make build-<android|ios|macos|web|windows|linux>
 
 The web database files are not kept in git: `make web-db` downloads the versions that `pubspec.lock` names.
 
-The icons in `lib/ui/icons.dart` are generated from the canvas by `progress/zxscanner/canvas/gen_dart_icons.py` (a local folder, not in git).
+The line icons of the interface are SVG path data in `lib/ui/icons.dart`, drawn by the library's `ScannerIcon`. To add one, copy its path data there; `ScannerIconData` reads `M`, `L`, `H`, `V`, `A`, `C`, `Q` and `Z`, so write `S` and `T` as `C` and `Q`, and circles and rectangles as paths.
 
 ## App icon
 
