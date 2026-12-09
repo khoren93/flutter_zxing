@@ -1,0 +1,106 @@
+name: Publish zx_camera to pub.dev
+
+# Publishes packages/zx_camera when its version tag is pushed, then makes the
+# GitHub release from its CHANGELOG section:
+#
+#   git tag -a zx_camera-v0.2.0 -m "zx_camera 0.2.0"
+#   git push origin zx_camera-v0.2.0
+#
+# Before tagging: the version in its pubspec.yaml and its CHANGELOG section are
+# committed on main, zx_camera CI is green there (with "Run workflow" for
+# macOS, Windows and the lowest Flutter), and `make perf` met the budgets on
+# the phones.
+#
+# pub.dev takes no secret from here: it trusts a short-lived OpenID Connect
+# token GitHub gives this run, for this repository and a tag
+# `zx_camera-v{{version}}` (pub.dev -> zx_camera -> Admin -> Automated
+# publishing). Pushing the tag is the approval: the run publishes without
+# waiting.
+on:
+  push:
+    tags:
+      - "zx_camera-v[0-9]+.[0-9]+.[0-9]+*"
+
+# Actions from outside GitHub are pinned by commit: a moved tag cannot run
+# new code with the token of a publication.
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      # The OpenID Connect token pub.dev checks.
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/zx_camera
+    steps:
+      - uses: actions/checkout@v7
+
+      # Asks GitHub for the token and gives it to pub; flutter's pub reads
+      # the same token configuration.
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Check the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's/^version: *//p' pubspec.yaml)
+          if [ "$TAG" != "zx_camera-v$version" ]; then
+            echo "The tag $TAG does not name the version $version of pubspec.yaml." >&2
+            exit 1
+          fi
+          python3 tool/release_notes.py "$version" > /dev/null
+
+      # The WebAssembly of the web is not committed and ships in the package:
+      # built with the Emscripten the repository's engine uses.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/flutter_zxing/emsdk
+          key: emsdk-${{ hashFiles('tool/wasm_config.sh') }}
+
+      - name: Emscripten
+        working-directory: .
+        run: |
+          source tool/wasm_config.sh
+          emsdk="$HOME/.cache/flutter_zxing/emsdk"
+          [ -x "$emsdk/emsdk" ] ||
+            git clone -q https://github.com/emscripten-core/emsdk.git "$emsdk"
+          "$emsdk/emsdk" install "$FZX_EMSCRIPTEN_VERSION"
+          "$emsdk/emsdk" activate "$FZX_EMSCRIPTEN_VERSION" > /dev/null
+          echo "EMSDK=$emsdk" >> "$GITHUB_ENV"
+
+      # From a copy outside of the repository, whose rules hide packages/
+      # from pub; tool/package.py builds the WebAssembly first.
+      - name: Publish
+        run: python3 tool/package.py --publish
+
+  release:
+    name: GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#zx_camera-v}"
+          python3 packages/zx_camera/tool/release_notes.py "$version" > notes.md
+          prerelease=()
+          [[ "$version" == *-* ]] && prerelease=(--prerelease)
+          gh release create "$TAG" --title "zx_camera $version" \
+            --notes-file notes.md --verify-tag --latest=false "${prerelease[@]}"

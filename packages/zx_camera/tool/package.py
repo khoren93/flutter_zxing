@@ -12,6 +12,11 @@ Builds the WebAssembly of the web first (tool/build_wasm.sh: emcc on PATH or
 the emsdk in $EMSDK), which git does not keep and the package has to carry.
 
 Prints where the copy is: `dart pub publish` there publishes it.
+
+    tool/package.py --publish
+
+publishes it without asking, after the same checks: what the workflow of a
+`zx_camera-v<version>` tag runs (.github/workflows/zx_camera_publish.yml).
 """
 import os
 import shutil
@@ -25,6 +30,9 @@ BUILT = ['assets/web/zxc.wasm']
 
 
 def main():
+    publish = sys.argv[1:] == ['--publish']
+    if sys.argv[1:] and not publish:
+        sys.exit(__doc__)
     if subprocess.run(['tool/build_wasm.sh'], cwd=PACKAGE).returncode != 0:
         return 1
     listed = subprocess.run(
@@ -40,8 +48,9 @@ def main():
         os.makedirs(os.path.dirname(target), exist_ok=True)
         shutil.copy2(source, target)
     print(f'The copy: {copy}', flush=True)
-    return subprocess.run(['dart', 'pub', 'publish', '--dry-run'],
-                          cwd=copy).returncode
+    return subprocess.run(
+        ['dart', 'pub', 'publish', '--force' if publish else '--dry-run'],
+        cwd=copy).returncode
 
 
 if __name__ == '__main__':
