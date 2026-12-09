@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help test example-test web-test wasm core linux-test generate run perf stability package models site site-build site-shots site-check
+.PHONY: help test example-test example-pods web-test wasm core linux-test generate run perf stability package models site site-build site-shots site-check
 
 # The sanitizers of `make core`: none, address,undefined or thread.
 SANITIZE ?=
@@ -15,6 +15,9 @@ help:
 	@echo "make example-test"
 	@echo "                Analyze the example and run its tests (CI only"
 	@echo "                formats and analyzes it)"
+	@echo "make example-pods"
+	@echo "                Build the example for iOS and macOS through CocoaPods,"
+	@echo "                in a copy with Swift Package Manager off"
 	@echo "make wasm       Build what the web runs in WebAssembly (needs Emscripten)"
 	@echo "make web-test   The web tests of the example in headless Chrome and Firefox,"
 	@echo "                with their fake cameras: dart2js and dart2wasm"
@@ -52,6 +55,9 @@ test:
 
 example-test:
 	cd example && flutter analyze && flutter test
+
+example-pods:
+	tool/pods_build.sh
 
 web-test:
 	python3 tool/web_test.py
