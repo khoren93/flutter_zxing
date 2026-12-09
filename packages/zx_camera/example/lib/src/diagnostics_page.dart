@@ -240,7 +240,7 @@ class _Table extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sides = Side.available;
+    final sides = Diagnostics.sides;
     final works = run.works;
     final current = run.cancelled || run.index >= run.plan.length
         ? null
@@ -337,7 +337,7 @@ class _Table extends StatelessWidget {
   );
 
   Widget _mark(Work work, (Work, Side)? current) {
-    final finished = Side.available.every(
+    final finished = Diagnostics.sides.every(
       (side) => run.run(work, side) != null,
     );
     if (finished) return const Icon(Icons.check, size: 16, color: Look.zx);

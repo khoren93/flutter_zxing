@@ -28,7 +28,9 @@ help:
 	@echo "make perf       zx_camera against the camera plugin on DEVICE=<id>: the"
 	@echo "                example's diagnostics PASSES times (2), medians printed"
 	@echo "                and held against tool/perf_budgets.py; SET=real for the"
-	@echo "                real tasks (after make models), SET=all for every test"
+	@echo "                real tasks (after make models), SET=all for every test;"
+	@echo "                QUICK=1 for a check between full runs: one pass of"
+	@echo "                zx_camera alone, 10 s a test"
 	@echo "make stability  How it holds out on DEVICE=<id>: 100 openings, 10 minutes,"
 	@echo "                leaving the app, a refused camera, a hidden window, an app"
 	@echo "                that exits; SCENARIOS=cycles soak leaves permission hidden exit"
@@ -75,7 +77,7 @@ run:
 	cd example && flutter run $(if $(DEVICE),-d "$(DEVICE)",) $(ARGS)
 
 # Reports in build/perf/.
-PASSES ?= 2
+PASSES ?= $(if $(QUICK),1,2)
 perf:
 	python3 tool/perf.py "$(DEVICE)" $(PASSES)
 

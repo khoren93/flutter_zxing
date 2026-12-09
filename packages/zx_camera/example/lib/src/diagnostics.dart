@@ -1,6 +1,6 @@
 // Diagnostics: every test on both plugins, one after the other. Each run
 // waits for a cool phone, opens its camera, waits 5 s for it to settle and
-// measures 25 s: a hot phone lowers its clocks, and the numbers. The plugins
+// measures 25 s (ZX_MEASURE): a hot phone lowers its clocks, and the numbers. The plugins
 // take turns within a test, and the order changes from test to test, so that
 // a phone that warms up favors neither.
 import 'dart:async';
@@ -33,6 +33,12 @@ const screen = MethodChannel('zx_camera_example/screen');
 /// Only the tests named here, such as `edges,rgba`; all of the set by
 /// default.
 const _tests = String.fromEnvironment('ZX_TESTS');
+
+/// Seconds a run measures: 25, fewer for a quick check (`make perf QUICK=1`).
+const _measureSeconds = int.fromEnvironment('ZX_MEASURE', defaultValue: 25);
+
+/// The plugins to compare, such as `zx`; all of this platform by default.
+const _sides = String.fromEnvironment('ZX_SIDES');
 
 /// The set of tests diagnostics runs at start, `make perf`: pixel, real or
 /// all.
@@ -72,7 +78,7 @@ enum TestSet {
 
   /// About how long it takes, with every plugin of this platform.
   Duration get length =>
-      Diagnostics.perRun * (works.length * Side.available.length);
+      Diagnostics.perRun * (works.length * Diagnostics.sides.length);
 }
 
 /// A diagnostics in progress.
@@ -82,13 +88,17 @@ class Diagnostics extends ChangeNotifier {
     : plan = [
         for (final (i, work) in set.works.indexed)
           if (_tests.isEmpty || _tests.split(',').contains(work.name))
-            for (final side
-                in i.isEven ? Side.available : Side.available.reversed)
-              (work, side),
+            for (final side in i.isEven ? sides : sides.reversed) (work, side),
       ];
 
   /// The tests it runs.
   final TestSet set;
+
+  /// The plugins it compares: those of this platform, as ZX_SIDES names them.
+  static List<Side> get sides => [
+    for (final side in Side.available)
+      if (_sides.isEmpty || _sides.split(',').contains(side.name)) side,
+  ];
 
   /// Its tests, in order.
   List<Work> get works => [
@@ -97,13 +107,13 @@ class Diagnostics extends ChangeNotifier {
   ];
 
   /// About how long one run takes, all told.
-  static const perRun = Duration(seconds: 34);
+  static const perRun = Duration(seconds: 9 + _measureSeconds);
 
   /// Time to settle, not measured.
   static const settle = Duration(seconds: 5);
 
   /// Time measured.
-  static const measure = Duration(seconds: 25);
+  static const measure = Duration(seconds: _measureSeconds);
 
   /// Time for the memory freed before a run to go back to the system.
   static const free = Duration(seconds: 2);

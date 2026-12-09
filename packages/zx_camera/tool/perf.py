@@ -20,6 +20,10 @@ a device:
   python3 tool/perf.py --check REPORT...    prints them and checks the budget
   python3 tool/perf.py --budget REPORT...   prints a budget for them
 
+QUICK=1 is the check between full runs: one pass, zx_camera alone (the camera
+plugin is only for comparison), each test measured 10 s instead of 25. The
+budget is held the same way; a number near it wants a full run.
+
 Keep the phone on a cable, still, on a stand, at a steady light. Allow the
 camera once in the app before the first run.
 """
@@ -41,6 +45,7 @@ OUT = os.path.join(ROOT, 'build', 'perf')
 APP_ID = 'com.markosyan.zx_camera_example'
 # Cooling before each run can take up to 3 minutes.
 PASS_TIMEOUT = 120 * 60
+QUICK = os.environ.get('QUICK', '') not in ('', '0')
 
 
 def one_pass(device, log_path):
@@ -51,6 +56,8 @@ def one_pass(device, log_path):
     subprocess.run(['adb', '-s', device, 'shell', 'pm', 'grant', APP_ID, 'android.permission.CAMERA'],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     defines = ['--dart-define=ZX_SET=' + os.environ.get('SET', 'pixel')]
+    if QUICK:
+        defines += ['--dart-define=ZX_MEASURE=10', '--dart-define=ZX_SIDES=zx']
     defines += ['--dart-define=' + d for d in os.environ.get('DEFINES', '').split()]
     run = subprocess.Popen(
         ['flutter', 'run', '--profile', '-d', device, '--dart-define=ZX_DIAGNOSTICS=true'] + defines,
@@ -218,13 +225,13 @@ def main():
         show(reports)
         sys.exit(0 if check(reports) else 1)
     device = sys.argv[1]
-    passes = int(sys.argv[2]) if len(sys.argv) > 2 else 2
+    passes = int(sys.argv[2]) if len(sys.argv) > 2 else (1 if QUICK else 2)
     os.makedirs(OUT, exist_ok=True)
     reports = []
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     for n in range(passes):
         print('pass %d of %d …' % (n + 1, passes), flush=True)
-        path = os.path.join(OUT, '%s-%s-%d.json' % (device, stamp, n + 1))
+        path = os.path.join(OUT, '%s-%s-%d%s.json' % (device, stamp, n + 1, '-quick' if QUICK else ''))
         report = one_pass(device, path[:-len('.json')] + '.log')
         with open(path, 'w') as f:
             json.dump(report, f, indent=1)
