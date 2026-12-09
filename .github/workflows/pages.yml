@@ -25,6 +25,8 @@ on:
       - main
     paths:
       - "website/**"
+      # A new version: the site tells it, and the demo is built again.
+      - "pubspec.yaml"
       - "packages/zx_camera/website/**"
       - "packages/zx_camera/pubspec.yaml"
       - ".github/workflows/pages.yml"
