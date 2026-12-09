@@ -79,7 +79,9 @@ final class CameraHost: ZxCameraHostApi {
   }
 
   func open(camera number: Int64, message: OpenMessage) async throws -> OpenedMessage {
-    let texture = message.preview ? PreviewTexture(textures) : nil
+    let texture =
+      message.preview
+      ? PreviewTexture(textures, matchesColors: message.matchPreviewColors) : nil
     let (camera, generation) = try await onQueue {
       (try Camera(number, message, texture: texture, events: self.events), self.generation)
     }

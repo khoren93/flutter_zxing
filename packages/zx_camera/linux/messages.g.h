@@ -368,12 +368,13 @@ G_DECLARE_FINAL_TYPE(ZxCameraOpenMessage, zx_camera_open_message, ZX_CAMERA, OPE
  * max_frame_rate: field in this object.
  * mirror: field in this object.
  * preview: field in this object.
+ * match_preview_colors: field in this object.
  *
  * Creates a new #OpenMessage object.
  *
  * Returns: a new #ZxCameraOpenMessage
  */
-ZxCameraOpenMessage* zx_camera_open_message_new(int64_t session, int64_t functions, ZxCameraFacingMessage* facing, const gchar* device, int64_t width, int64_t height, double min_frame_rate, double max_frame_rate, ZxCameraMirrorMessage mirror, gboolean preview);
+ZxCameraOpenMessage* zx_camera_open_message_new(int64_t session, int64_t functions, ZxCameraFacingMessage* facing, const gchar* device, int64_t width, int64_t height, double min_frame_rate, double max_frame_rate, ZxCameraMirrorMessage mirror, gboolean preview, gboolean match_preview_colors);
 
 /**
  * zx_camera_open_message_get_session
@@ -475,6 +476,17 @@ ZxCameraMirrorMessage zx_camera_open_message_get_mirror(ZxCameraOpenMessage* obj
  * Returns: the field value.
  */
 gboolean zx_camera_open_message_get_preview(ZxCameraOpenMessage* object);
+
+/**
+ * zx_camera_open_message_get_match_preview_colors
+ * @object: a #ZxCameraOpenMessage.
+ *
+ * Whether the preview gets frames in the matrix Flutter draws them with,
+ * copied where they are in another.
+ *
+ * Returns: the field value.
+ */
+gboolean zx_camera_open_message_get_match_preview_colors(ZxCameraOpenMessage* object);
 
 /**
  * zx_camera_open_message_equals:

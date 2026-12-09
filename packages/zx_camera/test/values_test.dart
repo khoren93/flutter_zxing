@@ -99,6 +99,7 @@ void main() {
         config().copyWith(frameRate: ZxFrameRate.range(one.toDouble(), 30)),
         config().copyWith(mirror: ZxMirror.never),
         config().copyWith(preview: false),
+        config().copyWith(matchPreviewColors: false),
       ],
     );
     final all = config().copyWith(
@@ -107,6 +108,7 @@ void main() {
       frameRate: const ZxFrameRate(5),
       mirror: ZxMirror.always,
       preview: false,
+      matchPreviewColors: false,
     );
     expect(all.copyWith(), all);
   });

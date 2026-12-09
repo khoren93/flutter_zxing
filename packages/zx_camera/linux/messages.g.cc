@@ -694,6 +694,7 @@ struct _ZxCameraOpenMessage {
   double max_frame_rate;
   ZxCameraMirrorMessage mirror;
   gboolean preview;
+  gboolean match_preview_colors;
 };
 
 G_DEFINE_TYPE(ZxCameraOpenMessage, zx_camera_open_message, G_TYPE_OBJECT)
@@ -712,7 +713,7 @@ static void zx_camera_open_message_class_init(ZxCameraOpenMessageClass* klass) {
   G_OBJECT_CLASS(klass)->dispose = zx_camera_open_message_dispose;
 }
 
-ZxCameraOpenMessage* zx_camera_open_message_new(int64_t session, int64_t functions, ZxCameraFacingMessage* facing, const gchar* device, int64_t width, int64_t height, double min_frame_rate, double max_frame_rate, ZxCameraMirrorMessage mirror, gboolean preview) {
+ZxCameraOpenMessage* zx_camera_open_message_new(int64_t session, int64_t functions, ZxCameraFacingMessage* facing, const gchar* device, int64_t width, int64_t height, double min_frame_rate, double max_frame_rate, ZxCameraMirrorMessage mirror, gboolean preview, gboolean match_preview_colors) {
   ZxCameraOpenMessage* self = ZX_CAMERA_OPEN_MESSAGE(g_object_new(zx_camera_open_message_get_type(), nullptr));
   self->session = session;
   self->functions = functions;
@@ -735,6 +736,7 @@ ZxCameraOpenMessage* zx_camera_open_message_new(int64_t session, int64_t functio
   self->max_frame_rate = max_frame_rate;
   self->mirror = mirror;
   self->preview = preview;
+  self->match_preview_colors = match_preview_colors;
   return self;
 }
 
@@ -788,6 +790,11 @@ gboolean zx_camera_open_message_get_preview(ZxCameraOpenMessage* self) {
   return self->preview;
 }
 
+gboolean zx_camera_open_message_get_match_preview_colors(ZxCameraOpenMessage* self) {
+  g_return_val_if_fail(ZX_CAMERA_IS_OPEN_MESSAGE(self), FALSE);
+  return self->match_preview_colors;
+}
+
 static FlValue* zx_camera_open_message_to_list(ZxCameraOpenMessage* self) {
   FlValue* values = fl_value_new_list();
   fl_value_append_take(values, fl_value_new_int(self->session));
@@ -800,6 +807,7 @@ static FlValue* zx_camera_open_message_to_list(ZxCameraOpenMessage* self) {
   fl_value_append_take(values, fl_value_new_float(self->max_frame_rate));
   fl_value_append_take(values, fl_value_new_custom(zx_camera_mirror_message_type_id, fl_value_new_int(self->mirror), (GDestroyNotify)fl_value_unref));
   fl_value_append_take(values, fl_value_new_bool(self->preview));
+  fl_value_append_take(values, fl_value_new_bool(self->match_preview_colors));
   return values;
 }
 
@@ -832,7 +840,9 @@ static ZxCameraOpenMessage* zx_camera_open_message_new_from_list(FlValue* values
   ZxCameraMirrorMessage mirror = static_cast<ZxCameraMirrorMessage>(fl_value_get_int(reinterpret_cast<FlValue*>(const_cast<gpointer>(fl_value_get_custom_value(value8)))));
   FlValue* value9 = fl_value_get_list_value(values, 9);
   gboolean preview = fl_value_get_bool(value9);
-  return zx_camera_open_message_new(session, functions, facing, device, width, height, min_frame_rate, max_frame_rate, mirror, preview);
+  FlValue* value10 = fl_value_get_list_value(values, 10);
+  gboolean match_preview_colors = fl_value_get_bool(value10);
+  return zx_camera_open_message_new(session, functions, facing, device, width, height, min_frame_rate, max_frame_rate, mirror, preview, match_preview_colors);
 }
 
 gboolean zx_camera_open_message_equals(ZxCameraOpenMessage* a, ZxCameraOpenMessage* b) {
@@ -875,6 +885,9 @@ gboolean zx_camera_open_message_equals(ZxCameraOpenMessage* a, ZxCameraOpenMessa
   if (a->preview != b->preview) {
     return FALSE;
   }
+  if (a->match_preview_colors != b->match_preview_colors) {
+    return FALSE;
+  }
   return TRUE;
 }
 
@@ -891,6 +904,7 @@ guint zx_camera_open_message_hash(ZxCameraOpenMessage* self) {
   result = result * 31 + flpigeon_hash_double(self->max_frame_rate);
   result = result * 31 + static_cast<guint>(self->mirror);
   result = result * 31 + static_cast<guint>(self->preview);
+  result = result * 31 + static_cast<guint>(self->match_preview_colors);
   return result;
 }
 
@@ -927,6 +941,8 @@ gchar* zx_camera_open_message_to_string(ZxCameraOpenMessage* self) {
   g_string_append_printf(str, "%d", static_cast<int>(self->mirror));
   g_string_append(str, ", preview: ");
   g_string_append(str, self->preview ? "true" : "false");
+  g_string_append(str, ", match_preview_colors: ");
+  g_string_append(str, self->match_preview_colors ? "true" : "false");
   g_string_append(str, ")");
   return g_string_free(str, FALSE);
 }

@@ -12,6 +12,7 @@ final class ZxCameraConfig {
     this.frameRate = const ZxFrameRate(30),
     this.mirror = ZxMirror.front,
     this.preview = true,
+    this.matchPreviewColors = true,
   });
 
   /// Which camera.
@@ -30,6 +31,18 @@ final class ZxCameraConfig {
   /// for apps that only process frames.
   final bool preview;
 
+  /// Whether the preview shows the colors of the frames exactly. Flutter draws
+  /// every YUV frame with the BT.601 matrix, while iPhones give frames of HD
+  /// and more in BT.709: the preview would show saturated colors dull, such as
+  /// red at 229 of 255 instead of 250. Then each frame is copied for the
+  /// preview in BT.601, on the GPU, at about 2 mW and 2 % of a core more on an
+  /// iPhone 17 Pro Max; the frames for processors are left as they are.
+  /// `false` saves that where the colors of the preview do not matter.
+  ///
+  /// Only iOS 16 and newer copy: on macOS the camera gives such frames itself,
+  /// and the other platforms show their colors as they are.
+  final bool matchPreviewColors;
+
   /// A copy with the given values.
   ZxCameraConfig copyWith({
     ZxCameraSelector? selector,
@@ -37,12 +50,14 @@ final class ZxCameraConfig {
     ZxFrameRate? frameRate,
     ZxMirror? mirror,
     bool? preview,
+    bool? matchPreviewColors,
   }) => ZxCameraConfig(
     selector: selector ?? this.selector,
     resolution: resolution ?? this.resolution,
     frameRate: frameRate ?? this.frameRate,
     mirror: mirror ?? this.mirror,
     preview: preview ?? this.preview,
+    matchPreviewColors: matchPreviewColors ?? this.matchPreviewColors,
   );
 
   @override
@@ -52,16 +67,23 @@ final class ZxCameraConfig {
       other.resolution == resolution &&
       other.frameRate == frameRate &&
       other.mirror == mirror &&
-      other.preview == preview;
+      other.preview == preview &&
+      other.matchPreviewColors == matchPreviewColors;
 
   @override
-  int get hashCode =>
-      Object.hash(selector, resolution, frameRate, mirror, preview);
+  int get hashCode => Object.hash(
+    selector,
+    resolution,
+    frameRate,
+    mirror,
+    preview,
+    matchPreviewColors,
+  );
 
   @override
   String toString() =>
       'ZxCameraConfig($selector, $resolution, $frameRate, ${mirror.name}, '
-      'preview: $preview)';
+      'preview: $preview, matchPreviewColors: $matchPreviewColors)';
 }
 
 /// Which camera to open.

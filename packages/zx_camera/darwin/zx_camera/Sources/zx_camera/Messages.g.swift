@@ -377,6 +377,9 @@ struct OpenMessage: Hashable, CustomStringConvertible {
   var maxFrameRate: Double
   var mirror: MirrorMessage
   var preview: Bool
+  /// Whether the preview gets frames in the matrix Flutter draws them with,
+  /// copied where they are in another.
+  var matchPreviewColors: Bool
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -391,6 +394,7 @@ struct OpenMessage: Hashable, CustomStringConvertible {
     let maxFrameRate = pigeonVar_list[7] as! Double
     let mirror = pigeonVar_list[8] as! MirrorMessage
     let preview = pigeonVar_list[9] as! Bool
+    let matchPreviewColors = pigeonVar_list[10] as! Bool
 
     return OpenMessage(
       session: session,
@@ -402,7 +406,8 @@ struct OpenMessage: Hashable, CustomStringConvertible {
       minFrameRate: minFrameRate,
       maxFrameRate: maxFrameRate,
       mirror: mirror,
-      preview: preview
+      preview: preview,
+      matchPreviewColors: matchPreviewColors
     )
   }
   func toList() -> [Any?] {
@@ -417,13 +422,14 @@ struct OpenMessage: Hashable, CustomStringConvertible {
       maxFrameRate,
       mirror,
       preview,
+      matchPreviewColors,
     ]
   }
   static func == (lhs: OpenMessage, rhs: OpenMessage) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.session, rhs.session) && MessagesPigeonInternal.deepEquals(lhs.functions, rhs.functions) && MessagesPigeonInternal.deepEquals(lhs.facing, rhs.facing) && MessagesPigeonInternal.deepEquals(lhs.device, rhs.device) && MessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && MessagesPigeonInternal.deepEquals(lhs.height, rhs.height) && MessagesPigeonInternal.deepEquals(lhs.minFrameRate, rhs.minFrameRate) && MessagesPigeonInternal.deepEquals(lhs.maxFrameRate, rhs.maxFrameRate) && MessagesPigeonInternal.deepEquals(lhs.mirror, rhs.mirror) && MessagesPigeonInternal.deepEquals(lhs.preview, rhs.preview)
+    return MessagesPigeonInternal.deepEquals(lhs.session, rhs.session) && MessagesPigeonInternal.deepEquals(lhs.functions, rhs.functions) && MessagesPigeonInternal.deepEquals(lhs.facing, rhs.facing) && MessagesPigeonInternal.deepEquals(lhs.device, rhs.device) && MessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && MessagesPigeonInternal.deepEquals(lhs.height, rhs.height) && MessagesPigeonInternal.deepEquals(lhs.minFrameRate, rhs.minFrameRate) && MessagesPigeonInternal.deepEquals(lhs.maxFrameRate, rhs.maxFrameRate) && MessagesPigeonInternal.deepEquals(lhs.mirror, rhs.mirror) && MessagesPigeonInternal.deepEquals(lhs.preview, rhs.preview) && MessagesPigeonInternal.deepEquals(lhs.matchPreviewColors, rhs.matchPreviewColors)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -438,10 +444,11 @@ struct OpenMessage: Hashable, CustomStringConvertible {
     MessagesPigeonInternal.deepHash(value: maxFrameRate, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: mirror, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: preview, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: matchPreviewColors, hasher: &hasher)
   }
 
   public var description: String {
-    return "OpenMessage(session: \(String(describing: session)), functions: \(String(describing: functions)), facing: \(String(describing: facing)), device: \(String(describing: device)), width: \(String(describing: width)), height: \(String(describing: height)), minFrameRate: \(String(describing: minFrameRate)), maxFrameRate: \(String(describing: maxFrameRate)), mirror: \(String(describing: mirror)), preview: \(String(describing: preview)))"
+    return "OpenMessage(session: \(String(describing: session)), functions: \(String(describing: functions)), facing: \(String(describing: facing)), device: \(String(describing: device)), width: \(String(describing: width)), height: \(String(describing: height)), minFrameRate: \(String(describing: minFrameRate)), maxFrameRate: \(String(describing: maxFrameRate)), mirror: \(String(describing: mirror)), preview: \(String(describing: preview)), matchPreviewColors: \(String(describing: matchPreviewColors)))"
   }
 }
 

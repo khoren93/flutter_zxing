@@ -11,6 +11,7 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
   private let core: Core
   private let session: Core.Session
   private let texture: PreviewTexture?
+  private let colors = PreviewColors()
   private let mirrored: Bool
 
   /// Where frames come, and the session ends.
@@ -149,7 +150,9 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
       size = now
       onSize?(now)
     }
-    texture?.show(pixels)
+    // A copy for the preview waits until the processors have the frame.
+    let copiesForPreview = texture?.matchesColors == true && PreviewColors.isBt709(pixels)
+    if !copiesForPreview { texture?.show(pixels) }
     let disposed: Bool
     if wanted {
       let result = core.submit(
@@ -165,6 +168,7 @@ final class FrameOutput: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
       // Nothing for the core, which still tells whether it is gone.
       disposed = core.isDisposed(session)
     }
+    if copiesForPreview { texture?.show(colors.forPreview(pixels)) }
     if disposed {
       isOn = false
       keepPace()

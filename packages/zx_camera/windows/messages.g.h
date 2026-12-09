@@ -227,7 +227,8 @@ class OpenMessage {
     double min_frame_rate,
     double max_frame_rate,
     const MirrorMessage& mirror,
-    bool preview);
+    bool preview,
+    bool match_preview_colors);
 
   // Constructs an object setting all fields.
   explicit OpenMessage(
@@ -240,7 +241,8 @@ class OpenMessage {
     double min_frame_rate,
     double max_frame_rate,
     const MirrorMessage& mirror,
-    bool preview);
+    bool preview,
+    bool match_preview_colors);
 
   // The address of a zxc_session, which is the platform's if this succeeds.
   int64_t session() const;
@@ -278,6 +280,11 @@ class OpenMessage {
   bool preview() const;
   void set_preview(bool value_arg);
 
+  // Whether the preview gets frames in the matrix Flutter draws them with,
+  // copied where they are in another.
+  bool match_preview_colors() const;
+  void set_match_preview_colors(bool value_arg);
+
   bool operator==(const OpenMessage& other) const;
   bool operator!=(const OpenMessage& other) const;
   /// Returns a hash code value for the object. This method is supported for the benefit of hash tables.
@@ -300,6 +307,7 @@ class OpenMessage {
   double max_frame_rate_;
   MirrorMessage mirror_;
   bool preview_;
+  bool match_preview_colors_;
 };
 
 

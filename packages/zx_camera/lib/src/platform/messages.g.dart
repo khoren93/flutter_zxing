@@ -310,6 +310,7 @@ class OpenMessage {
     required this.maxFrameRate,
     required this.mirror,
     required this.preview,
+    required this.matchPreviewColors,
   });
 
   /// The address of a zxc_session, which is the platform's if this succeeds.
@@ -336,6 +337,10 @@ class OpenMessage {
 
   bool preview;
 
+  /// Whether the preview gets frames in the matrix Flutter draws them with,
+  /// copied where they are in another.
+  bool matchPreviewColors;
+
   List<Object?> _toList() {
     return <Object?>[
       session,
@@ -348,6 +353,7 @@ class OpenMessage {
       maxFrameRate,
       mirror,
       preview,
+      matchPreviewColors,
     ];
   }
 
@@ -368,6 +374,7 @@ class OpenMessage {
       maxFrameRate: result[7]! as double,
       mirror: result[8]! as MirrorMessage,
       preview: result[9]! as bool,
+      matchPreviewColors: result[10]! as bool,
     );
   }
 
@@ -389,7 +396,8 @@ class OpenMessage {
         _deepEquals(minFrameRate, other.minFrameRate) &&
         _deepEquals(maxFrameRate, other.maxFrameRate) &&
         _deepEquals(mirror, other.mirror) &&
-        _deepEquals(preview, other.preview);
+        _deepEquals(preview, other.preview) &&
+        _deepEquals(matchPreviewColors, other.matchPreviewColors);
   }
 
   @override
@@ -398,7 +406,7 @@ class OpenMessage {
 
   @override
   String toString() {
-    return 'OpenMessage(session: $session, functions: $functions, facing: $facing, device: $device, width: $width, height: $height, minFrameRate: $minFrameRate, maxFrameRate: $maxFrameRate, mirror: $mirror, preview: $preview)';
+    return 'OpenMessage(session: $session, functions: $functions, facing: $facing, device: $device, width: $width, height: $height, minFrameRate: $minFrameRate, maxFrameRate: $maxFrameRate, mirror: $mirror, preview: $preview, matchPreviewColors: $matchPreviewColors)';
   }
 }
 

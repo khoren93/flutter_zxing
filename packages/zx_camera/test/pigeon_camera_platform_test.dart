@@ -182,6 +182,7 @@ void main() {
         frameRate: ZxFrameRate.range(15, 30),
         mirror: ZxMirror.always,
         preview: false,
+        matchPreviewColors: false,
       ),
       1234567890123,
       _Listener(),
@@ -209,6 +210,7 @@ void main() {
           maxFrameRate: 30,
           mirror: MirrorMessage.always,
           preview: false,
+          matchPreviewColors: false,
         ),
       ],
     ]);
@@ -237,6 +239,8 @@ void main() {
     expect(first.mirror, MirrorMessage.never);
     expect((second.facing, second.device), (FacingMessage.front, null));
     expect(second.mirror, MirrorMessage.front);
+    // The default.
+    expect(second.matchPreviewColors, isTrue);
   });
 
   test('controls', () async {

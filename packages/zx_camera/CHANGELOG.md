@@ -1,5 +1,8 @@
 ## Unreleased
 
+* The preview on iOS shows saturated colors as they are at HD and more, where
+  they looked dull; `ZxCameraConfig.matchPreviewColors: false` saves the copy
+  that costs.
 * `focusAt(point, lock: true)` holds focus and exposure on a place until
   `resetFocus`, whatever the scene does; `ZxCameraState.focusLocked` and
   `ZxCameraDevice.canLockFocus` tell.

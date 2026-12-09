@@ -66,9 +66,22 @@ final camera = ZxCamera(
 | `frameRate` | `ZxFrameRate(30)` | at most so many a second; `ZxFrameRate.range(min, max)` for a range |
 | `mirror` | `ZxMirror.front` | `always` or `never` |
 | `preview` | `true` | `false` for frames only, with no preview to draw |
+| `matchPreviewColors` | `true` | `false` where the colors of the preview do not matter: see below |
 
 `camera.configure` changes it while the camera is open, and the tasks on its
 frames keep running through the change.
+
+### Colors of the preview on iOS
+
+Flutter draws every frame of the camera with the BT.601 colors of standard
+video, while iPhones give frames of HD and more in BT.709. Drawn as they are,
+saturated colors would look dull: red at 229 of 255 instead of 250. So on iOS
+16 and newer each such frame is copied for the preview in BT.601, on the GPU,
+which costs about 2 mW and 2 % of a core on an iPhone 17 Pro Max. The frames
+for processors are left as they are, and their colors are right either way.
+`matchPreviewColors: false` saves that, for an app whose preview only has to
+show where the camera looks. Macs give such frames themselves, and Android,
+Windows, Linux and the web draw their colors as they are.
 
 ## Overlays
 

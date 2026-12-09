@@ -16,8 +16,12 @@ final class PreviewTexture: NSObject, FlutterTexture {
   /// Its number, when it has been registered.
   private(set) var id: Int64 = 0
 
-  init(_ registry: FlutterTextureRegistry) {
+  /// Whether it shows frames of BT.709 as copies in BT.601: see PreviewColors.
+  let matchesColors: Bool
+
+  init(_ registry: FlutterTextureRegistry, matchesColors: Bool) {
     self.registry = registry
+    self.matchesColors = matchesColors
   }
 
   @MainActor

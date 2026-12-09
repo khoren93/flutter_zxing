@@ -665,7 +665,8 @@ OpenMessage::OpenMessage(
   double min_frame_rate,
   double max_frame_rate,
   const MirrorMessage& mirror,
-  bool preview)
+  bool preview,
+  bool match_preview_colors)
  : session_(session),
     functions_(functions),
     width_(width),
@@ -673,7 +674,8 @@ OpenMessage::OpenMessage(
     min_frame_rate_(min_frame_rate),
     max_frame_rate_(max_frame_rate),
     mirror_(mirror),
-    preview_(preview) {}
+    preview_(preview),
+    match_preview_colors_(match_preview_colors) {}
 
 OpenMessage::OpenMessage(
   int64_t session,
@@ -685,7 +687,8 @@ OpenMessage::OpenMessage(
   double min_frame_rate,
   double max_frame_rate,
   const MirrorMessage& mirror,
-  bool preview)
+  bool preview,
+  bool match_preview_colors)
  : session_(session),
     functions_(functions),
     facing_(facing ? std::optional<FacingMessage>(*facing) : std::nullopt),
@@ -695,7 +698,8 @@ OpenMessage::OpenMessage(
     min_frame_rate_(min_frame_rate),
     max_frame_rate_(max_frame_rate),
     mirror_(mirror),
-    preview_(preview) {}
+    preview_(preview),
+    match_preview_colors_(match_preview_colors) {}
 
 int64_t OpenMessage::session() const {
   return session_;
@@ -795,9 +799,18 @@ void OpenMessage::set_preview(bool value_arg) {
 }
 
 
+bool OpenMessage::match_preview_colors() const {
+  return match_preview_colors_;
+}
+
+void OpenMessage::set_match_preview_colors(bool value_arg) {
+  match_preview_colors_ = value_arg;
+}
+
+
 EncodableList OpenMessage::ToEncodableList() const {
   EncodableList list;
-  list.reserve(10);
+  list.reserve(11);
   list.push_back(EncodableValue(session_));
   list.push_back(EncodableValue(functions_));
   list.push_back(facing_ ? CustomEncodableValue(*facing_) : EncodableValue());
@@ -808,6 +821,7 @@ EncodableList OpenMessage::ToEncodableList() const {
   list.push_back(EncodableValue(max_frame_rate_));
   list.push_back(CustomEncodableValue(mirror_));
   list.push_back(EncodableValue(preview_));
+  list.push_back(EncodableValue(match_preview_colors_));
   return list;
 }
 
@@ -820,7 +834,8 @@ OpenMessage OpenMessage::FromEncodableList(const EncodableList& list) {
     std::get<double>(list[6]),
     std::get<double>(list[7]),
     std::any_cast<const MirrorMessage&>(std::get<CustomEncodableValue>(list[8])),
-    std::get<bool>(list[9]));
+    std::get<bool>(list[9]),
+    std::get<bool>(list[10]));
   auto& encodable_facing = list[2];
   if (!encodable_facing.IsNull()) {
     decoded.set_facing(std::any_cast<const FacingMessage&>(std::get<CustomEncodableValue>(encodable_facing)));
@@ -833,7 +848,7 @@ OpenMessage OpenMessage::FromEncodableList(const EncodableList& list) {
 }
 
 bool OpenMessage::operator==(const OpenMessage& other) const {
-  return PigeonInternalDeepEquals(session_, other.session_) && PigeonInternalDeepEquals(functions_, other.functions_) && PigeonInternalDeepEquals(facing_, other.facing_) && PigeonInternalDeepEquals(device_, other.device_) && PigeonInternalDeepEquals(width_, other.width_) && PigeonInternalDeepEquals(height_, other.height_) && PigeonInternalDeepEquals(min_frame_rate_, other.min_frame_rate_) && PigeonInternalDeepEquals(max_frame_rate_, other.max_frame_rate_) && PigeonInternalDeepEquals(mirror_, other.mirror_) && PigeonInternalDeepEquals(preview_, other.preview_);
+  return PigeonInternalDeepEquals(session_, other.session_) && PigeonInternalDeepEquals(functions_, other.functions_) && PigeonInternalDeepEquals(facing_, other.facing_) && PigeonInternalDeepEquals(device_, other.device_) && PigeonInternalDeepEquals(width_, other.width_) && PigeonInternalDeepEquals(height_, other.height_) && PigeonInternalDeepEquals(min_frame_rate_, other.min_frame_rate_) && PigeonInternalDeepEquals(max_frame_rate_, other.max_frame_rate_) && PigeonInternalDeepEquals(mirror_, other.mirror_) && PigeonInternalDeepEquals(preview_, other.preview_) && PigeonInternalDeepEquals(match_preview_colors_, other.match_preview_colors_);
 }
 
 bool OpenMessage::operator!=(const OpenMessage& other) const {
@@ -852,6 +867,7 @@ size_t OpenMessage::Hash() const {
   result = result * 31 + PigeonInternalDeepHash(max_frame_rate_);
   result = result * 31 + PigeonInternalDeepHash(mirror_);
   result = result * 31 + PigeonInternalDeepHash(preview_);
+  result = result * 31 + PigeonInternalDeepHash(match_preview_colors_);
   return result;
 }
 
@@ -889,6 +905,8 @@ std::ostream& operator<<(
   os << PigeonInternalToString(obj.mirror_);
   os << ", preview: ";
   os << PigeonInternalToString(obj.preview_);
+  os << ", match_preview_colors: ";
+  os << PigeonInternalToString(obj.match_preview_colors_);
   os << ")";
   return os;
 }

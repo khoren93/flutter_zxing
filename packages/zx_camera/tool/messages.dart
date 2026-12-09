@@ -76,6 +76,7 @@ class OpenMessage {
     this.maxFrameRate,
     this.mirror,
     this.preview,
+    this.matchPreviewColors,
   );
 
   /// The address of a zxc_session, which is the platform's if this succeeds.
@@ -94,6 +95,10 @@ class OpenMessage {
   double maxFrameRate;
   MirrorMessage mirror;
   bool preview;
+
+  /// Whether the preview gets frames in the matrix Flutter draws them with,
+  /// copied where they are in another.
+  bool matchPreviewColors;
 }
 
 /// The frames, and how to show them.

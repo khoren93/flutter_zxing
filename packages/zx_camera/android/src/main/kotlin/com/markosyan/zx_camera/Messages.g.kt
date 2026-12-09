@@ -421,7 +421,12 @@ data class OpenMessage (
   val minFrameRate: Double,
   val maxFrameRate: Double,
   val mirror: MirrorMessage,
-  val preview: Boolean
+  val preview: Boolean,
+  /**
+   * Whether the preview gets frames in the matrix Flutter draws them with,
+   * copied where they are in another.
+   */
+  val matchPreviewColors: Boolean
 )
  {
   companion object {
@@ -436,7 +441,8 @@ data class OpenMessage (
       val maxFrameRate = pigeonVar_list[7] as Double
       val mirror = pigeonVar_list[8] as MirrorMessage
       val preview = pigeonVar_list[9] as Boolean
-      return OpenMessage(session, functions, facing, device, width, height, minFrameRate, maxFrameRate, mirror, preview)
+      val matchPreviewColors = pigeonVar_list[10] as Boolean
+      return OpenMessage(session, functions, facing, device, width, height, minFrameRate, maxFrameRate, mirror, preview, matchPreviewColors)
     }
   }
   fun toList(): List<Any?> {
@@ -451,6 +457,7 @@ data class OpenMessage (
       maxFrameRate,
       mirror,
       preview,
+      matchPreviewColors,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -461,7 +468,7 @@ data class OpenMessage (
       return true
     }
     val other = other as OpenMessage
-    return MessagesPigeonUtils.deepEquals(this.session, other.session) && MessagesPigeonUtils.deepEquals(this.functions, other.functions) && MessagesPigeonUtils.deepEquals(this.facing, other.facing) && MessagesPigeonUtils.deepEquals(this.device, other.device) && MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.minFrameRate, other.minFrameRate) && MessagesPigeonUtils.deepEquals(this.maxFrameRate, other.maxFrameRate) && MessagesPigeonUtils.deepEquals(this.mirror, other.mirror) && MessagesPigeonUtils.deepEquals(this.preview, other.preview)
+    return MessagesPigeonUtils.deepEquals(this.session, other.session) && MessagesPigeonUtils.deepEquals(this.functions, other.functions) && MessagesPigeonUtils.deepEquals(this.facing, other.facing) && MessagesPigeonUtils.deepEquals(this.device, other.device) && MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.minFrameRate, other.minFrameRate) && MessagesPigeonUtils.deepEquals(this.maxFrameRate, other.maxFrameRate) && MessagesPigeonUtils.deepEquals(this.mirror, other.mirror) && MessagesPigeonUtils.deepEquals(this.preview, other.preview) && MessagesPigeonUtils.deepEquals(this.matchPreviewColors, other.matchPreviewColors)
   }
 
   override fun hashCode(): Int {
@@ -476,10 +483,11 @@ data class OpenMessage (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.maxFrameRate)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.mirror)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.preview)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.matchPreviewColors)
     return result
   }
   override fun toString(): String {
-    return "OpenMessage(session=$session, functions=$functions, facing=$facing, device=$device, width=$width, height=$height, minFrameRate=$minFrameRate, maxFrameRate=$maxFrameRate, mirror=$mirror, preview=$preview)"
+    return "OpenMessage(session=$session, functions=$functions, facing=$facing, device=$device, width=$width, height=$height, minFrameRate=$minFrameRate, maxFrameRate=$maxFrameRate, mirror=$mirror, preview=$preview, matchPreviewColors=$matchPreviewColors)"
   }
 }
 

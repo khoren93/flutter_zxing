@@ -94,6 +94,7 @@ final class PigeonCameraPlatform implements CameraPlatform, ZxCameraFlutterApi {
               ZxMirror.never => MirrorMessage.never,
             },
             preview: config.preview,
+            matchPreviewColors: config.matchPreviewColors,
           ),
         ),
       );
