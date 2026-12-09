@@ -1,3 +1,8 @@
+## Unreleased
+
+* A hot restart no longer prints "The isolate of the processor has ended"
+  for a processor in Dart.
+
 ## 0.1.0
 
 The first release, for Android, iOS, macOS, Windows, Linux and the web.

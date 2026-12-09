@@ -153,6 +153,12 @@ final class _Bad extends ZxFrameProcessor<int> {
   }
 }
 
+/// Kills its own isolate, as a hot restart kills every isolate but the app's.
+int? _killed(ZxFrame frame) {
+  Isolate.current.kill(priority: Isolate.immediate);
+  return null;
+}
+
 /// Runs a camera that nobody closes, until the isolate is killed.
 Future<void> _runCamera(SendPort log) async {
   final camera = ZxCamera();
@@ -439,6 +445,18 @@ void main() {
     );
     cameras.submit(grayFrame(1));
     await until(() => events.length == 4);
+  });
+
+  test('its isolate killed from outside ends it quietly', () async {
+    final task = camera.process(_killed);
+    await task.started;
+    cameras.submit(grayFrame(1));
+    await expectLater(task.results, emitsDone);
+    // Nobody waits for `done`: its error is not reported as unhandled, which
+    // would fail this test.
+    await pumpEventQueue();
+    expect(camera.stats.held, 0);
+    await expectLater(task.done, throwsStateError);
   });
 
   test('a frame is not valid when it has been processed', () async {

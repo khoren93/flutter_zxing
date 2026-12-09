@@ -107,6 +107,10 @@ final class IsolateTask<R extends Object> extends NativeTask<R> {
     } else if (cancelled) {
       end();
     } else {
+      // Killed from outside: a hot restart kills every isolate but the app's
+      // while the app's still runs. Not an error of the app, so only those
+      // who wait for `done` are told.
+      done.ignore();
       end(StateError('The isolate of the processor has ended.'));
     }
   }
