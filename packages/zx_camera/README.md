@@ -603,6 +603,10 @@ expect(await brightness, closeTo(0.5, 0.01));
 Frames are processed in native code and in other isolates, for which the time
 of a `testWidgets` stands still: wait for results in `tester.runAsync` there.
 
+Tests compile the core for the computer they run on, which needs a C compiler:
+Xcode or its command line tools on macOS, clang or gcc on Linux, Visual Studio
+with "Desktop development with C++" on Windows.
+
 ## What to know
 
 - A processor that holds frames for long takes them from the others: the camera

@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Without a C compiler, the build says what to install instead of failing
+  with "System not configured correctly".
 * A hot restart no longer prints "The isolate of the processor has ended"
   for a processor in Dart.
 

@@ -11,6 +11,11 @@ build for the platform, but libjpeg on Linux. No CMake, CocoaPods or Gradle
 setup. On the web, the part of it that converts images comes built for
 WebAssembly, in the package.
 
+`flutter test` compiles the core for the computer the tests run on, so that
+computer needs a C compiler too: Xcode or its command line tools on macOS
+(`xcode-select --install`), clang or gcc on Linux, Visual Studio with "Desktop
+development with C++" on Windows. Without one, the build says so.
+
 ## Android
 
 Nothing. The plugin declares the camera permission. Android 7 (API 24) or
