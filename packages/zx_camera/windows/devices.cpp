@@ -313,7 +313,7 @@ DeviceMessage Message(const Device& device) {
   // Webcams have no zoom, torch or exposure that mean the same everywhere.
   return DeviceMessage(device.id(), device.name, device.facing, list, 1, 1,
                        flutter::EncodableList{flutter::EncodableValue(1.0)},
-                       false, false, 0, 0);
+                       false, false, false, 0, 0);
 }
 
 std::vector<ModeCandidate> Candidates(const Device& device) {

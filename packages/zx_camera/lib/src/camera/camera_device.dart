@@ -32,6 +32,7 @@ final class ZxCameraDevice {
     this.lensZooms = const [1],
     this.hasTorch = false,
     this.canFocus = false,
+    this.canLockFocus = false,
     this.minExposureOffset = 0,
     this.maxExposureOffset = 0,
   });
@@ -64,6 +65,10 @@ final class ZxCameraDevice {
   /// Whether it can focus on a point.
   final bool canFocus;
 
+  /// Whether it can hold focus and exposure on a point, whatever the scene
+  /// does: `ZxCamera.focusAt` with `lock: true`.
+  final bool canLockFocus;
+
   /// The darkest exposure compensation, in EV.
   final double minExposureOffset;
 
@@ -82,6 +87,7 @@ final class ZxCameraDevice {
       listEquals(other.lensZooms, lensZooms) &&
       other.hasTorch == hasTorch &&
       other.canFocus == canFocus &&
+      other.canLockFocus == canLockFocus &&
       other.minExposureOffset == minExposureOffset &&
       other.maxExposureOffset == maxExposureOffset;
 

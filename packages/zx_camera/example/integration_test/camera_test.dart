@@ -261,6 +261,12 @@ void main() {
       await camera.focusAt(const Offset(0.3, 0.3));
       await camera.resetFocus();
     }
+    if (device.canLockFocus) {
+      await camera.focusAt(const Offset(0.3, 0.3), lock: true);
+      expect(camera.value.focusLocked, isTrue);
+      await camera.resetFocus();
+      expect(camera.value.focusLocked, isFalse);
+    }
     if (device.minExposureOffset < device.maxExposureOffset) {
       await camera.setExposureOffset(device.maxExposureOffset);
       await camera.setExposureOffset(0);
@@ -274,6 +280,56 @@ void main() {
       expect(camera.value.torch, false);
     }
     expect(camera.value.status, ZxCameraStatus.running);
+  });
+
+  // With the camera close to a surface, 20-30 cm: the torch lights it up. The
+  // camera's own exposure takes back most of that; a locked one does not.
+  live('a lock holds exposure', (_) async {
+    final camera = create();
+    await camera.open();
+    final device = camera.value.device!;
+    if (!device.canLockFocus || !device.hasTorch) {
+      markTestSkipped('${device.name} cannot lock focus or has no torch');
+      return;
+    }
+    final values = <double>[];
+    final task = addNativeBrightness(camera);
+    final listening = task.results.listen(values.add);
+    Future<double> settled() async {
+      await _wait(2500);
+      values.clear();
+      await _wait(1000);
+      return values.reduce((a, b) => a + b) / values.length;
+    }
+
+    Future<double> torchGain() async {
+      final dark = await settled();
+      await camera.setTorch(true);
+      final lit = await settled();
+      await camera.setTorch(false);
+      debugPrint('brightness $dark, with the torch $lit');
+      return lit - dark;
+    }
+
+    final free = await torchGain();
+    await camera.focusAt(const Offset(0.5, 0.5), lock: true);
+    final locked = await torchGain();
+    // Given again when the camera goes on.
+    await camera.pause();
+    await camera.resume();
+    expect(camera.value.focusLocked, isTrue);
+    final resumed = await torchGain();
+    await camera.resetFocus();
+    final reset = await torchGain();
+    await listening.cancel();
+    await task.cancel();
+    debugPrint(
+      'torch gain: free $free, locked $locked, after a pause $resumed, '
+      'after reset $reset',
+    );
+    expect(locked, greaterThan(free + 10));
+    expect(resumed, greaterThan(free + 10));
+    expect(reset, lessThan(locked - 10));
   });
 
   testWidgets('the preview', (tester) async {

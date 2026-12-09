@@ -334,6 +334,7 @@ data class DeviceMessage (
   val lensZooms: List<Double>,
   val hasTorch: Boolean,
   val canFocus: Boolean,
+  val canLockFocus: Boolean,
   val minExposureOffset: Double,
   val maxExposureOffset: Double
 )
@@ -349,9 +350,10 @@ data class DeviceMessage (
       val lensZooms = pigeonVar_list[6] as List<Double>
       val hasTorch = pigeonVar_list[7] as Boolean
       val canFocus = pigeonVar_list[8] as Boolean
-      val minExposureOffset = pigeonVar_list[9] as Double
-      val maxExposureOffset = pigeonVar_list[10] as Double
-      return DeviceMessage(id, name, facing, modes, minZoom, maxZoom, lensZooms, hasTorch, canFocus, minExposureOffset, maxExposureOffset)
+      val canLockFocus = pigeonVar_list[9] as Boolean
+      val minExposureOffset = pigeonVar_list[10] as Double
+      val maxExposureOffset = pigeonVar_list[11] as Double
+      return DeviceMessage(id, name, facing, modes, minZoom, maxZoom, lensZooms, hasTorch, canFocus, canLockFocus, minExposureOffset, maxExposureOffset)
     }
   }
   fun toList(): List<Any?> {
@@ -365,6 +367,7 @@ data class DeviceMessage (
       lensZooms,
       hasTorch,
       canFocus,
+      canLockFocus,
       minExposureOffset,
       maxExposureOffset,
     )
@@ -377,7 +380,7 @@ data class DeviceMessage (
       return true
     }
     val other = other as DeviceMessage
-    return MessagesPigeonUtils.deepEquals(this.id, other.id) && MessagesPigeonUtils.deepEquals(this.name, other.name) && MessagesPigeonUtils.deepEquals(this.facing, other.facing) && MessagesPigeonUtils.deepEquals(this.modes, other.modes) && MessagesPigeonUtils.deepEquals(this.minZoom, other.minZoom) && MessagesPigeonUtils.deepEquals(this.maxZoom, other.maxZoom) && MessagesPigeonUtils.deepEquals(this.lensZooms, other.lensZooms) && MessagesPigeonUtils.deepEquals(this.hasTorch, other.hasTorch) && MessagesPigeonUtils.deepEquals(this.canFocus, other.canFocus) && MessagesPigeonUtils.deepEquals(this.minExposureOffset, other.minExposureOffset) && MessagesPigeonUtils.deepEquals(this.maxExposureOffset, other.maxExposureOffset)
+    return MessagesPigeonUtils.deepEquals(this.id, other.id) && MessagesPigeonUtils.deepEquals(this.name, other.name) && MessagesPigeonUtils.deepEquals(this.facing, other.facing) && MessagesPigeonUtils.deepEquals(this.modes, other.modes) && MessagesPigeonUtils.deepEquals(this.minZoom, other.minZoom) && MessagesPigeonUtils.deepEquals(this.maxZoom, other.maxZoom) && MessagesPigeonUtils.deepEquals(this.lensZooms, other.lensZooms) && MessagesPigeonUtils.deepEquals(this.hasTorch, other.hasTorch) && MessagesPigeonUtils.deepEquals(this.canFocus, other.canFocus) && MessagesPigeonUtils.deepEquals(this.canLockFocus, other.canLockFocus) && MessagesPigeonUtils.deepEquals(this.minExposureOffset, other.minExposureOffset) && MessagesPigeonUtils.deepEquals(this.maxExposureOffset, other.maxExposureOffset)
   }
 
   override fun hashCode(): Int {
@@ -391,12 +394,13 @@ data class DeviceMessage (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.lensZooms)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.hasTorch)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.canFocus)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.canLockFocus)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.minExposureOffset)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.maxExposureOffset)
     return result
   }
   override fun toString(): String {
-    return "DeviceMessage(id=$id, name=$name, facing=$facing, modes=$modes, minZoom=$minZoom, maxZoom=$maxZoom, lensZooms=$lensZooms, hasTorch=$hasTorch, canFocus=$canFocus, minExposureOffset=$minExposureOffset, maxExposureOffset=$maxExposureOffset)"
+    return "DeviceMessage(id=$id, name=$name, facing=$facing, modes=$modes, minZoom=$minZoom, maxZoom=$maxZoom, lensZooms=$lensZooms, hasTorch=$hasTorch, canFocus=$canFocus, canLockFocus=$canLockFocus, minExposureOffset=$minExposureOffset, maxExposureOffset=$maxExposureOffset)"
   }
 }
 
@@ -641,8 +645,10 @@ data class ControlsMessage (
   val zoom: Double,
   val torch: Boolean,
   val exposureOffset: Double,
-  /** To focus on once. */
-  val focus: PointMessage? = null
+  /** To focus on once, or to lock on. */
+  val focus: PointMessage? = null,
+  /** Whether to lock focus and exposure on [focus]. */
+  val lockFocus: Boolean
 )
  {
   companion object {
@@ -651,7 +657,8 @@ data class ControlsMessage (
       val torch = pigeonVar_list[1] as Boolean
       val exposureOffset = pigeonVar_list[2] as Double
       val focus = pigeonVar_list[3] as PointMessage?
-      return ControlsMessage(zoom, torch, exposureOffset, focus)
+      val lockFocus = pigeonVar_list[4] as Boolean
+      return ControlsMessage(zoom, torch, exposureOffset, focus, lockFocus)
     }
   }
   fun toList(): List<Any?> {
@@ -660,6 +667,7 @@ data class ControlsMessage (
       torch,
       exposureOffset,
       focus,
+      lockFocus,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -670,7 +678,7 @@ data class ControlsMessage (
       return true
     }
     val other = other as ControlsMessage
-    return MessagesPigeonUtils.deepEquals(this.zoom, other.zoom) && MessagesPigeonUtils.deepEquals(this.torch, other.torch) && MessagesPigeonUtils.deepEquals(this.exposureOffset, other.exposureOffset) && MessagesPigeonUtils.deepEquals(this.focus, other.focus)
+    return MessagesPigeonUtils.deepEquals(this.zoom, other.zoom) && MessagesPigeonUtils.deepEquals(this.torch, other.torch) && MessagesPigeonUtils.deepEquals(this.exposureOffset, other.exposureOffset) && MessagesPigeonUtils.deepEquals(this.focus, other.focus) && MessagesPigeonUtils.deepEquals(this.lockFocus, other.lockFocus)
   }
 
   override fun hashCode(): Int {
@@ -679,10 +687,11 @@ data class ControlsMessage (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.torch)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.exposureOffset)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.focus)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.lockFocus)
     return result
   }
   override fun toString(): String {
-    return "ControlsMessage(zoom=$zoom, torch=$torch, exposureOffset=$exposureOffset, focus=$focus)"
+    return "ControlsMessage(zoom=$zoom, torch=$torch, exposureOffset=$exposureOffset, focus=$focus, lockFocus=$lockFocus)"
   }
 }
 private open class MessagesPigeonCodec : StandardMessageCodec() {
@@ -855,7 +864,11 @@ interface ZxCameraHostApi {
   suspend fun setZoom(camera: Long, zoom: Double)
   suspend fun setTorch(camera: Long, on: Boolean)
   suspend fun setExposureOffset(camera: Long, offset: Double)
-  suspend fun focusAt(camera: Long, point: PointMessage)
+  /**
+   * Focuses and exposes on [point]; with [lock], holds them there until the
+   * next call of this or [resetFocus], whatever the scene does.
+   */
+  suspend fun focusAt(camera: Long, point: PointMessage, lock: Boolean)
   suspend fun resetFocus(camera: Long)
 
   companion object {
@@ -1140,9 +1153,10 @@ interface ZxCameraHostApi {
             val args = message as List<Any?>
             val cameraArg = args[0] as Long
             val pointArg = args[1] as PointMessage
+            val lockArg = args[2] as Boolean
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                api.focusAt(cameraArg, pointArg)
+                api.focusAt(cameraArg, pointArg, lockArg)
                 listOf(null)
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)

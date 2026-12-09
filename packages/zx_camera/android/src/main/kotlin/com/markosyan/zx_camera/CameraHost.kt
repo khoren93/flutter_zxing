@@ -134,8 +134,8 @@ internal class CameraHost(
     override suspend fun setExposureOffset(camera: Long, offset: Double) =
         with(camera) { setExposureOffset(offset) }
 
-    override suspend fun focusAt(camera: Long, point: PointMessage) =
-        with(camera) { focusAt(point) }
+    override suspend fun focusAt(camera: Long, point: PointMessage, lock: Boolean) =
+        with(camera) { focusAt(point, lock) }
 
     override suspend fun resetFocus(camera: Long) = with(camera) { resetFocus() }
 

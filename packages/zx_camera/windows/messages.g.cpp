@@ -435,6 +435,7 @@ DeviceMessage::DeviceMessage(
   const EncodableList& lens_zooms,
   bool has_torch,
   bool can_focus,
+  bool can_lock_focus,
   double min_exposure_offset,
   double max_exposure_offset)
  : id_(id),
@@ -446,6 +447,7 @@ DeviceMessage::DeviceMessage(
     lens_zooms_(lens_zooms),
     has_torch_(has_torch),
     can_focus_(can_focus),
+    can_lock_focus_(can_lock_focus),
     min_exposure_offset_(min_exposure_offset),
     max_exposure_offset_(max_exposure_offset) {}
 
@@ -530,6 +532,15 @@ void DeviceMessage::set_can_focus(bool value_arg) {
 }
 
 
+bool DeviceMessage::can_lock_focus() const {
+  return can_lock_focus_;
+}
+
+void DeviceMessage::set_can_lock_focus(bool value_arg) {
+  can_lock_focus_ = value_arg;
+}
+
+
 double DeviceMessage::min_exposure_offset() const {
   return min_exposure_offset_;
 }
@@ -550,7 +561,7 @@ void DeviceMessage::set_max_exposure_offset(double value_arg) {
 
 EncodableList DeviceMessage::ToEncodableList() const {
   EncodableList list;
-  list.reserve(11);
+  list.reserve(12);
   list.push_back(EncodableValue(id_));
   list.push_back(EncodableValue(name_));
   list.push_back(CustomEncodableValue(facing_));
@@ -560,6 +571,7 @@ EncodableList DeviceMessage::ToEncodableList() const {
   list.push_back(EncodableValue(lens_zooms_));
   list.push_back(EncodableValue(has_torch_));
   list.push_back(EncodableValue(can_focus_));
+  list.push_back(EncodableValue(can_lock_focus_));
   list.push_back(EncodableValue(min_exposure_offset_));
   list.push_back(EncodableValue(max_exposure_offset_));
   return list;
@@ -576,13 +588,14 @@ DeviceMessage DeviceMessage::FromEncodableList(const EncodableList& list) {
     std::get<EncodableList>(list[6]),
     std::get<bool>(list[7]),
     std::get<bool>(list[8]),
-    std::get<double>(list[9]),
-    std::get<double>(list[10]));
+    std::get<bool>(list[9]),
+    std::get<double>(list[10]),
+    std::get<double>(list[11]));
   return decoded;
 }
 
 bool DeviceMessage::operator==(const DeviceMessage& other) const {
-  return PigeonInternalDeepEquals(id_, other.id_) && PigeonInternalDeepEquals(name_, other.name_) && PigeonInternalDeepEquals(facing_, other.facing_) && PigeonInternalDeepEquals(modes_, other.modes_) && PigeonInternalDeepEquals(min_zoom_, other.min_zoom_) && PigeonInternalDeepEquals(max_zoom_, other.max_zoom_) && PigeonInternalDeepEquals(lens_zooms_, other.lens_zooms_) && PigeonInternalDeepEquals(has_torch_, other.has_torch_) && PigeonInternalDeepEquals(can_focus_, other.can_focus_) && PigeonInternalDeepEquals(min_exposure_offset_, other.min_exposure_offset_) && PigeonInternalDeepEquals(max_exposure_offset_, other.max_exposure_offset_);
+  return PigeonInternalDeepEquals(id_, other.id_) && PigeonInternalDeepEquals(name_, other.name_) && PigeonInternalDeepEquals(facing_, other.facing_) && PigeonInternalDeepEquals(modes_, other.modes_) && PigeonInternalDeepEquals(min_zoom_, other.min_zoom_) && PigeonInternalDeepEquals(max_zoom_, other.max_zoom_) && PigeonInternalDeepEquals(lens_zooms_, other.lens_zooms_) && PigeonInternalDeepEquals(has_torch_, other.has_torch_) && PigeonInternalDeepEquals(can_focus_, other.can_focus_) && PigeonInternalDeepEquals(can_lock_focus_, other.can_lock_focus_) && PigeonInternalDeepEquals(min_exposure_offset_, other.min_exposure_offset_) && PigeonInternalDeepEquals(max_exposure_offset_, other.max_exposure_offset_);
 }
 
 bool DeviceMessage::operator!=(const DeviceMessage& other) const {
@@ -600,6 +613,7 @@ size_t DeviceMessage::Hash() const {
   result = result * 31 + PigeonInternalDeepHash(lens_zooms_);
   result = result * 31 + PigeonInternalDeepHash(has_torch_);
   result = result * 31 + PigeonInternalDeepHash(can_focus_);
+  result = result * 31 + PigeonInternalDeepHash(can_lock_focus_);
   result = result * 31 + PigeonInternalDeepHash(min_exposure_offset_);
   result = result * 31 + PigeonInternalDeepHash(max_exposure_offset_);
   return result;
@@ -627,6 +641,8 @@ std::ostream& operator<<(
   os << PigeonInternalToString(obj.has_torch_);
   os << ", can_focus: ";
   os << PigeonInternalToString(obj.can_focus_);
+  os << ", can_lock_focus: ";
+  os << PigeonInternalToString(obj.can_lock_focus_);
   os << ", min_exposure_offset: ";
   os << PigeonInternalToString(obj.min_exposure_offset_);
   os << ", max_exposure_offset: ";
@@ -1218,32 +1234,38 @@ size_t PigeonInternalDeepHash(const PointMessage& v) {
 ControlsMessage::ControlsMessage(
   double zoom,
   bool torch,
-  double exposure_offset)
+  double exposure_offset,
+  bool lock_focus)
  : zoom_(zoom),
     torch_(torch),
-    exposure_offset_(exposure_offset) {}
+    exposure_offset_(exposure_offset),
+    lock_focus_(lock_focus) {}
 
 ControlsMessage::ControlsMessage(
   double zoom,
   bool torch,
   double exposure_offset,
-  const PointMessage* focus)
+  const PointMessage* focus,
+  bool lock_focus)
  : zoom_(zoom),
     torch_(torch),
     exposure_offset_(exposure_offset),
-    focus_(focus ? std::make_unique<PointMessage>(*focus) : nullptr) {}
+    focus_(focus ? std::make_unique<PointMessage>(*focus) : nullptr),
+    lock_focus_(lock_focus) {}
 
 ControlsMessage::ControlsMessage(const ControlsMessage& other)
  : zoom_(other.zoom_),
     torch_(other.torch_),
     exposure_offset_(other.exposure_offset_),
-    focus_(other.focus_ ? std::make_unique<PointMessage>(*other.focus_) : nullptr) {}
+    focus_(other.focus_ ? std::make_unique<PointMessage>(*other.focus_) : nullptr),
+    lock_focus_(other.lock_focus_) {}
 
 ControlsMessage& ControlsMessage::operator=(const ControlsMessage& other) {
   zoom_ = other.zoom_;
   torch_ = other.torch_;
   exposure_offset_ = other.exposure_offset_;
   focus_ = other.focus_ ? std::make_unique<PointMessage>(*other.focus_) : nullptr;
+  lock_focus_ = other.lock_focus_;
   return *this;
 }
 
@@ -1287,13 +1309,23 @@ void ControlsMessage::set_focus(const PointMessage& value_arg) {
 }
 
 
+bool ControlsMessage::lock_focus() const {
+  return lock_focus_;
+}
+
+void ControlsMessage::set_lock_focus(bool value_arg) {
+  lock_focus_ = value_arg;
+}
+
+
 EncodableList ControlsMessage::ToEncodableList() const {
   EncodableList list;
-  list.reserve(4);
+  list.reserve(5);
   list.push_back(EncodableValue(zoom_));
   list.push_back(EncodableValue(torch_));
   list.push_back(EncodableValue(exposure_offset_));
   list.push_back(focus_ ? CustomEncodableValue(*focus_) : EncodableValue());
+  list.push_back(EncodableValue(lock_focus_));
   return list;
 }
 
@@ -1301,7 +1333,8 @@ ControlsMessage ControlsMessage::FromEncodableList(const EncodableList& list) {
   ControlsMessage decoded(
     std::get<double>(list[0]),
     std::get<bool>(list[1]),
-    std::get<double>(list[2]));
+    std::get<double>(list[2]),
+    std::get<bool>(list[4]));
   auto& encodable_focus = list[3];
   if (!encodable_focus.IsNull()) {
     decoded.set_focus(std::any_cast<const PointMessage&>(std::get<CustomEncodableValue>(encodable_focus)));
@@ -1310,7 +1343,7 @@ ControlsMessage ControlsMessage::FromEncodableList(const EncodableList& list) {
 }
 
 bool ControlsMessage::operator==(const ControlsMessage& other) const {
-  return PigeonInternalDeepEquals(zoom_, other.zoom_) && PigeonInternalDeepEquals(torch_, other.torch_) && PigeonInternalDeepEquals(exposure_offset_, other.exposure_offset_) && PigeonInternalDeepEquals(focus_, other.focus_);
+  return PigeonInternalDeepEquals(zoom_, other.zoom_) && PigeonInternalDeepEquals(torch_, other.torch_) && PigeonInternalDeepEquals(exposure_offset_, other.exposure_offset_) && PigeonInternalDeepEquals(focus_, other.focus_) && PigeonInternalDeepEquals(lock_focus_, other.lock_focus_);
 }
 
 bool ControlsMessage::operator!=(const ControlsMessage& other) const {
@@ -1323,6 +1356,7 @@ size_t ControlsMessage::Hash() const {
   result = result * 31 + PigeonInternalDeepHash(torch_);
   result = result * 31 + PigeonInternalDeepHash(exposure_offset_);
   result = result * 31 + PigeonInternalDeepHash(focus_);
+  result = result * 31 + PigeonInternalDeepHash(lock_focus_);
   return result;
 }
 
@@ -1343,6 +1377,8 @@ std::ostream& operator<<(
   else {
     os << "null";
   }
+  os << ", lock_focus: ";
+  os << PigeonInternalToString(obj.lock_focus_);
   os << ")";
   return os;
 }
@@ -1916,7 +1952,13 @@ void ZxCameraHostApi::SetUp(
             return;
           }
           const auto& point_arg = std::any_cast<const PointMessage&>(std::get<CustomEncodableValue>(encodable_point_arg));
-          api->FocusAt(camera_arg, point_arg, [reply](std::optional<FlutterError>&& output) {
+          const auto& encodable_lock_arg = args.at(2);
+          if (encodable_lock_arg.IsNull()) {
+            reply(WrapError("lock_arg unexpectedly null."));
+            return;
+          }
+          const auto& lock_arg = std::get<bool>(encodable_lock_arg);
+          api->FocusAt(camera_arg, point_arg, lock_arg, [reply](std::optional<FlutterError>&& output) {
             if (output.has_value()) {
               reply(WrapError(output.value()));
               return;

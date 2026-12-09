@@ -115,7 +115,7 @@ void OnSetExposureOffset(int64_t camera, double, Handle* handle,
   HostOf(data)->Nothing(camera, ZX_CAMERA_REPLY(handle, set_exposure_offset));
 }
 
-void OnFocusAt(int64_t camera, ZxCameraPointMessage*, Handle* handle,
+void OnFocusAt(int64_t camera, ZxCameraPointMessage*, gboolean, Handle* handle,
                gpointer data) {
   HostOf(data)->Nothing(camera, ZX_CAMERA_REPLY(handle, focus_at));
 }

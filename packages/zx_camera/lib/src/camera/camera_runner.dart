@@ -76,8 +76,12 @@ final class CameraRunner implements TurnTaker {
   ];
 
   /// What to focus on next, if the app asked for something: a point of the
-  /// picture, or what the camera chooses.
-  ({Offset? point})? _focus;
+  /// picture, or what the camera chooses; with `lock`, to hold it there.
+  ({Offset? point, bool lock})? _focus;
+
+  /// The point of the picture focus and exposure are locked on, while they
+  /// are: given again to each run of the camera.
+  Offset? _lock;
 
   // What there is.
 
@@ -152,6 +156,7 @@ final class CameraRunner implements TurnTaker {
       }
       _config = config;
       _focus = null;
+      _lock = null;
       for (final setting in _settings) {
         setting.isOfConfig = false;
       }
@@ -237,6 +242,7 @@ final class CameraRunner implements TurnTaker {
     _lastDevice = null;
     _stopWaiting();
     _focus = null;
+    _lock = null;
     for (final setting in _settings) {
       setting.reset();
     }
@@ -291,13 +297,16 @@ final class CameraRunner implements TurnTaker {
       _set(_exposureOffset, _finite(offset, 'offset'));
 
   /// See `ZxCamera.focusAt`.
-  Future<void> focusAt(Offset point) {
+  Future<void> focusAt(Offset point, {bool lock = false}) {
     _finite(point.dx + point.dy, 'point');
-    return _focusOn(Offset(point.dx.clamp(0, 1), point.dy.clamp(0, 1)));
+    return _focusOn(
+      Offset(point.dx.clamp(0, 1), point.dy.clamp(0, 1)),
+      lock: lock,
+    );
   }
 
   /// See `ZxCamera.resetFocus`.
-  Future<void> resetFocus() => _focusOn(null);
+  Future<void> resetFocus() => _focusOn(null, lock: false);
 
   static double _finite(double value, String name) => value.isFinite
       ? value
@@ -330,9 +339,13 @@ final class CameraRunner implements TurnTaker {
     await _give(setting);
   }
 
-  Future<void> _focusOn(Offset? point) async {
-    _deviceThat((device) => device.canFocus);
-    _focus = (point: point);
+  Future<void> _focusOn(Offset? point, {required bool lock}) async {
+    _deviceThat((device) => lock ? device.canLockFocus : device.canFocus);
+    _focus = (point: point, lock: lock);
+    if (_lock != (lock ? point : null)) {
+      _lock = lock ? point : null;
+      _publish();
+    }
     await _giveFocus();
   }
 
@@ -373,12 +386,22 @@ final class CameraRunner implements TurnTaker {
       try {
         await switch (focus.point) {
           null => opened.camera.resetFocus(),
-          final point => opened.camera.focusAt(opened.toFrame(point)),
+          final point => opened.camera.focusAt(
+            opened.toFrame(point),
+            lock: focus.lock,
+          ),
         };
+        run.lock = focus.lock ? focus.point : null;
       } on Object {
-        if (_run == run) {
-          rethrow;
+        if (_run != run) {
+          return;
         }
+        // A lock that did not take is no lock.
+        if (focus.lock && _lock == focus.point && _focus == null) {
+          _lock = null;
+          _publish();
+        }
+        rethrow;
       }
     });
   }
@@ -390,6 +413,11 @@ final class CameraRunner implements TurnTaker {
       if (device != null && setting.isSupported(device)) {
         _give(setting).ignore();
       }
+    }
+    // A run that came after an interruption has lost the lock.
+    if (_lock case final lock?
+        when _focus == null && _run != null && _run!.lock != lock) {
+      _focus = (point: lock, lock: true);
     }
     _giveFocus().ignore();
   }
@@ -485,6 +513,7 @@ final class CameraRunner implements TurnTaker {
       zoom: _zoom.value,
       torch: _torch.value,
       exposureOffset: _exposureOffset.value,
+      focusLocked: _lock != null,
       interruption: interruption,
       error: _error,
     );
@@ -610,9 +639,16 @@ final class CameraRunner implements TurnTaker {
       }
       setting.value = setting.cut(device, setting.value);
     }
+    // A lock ends with the device, as the controls do.
+    if (_device != null && _device != device.id || !device.canLockFocus) {
+      _lock = null;
+    }
     _device = device.id;
     _lastDevice = device;
     _focus = device.canFocus ? _focus : null;
+    if (_focus?.lock == true && _lock == null) {
+      _focus = null;
+    }
   }
 
   /// Whether the camera may be used; `null` if something else is asked for
@@ -645,18 +681,22 @@ final class CameraRunner implements TurnTaker {
   Future<void> _start() async {
     final opened = _opened!..interruption = null;
     final focus = _focus;
+    // The lock is given again to each run.
+    final (point, lock) = switch ((focus, _lock)) {
+      ((:final point, :final lock)?, _) => (point, lock),
+      (null, final lock?) => (lock, true),
+      _ => (null, false),
+    };
     final controls = CameraControls(
       zoom: _zoom.value,
       torch: _torch.value,
       exposureOffset: _exposureOffset.value,
-      focus: switch (focus?.point) {
-        null => null,
-        final point => opened.toFrame(point),
-      },
+      focus: point == null ? null : opened.toFrame(point),
+      lockFocus: point != null && lock,
     );
     final run = _Run(opened, {
       for (final setting in _settings) setting: setting.value,
-    });
+    })..lock = lock ? point : null;
     try {
       await opened.camera.start(controls);
     } on Object {
@@ -744,6 +784,9 @@ final class _Run {
 
   /// What it has of the settings, as far as that is known.
   final Map<_Setting<Object>, Object> given;
+
+  /// The point it holds focus and exposure on.
+  Offset? lock;
 }
 
 /// A camera of the platform, and what it told.

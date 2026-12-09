@@ -417,6 +417,7 @@ struct _ZxCameraDeviceMessage {
   FlValue* lens_zooms;
   gboolean has_torch;
   gboolean can_focus;
+  gboolean can_lock_focus;
   double min_exposure_offset;
   double max_exposure_offset;
 };
@@ -439,7 +440,7 @@ static void zx_camera_device_message_class_init(ZxCameraDeviceMessageClass* klas
   G_OBJECT_CLASS(klass)->dispose = zx_camera_device_message_dispose;
 }
 
-ZxCameraDeviceMessage* zx_camera_device_message_new(const gchar* id, const gchar* name, ZxCameraFacingMessage facing, FlValue* modes, double min_zoom, double max_zoom, FlValue* lens_zooms, gboolean has_torch, gboolean can_focus, double min_exposure_offset, double max_exposure_offset) {
+ZxCameraDeviceMessage* zx_camera_device_message_new(const gchar* id, const gchar* name, ZxCameraFacingMessage facing, FlValue* modes, double min_zoom, double max_zoom, FlValue* lens_zooms, gboolean has_torch, gboolean can_focus, gboolean can_lock_focus, double min_exposure_offset, double max_exposure_offset) {
   ZxCameraDeviceMessage* self = ZX_CAMERA_DEVICE_MESSAGE(g_object_new(zx_camera_device_message_get_type(), nullptr));
   self->id = g_strdup(id);
   self->name = g_strdup(name);
@@ -450,6 +451,7 @@ ZxCameraDeviceMessage* zx_camera_device_message_new(const gchar* id, const gchar
   self->lens_zooms = fl_value_ref(lens_zooms);
   self->has_torch = has_torch;
   self->can_focus = can_focus;
+  self->can_lock_focus = can_lock_focus;
   self->min_exposure_offset = min_exposure_offset;
   self->max_exposure_offset = max_exposure_offset;
   return self;
@@ -500,6 +502,11 @@ gboolean zx_camera_device_message_get_can_focus(ZxCameraDeviceMessage* self) {
   return self->can_focus;
 }
 
+gboolean zx_camera_device_message_get_can_lock_focus(ZxCameraDeviceMessage* self) {
+  g_return_val_if_fail(ZX_CAMERA_IS_DEVICE_MESSAGE(self), FALSE);
+  return self->can_lock_focus;
+}
+
 double zx_camera_device_message_get_min_exposure_offset(ZxCameraDeviceMessage* self) {
   g_return_val_if_fail(ZX_CAMERA_IS_DEVICE_MESSAGE(self), 0.0);
   return self->min_exposure_offset;
@@ -521,6 +528,7 @@ static FlValue* zx_camera_device_message_to_list(ZxCameraDeviceMessage* self) {
   fl_value_append_take(values, fl_value_ref(self->lens_zooms));
   fl_value_append_take(values, fl_value_new_bool(self->has_torch));
   fl_value_append_take(values, fl_value_new_bool(self->can_focus));
+  fl_value_append_take(values, fl_value_new_bool(self->can_lock_focus));
   fl_value_append_take(values, fl_value_new_float(self->min_exposure_offset));
   fl_value_append_take(values, fl_value_new_float(self->max_exposure_offset));
   return values;
@@ -546,10 +554,12 @@ static ZxCameraDeviceMessage* zx_camera_device_message_new_from_list(FlValue* va
   FlValue* value8 = fl_value_get_list_value(values, 8);
   gboolean can_focus = fl_value_get_bool(value8);
   FlValue* value9 = fl_value_get_list_value(values, 9);
-  double min_exposure_offset = fl_value_get_float(value9);
+  gboolean can_lock_focus = fl_value_get_bool(value9);
   FlValue* value10 = fl_value_get_list_value(values, 10);
-  double max_exposure_offset = fl_value_get_float(value10);
-  return zx_camera_device_message_new(id, name, facing, modes, min_zoom, max_zoom, lens_zooms, has_torch, can_focus, min_exposure_offset, max_exposure_offset);
+  double min_exposure_offset = fl_value_get_float(value10);
+  FlValue* value11 = fl_value_get_list_value(values, 11);
+  double max_exposure_offset = fl_value_get_float(value11);
+  return zx_camera_device_message_new(id, name, facing, modes, min_zoom, max_zoom, lens_zooms, has_torch, can_focus, can_lock_focus, min_exposure_offset, max_exposure_offset);
 }
 
 gboolean zx_camera_device_message_equals(ZxCameraDeviceMessage* a, ZxCameraDeviceMessage* b) {
@@ -586,6 +596,9 @@ gboolean zx_camera_device_message_equals(ZxCameraDeviceMessage* a, ZxCameraDevic
   if (a->can_focus != b->can_focus) {
     return FALSE;
   }
+  if (a->can_lock_focus != b->can_lock_focus) {
+    return FALSE;
+  }
   if (!flpigeon_equals_double(a->min_exposure_offset, b->min_exposure_offset)) {
     return FALSE;
   }
@@ -607,6 +620,7 @@ guint zx_camera_device_message_hash(ZxCameraDeviceMessage* self) {
   result = result * 31 + flpigeon_deep_hash(self->lens_zooms);
   result = result * 31 + static_cast<guint>(self->has_torch);
   result = result * 31 + static_cast<guint>(self->can_focus);
+  result = result * 31 + static_cast<guint>(self->can_lock_focus);
   result = result * 31 + flpigeon_hash_double(self->min_exposure_offset);
   result = result * 31 + flpigeon_hash_double(self->max_exposure_offset);
   return result;
@@ -657,6 +671,8 @@ gchar* zx_camera_device_message_to_string(ZxCameraDeviceMessage* self) {
   g_string_append(str, self->has_torch ? "true" : "false");
   g_string_append(str, ", can_focus: ");
   g_string_append(str, self->can_focus ? "true" : "false");
+  g_string_append(str, ", can_lock_focus: ");
+  g_string_append(str, self->can_lock_focus ? "true" : "false");
   g_string_append(str, ", min_exposure_offset: ");
   g_string_append_printf(str, "%g", self->min_exposure_offset);
   g_string_append(str, ", max_exposure_offset: ");
@@ -1301,6 +1317,7 @@ struct _ZxCameraControlsMessage {
   gboolean torch;
   double exposure_offset;
   ZxCameraPointMessage* focus;
+  gboolean lock_focus;
 };
 
 G_DEFINE_TYPE(ZxCameraControlsMessage, zx_camera_controls_message, G_TYPE_OBJECT)
@@ -1318,7 +1335,7 @@ static void zx_camera_controls_message_class_init(ZxCameraControlsMessageClass* 
   G_OBJECT_CLASS(klass)->dispose = zx_camera_controls_message_dispose;
 }
 
-ZxCameraControlsMessage* zx_camera_controls_message_new(double zoom, gboolean torch, double exposure_offset, ZxCameraPointMessage* focus) {
+ZxCameraControlsMessage* zx_camera_controls_message_new(double zoom, gboolean torch, double exposure_offset, ZxCameraPointMessage* focus, gboolean lock_focus) {
   ZxCameraControlsMessage* self = ZX_CAMERA_CONTROLS_MESSAGE(g_object_new(zx_camera_controls_message_get_type(), nullptr));
   self->zoom = zoom;
   self->torch = torch;
@@ -1329,6 +1346,7 @@ ZxCameraControlsMessage* zx_camera_controls_message_new(double zoom, gboolean to
   else {
     self->focus = nullptr;
   }
+  self->lock_focus = lock_focus;
   return self;
 }
 
@@ -1352,12 +1370,18 @@ ZxCameraPointMessage* zx_camera_controls_message_get_focus(ZxCameraControlsMessa
   return self->focus;
 }
 
+gboolean zx_camera_controls_message_get_lock_focus(ZxCameraControlsMessage* self) {
+  g_return_val_if_fail(ZX_CAMERA_IS_CONTROLS_MESSAGE(self), FALSE);
+  return self->lock_focus;
+}
+
 static FlValue* zx_camera_controls_message_to_list(ZxCameraControlsMessage* self) {
   FlValue* values = fl_value_new_list();
   fl_value_append_take(values, fl_value_new_float(self->zoom));
   fl_value_append_take(values, fl_value_new_bool(self->torch));
   fl_value_append_take(values, fl_value_new_float(self->exposure_offset));
   fl_value_append_take(values, self->focus != nullptr ? fl_value_new_custom_object(zx_camera_point_message_type_id, G_OBJECT(self->focus)) : fl_value_new_null());
+  fl_value_append_take(values, fl_value_new_bool(self->lock_focus));
   return values;
 }
 
@@ -1373,7 +1397,9 @@ static ZxCameraControlsMessage* zx_camera_controls_message_new_from_list(FlValue
   if (fl_value_get_type(value3) != FL_VALUE_TYPE_NULL) {
     focus = ZX_CAMERA_POINT_MESSAGE(fl_value_get_custom_value_object(value3));
   }
-  return zx_camera_controls_message_new(zoom, torch, exposure_offset, focus);
+  FlValue* value4 = fl_value_get_list_value(values, 4);
+  gboolean lock_focus = fl_value_get_bool(value4);
+  return zx_camera_controls_message_new(zoom, torch, exposure_offset, focus, lock_focus);
 }
 
 gboolean zx_camera_controls_message_equals(ZxCameraControlsMessage* a, ZxCameraControlsMessage* b) {
@@ -1395,6 +1421,9 @@ gboolean zx_camera_controls_message_equals(ZxCameraControlsMessage* a, ZxCameraC
   if (!zx_camera_point_message_equals(a->focus, b->focus)) {
     return FALSE;
   }
+  if (a->lock_focus != b->lock_focus) {
+    return FALSE;
+  }
   return TRUE;
 }
 
@@ -1405,6 +1434,7 @@ guint zx_camera_controls_message_hash(ZxCameraControlsMessage* self) {
   result = result * 31 + static_cast<guint>(self->torch);
   result = result * 31 + flpigeon_hash_double(self->exposure_offset);
   result = result * 31 + zx_camera_point_message_hash(self->focus);
+  result = result * 31 + static_cast<guint>(self->lock_focus);
   return result;
 }
 
@@ -1426,6 +1456,8 @@ gchar* zx_camera_controls_message_to_string(ZxCameraControlsMessage* self) {
   else {
     g_string_append(str, "null");
   }
+  g_string_append(str, ", lock_focus: ");
+  g_string_append(str, self->lock_focus ? "true" : "false");
   g_string_append(str, ")");
   return g_string_free(str, FALSE);
 }
@@ -2632,8 +2664,10 @@ static void zx_camera_zx_camera_host_api_focus_at_cb(FlBasicMessageChannel* chan
   int64_t camera = fl_value_get_int(value0);
   FlValue* value1 = fl_value_get_list_value(message_, 1);
   ZxCameraPointMessage* point = ZX_CAMERA_POINT_MESSAGE(fl_value_get_custom_value_object(value1));
+  FlValue* value2 = fl_value_get_list_value(message_, 2);
+  gboolean lock = fl_value_get_bool(value2);
   g_autoptr(ZxCameraZxCameraHostApiResponseHandle) handle = zx_camera_zx_camera_host_api_response_handle_new(channel, response_handle);
-  self->vtable->focus_at(camera, point, handle, self->user_data);
+  self->vtable->focus_at(camera, point, lock, handle, self->user_data);
 }
 
 static void zx_camera_zx_camera_host_api_reset_focus_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {

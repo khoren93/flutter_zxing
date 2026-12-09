@@ -216,10 +216,16 @@ final class ZxCamera implements ValueListenable<ZxCameraState> {
   /// of a tap.
   ///
   /// Lasts until [resetFocus], or until the scene changes or a few seconds have
-  /// passed, as the platform does it.
-  Future<void> focusAt(Offset point) async => _live.focusAt(point);
+  /// passed, as the platform does it. With [lock], focus and exposure stay
+  /// where they are found, whatever the scene does, until [resetFocus] or the
+  /// next [focusAt]: for a long press, or for codes that are always at the
+  /// same distance. [ZxCameraState.focusLocked] tells. A lock is given again
+  /// after an interruption, and ends with the device, as the other controls
+  /// do. With [lock] the device has to have [ZxCameraDevice.canLockFocus].
+  Future<void> focusAt(Offset point, {bool lock = false}) async =>
+      _live.focusAt(point, lock: lock);
 
-  /// Goes back to focusing and exposing on its own.
+  /// Goes back to focusing and exposing on its own, also from a lock.
   Future<void> resetFocus() async => _live.resetFocus();
 
   /// Makes the picture brighter or darker, in EV, between

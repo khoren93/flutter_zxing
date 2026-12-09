@@ -202,8 +202,18 @@ void main() {
     expect(cameras.torch, isTrue);
     expect(cameras.exposureOffset, -1);
     expect(cameras.focus, const Offset(0.5, 0.75));
+    expect(cameras.focusLocked, isFalse);
+    await camera.focusAt(const Offset(0.25, 0.5), lock: true);
+    expect(cameras.focusLocked, isTrue);
+    await camera.pause();
+    await camera.resume();
+    expect(
+      (cameras.focus, cameras.focusLocked),
+      (const Offset(0.5, 0.75), true),
+    );
     await camera.resetFocus();
     expect(cameras.focus, isNull);
+    expect(cameras.focusLocked, isFalse);
     cameras.turnTorchOff();
     expect(camera.value.torch, isFalse);
     expect(cameras.torch, isFalse);

@@ -299,14 +299,7 @@ final class WebCameraPlatform implements CameraPlatform {
     ZxCameraConfig config,
   ) {
     final settings = track.getSettings();
-    JSObject? capabilities;
-    if (track.has('getCapabilities')) {
-      try {
-        capabilities = track.getCapabilities();
-      } on Object {
-        // Firefox tells nothing.
-      }
-    }
+    final capabilities = _capabilities(track);
     final facing = settings.has('facingMode') ? settings.facingMode : '';
     return _device(
       id: settings.has('deviceId') ? settings.deviceId : '',
@@ -345,6 +338,12 @@ final class WebCameraPlatform implements CameraPlatform {
     final exposure = _range(capabilities, 'exposureCompensation');
     final focusModes = _strings(capabilities, 'focusMode');
     final torch = capabilities?.getProperty('torch'.toJS);
+    // A single shot of focus holds it: the lock adds exposure where it can.
+    final canFocus =
+        focusModes.contains('single-shot') &&
+        web.window.navigator.mediaDevices.getSupportedConstraints().has(
+          'pointsOfInterest',
+        );
     return ZxCameraDevice(
       id: id,
       name: label.isEmpty ? 'Camera ${index + 1}' : label,
@@ -367,11 +366,8 @@ final class WebCameraPlatform implements CameraPlatform {
       hasTorch:
           torch != null &&
           (!torch.isA<JSBoolean>() || (torch as JSBoolean).toDart),
-      canFocus:
-          focusModes.contains('single-shot') &&
-          web.window.navigator.mediaDevices.getSupportedConstraints().has(
-            'pointsOfInterest',
-          ),
+      canFocus: canFocus,
+      canLockFocus: canFocus,
       minExposureOffset: exposure?.$1 ?? 0,
       maxExposureOffset: exposure?.$2 ?? 0,
     );
@@ -510,7 +506,7 @@ final class _WebCamera implements PlatformCamera {
       },
     });
     if (controls.focus case final point?) {
-      await focusAt(point);
+      await focusAt(point, lock: controls.lockFocus);
     }
   }
 
@@ -557,19 +553,41 @@ final class _WebCamera implements PlatformCamera {
   Future<void> setTorch(bool on) => _apply({'torch': on});
 
   @override
-  Future<void> setExposureOffset(double offset) =>
-      _apply({'exposureMode': 'continuous', 'exposureCompensation': offset});
+  Future<void> setExposureOffset(double offset) => _apply({
+    if (!_locked) 'exposureMode': 'continuous',
+    'exposureCompensation': offset,
+  });
 
   @override
-  Future<void> focusAt(Offset point) => _apply({
+  Future<void> focusAt(Offset point, {bool lock = false}) => _apply({
     'pointsOfInterest': [
       {'x': point.dx, 'y': point.dy},
     ],
     'focusMode': 'single-shot',
+    ..._lockExposure(lock),
   });
 
   @override
-  Future<void> resetFocus() => _apply({'focusMode': 'continuous'});
+  Future<void> resetFocus() =>
+      _apply({'focusMode': 'continuous', ..._lockExposure(false)});
+
+  /// Whether focus and exposure are held, as far as the camera can.
+  bool _locked = false;
+
+  /// Exposure is held by a single shot of it, where the camera has one.
+  late final bool _canHoldExposure = _strings(
+    _capabilities(_track),
+    'exposureMode',
+  ).contains('single-shot');
+
+  Map<String, Object?> _lockExposure(bool lock) {
+    final was = _locked;
+    _locked = lock;
+    return {
+      if (_canHoldExposure && lock) 'exposureMode': 'single-shot',
+      if (_canHoldExposure && was && !lock) 'exposureMode': 'continuous',
+    };
+  }
 
   Future<void> _apply(Map<String, Object?> constraints) async {
     _check();
@@ -660,6 +678,18 @@ ZxCameraException _exception(Object error) => ZxCameraException(
   final min = _number(range, 'min');
   final max = _number(range, 'max');
   return min == null || max == null || max < min ? null : (min, max);
+}
+
+/// What a track can do; `null` where the browser does not tell.
+JSObject? _capabilities(web.MediaStreamTrack track) {
+  if (track.has('getCapabilities')) {
+    try {
+      return track.getCapabilities();
+    } on Object {
+      // Firefox tells nothing.
+    }
+  }
+  return null;
 }
 
 List<String> _strings(JSObject? capabilities, String name) {

@@ -197,6 +197,7 @@ class DeviceMessage {
     required this.lensZooms,
     required this.hasTorch,
     required this.canFocus,
+    required this.canLockFocus,
     required this.minExposureOffset,
     required this.maxExposureOffset,
   });
@@ -219,6 +220,8 @@ class DeviceMessage {
 
   bool canFocus;
 
+  bool canLockFocus;
+
   double minExposureOffset;
 
   double maxExposureOffset;
@@ -234,6 +237,7 @@ class DeviceMessage {
       lensZooms,
       hasTorch,
       canFocus,
+      canLockFocus,
       minExposureOffset,
       maxExposureOffset,
     ];
@@ -255,8 +259,9 @@ class DeviceMessage {
       lensZooms: (result[6]! as List<Object?>).cast<double>(),
       hasTorch: result[7]! as bool,
       canFocus: result[8]! as bool,
-      minExposureOffset: result[9]! as double,
-      maxExposureOffset: result[10]! as double,
+      canLockFocus: result[9]! as bool,
+      minExposureOffset: result[10]! as double,
+      maxExposureOffset: result[11]! as double,
     );
   }
 
@@ -278,6 +283,7 @@ class DeviceMessage {
         _deepEquals(lensZooms, other.lensZooms) &&
         _deepEquals(hasTorch, other.hasTorch) &&
         _deepEquals(canFocus, other.canFocus) &&
+        _deepEquals(canLockFocus, other.canLockFocus) &&
         _deepEquals(minExposureOffset, other.minExposureOffset) &&
         _deepEquals(maxExposureOffset, other.maxExposureOffset);
   }
@@ -288,7 +294,7 @@ class DeviceMessage {
 
   @override
   String toString() {
-    return 'DeviceMessage(id: $id, name: $name, facing: $facing, modes: $modes, minZoom: $minZoom, maxZoom: $maxZoom, lensZooms: $lensZooms, hasTorch: $hasTorch, canFocus: $canFocus, minExposureOffset: $minExposureOffset, maxExposureOffset: $maxExposureOffset)';
+    return 'DeviceMessage(id: $id, name: $name, facing: $facing, modes: $modes, minZoom: $minZoom, maxZoom: $maxZoom, lensZooms: $lensZooms, hasTorch: $hasTorch, canFocus: $canFocus, canLockFocus: $canLockFocus, minExposureOffset: $minExposureOffset, maxExposureOffset: $maxExposureOffset)';
   }
 }
 
@@ -577,6 +583,7 @@ class ControlsMessage {
     required this.torch,
     required this.exposureOffset,
     this.focus,
+    required this.lockFocus,
   });
 
   double zoom;
@@ -585,11 +592,14 @@ class ControlsMessage {
 
   double exposureOffset;
 
-  /// To focus on once.
+  /// To focus on once, or to lock on.
   PointMessage? focus;
 
+  /// Whether to lock focus and exposure on [focus].
+  bool lockFocus;
+
   List<Object?> _toList() {
-    return <Object?>[zoom, torch, exposureOffset, focus];
+    return <Object?>[zoom, torch, exposureOffset, focus, lockFocus];
   }
 
   Object encode() {
@@ -603,6 +613,7 @@ class ControlsMessage {
       torch: result[1]! as bool,
       exposureOffset: result[2]! as double,
       focus: result[3] as PointMessage?,
+      lockFocus: result[4]! as bool,
     );
   }
 
@@ -618,7 +629,8 @@ class ControlsMessage {
     return _deepEquals(zoom, other.zoom) &&
         _deepEquals(torch, other.torch) &&
         _deepEquals(exposureOffset, other.exposureOffset) &&
-        _deepEquals(focus, other.focus);
+        _deepEquals(focus, other.focus) &&
+        _deepEquals(lockFocus, other.lockFocus);
   }
 
   @override
@@ -627,7 +639,7 @@ class ControlsMessage {
 
   @override
   String toString() {
-    return 'ControlsMessage(zoom: $zoom, torch: $torch, exposureOffset: $exposureOffset, focus: $focus)';
+    return 'ControlsMessage(zoom: $zoom, torch: $torch, exposureOffset: $exposureOffset, focus: $focus, lockFocus: $lockFocus)';
   }
 }
 
@@ -1013,7 +1025,9 @@ class ZxCameraHostApi {
     );
   }
 
-  Future<void> focusAt(int camera, PointMessage point) async {
+  /// Focuses and exposes on [point]; with [lock], holds them there until the
+  /// next call of this or [resetFocus], whatever the scene does.
+  Future<void> focusAt(int camera, PointMessage point, bool lock) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.zx_camera.ZxCameraHostApi.focusAt$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1022,7 +1036,7 @@ class ZxCameraHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[camera, point],
+      <Object?>[camera, point, lock],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(

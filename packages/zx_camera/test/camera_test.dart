@@ -1535,6 +1535,115 @@ void main() {
       expect(platform.log, ['start']);
     });
 
+    group('a lock of focus', () {
+      test('is held, told, and given to each start', () async {
+        await camera.open();
+        platform.takeLog();
+        await camera.focusAt(const Offset(0.25, 0.5), lock: true);
+        expect(platform.takeLog(), ['lock 0.5, 0.75']);
+        expect(camera.value.focusLocked, isTrue);
+        await camera.pause();
+        await camera.resume();
+        expect(platform.takeLog(), ['stop back', 'start lock 0.5, 0.75']);
+        await leaveApp();
+        await returnToApp();
+        expect(platform.log.last, 'start lock 0.5, 0.75');
+        expect(camera.value.focusLocked, isTrue);
+      });
+
+      test('is given again after an interruption', () async {
+        await camera.open();
+        await camera.focusAt(const Offset(0.25, 0.5), lock: true);
+        platform.takeLog();
+        platform.running!.listener
+          ..onInterruption(ZxCameraInterruption.inUse)
+          ..onInterruption(null);
+        await pumpEventQueue();
+        expect(platform.takeLog(), contains('lock 0.5, 0.75'));
+        // A point to focus on once is not.
+        await camera.focusAt(const Offset(0.25, 0.5));
+        platform.takeLog();
+        platform.running!.listener
+          ..onInterruption(ZxCameraInterruption.inUse)
+          ..onInterruption(null);
+        await pumpEventQueue();
+        expect(platform.log.where((call) => call.startsWith('focus')), isEmpty);
+      });
+
+      test('set while it opens, starts with it', () async {
+        platform.hold('open');
+        final calls = [
+          camera.open(),
+          camera.focusAt(const Offset(0.25, 0.5), lock: true),
+        ];
+        await pumpEventQueue();
+        expect(camera.value.focusLocked, isTrue);
+        await platform.release('open');
+        await Future.wait(calls);
+        expect(platform.log, ['open back', 'start lock 0.5, 0.75']);
+      });
+
+      test('ends with focusAt without it, and with resetFocus', () async {
+        await camera.open();
+        await camera.focusAt(const Offset(0.25, 0.5), lock: true);
+        await camera.focusAt(const Offset(0.25, 0.5));
+        expect(camera.value.focusLocked, isFalse);
+        await camera.pause();
+        platform.takeLog();
+        await camera.resume();
+        expect(platform.takeLog(), ['start']);
+        await camera.focusAt(const Offset(0.25, 0.5), lock: true);
+        await camera.resetFocus();
+        expect(camera.value.focusLocked, isFalse);
+        expect(platform.takeLog(), ['lock 0.5, 0.75', 'resetFocus']);
+      });
+
+      test('ends with the device, and when it is closed', () async {
+        await camera.open();
+        await camera.focusAt(const Offset(0.25, 0.5), lock: true);
+        await camera.configure(
+          const ZxCameraConfig(selector: ZxCameraSelector.front),
+        );
+        expect(camera.value.focusLocked, isFalse);
+        expect(platform.log.last, 'start');
+        await camera.configure(const ZxCameraConfig());
+        await camera.focusAt(const Offset(0.25, 0.5), lock: true);
+        await camera.close();
+        expect(camera.value.focusLocked, isFalse);
+        await camera.open();
+        expect(platform.log.last, 'start');
+      });
+
+      test('needs a device that can', () async {
+        await camera.configure(
+          const ZxCameraConfig(selector: ZxCameraSelector.front),
+        );
+        platform.hold('open');
+        final opened = camera.open();
+        await pumpEventQueue();
+        // Before the device is known, what it cannot do is left out.
+        await camera.focusAt(const Offset(0.25, 0.5), lock: true);
+        await platform.release('open');
+        await opened;
+        expect(camera.value.focusLocked, isFalse);
+        expect(platform.log.last, 'start');
+        await expectLater(
+          camera.focusAt(Offset.zero, lock: true),
+          throwsCamera(ZxCameraErrorCode.unsupported),
+        );
+      });
+
+      test('that the camera refuses is none', () async {
+        await camera.open();
+        platform.failNext('lock');
+        await expectLater(
+          camera.focusAt(const Offset(0.25, 0.5), lock: true),
+          throwsA(broken),
+        );
+        expect(camera.value.focusLocked, isFalse);
+      });
+    });
+
     test('last over the background', () async {
       await camera.open();
       await camera.setTorch(true);

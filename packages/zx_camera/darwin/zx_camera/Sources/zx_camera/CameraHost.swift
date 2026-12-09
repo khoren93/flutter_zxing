@@ -141,8 +141,8 @@ final class CameraHost: ZxCameraHostApi {
     try await with(camera) { try $0.setExposureOffset(offset) }
   }
 
-  func focusAt(camera: Int64, point: PointMessage) async throws {
-    try await with(camera) { try $0.focusAt(point) }
+  func focusAt(camera: Int64, point: PointMessage, lock: Bool) async throws {
+    try await with(camera) { try $0.focusAt(point, lock: lock) }
   }
 
   func resetFocus(camera: Int64) async throws {

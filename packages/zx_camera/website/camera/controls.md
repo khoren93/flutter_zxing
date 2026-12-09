@@ -5,12 +5,13 @@ await camera.setZoom(2);
 await camera.setTorch(true);
 await camera.setExposureOffset(-1); // EV
 await camera.focusAt(const Offset(0.5, 0.5)); // of the picture
+await camera.focusAt(const Offset(0.5, 0.5), lock: true); // held there
 await camera.resetFocus();
 ```
 
 `state.device` tells what the camera can do: `minZoom` and `maxZoom`, the
 `lensZooms` for zoom buttons (0.5, 1 and 4, for example), `hasTorch`,
-`canFocus`, `minExposureOffset` and `maxExposureOffset`. Show only the
+`canFocus`, `canLockFocus`, `minExposureOffset` and `maxExposureOffset`. Show only the
 controls that work: on a computer most cameras have no torch and no zoom.
 
 ```dart
@@ -59,3 +60,29 @@ ZxCameraPreview(
 left corner as the user sees it. It focuses and exposes for that place, as far
 as the device can, until `resetFocus`, or until the scene changes or a few
 seconds have passed, as the platform does it.
+
+## Lock focus and exposure
+
+With `lock: true`, focus and exposure are found for the place and then held
+there, whatever the scene does, until `resetFocus` or the next `focusAt`: for a
+long press, or for codes that are always at the same distance. A long press
+fits it:
+
+```dart
+ZxCameraPreview(
+  camera,
+  overlayBuilder: (context, layout) => GestureDetector(
+    onTapDown: (tap) => camera.focusAt(layout.toPicture(tap.localPosition)),
+    onLongPressStart: (press) => camera.focusAt(
+      layout.toPicture(press.localPosition),
+      lock: true,
+    ),
+  ),
+);
+```
+
+`state.focusLocked` tells whether it is held, for a sign on the screen. The
+lock is given again after an interruption and the background, and ends when
+the camera is closed or is another device. `device.canLockFocus` tells whether
+the device can: Android and iPhones, Macs with a camera that focuses on a
+point, and Chrome, which holds focus and, where the camera can, exposure.

@@ -222,7 +222,7 @@ final class Camera {
     // A device keeps its focus from one session to the next, and from one
     // camera of the app to the next.
     if let focus = controls.focus {
-      apply { try focusAt(focus) }
+      apply { try focusAt(focus, lock: controls.lockFocus) }
     } else {
       apply { try resetFocus() }
     }
@@ -417,25 +417,33 @@ final class Camera {
     #endif
   }
 
-  /// Until the scene changes, where the system tells.
-  func focusAt(_ point: PointMessage) throws {
-    try aim(CGPoint(x: point.x, y: point.y), focus: .autoFocus, watching: true)
+  /// Until the scene changes, where the system tells. With `lock`, until the next call of this or
+  /// of resetFocus: focus and exposure are found once and then locked, and the scene is not
+  /// watched.
+  func focusAt(_ point: PointMessage, lock: Bool = false) throws {
+    try aim(
+      CGPoint(x: point.x, y: point.y), focus: .autoFocus,
+      exposure: lock ? .autoExpose : .continuousAutoExposure, watching: !lock)
   }
 
   func resetFocus() throws {
-    try aim(CGPoint(x: 0.5, y: 0.5), focus: .continuousAutoFocus, watching: false)
+    try aim(
+      CGPoint(x: 0.5, y: 0.5), focus: .continuousAutoFocus, exposure: .continuousAutoExposure,
+      watching: false)
   }
 
   private func aim(
-    _ point: CGPoint, focus: AVCaptureDevice.FocusMode, watching: Bool
+    _ point: CGPoint, focus: AVCaptureDevice.FocusMode, exposure: AVCaptureDevice.ExposureMode,
+    watching: Bool
   ) throws {
     try configureDevice {
       if device.isFocusPointOfInterestSupported { device.focusPointOfInterest = point }
       let modes: [AVCaptureDevice.FocusMode] = [focus, .continuousAutoFocus]
       if let mode = modes.first(where: device.isFocusModeSupported) { device.focusMode = mode }
       if device.isExposurePointOfInterestSupported { device.exposurePointOfInterest = point }
-      if device.isExposureModeSupported(.continuousAutoExposure) {
-        device.exposureMode = .continuousAutoExposure
+      let exposures: [AVCaptureDevice.ExposureMode] = [exposure, .continuousAutoExposure]
+      if let mode = exposures.first(where: device.isExposureModeSupported) {
+        device.exposureMode = mode
       }
       #if os(iOS)
         device.isSubjectAreaChangeMonitoringEnabled = watching

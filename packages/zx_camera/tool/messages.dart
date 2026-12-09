@@ -41,6 +41,7 @@ class DeviceMessage {
     this.lensZooms,
     this.hasTorch,
     this.canFocus,
+    this.canLockFocus,
     this.minExposureOffset,
     this.maxExposureOffset,
   );
@@ -54,6 +55,7 @@ class DeviceMessage {
   List<double> lensZooms;
   bool hasTorch;
   bool canFocus;
+  bool canLockFocus;
   double minExposureOffset;
   double maxExposureOffset;
 }
@@ -136,14 +138,23 @@ class PointMessage {
 }
 
 class ControlsMessage {
-  ControlsMessage(this.zoom, this.torch, this.exposureOffset, this.focus);
+  ControlsMessage(
+    this.zoom,
+    this.torch,
+    this.exposureOffset,
+    this.focus,
+    this.lockFocus,
+  );
 
   double zoom;
   bool torch;
   double exposureOffset;
 
-  /// To focus on once.
+  /// To focus on once, or to lock on.
   PointMessage? focus;
+
+  /// Whether to lock focus and exposure on [focus].
+  bool lockFocus;
 }
 
 enum InterruptionMessage { background, inUse, multitasking, systemPressure }
@@ -216,8 +227,10 @@ abstract class ZxCameraHostApi {
   @async
   void setExposureOffset(int camera, double offset);
 
+  /// Focuses and exposes on [point]; with [lock], holds them there until the
+  /// next call of this or [resetFocus], whatever the scene does.
   @async
-  void focusAt(int camera, PointMessage point);
+  void focusAt(int camera, PointMessage point, bool lock);
 
   @async
   void resetFocus(int camera);

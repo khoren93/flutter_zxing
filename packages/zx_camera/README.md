@@ -115,6 +115,7 @@ makes none, and the preview alone costs what a preview costs.
 | Preview, frames, camera choice, resolution, frame rate | yes | yes | yes | yes | yes | yes |
 | Zoom, torch, exposure | yes | yes | no | no | no | where the browser can |
 | Focus on a point | yes | yes | where the camera can | no | no | Chrome |
+| Lock of focus and exposure | yes | yes | where the camera can | no | no | Chrome: focus, exposure where the camera can |
 | Lenses as one camera, with the zooms where they switch | where the device tells | yes | — | — | — | — |
 
 Photos come in 0.2, video recording later. There is no audio.
@@ -288,12 +289,13 @@ await camera.setZoom(2);
 await camera.setTorch(true);
 await camera.setExposureOffset(-1); // EV
 await camera.focusAt(const Offset(0.5, 0.5)); // of the picture
+await camera.focusAt(const Offset(0.5, 0.5), lock: true); // held there
 await camera.resetFocus();
 ```
 
 `state.device` tells what the camera can do: `minZoom` and `maxZoom`, the
 `lensZooms` for zoom buttons (0.5, 1 and 4, for example), `hasTorch`,
-`canFocus`, the limits of the exposure. Where several lenses work as one
+`canFocus`, `canLockFocus`, the limits of the exposure. Where several lenses work as one
 camera, as on iPhones, they are one device and the zoom switches between them.
 
 Tap to focus takes one line, because the preview knows where the picture is:

@@ -329,7 +329,7 @@ ZxCameraDeviceMessage* Message(const Device& device) {
   // Webcams have no zoom, torch or exposure that mean the same everywhere.
   return zx_camera_device_message_new(device.id.c_str(), device.name.c_str(),
                                       device.facing, list, 1, 1, zooms, FALSE,
-                                      FALSE, 0, 0);
+                                      FALSE, FALSE, 0, 0);
 }
 
 std::vector<ModeCandidate> Candidates(const Device& device) {

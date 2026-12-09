@@ -47,6 +47,7 @@ final class ZxFakeCameras {
       lensZooms: [0.5, 1, 3],
       hasTorch: true,
       canFocus: true,
+      canLockFocus: true,
       minExposureOffset: -2,
       maxExposureOffset: 2,
     ),
@@ -120,6 +121,9 @@ final class ZxFakeCameras {
 
   /// The point of the frame the camera focuses on, in fractions of it.
   Offset? get focus => _running?.controls.focus;
+
+  /// Whether the camera that is on holds focus and exposure on [focus].
+  bool get focusLocked => _running?.controls.lockFocus ?? false;
 
   /// Whether the camera that is on makes frames: only while a processor or a
   /// stream of images wants them. Otherwise it shows only the preview.
@@ -300,11 +304,13 @@ final class _FakeCamera implements PlatformCamera {
     bool? torch,
     double? exposureOffset,
     Offset? focus,
+    bool? lockFocus,
   }) => controls = CameraControls(
     zoom: zoom ?? controls.zoom,
     torch: torch ?? controls.torch,
     exposureOffset: exposureOffset ?? controls.exposureOffset,
     focus: focus ?? controls.focus,
+    lockFocus: lockFocus ?? controls.lockFocus,
   );
 
   @override
@@ -349,7 +355,8 @@ final class _FakeCamera implements PlatformCamera {
       set(exposureOffset: offset);
 
   @override
-  Future<void> focusAt(Offset point) async => set(focus: point);
+  Future<void> focusAt(Offset point, {bool lock = false}) async =>
+      set(focus: point, lockFocus: lock);
 
   @override
   Future<void> resetFocus() async => controls = CameraControls(

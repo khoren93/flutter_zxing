@@ -60,7 +60,7 @@ class CameraHost : public ZxCameraHostApi {
       int64_t camera, double offset,
       std::function<void(std::optional<FlutterError> reply)> result) override;
   void FocusAt(
-      int64_t camera, const PointMessage& point,
+      int64_t camera, const PointMessage& point, bool lock,
       std::function<void(std::optional<FlutterError> reply)> result) override;
   void ResetFocus(
       int64_t camera,

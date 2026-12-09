@@ -100,8 +100,9 @@ abstract interface class PlatformCamera {
   /// Sets the exposure compensation.
   Future<void> setExposureOffset(double offset);
 
-  /// Focuses on a point of the frame, in fractions of it.
-  Future<void> focusAt(Offset point);
+  /// Focuses on a point of the frame, in fractions of it; with [lock], holds
+  /// focus and exposure there until the next call of this or [resetFocus].
+  Future<void> focusAt(Offset point, {bool lock = false});
 
   /// Goes back to focusing on its own.
   Future<void> resetFocus();
@@ -131,6 +132,7 @@ final class CameraControls {
     required this.torch,
     required this.exposureOffset,
     this.focus,
+    this.lockFocus = false,
   });
 
   /// See `ZxCamera.setZoom`.
@@ -144,6 +146,9 @@ final class CameraControls {
 
   /// A point of the frame to focus on once, in fractions of it.
   final Offset? focus;
+
+  /// Whether to lock focus and exposure on [focus].
+  final bool lockFocus;
 }
 
 /// How frames look, and how to show them.

@@ -14,6 +14,7 @@ const back = ZxCameraDevice(
   maxZoom: 10,
   hasTorch: true,
   canFocus: true,
+  canLockFocus: true,
   minExposureOffset: -2,
   maxExposureOffset: 2,
 );
@@ -240,7 +241,8 @@ final class ScriptedCamera implements PlatformCamera {
       _set('exposure', number(offset));
 
   @override
-  Future<void> focusAt(Offset point) => _set('focus', place(point));
+  Future<void> focusAt(Offset point, {bool lock = false}) =>
+      _set(lock ? 'lock' : 'focus', place(point));
 
   @override
   Future<void> resetFocus() => _set('resetFocus');
@@ -262,7 +264,8 @@ String? describe(CameraControls controls) {
     if (controls.torch) 'torch',
     if (controls.exposureOffset != 0)
       'exposure ${number(controls.exposureOffset)}',
-    if (focus != null) 'focus ${place(focus)}',
+    if (focus != null)
+      '${controls.lockFocus ? 'lock' : 'focus'} ${place(focus)}',
   ];
   return changed.isEmpty ? null : changed.join(', ');
 }

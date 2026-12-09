@@ -220,7 +220,8 @@ void CameraHost::SetExposureOffset(int64_t number, double, Reply result) {
   With(number, std::move(result), [](Camera&) {});
 }
 
-void CameraHost::FocusAt(int64_t number, const PointMessage&, Reply result) {
+void CameraHost::FocusAt(int64_t number, const PointMessage&, bool,
+                         Reply result) {
   With(number, std::move(result), [](Camera&) {});
 }
 

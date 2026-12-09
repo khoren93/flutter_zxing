@@ -8,7 +8,9 @@ import android.hardware.camera2.CaptureRequest
 import android.util.Range
 import android.util.Size
 import androidx.annotation.OptIn
+import androidx.camera.camera2.interop.Camera2CameraControl
 import androidx.camera.camera2.interop.Camera2Interop
+import androidx.camera.camera2.interop.CaptureRequestOptions
 import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.CameraControl
 import androidx.camera.core.CameraState
@@ -271,7 +273,11 @@ internal class Camera(
         if (controls.exposureOffset != 0.0) {
             done("exposure") { setExposureOffset(controls.exposureOffset) }
         }
-        controls.focus?.let { done("focus") { focusAt(it) } }
+        controls.focus?.let { done("focus") { focusAt(it, controls.lockFocus) } }
+        // A lock that ended while the camera was off.
+        if (!controls.lockFocus && exposureLocked) {
+            done("exposure lock") { lockExposure(false) }
+        }
     }
 
     fun stop() {
@@ -498,18 +504,57 @@ internal class Camera(
         settle(control.setExposureCompensationIndex(index))
     }
 
-    /** For a few seconds. Does not wait until it is sharp. */
-    fun focusAt(point: PointMessage) {
+    /**
+     * For a few seconds; does not wait until it is sharp. With [lock], until the next call of this
+     * or [resetFocus]: focus stays where it was found, and exposure where it was when it was.
+     */
+    suspend fun focusAt(point: PointMessage, lock: Boolean = false) {
+        val turn = ++focusTurn
+        // Exposure follows the new point first.
+        lockExposure(false)
         val metering = SurfaceOrientedMeteringPointFactory(1f, 1f, analysis)
             .createPoint(point.x.toFloat(), point.y.toFloat())
         val action = FocusMeteringAction
             .Builder(metering, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE)
-            .setAutoCancelDuration(FOCUS_SECONDS, TimeUnit.SECONDS)
+            .apply {
+                if (lock) {
+                    disableAutoCancel()
+                } else {
+                    setAutoCancelDuration(FOCUS_SECONDS, TimeUnit.SECONDS)
+                }
+            }
             .build()
-        control.startFocusAndMetering(action)
+        val focusing = control.startFocusAndMetering(action)
+        if (!lock) return
+        try {
+            withTimeoutOrNull(LOCK_WAIT_MS) { focusing.await() }
+        } catch (_: CameraControl.OperationCanceledException) {
+            // A newer call, or the camera went off.
+            return
+        }
+        if (turn == focusTurn && isOn) lockExposure(true)
     }
 
-    suspend fun resetFocus() = settle(control.cancelFocusAndMetering())
+    suspend fun resetFocus() {
+        ++focusTurn
+        lockExposure(false)
+        settle(control.cancelFocusAndMetering())
+    }
+
+    /** Counts the calls about focus, so that an older one does not lock after a newer one. */
+    private var focusTurn = 0
+
+    private var exposureLocked = false
+
+    @OptIn(ExperimentalCamera2Interop::class)
+    private suspend fun lockExposure(lock: Boolean) {
+        if (lock == exposureLocked) return
+        exposureLocked = lock
+        val options = CaptureRequestOptions.Builder()
+            .setCaptureRequestOption(CaptureRequest.CONTROL_AE_LOCK, lock)
+            .build()
+        settle(Camera2CameraControl.from(control).setCaptureRequestOptions(options))
+    }
 
     /**
      * Waits until the camera has accepted it, or a while: exposure completes only when the camera
@@ -532,6 +577,9 @@ internal class Camera(
         const val SETTLE_MS = 1_000L
         const val OPENING_DELAY_MS = 1_000L
         const val FOCUS_SECONDS = 5L
+
+        /** How long a lock waits for focus before it holds exposure. */
+        const val LOCK_WAIT_MS = 3_000L
         const val DISPOSAL_CHECK_MS = 1_000L
     }
 }

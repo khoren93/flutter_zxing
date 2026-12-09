@@ -166,6 +166,7 @@ final class _PigeonCamera implements PlatformCamera {
           torch: controls.torch,
           exposureOffset: controls.exposureOffset,
           focus: focus == null ? null : _point(focus),
+          lockFocus: focus != null && controls.lockFocus,
         ),
       ),
     );
@@ -196,8 +197,8 @@ final class _PigeonCamera implements PlatformCamera {
       _guard(() => _host.setExposureOffset(_camera, offset));
 
   @override
-  Future<void> focusAt(Offset point) =>
-      _guard(() => _host.focusAt(_camera, _point(point)));
+  Future<void> focusAt(Offset point, {bool lock = false}) =>
+      _guard(() => _host.focusAt(_camera, _point(point), lock));
 
   @override
   Future<void> resetFocus() => _guard(() => _host.resetFocus(_camera));
@@ -252,6 +253,7 @@ ZxCameraDevice _device(DeviceMessage message) => ZxCameraDevice(
   lensZooms: List.unmodifiable(message.lensZooms),
   hasTorch: message.hasTorch,
   canFocus: message.canFocus,
+  canLockFocus: message.canLockFocus,
   minExposureOffset: message.minExposureOffset,
   maxExposureOffset: message.maxExposureOffset,
 );

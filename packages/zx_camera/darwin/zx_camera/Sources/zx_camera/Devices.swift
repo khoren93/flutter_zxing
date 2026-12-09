@@ -113,6 +113,8 @@ extension AVCaptureDevice {
     var message = DeviceMessage(
       id: uniqueID, name: localizedName, facing: facing, modes: modes, minZoom: 1, maxZoom: 1,
       lensZooms: [1], hasTorch: false, canFocus: isFocusPointOfInterestSupported,
+      // Focus found once is locked.
+      canLockFocus: isFocusPointOfInterestSupported && isFocusModeSupported(.autoFocus),
       minExposureOffset: 0, maxExposureOffset: 0)
     #if os(iOS)
       let main = mainZoomFactor

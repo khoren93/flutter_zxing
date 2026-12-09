@@ -72,6 +72,8 @@ internal class Device(val info: CameraInfo, private val manager: CameraManager) 
             lensZooms = lensZooms(minZoom, maxZoom),
             hasTorch = info.hasFlashUnit(),
             canFocus = canFocus,
+            // Focus without a cancel holds; exposure is held where the device can.
+            canLockFocus = canFocus,
             minExposureOffset =
                 if (hasExposure) exposure.exposureCompensationRange.lower * step else 0.0,
             maxExposureOffset =

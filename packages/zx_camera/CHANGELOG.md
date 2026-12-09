@@ -1,5 +1,8 @@
 ## Unreleased
 
+* `focusAt(point, lock: true)` holds focus and exposure on a place until
+  `resetFocus`, whatever the scene does; `ZxCameraState.focusLocked` and
+  `ZxCameraDevice.canLockFocus` tell.
 * Without a C compiler, the build says what to install instead of failing
   with "System not configured correctly".
 * A hot restart no longer prints "The isolate of the processor has ended"

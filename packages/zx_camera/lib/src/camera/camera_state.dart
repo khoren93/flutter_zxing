@@ -71,6 +71,7 @@ final class ZxCameraState {
     this.zoom = 1,
     this.torch = false,
     this.exposureOffset = 0,
+    this.focusLocked = false,
     this.interruption,
     this.error,
   });
@@ -98,6 +99,10 @@ final class ZxCameraState {
   /// The exposure compensation, in EV.
   final double exposureOffset;
 
+  /// Whether focus and exposure are locked on a point, or will be when the
+  /// camera goes on: see `ZxCamera.focusAt`.
+  final bool focusLocked;
+
   /// Why the camera does not run, while [ZxCameraStatus.interrupted].
   final ZxCameraInterruption? interruption;
 
@@ -117,6 +122,7 @@ final class ZxCameraState {
       other.zoom == zoom &&
       other.torch == torch &&
       other.exposureOffset == exposureOffset &&
+      other.focusLocked == focusLocked &&
       other.interruption == interruption &&
       other.error == error;
 
@@ -128,6 +134,7 @@ final class ZxCameraState {
     zoom,
     torch,
     exposureOffset,
+    focusLocked,
     interruption,
     error,
   );
@@ -136,7 +143,7 @@ final class ZxCameraState {
   String toString() =>
       'ZxCameraState(${status.name}, $device, $geometry, zoom: $zoom, '
       'torch: $torch, exposureOffset: $exposureOffset, '
-      'interruption: ${interruption?.name}, error: $error)';
+      'focusLocked: $focusLocked, interruption: ${interruption?.name}, error: $error)';
 }
 
 /// The frames of a camera so far, over all the times it was open.

@@ -24,6 +24,7 @@ final _device = DeviceMessage(
   lensZooms: [0.5, 1],
   hasTorch: true,
   canFocus: true,
+  canLockFocus: true,
   minExposureOffset: -2,
   maxExposureOffset: 2,
 );
@@ -40,6 +41,7 @@ const _knownDevice = ZxCameraDevice(
   lensZooms: [0.5, 1],
   hasTorch: true,
   canFocus: true,
+  canLockFocus: true,
   minExposureOffset: -2,
   maxExposureOffset: 2,
 );
@@ -252,6 +254,7 @@ void main() {
         torch: true,
         exposureOffset: -1,
         focus: Offset(0.25, 0.75),
+        lockFocus: true,
       ),
     );
     await camera.start(
@@ -261,6 +264,7 @@ void main() {
     await camera.setTorch(true);
     await camera.setExposureOffset(0.5);
     await camera.focusAt(const Offset(0.5, 1));
+    await camera.focusAt(const Offset(0.5, 0.5), lock: true);
     await camera.resetFocus();
     await camera.stop();
     await camera.close();
@@ -273,13 +277,24 @@ void main() {
           torch: true,
           exposureOffset: -1,
           focus: PointMessage(x: 0.25, y: 0.75),
+          lockFocus: true,
         ),
       ],
-      ['start', 1, ControlsMessage(zoom: 1, torch: false, exposureOffset: 0)],
+      [
+        'start',
+        1,
+        ControlsMessage(
+          zoom: 1,
+          torch: false,
+          exposureOffset: 0,
+          lockFocus: false,
+        ),
+      ],
       ['setZoom', 1, 3.0],
       ['setTorch', 1, true],
       ['setExposureOffset', 1, 0.5],
-      ['focusAt', 1, PointMessage(x: 0.5, y: 1)],
+      ['focusAt', 1, PointMessage(x: 0.5, y: 1), false],
+      ['focusAt', 1, PointMessage(x: 0.5, y: 0.5), true],
       ['resetFocus', 1],
       ['stop', 1],
       ['close', 1],

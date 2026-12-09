@@ -282,6 +282,7 @@ struct DeviceMessage: Hashable, CustomStringConvertible {
   var lensZooms: [Double]
   var hasTorch: Bool
   var canFocus: Bool
+  var canLockFocus: Bool
   var minExposureOffset: Double
   var maxExposureOffset: Double
 
@@ -297,8 +298,9 @@ struct DeviceMessage: Hashable, CustomStringConvertible {
     let lensZooms = pigeonVar_list[6] as! [Double]
     let hasTorch = pigeonVar_list[7] as! Bool
     let canFocus = pigeonVar_list[8] as! Bool
-    let minExposureOffset = pigeonVar_list[9] as! Double
-    let maxExposureOffset = pigeonVar_list[10] as! Double
+    let canLockFocus = pigeonVar_list[9] as! Bool
+    let minExposureOffset = pigeonVar_list[10] as! Double
+    let maxExposureOffset = pigeonVar_list[11] as! Double
 
     return DeviceMessage(
       id: id,
@@ -310,6 +312,7 @@ struct DeviceMessage: Hashable, CustomStringConvertible {
       lensZooms: lensZooms,
       hasTorch: hasTorch,
       canFocus: canFocus,
+      canLockFocus: canLockFocus,
       minExposureOffset: minExposureOffset,
       maxExposureOffset: maxExposureOffset
     )
@@ -325,6 +328,7 @@ struct DeviceMessage: Hashable, CustomStringConvertible {
       lensZooms,
       hasTorch,
       canFocus,
+      canLockFocus,
       minExposureOffset,
       maxExposureOffset,
     ]
@@ -333,7 +337,7 @@ struct DeviceMessage: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.id, rhs.id) && MessagesPigeonInternal.deepEquals(lhs.name, rhs.name) && MessagesPigeonInternal.deepEquals(lhs.facing, rhs.facing) && MessagesPigeonInternal.deepEquals(lhs.modes, rhs.modes) && MessagesPigeonInternal.deepEquals(lhs.minZoom, rhs.minZoom) && MessagesPigeonInternal.deepEquals(lhs.maxZoom, rhs.maxZoom) && MessagesPigeonInternal.deepEquals(lhs.lensZooms, rhs.lensZooms) && MessagesPigeonInternal.deepEquals(lhs.hasTorch, rhs.hasTorch) && MessagesPigeonInternal.deepEquals(lhs.canFocus, rhs.canFocus) && MessagesPigeonInternal.deepEquals(lhs.minExposureOffset, rhs.minExposureOffset) && MessagesPigeonInternal.deepEquals(lhs.maxExposureOffset, rhs.maxExposureOffset)
+    return MessagesPigeonInternal.deepEquals(lhs.id, rhs.id) && MessagesPigeonInternal.deepEquals(lhs.name, rhs.name) && MessagesPigeonInternal.deepEquals(lhs.facing, rhs.facing) && MessagesPigeonInternal.deepEquals(lhs.modes, rhs.modes) && MessagesPigeonInternal.deepEquals(lhs.minZoom, rhs.minZoom) && MessagesPigeonInternal.deepEquals(lhs.maxZoom, rhs.maxZoom) && MessagesPigeonInternal.deepEquals(lhs.lensZooms, rhs.lensZooms) && MessagesPigeonInternal.deepEquals(lhs.hasTorch, rhs.hasTorch) && MessagesPigeonInternal.deepEquals(lhs.canFocus, rhs.canFocus) && MessagesPigeonInternal.deepEquals(lhs.canLockFocus, rhs.canLockFocus) && MessagesPigeonInternal.deepEquals(lhs.minExposureOffset, rhs.minExposureOffset) && MessagesPigeonInternal.deepEquals(lhs.maxExposureOffset, rhs.maxExposureOffset)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -347,12 +351,13 @@ struct DeviceMessage: Hashable, CustomStringConvertible {
     MessagesPigeonInternal.deepHash(value: lensZooms, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: hasTorch, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: canFocus, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: canLockFocus, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: minExposureOffset, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: maxExposureOffset, hasher: &hasher)
   }
 
   public var description: String {
-    return "DeviceMessage(id: \(String(describing: id)), name: \(String(describing: name)), facing: \(String(describing: facing)), modes: \(String(describing: modes)), minZoom: \(String(describing: minZoom)), maxZoom: \(String(describing: maxZoom)), lensZooms: \(String(describing: lensZooms)), hasTorch: \(String(describing: hasTorch)), canFocus: \(String(describing: canFocus)), minExposureOffset: \(String(describing: minExposureOffset)), maxExposureOffset: \(String(describing: maxExposureOffset)))"
+    return "DeviceMessage(id: \(String(describing: id)), name: \(String(describing: name)), facing: \(String(describing: facing)), modes: \(String(describing: modes)), minZoom: \(String(describing: minZoom)), maxZoom: \(String(describing: maxZoom)), lensZooms: \(String(describing: lensZooms)), hasTorch: \(String(describing: hasTorch)), canFocus: \(String(describing: canFocus)), canLockFocus: \(String(describing: canLockFocus)), minExposureOffset: \(String(describing: minExposureOffset)), maxExposureOffset: \(String(describing: maxExposureOffset)))"
   }
 }
 
@@ -598,8 +603,10 @@ struct ControlsMessage: Hashable, CustomStringConvertible {
   var zoom: Double
   var torch: Bool
   var exposureOffset: Double
-  /// To focus on once.
+  /// To focus on once, or to lock on.
   var focus: PointMessage? = nil
+  /// Whether to lock focus and exposure on [focus].
+  var lockFocus: Bool
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -608,12 +615,14 @@ struct ControlsMessage: Hashable, CustomStringConvertible {
     let torch = pigeonVar_list[1] as! Bool
     let exposureOffset = pigeonVar_list[2] as! Double
     let focus: PointMessage? = nilOrValue(pigeonVar_list[3])
+    let lockFocus = pigeonVar_list[4] as! Bool
 
     return ControlsMessage(
       zoom: zoom,
       torch: torch,
       exposureOffset: exposureOffset,
-      focus: focus
+      focus: focus,
+      lockFocus: lockFocus
     )
   }
   func toList() -> [Any?] {
@@ -622,13 +631,14 @@ struct ControlsMessage: Hashable, CustomStringConvertible {
       torch,
       exposureOffset,
       focus,
+      lockFocus,
     ]
   }
   static func == (lhs: ControlsMessage, rhs: ControlsMessage) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.zoom, rhs.zoom) && MessagesPigeonInternal.deepEquals(lhs.torch, rhs.torch) && MessagesPigeonInternal.deepEquals(lhs.exposureOffset, rhs.exposureOffset) && MessagesPigeonInternal.deepEquals(lhs.focus, rhs.focus)
+    return MessagesPigeonInternal.deepEquals(lhs.zoom, rhs.zoom) && MessagesPigeonInternal.deepEquals(lhs.torch, rhs.torch) && MessagesPigeonInternal.deepEquals(lhs.exposureOffset, rhs.exposureOffset) && MessagesPigeonInternal.deepEquals(lhs.focus, rhs.focus) && MessagesPigeonInternal.deepEquals(lhs.lockFocus, rhs.lockFocus)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -637,10 +647,11 @@ struct ControlsMessage: Hashable, CustomStringConvertible {
     MessagesPigeonInternal.deepHash(value: torch, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: exposureOffset, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: focus, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: lockFocus, hasher: &hasher)
   }
 
   public var description: String {
-    return "ControlsMessage(zoom: \(String(describing: zoom)), torch: \(String(describing: torch)), exposureOffset: \(String(describing: exposureOffset)), focus: \(String(describing: focus)))"
+    return "ControlsMessage(zoom: \(String(describing: zoom)), torch: \(String(describing: torch)), exposureOffset: \(String(describing: exposureOffset)), focus: \(String(describing: focus)), lockFocus: \(String(describing: lockFocus)))"
   }
 }
 
@@ -792,7 +803,9 @@ protocol ZxCameraHostApi {
   func setZoom(camera: Int64, zoom: Double) async throws
   func setTorch(camera: Int64, on: Bool) async throws
   func setExposureOffset(camera: Int64, offset: Double) async throws
-  func focusAt(camera: Int64, point: PointMessage) async throws
+  /// Focuses and exposes on [point]; with [lock], holds them there until the
+  /// next call of this or [resetFocus], whatever the scene does.
+  func focusAt(camera: Int64, point: PointMessage, lock: Bool) async throws
   func resetFocus(camera: Int64) async throws
 }
 
@@ -1046,15 +1059,18 @@ class ZxCameraHostApiSetup {
     } else {
       setExposureOffsetChannel.setMessageHandler(nil)
     }
+    /// Focuses and exposes on [point]; with [lock], holds them there until the
+    /// next call of this or [resetFocus], whatever the scene does.
     let focusAtChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.zx_camera.ZxCameraHostApi.focusAt\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       focusAtChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
         let cameraArg = args[0] as! Int64
         let pointArg = args[1] as! PointMessage
+        let lockArg = args[2] as! Bool
         Task { @MainActor in
           do {
-            try await api.focusAt(camera: cameraArg, point: pointArg)
+            try await api.focusAt(camera: cameraArg, point: pointArg, lock: lockArg)
             reply(wrapResult(nil))
           } catch {
             reply(wrapError(error))

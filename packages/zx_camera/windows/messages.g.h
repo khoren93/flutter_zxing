@@ -147,6 +147,7 @@ class DeviceMessage {
     const ::flutter::EncodableList& lens_zooms,
     bool has_torch,
     bool can_focus,
+    bool can_lock_focus,
     double min_exposure_offset,
     double max_exposure_offset);
 
@@ -177,6 +178,9 @@ class DeviceMessage {
   bool can_focus() const;
   void set_can_focus(bool value_arg);
 
+  bool can_lock_focus() const;
+  void set_can_lock_focus(bool value_arg);
+
   double min_exposure_offset() const;
   void set_min_exposure_offset(double value_arg);
 
@@ -205,6 +209,7 @@ class DeviceMessage {
   ::flutter::EncodableList lens_zooms_;
   bool has_torch_;
   bool can_focus_;
+  bool can_lock_focus_;
   double min_exposure_offset_;
   double max_exposure_offset_;
 };
@@ -448,14 +453,16 @@ class ControlsMessage {
   explicit ControlsMessage(
     double zoom,
     bool torch,
-    double exposure_offset);
+    double exposure_offset,
+    bool lock_focus);
 
   // Constructs an object setting all fields.
   explicit ControlsMessage(
     double zoom,
     bool torch,
     double exposure_offset,
-    const PointMessage* focus);
+    const PointMessage* focus,
+    bool lock_focus);
 
   ~ControlsMessage() = default;
   ControlsMessage(const ControlsMessage& other);
@@ -471,10 +478,14 @@ class ControlsMessage {
   double exposure_offset() const;
   void set_exposure_offset(double value_arg);
 
-  // To focus on once.
+  // To focus on once, or to lock on.
   const PointMessage* focus() const;
   void set_focus(const PointMessage* value_arg);
   void set_focus(const PointMessage& value_arg);
+
+  // Whether to lock focus and exposure on [focus].
+  bool lock_focus() const;
+  void set_lock_focus(bool value_arg);
 
   bool operator==(const ControlsMessage& other) const;
   bool operator!=(const ControlsMessage& other) const;
@@ -492,6 +503,7 @@ class ControlsMessage {
   bool torch_;
   double exposure_offset_;
   std::unique_ptr<PointMessage> focus_;
+  bool lock_focus_;
 };
 
 
@@ -573,9 +585,12 @@ class ZxCameraHostApi {
     int64_t camera,
     double offset,
     std::function<void(std::optional<FlutterError> reply)> result) = 0;
+  // Focuses and exposes on [point]; with [lock], holds them there until the
+  // next call of this or [resetFocus], whatever the scene does.
   virtual void FocusAt(
     int64_t camera,
     const PointMessage& point,
+    bool lock,
     std::function<void(std::optional<FlutterError> reply)> result) = 0;
   virtual void ResetFocus(
     int64_t camera,

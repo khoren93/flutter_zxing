@@ -188,6 +188,7 @@ G_DECLARE_FINAL_TYPE(ZxCameraDeviceMessage, zx_camera_device_message, ZX_CAMERA,
  * lens_zooms: field in this object.
  * has_torch: field in this object.
  * can_focus: field in this object.
+ * can_lock_focus: field in this object.
  * min_exposure_offset: field in this object.
  * max_exposure_offset: field in this object.
  *
@@ -195,7 +196,7 @@ G_DECLARE_FINAL_TYPE(ZxCameraDeviceMessage, zx_camera_device_message, ZX_CAMERA,
  *
  * Returns: a new #ZxCameraDeviceMessage
  */
-ZxCameraDeviceMessage* zx_camera_device_message_new(const gchar* id, const gchar* name, ZxCameraFacingMessage facing, FlValue* modes, double min_zoom, double max_zoom, FlValue* lens_zooms, gboolean has_torch, gboolean can_focus, double min_exposure_offset, double max_exposure_offset);
+ZxCameraDeviceMessage* zx_camera_device_message_new(const gchar* id, const gchar* name, ZxCameraFacingMessage facing, FlValue* modes, double min_zoom, double max_zoom, FlValue* lens_zooms, gboolean has_torch, gboolean can_focus, gboolean can_lock_focus, double min_exposure_offset, double max_exposure_offset);
 
 /**
  * zx_camera_device_message_get_id
@@ -286,6 +287,16 @@ gboolean zx_camera_device_message_get_has_torch(ZxCameraDeviceMessage* object);
  * Returns: the field value.
  */
 gboolean zx_camera_device_message_get_can_focus(ZxCameraDeviceMessage* object);
+
+/**
+ * zx_camera_device_message_get_can_lock_focus
+ * @object: a #ZxCameraDeviceMessage.
+ *
+ * Gets the value of the canLockFocus field of @object.
+ *
+ * Returns: the field value.
+ */
+gboolean zx_camera_device_message_get_can_lock_focus(ZxCameraDeviceMessage* object);
 
 /**
  * zx_camera_device_message_get_min_exposure_offset
@@ -774,12 +785,13 @@ G_DECLARE_FINAL_TYPE(ZxCameraControlsMessage, zx_camera_controls_message, ZX_CAM
  * torch: field in this object.
  * exposure_offset: field in this object.
  * focus: field in this object.
+ * lock_focus: field in this object.
  *
  * Creates a new #ControlsMessage object.
  *
  * Returns: a new #ZxCameraControlsMessage
  */
-ZxCameraControlsMessage* zx_camera_controls_message_new(double zoom, gboolean torch, double exposure_offset, ZxCameraPointMessage* focus);
+ZxCameraControlsMessage* zx_camera_controls_message_new(double zoom, gboolean torch, double exposure_offset, ZxCameraPointMessage* focus, gboolean lock_focus);
 
 /**
  * zx_camera_controls_message_get_zoom
@@ -815,11 +827,21 @@ double zx_camera_controls_message_get_exposure_offset(ZxCameraControlsMessage* o
  * zx_camera_controls_message_get_focus
  * @object: a #ZxCameraControlsMessage.
  *
- * To focus on once.
+ * To focus on once, or to lock on.
  *
  * Returns: the field value.
  */
 ZxCameraPointMessage* zx_camera_controls_message_get_focus(ZxCameraControlsMessage* object);
+
+/**
+ * zx_camera_controls_message_get_lock_focus
+ * @object: a #ZxCameraControlsMessage.
+ *
+ * Whether to lock focus and exposure on [focus].
+ *
+ * Returns: the field value.
+ */
+gboolean zx_camera_controls_message_get_lock_focus(ZxCameraControlsMessage* object);
 
 /**
  * zx_camera_controls_message_equals:
@@ -967,7 +989,7 @@ typedef struct {
   void (*set_zoom)(int64_t camera, double zoom, ZxCameraZxCameraHostApiResponseHandle* response_handle, gpointer user_data);
   void (*set_torch)(int64_t camera, gboolean on, ZxCameraZxCameraHostApiResponseHandle* response_handle, gpointer user_data);
   void (*set_exposure_offset)(int64_t camera, double offset, ZxCameraZxCameraHostApiResponseHandle* response_handle, gpointer user_data);
-  void (*focus_at)(int64_t camera, ZxCameraPointMessage* point, ZxCameraZxCameraHostApiResponseHandle* response_handle, gpointer user_data);
+  void (*focus_at)(int64_t camera, ZxCameraPointMessage* point, gboolean lock, ZxCameraZxCameraHostApiResponseHandle* response_handle, gpointer user_data);
   void (*reset_focus)(int64_t camera, ZxCameraZxCameraHostApiResponseHandle* response_handle, gpointer user_data);
 } ZxCameraZxCameraHostApiVTable;
 
