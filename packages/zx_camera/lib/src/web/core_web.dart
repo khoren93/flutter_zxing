@@ -17,6 +17,7 @@ import '../frames/native_result.dart';
 import '../frames/pixel_format.dart';
 import '../frames/wasm_module.dart';
 import 'frame_web.dart';
+import 'sensor_turn.dart';
 import 'task_web.dart';
 import 'wasm_core.dart';
 import 'wasm_task_web.dart';
@@ -145,11 +146,13 @@ final class CameraCoreImpl implements CameraCore, WebTaskHub {
     tasksChanged();
   }
 
-  /// A frame of the camera, which is closed here.
+  /// A frame of the camera, which is closed here. [rotation] is for a frame
+  /// that does not say its own.
   Future<void> deliver(
     web.VideoFrame video, {
     required bool mirrored,
     Duration? captured,
+    int rotation = 0,
   }) async {
     final now = coreNow();
     final sequence = _sequence++;
@@ -175,7 +178,7 @@ final class CameraCoreImpl implements CameraCore, WebTaskHub {
       return;
     }
     _held++;
-    final meta = _meta(video, time, sequence, mirrored);
+    final meta = _meta(video, time, sequence, mirrored, rotation);
     final pixelTasks = [
       for (final task in takers)
         if (task is PixelTask) task,
@@ -244,9 +247,10 @@ final class CameraCoreImpl implements CameraCore, WebTaskHub {
     Duration time,
     int sequence,
     bool mirrored,
+    int turn,
   ) {
     final rect = video.visibleRect;
-    final (rotation, flip) = _orientation(video);
+    final (rotation, flip) = _orientation(video) ?? (turn, false);
     final colorSpace = video.colorSpace;
     return FrameMeta(
       geometry: ZxFrameGeometry(
@@ -274,13 +278,18 @@ final class CameraCoreImpl implements CameraCore, WebTaskHub {
   ) async {
     var format = video.format ?? '';
     var pixelFormat = _pixelFormats[format];
-    final options = pixelFormat == null
+    final converts = pixelFormat == null;
+    final options = converts
         ? web.VideoFrameCopyToOptions(format: format = 'RGBA')
         : web.VideoFrameCopyToOptions();
     pixelFormat ??= ZxPixelFormat.rgba;
     final size = video.allocationSize(options);
     final pixels = _buffer(size);
     final layout = (await video.copyTo(pixels, options).toDart).toDart;
+    // Safari copies in its own format whatever was asked: the frame is lost.
+    if (converts && layout.length != 1) {
+      throw StateError('copied as ${video.format}, not as RGBA');
+    }
     final geometry = meta.geometry;
     final layouts = _layouts(
       pixelFormat,
@@ -412,14 +421,15 @@ List<PlaneLayout> _layouts(
 }
 
 /// How a browser that says so turns the frames: Chrome does where the camera
-/// is not upright.
-(int, bool) _orientation(web.VideoFrame video) {
+/// is not upright. Null where it does not say (Safari).
+(int, bool)? _orientation(web.VideoFrame video) {
   final rotation = video.getProperty<JSAny?>('rotation'.toJS);
+  if (rotation == null || !rotation.isA<JSNumber>()) {
+    return null;
+  }
   final flip = video.getProperty<JSAny?>('flip'.toJS);
   return (
-    rotation != null && rotation.isA<JSNumber>()
-        ? (rotation as JSNumber).toDartInt
-        : 0,
+    (rotation as JSNumber).toDartInt,
     flip != null && flip.isA<JSBoolean>() && (flip as JSBoolean).toDart,
   );
 }
@@ -440,19 +450,23 @@ final class WebSession {
   web.MediaStreamTrack? _track;
   web.HTMLVideoElement? _video;
   bool _mirrored = false;
+  bool _front = false;
   bool _wanted = true;
   bool _started = false;
   _FrameSource? _source;
 
-  /// Frames of [track], shown by [video], come from here on.
+  /// Frames of [track], shown by [video], come from here on. [front] is for
+  /// a camera that faces the user.
   void attach(
     web.MediaStreamTrack track,
     web.HTMLVideoElement video, {
     required bool mirrored,
+    bool front = false,
   }) {
     _track = track;
     _video = video;
     _mirrored = mirrored;
+    _front = front;
     _update();
   }
 
@@ -498,8 +512,39 @@ final class WebSession {
       return;
     }
     _source ??= _FrameSource.of(track, video, (frame, captured) {
-      _core.deliver(frame, mirrored: _mirrored, captured: captured).ignore();
+      final rotation = _rotation(frame, video);
+      if (rotation == null) {
+        frame.close();
+        return;
+      }
+      _core
+          .deliver(
+            frame,
+            mirrored: _mirrored,
+            captured: captured,
+            rotation: rotation,
+          )
+          .ignore();
     })?..start();
+  }
+
+  /// Degrees to turn [frame] where it does not say: on iOS, frames come as
+  /// the sensor gives them while [video] shows them turned with the screen.
+  /// Null while the video turns.
+  int? _rotation(web.VideoFrame frame, web.HTMLVideoElement video) {
+    if (defaultTargetPlatform != TargetPlatform.iOS ||
+        _orientation(frame) != null) {
+      return 0;
+    }
+    final rect = frame.visibleRect;
+    return sensorTurn(
+      front: _front,
+      screenAngle: web.window.screen.orientation.angle,
+      frameWidth: rect?.width.toInt() ?? frame.displayWidth,
+      frameHeight: rect?.height.toInt() ?? frame.displayHeight,
+      videoWidth: video.videoWidth,
+      videoHeight: video.videoHeight,
+    );
   }
 }
 

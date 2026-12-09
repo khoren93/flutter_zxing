@@ -1,5 +1,7 @@
 ## Unreleased
 
+* On the web on iPhones and iPads, the frames of processors stand as the
+  preview does, where they came turned on their side.
 * A resolution given upright, such as `ZxCameraResolution(1080, 1920)`, is
   the same in landscape: it gave frames of another shape before.
 * The preview on iOS shows saturated colors as they are at HD and more, where

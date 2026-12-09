@@ -496,7 +496,12 @@ final class _WebCamera implements PlatformCamera {
       return;
     }
     _resized();
-    _session?.attach(_track, _video, mirrored: _mirrored);
+    _session?.attach(
+      _track,
+      _video,
+      mirrored: _mirrored,
+      front: device.facing == ZxCameraFacing.front,
+    );
     await _apply({
       if (device.maxZoom > device.minZoom) 'zoom': controls.zoom,
       if (device.hasTorch) 'torch': controls.torch,

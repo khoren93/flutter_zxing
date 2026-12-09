@@ -190,7 +190,8 @@ class Processor {
     }
   }
 
-  /** Copies a VideoFrame into the module's memory, then closes it. */
+  /** Copies a VideoFrame into the module's memory, then closes it; null for
+   * a frame copied in another format than asked (Safari keeps its own). */
   async copyVideo(video) {
     try {
       let format = FORMATS[video.format];
@@ -205,6 +206,9 @@ class Processor {
       // would leave the copy without its buffer.
       const layout = await video.copyTo(
           new Uint8Array(this.memory.buffer, at, size), options);
+      if (options.format !== undefined && layout.length !== 1) {
+        return null;
+      }
       const rect = video.visibleRect;
       const width = rect ? rect.width : video.displayWidth;
       const height = rect ? rect.height : video.displayHeight;
@@ -256,6 +260,9 @@ class Processor {
     const pixels = request.video ?
         await this.copyVideo(request.video) :
         this.copyBytes(request.bytes, request.format, request.planes);
+    if (pixels === null) {
+      return 0;
+    }
     this.writeFrame(request.meta, pixels);
     const began = performance.now();
     this.inProcess = true;

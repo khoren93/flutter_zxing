@@ -63,7 +63,7 @@ final camera = ZxCamera(
 |---|---|---|
 | `selector` | `ZxCameraSelector.back` | `front`, or `ZxCameraSelector.device(id)`: [Lenses and cameras](./lenses) |
 | `resolution` | `ZxCameraResolution.fullHd` | `vga`, `hd`, `uhd`, or any size, in landscape: the closest the camera has. A camera with an upright sensor, such as the front camera of an iPhone 17, gives it upright: `state.geometry` tells |
-| `frameRate` | `ZxFrameRate(30)` | at most so many a second; `ZxFrameRate.range(min, max)` for a range |
+| `frameRate` | `ZxFrameRate(30)` | at most so many a second; `ZxFrameRate.range(min, max)` for a range. Safari of iOS gives 60 only up to `hd`, and 30 above it |
 | `mirror` | `ZxMirror.front` | `always` or `never` |
 | `preview` | `true` | `false` for frames only, with no preview to draw |
 | `matchPreviewColors` | `true` | `false` where the colors of the preview do not matter: see below |
