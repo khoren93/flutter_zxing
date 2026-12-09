@@ -17,8 +17,9 @@ ARGS ?=
 GENERATED = lib/l10n/app_localizations*.dart lib/data/db/*.g.dart
 
 help:
-	@echo "make check        Everything before a commit: the locked packages, format,"
-	@echo "                  generated code up to date, analysis, tests"
+	@echo "make check        Everything before a commit: no paths into the local plans"
+	@echo "                  folder, the locked packages, format, generated code up"
+	@echo "                  to date, analysis, tests"
 	@echo "make test         The tests"
 	@echo "make integration  On DEVICE (or the one flutter picks): reading pictures"
 	@echo "                  and PDFs with the real engine and pdfrx"
@@ -49,6 +50,7 @@ help:
 	@echo "  ARGS=...        More flags for flutter run or flutter build"
 
 check:
+	../tool/check_local_refs.sh
 	flutter pub get --enforce-lockfile
 	dart format --output=none --set-exit-if-changed .
 	@$(MAKE) --no-print-directory generated
