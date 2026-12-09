@@ -41,7 +41,8 @@ help:
 	@echo "                       e.g. make publish ARGS=--force"
 	@echo ""
 	@echo "Development:"
-	@echo "  make test            Run the Dart tests"
+	@echo "  make test            Run the Dart tests, after checking that no committed"
+	@echo "                      file points into the local plans folder"
 	@echo "  make analyze         Run the analyzer"
 	@echo "  make outdated        What can be updated: the Dart and npm packages, the"
 	@echo "                       CI actions, zxing-cpp, Emscripten (the monthly"
@@ -129,6 +130,7 @@ publish-dry:
 	./scripts/publish.sh --dry-run $(ARGS)
 
 test:
+	./tool/check_local_refs.sh
 	flutter test
 
 analyze:
