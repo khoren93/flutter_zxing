@@ -23,6 +23,7 @@ final class Camera {
   private let session = AVCaptureSession()
   private var observers: [NSObjectProtocol] = []
   private var torchObservation: NSKeyValueObservation?
+  private var lensObservation: NSKeyValueObservation?
   #if os(iOS)
     private var rotation: PreviewRotation?
   #endif
@@ -136,6 +137,11 @@ final class Camera {
       observe(AVCaptureDevice.subjectAreaDidChangeNotification, device) { camera, _ in
         if camera.isOn { try? camera.resetFocus() }
       }
+      // A virtual device that goes over to another lens does not hold the
+      // lock of the one before: it is found and locked again with the lens.
+      lensObservation = device.observe(\.activePrimaryConstituent) { [weak self] _, _ in
+        Camera.queue.async { self?.relock() }
+      }
       torchObservation = device.observe(\.isTorchActive) { [weak self] _, _ in
         // Not at once: it changes a little after it was told to.
         Camera.queue.asyncAfter(deadline: .now() + 0.5) { self?.checkTorch() }
@@ -222,10 +228,12 @@ final class Camera {
     // A device keeps its focus from one session to the next, and from one
     // camera of the app to the next.
     if let focus = controls.focus {
-      apply { try focusAt(focus, lock: controls.lockFocus) }
+      apply { try focusAt(focus) }
     } else {
       apply { try resetFocus() }
     }
+    // A lock waits for the frames: one given before them does not last.
+    lockOnFrames = controls.lockFocus ? controls.focus : nil
     #if os(iOS)
       if started != nil, session.isInterrupted, interruption == nil {
         // Waits for its notification, which says why.
@@ -285,6 +293,7 @@ final class Camera {
     observers.forEach(NotificationCenter.default.removeObserver)
     observers = []
     torchObservation = nil
+    lensObservation = nil
     turnOff()
     frames.end()
     finishStart(.success(()))
@@ -330,7 +339,22 @@ final class Camera {
       interruption = nil
       events.interrupted(number, nil)
     }
+    if let point = lockOnFrames {
+      lockOnFrames = nil
+      apply { try focusAt(point, lock: true) }
+    }
     finishStart(.success(()))
+  }
+
+  /// The point to lock focus and exposure on when the frames of a start come.
+  private var lockOnFrames: PointMessage?
+
+  /// The point focus and exposure are locked on.
+  private var lockedAt: PointMessage?
+
+  private func relock() {
+    guard isOn, interruption == nil, let point = lockedAt else { return }
+    apply { try focusAt(point, lock: true) }
   }
 
   private func expectFrames() {
@@ -421,12 +445,16 @@ final class Camera {
   /// of resetFocus: focus and exposure are found once and then locked, and the scene is not
   /// watched.
   func focusAt(_ point: PointMessage, lock: Bool = false) throws {
+    lockOnFrames = nil
+    lockedAt = lock ? point : nil
     try aim(
       CGPoint(x: point.x, y: point.y), focus: .autoFocus,
       exposure: lock ? .autoExpose : .continuousAutoExposure, watching: !lock)
   }
 
   func resetFocus() throws {
+    lockOnFrames = nil
+    lockedAt = nil
     try aim(
       CGPoint(x: 0.5, y: 0.5), focus: .continuousAutoFocus, exposure: .continuousAutoExposure,
       watching: false)

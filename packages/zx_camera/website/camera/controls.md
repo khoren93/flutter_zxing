@@ -83,6 +83,8 @@ ZxCameraPreview(
 
 `state.focusLocked` tells whether it is held, for a sign on the screen. The
 lock is given again after an interruption and the background, and ends when
-the camera is closed or is another device. `device.canLockFocus` tells whether
+the camera is closed or is another device. On iPhones, where the camera goes
+over to another lens on its own, they are found and locked again with that
+lens. `device.canLockFocus` tells whether
 the device can: Android and iPhones, Macs with a camera that focuses on a
 point, and Chrome, which holds focus and, where the camera can, exposure.
