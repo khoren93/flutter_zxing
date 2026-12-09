@@ -62,7 +62,7 @@ final camera = ZxCamera(
 | | Default | |
 |---|---|---|
 | `selector` | `ZxCameraSelector.back` | `front`, or `ZxCameraSelector.device(id)`: [Lenses and cameras](./lenses) |
-| `resolution` | `ZxCameraResolution.fullHd` | `vga`, `hd`, `uhd`, or any size: the closest the camera has |
+| `resolution` | `ZxCameraResolution.fullHd` | `vga`, `hd`, `uhd`, or any size, in landscape: the closest the camera has. A camera with an upright sensor, such as the front camera of an iPhone 17, gives it upright: `state.geometry` tells |
 | `frameRate` | `ZxFrameRate(30)` | at most so many a second; `ZxFrameRate.range(min, max)` for a range |
 | `mirror` | `ZxMirror.front` | `always` or `never` |
 | `preview` | `true` | `false` for frames only, with no preview to draw |

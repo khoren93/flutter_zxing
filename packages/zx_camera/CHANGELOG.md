@@ -1,5 +1,7 @@
 ## Unreleased
 
+* A resolution given upright, such as `ZxCameraResolution(1080, 1920)`, is
+  the same in landscape: it gave frames of another shape before.
 * The preview on iOS shows saturated colors as they are at HD and more, where
   they looked dull; `ZxCameraConfig.matchPreviewColors: false` saves the copy
   that costs.

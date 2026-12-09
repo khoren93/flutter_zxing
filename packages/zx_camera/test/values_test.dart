@@ -201,6 +201,15 @@ void main() {
     );
   });
 
+  test('a resolution given upright is the same in landscape', () {
+    expect(ZxCameraResolution(1080 * one, 1920), ZxCameraResolution.fullHd);
+    expect(
+      (ZxCameraResolution(480, 640 * one).width, ZxCameraResolution.vga.height),
+      (640, 480),
+    );
+    expect(ZxCameraResolution(one * 500, 500).width, 500);
+  });
+
   test('what cannot be is refused where it is made', () {
     expect(() => ZxCameraResolution(one - 1, 480), throwsAssertionError);
     expect(() => ZxCameraResolution(640, -one), throwsAssertionError);

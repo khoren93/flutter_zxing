@@ -117,6 +117,36 @@ void main() {
     });
   }
 
+  // A camera with an upright sensor, as the front camera of an iPhone 17,
+  // gives the size asked for turned; one asked for upright is the same.
+  for (final selector in const [
+    ZxCameraSelector.back,
+    ZxCameraSelector.front,
+  ]) {
+    live('the size asked for, ${selector.facing!.name}', (_) async {
+      for (final resolution in const [
+        ZxCameraResolution.hd,
+        ZxCameraResolution.fullHd,
+        ZxCameraResolution(1080, 1920),
+      ]) {
+        final camera = create(
+          ZxCameraConfig(selector: selector, resolution: resolution),
+        );
+        await camera.open();
+        final geometry = camera.value.geometry!;
+        debugPrint(
+          '${selector.facing!.name}, asked ${resolution.width}x'
+          '${resolution.height}: $geometry',
+        );
+        expect(
+          {geometry.width, geometry.height},
+          {resolution.width, resolution.height},
+        );
+        await camera.close();
+      }
+    });
+  }
+
   live('native code, an isolate and images at once', (_) async {
     final camera = create();
     final native = <double>[];

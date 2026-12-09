@@ -109,10 +109,13 @@ final class ZxCameraMode {
     required this.maxFrameRate,
   });
 
-  /// Width in pixels, of the frame as the sensor delivers it.
+  /// Width in pixels, as the platform names the size: usually the longer side.
+  /// A camera with an upright sensor, such as the front camera of an iPhone
+  /// 17, delivers frames of this mode turned: `ZxCameraState.geometry` tells
+  /// their size.
   final int width;
 
-  /// Height in pixels, of the frame as the sensor delivers it.
+  /// Height in pixels, as the platform names the size.
   final int height;
 
   /// The fewest frames per second.

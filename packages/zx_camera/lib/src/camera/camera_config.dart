@@ -126,13 +126,18 @@ final class ZxCameraSelector {
 /// A frame size to ask for. The camera uses the closest it offers, of the same
 /// shape if it can; `ZxCameraState.geometry` tells which.
 ///
-/// Given in landscape; frames are as the sensor delivers them. Frames and
+/// In landscape, as cameras name their sizes: one given upright is turned, so
+/// `ZxCameraResolution(1080, 1920)` is [fullHd]. Frames are as the sensor
+/// delivers them, which is upright on some cameras, such as the front camera
+/// of an iPhone 17: there [fullHd] gives frames of 1080 x 1920. Frames and
 /// preview always show the same view.
 @immutable
 final class ZxCameraResolution {
-  /// Creates a resolution, of a positive width and height.
-  const ZxCameraResolution(this.width, this.height)
-    : assert(width > 0 && height > 0, 'the size is positive');
+  /// Creates a resolution, of a positive width and height, in landscape.
+  const ZxCameraResolution(int width, int height)
+    : assert(width > 0 && height > 0, 'the size is positive'),
+      width = width >= height ? width : height,
+      height = width >= height ? height : width;
 
   /// 640 x 480.
   static const ZxCameraResolution vga = ZxCameraResolution(640, 480);
@@ -146,10 +151,10 @@ final class ZxCameraResolution {
   /// 3840 x 2160.
   static const ZxCameraResolution uhd = ZxCameraResolution(3840, 2160);
 
-  /// Width in pixels.
+  /// Width in pixels: the longer side.
   final int width;
 
-  /// Height in pixels.
+  /// Height in pixels: the shorter side.
   final int height;
 
   @override
