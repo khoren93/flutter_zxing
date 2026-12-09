@@ -347,7 +347,7 @@ final class FieldSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The results as a Markdown table for `progress/device-rounds.md`.
+  /// The results as a Markdown table.
   String table() {
     String cell(String text) => text.replaceAll('|', r'\|');
     final StringBuffer b = StringBuffer()
