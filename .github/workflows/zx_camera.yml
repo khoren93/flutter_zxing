@@ -130,6 +130,16 @@ jobs:
           make linux-test
           CC=clang CXX=clang++ make linux-test SANITIZE=address,undefined
 
+      # The Windows plugin's own logic, which needs no camera: the choice of a
+      # mode and the pictures of Media Foundation as the core gets them.
+      - name: Test the Windows plugin
+        if: matrix.os == 'windows'
+        shell: bash
+        run: |
+          cmake -S windows/test -B build/windows
+          cmake --build build/windows --config Debug
+          ctest --test-dir build/windows -C Debug --output-on-failure
+
       # The same tool on the same system as in development.
       - name: Check the generated code
         if: matrix.os == 'macos'
