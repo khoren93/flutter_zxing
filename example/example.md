@@ -1,7 +1,7 @@
 # Example
 
 A whole app: a button that scans a code, and the code shown again with
-`BarcodeView`. The [example app](https://github.com/khoren93/flutter_zxing/tree/4.0/example)
+`BarcodeView`. The [example app](https://github.com/khoren93/flutter_zxing/tree/main/example)
 in the repository has every template, the creator and a history.
 
 ```dart
@@ -59,4 +59,4 @@ class _HomePageState extends State<HomePage> {
 ```
 
 For iOS, add `NSCameraUsageDescription` to `ios/Runner/Info.plist`; see
-[Installation](https://github.com/khoren93/flutter_zxing/blob/4.0/README.md#installation).
+[Installation](https://github.com/khoren93/flutter_zxing/blob/main/README.md#installation).

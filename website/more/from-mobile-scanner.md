@@ -28,7 +28,8 @@ Where mobile_scanner is ahead:
   classic decoder like zxing-cpp misses, and find codes from further away.
 - **The camera.** Frames never reach Dart, so the frame rate is the
   camera's; ours is limited by how fast the `camera` plugin delivers frames
-  (25 fps on a Pixel 4a). A camera of the package's own is planned for 4.1.
+  (25 fps on a Pixel 4a). A camera of its own,
+  [zx_camera](https://pub.dev/packages/zx_camera), comes in 5.0.
 - **Maturity.** It has more users and more years on more devices.
 
 Choose flutter_zxing when Google services, offline use or privacy matter,
