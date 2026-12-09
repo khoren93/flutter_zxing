@@ -11,6 +11,10 @@ number with its budget. Budgets are known for the phones they were set on
   A (no code), B (a code in the window), M (memory: SOAK=300 s open, then
   camera open/close cycles)
 
+QUICK=1 is the check between full runs: each step measured 10 s once instead
+of 20 s twice, the paused scanner 10 s, scenes AB by default; about 5 minutes
+instead of 25. A number near its budget there wants a full run.
+
 Keep the phone on a cable (the VM service does not connect over Wi-Fi on
 iOS 27), still, on a stand, at a steady light. The log and a JSON summary go
 to build/perf/.
@@ -28,8 +32,9 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STEPS = 'L0,L2,L3,L8,L9,L11,L12'
-WARMUP, MEASURE, REPEATS = 5, 20, 2
-PAUSE_SECONDS = 20
+QUICK = os.environ.get('QUICK', '') not in ('', '0')
+WARMUP, MEASURE, REPEATS = (5, 10, 1) if QUICK else (5, 20, 2)
+PAUSE_SECONDS = 10 if QUICK else 20
 # Scene M, the memory: the demo template held open (L13), then the camera
 # opened and closed again and again.
 SOAK_SECONDS = int(os.environ.get('SOAK', '300'))
@@ -347,14 +352,16 @@ def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     device = sys.argv[1]
-    scenes = sys.argv[2] if len(sys.argv) > 2 else 'ABM'
+    scenes = sys.argv[2] if len(sys.argv) > 2 else ('AB' if QUICK else 'ABM')
     model = model_of(device)
     budgets = BUDGETS.get(model)
     stamp = time.strftime('%Y%m%d-%H%M%S')
     out_dir = os.path.join(ROOT, 'build', 'perf')
     os.makedirs(out_dir, exist_ok=True)
-    base = os.path.join(out_dir, f"{model.replace(' ', '_')}-{stamp}")
-    print(f'{model}: starting the diagnostics page (profile build)...', flush=True)
+    base = os.path.join(out_dir, f"{model.replace(' ', '_')}-{stamp}"
+                        + ('-quick' if QUICK else ''))
+    print(f"{model}: starting the diagnostics page (profile build)"
+          f"{', quick check' if QUICK else ''}...", flush=True)
     app = App(device, base + '.log')
     results, paused, mem = [], {}, {}
     try:
@@ -413,7 +420,7 @@ def main():
         print(f"\n{'All budgets met.' if not failed else f'{len(failed)} over budget.'}")
     else:
         print(f'\nNo budgets for {model}: numbers only.')
-    json.dump({'model': model, 'steps': steps, 'pause': paused, 'memory': mem,
+    json.dump({'model': model, 'quick': QUICK, 'steps': steps, 'pause': paused, 'memory': mem,
                'checks': checks, 'results': results},
               open(base + '.json', 'w'), indent=1)
     print(f'Log and results: {base}.log, {base}.json')

@@ -78,7 +78,9 @@ help:
 	@echo "  make perf            The scanner's load on DEVICE against the budgets:"
 	@echo "                       profile build, scenes A and B (asks to point the"
 	@echo "                       camera) and M (memory leaks), about 25 min; run"
-	@echo "                       before every release"
+	@echo "                       after changes that can touch speed. QUICK=1: a"
+	@echo "                       check between full runs, 10 s per step once,"
+	@echo "                       scenes A and B, about 5 min"
 	@echo "  make diag-pull       Copy the recorded frames from DEVICE to build/recordings"
 	@echo "  make replay          Read the recordings in build/recordings again here"
 	@echo "                       FILE=<recording>  OPTIONS=tryInvert=true,minLineCount=1"
@@ -224,7 +226,8 @@ diag:
 
 # Budgets in tool/perf_run.py. SCENES: A (no code), B (a code), M (memory over
 # SOAK=300 seconds and camera open/close cycles); SCENES=M runs the memory alone.
-SCENES ?= ABM
+# QUICK=1: the check between full runs, 10 s per step once, scenes AB.
+SCENES ?= $(if $(QUICK),AB,ABM)
 perf:
 	@[ -n "$(DEVICE)" ] || { echo "Set DEVICE=<id> (make devices)."; exit 1; }
 	python3 tool/perf_run.py "$(DEVICE)" $(SCENES)
