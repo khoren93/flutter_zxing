@@ -3,7 +3,8 @@
 # replaces dependabot (make outdated). It only reports; nothing is changed.
 #
 #   pub         every package and app: their direct dependencies
-#   npm         tool/ (the headless browser) and website/ (the site)
+#   npm         tool/ (the headless browser), website/ and
+#               packages/zx_camera/website/ (the two sites)
 #   actions     the GitHub Actions of .github/workflows against their latest
 #               releases (needs gh)
 #   engine      the zxing-cpp submodule and the Emscripten of the web engine
@@ -25,7 +26,7 @@ for dir in . example tool packages/zx_camera packages/zx_camera/example \
     grep -v '^Resolving\|^Downloading\|^Got dependencies\|^Showing outdated\|^\[\*\] indicates\|^$')
 done
 
-for dir in tool website; do
+for dir in tool website packages/zx_camera/website; do
   section "npm: $dir"
   # npm outdated fails when something is outdated: that is its report.
   out=$(cd "$dir" && npm outdated)
