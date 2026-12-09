@@ -18,6 +18,48 @@ import 'package:hooks/hooks.dart';
 import 'package:logging/logging.dart';
 import 'package:native_toolchain_c/native_toolchain_c.dart';
 
+/// Runs [builder]; without a compiler, says what to install.
+Future<void> _run(
+  CBuilder builder,
+  BuildInput input,
+  BuildOutputBuilder output,
+  Logger logger,
+) async {
+  try {
+    await builder.run(input: input, output: output, logger: logger);
+    // ignore: avoid_catching_errors, the type of it is not exported
+  } on Error catch (error, stackTrace) {
+    if (!'$error'.contains('No compiler configured')) {
+      rethrow;
+    }
+    throw BuildError(
+      message: noCompiler(
+        input.config.code.targetOS,
+        input.config.code.targetArchitecture,
+      ),
+      wrappedException: error,
+      wrappedTrace: stackTrace,
+    );
+  }
+}
+
+/// What to do when there is no C++ compiler for [os] here: `flutter test`
+/// builds the engine for this computer, which a machine set up for Android
+/// or the web alone may have no compiler for.
+String noCompiler(OS os, Architecture architecture) {
+  final String install = switch (os) {
+    OS.macOS ||
+    OS.iOS => 'Xcode, or its command line tools: xcode-select --install',
+    OS.windows => 'Visual Studio with "Desktop development with C++"',
+    OS.android => 'the Android NDK, which Flutter installs when it builds',
+    _ => 'clang or g++, such as: sudo apt install clang',
+  };
+  return 'flutter_zxing: no C++ compiler for ${os.name} ($architecture) on '
+      'this computer. The package compiles its engine, zxing-cpp, for the '
+      'app, and for this computer when tests run. Install $install. '
+      'See https://khoren.dev/flutter_zxing/guide/installation';
+}
+
 /// Number of static libraries zxing-cpp's C++ sources are split into.
 const int _chunks = 8;
 
@@ -104,12 +146,12 @@ void main(List<String> args) async {
                 .toFilePath(),
           });
           libraryDirectories.add(part.outputDirectory.toFilePath());
-          return builder.run(input: part, output: output, logger: logger);
+          return _run(builder, part, output, logger);
         }(),
     ]);
 
     // 3. The shared library with the C ABI.
-    await CBuilder.library(
+    final CBuilder engine = CBuilder.library(
       name: 'fzx',
       assetName: 'fzx',
       sources: const <String>['native/fzx.cpp'],
@@ -154,7 +196,8 @@ void main(List<String> args) async {
         if (os == OS.linux) ':libstdc++.a',
       ],
       libraryDirectories: libraryDirectories,
-    ).run(input: input, output: output, logger: logger);
+    );
+    await _run(engine, input, output, logger);
 
     // The C builders report their sources and the headers under their
     // include directories. Not reported by them: native/fzx.h, and zint's

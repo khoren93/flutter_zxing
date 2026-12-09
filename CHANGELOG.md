@@ -8,6 +8,9 @@
 * Fixed: a widget of the app that listens to the `ScannerController` and
   is built in the same frame as the `BarcodeScanner` no longer fails with
   "setState() called during build" in debug.
+* Without a C++ compiler, for example for `flutter test` on a computer set
+  up only for Android, the build says what to install instead of failing
+  with "System not configured correctly".
 
 ## 4.1.0
 

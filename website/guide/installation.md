@@ -9,6 +9,11 @@ into your app on every platform: there is nothing to set up in CMake,
 CocoaPods or Gradle. The first build takes a minute longer; later builds use
 the cache. After upgrading from 3.x, run `flutter clean` once.
 
+`flutter test` compiles it for the computer the tests run on, so that
+computer needs a C++ compiler too: Xcode or its command line tools on macOS
+(`xcode-select --install`), clang or g++ on Linux, Visual Studio with
+"Desktop development with C++" on Windows.
+
 Reading images and creating barcodes need nothing more. The camera scanner
 needs the settings below.
 
