@@ -12,6 +12,7 @@ import 'dart:ui' show FrameTiming;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
+import 'photo_picker.dart';
 
 void main() {
   _logFrameTimes();
@@ -70,7 +71,11 @@ class ShowcaseTemplate extends StatelessWidget {
     }
     return ColoredBox(
       color: Colors.black,
-      child: BarcodeScanner(template: template, theme: theme),
+      child: BarcodeScanner(
+        template: template,
+        theme: theme,
+        onPickImage: pickPhoto,
+      ),
     );
   }
 }
@@ -195,7 +200,11 @@ class _ShowcasePageState extends State<ShowcasePage> {
       MaterialPageRoute<void>(
         builder: (BuildContext context) => ColoredBox(
           color: Colors.black,
-          child: BarcodeScanner(template: template, theme: _look.theme),
+          child: BarcodeScanner(
+            template: template,
+            theme: _look.theme,
+            onPickImage: pickPhoto,
+          ),
         ),
       ),
     );

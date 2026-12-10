@@ -18,6 +18,12 @@
   pressed, and an amber pill at the top unlocks them; screen readers get a
   "Lock focus on the window" action. `FocusLockButton` is that pill for
   custom overlays.
+* `image_picker` is no longer a dependency: the photo buttons of the
+  templates show only when the app picks photos, with `onPickImage` on the
+  template or on `BarcodeScanner`, which now gets the scanner's controller
+  to read them with `readImage`. The template still shows the codes of a
+  photo, or says there is none. `PickImageButton` takes `onPressed`; the
+  3.x `ReaderWidget` has no gallery button.
 
 ## 4.2.0
 

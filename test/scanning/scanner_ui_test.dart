@@ -330,7 +330,10 @@ void main() {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await tester.pumpWidget(
         _host(
-          BarcodeScanner(template: ScannerTemplate.minimal(onClose: () {})),
+          BarcodeScanner(
+            template: ScannerTemplate.minimal(onClose: () {}),
+            onPickImage: (_) {},
+          ),
         ),
       );
       await tester.pump();
@@ -416,6 +419,7 @@ void main() {
           BarcodeScanner(
             template: const ScannerTemplate.minimal(),
             onDetect: captures.add,
+            onPickImage: (_) {},
           ),
         ),
       );
@@ -1029,7 +1033,10 @@ void main() {
       camera.openError = const CameraPermissionException();
       await tester.pumpWidget(
         _host(
-          BarcodeScanner(template: ScannerTemplate.minimal(onClose: () {})),
+          BarcodeScanner(
+            template: ScannerTemplate.minimal(onClose: () {}),
+            onPickImage: (_) {},
+          ),
         ),
       );
       await tester.pump();

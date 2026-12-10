@@ -1,8 +1,9 @@
 // Buttons of your own under the scan window, placed with foregroundBuilder,
 // while the built-in zoom and camera switch move with controlsLayout.
-// Android, iOS, macOS, the web.
+// Android, iOS, macOS, the web. Also needs image_picker.
 import 'package:flutter/material.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
+import 'package:image_picker/image_picker.dart';
 
 class OwnButtonsPage extends StatefulWidget {
   const OwnButtonsPage({super.key});
@@ -17,6 +18,14 @@ class _OwnButtonsPageState extends State<OwnButtonsPage> {
   void _help() => ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(content: Text('Hold the code flat, about a hand away')),
   );
+
+  // The scanner reports the photo's codes like the camera's.
+  Future<void> _readPhoto(ScannerController controller) async {
+    final XFile? photo = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+    );
+    if (photo != null) await controller.readImage(await photo.readAsBytes());
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -64,7 +73,7 @@ class _OwnButtonsPageState extends State<OwnButtonsPage> {
         final Rect window = layout.scanWindow;
         final buttons = <Widget>[
           TorchButton(layout.controller),
-          PickImageButton(layout.controller),
+          PickImageButton(onPressed: () => _readPhoto(layout.controller)),
           ScannerButton(
             icon: const ScannerIconData.fromIconData(Icons.help_outline),
             label: 'Help',

@@ -222,7 +222,8 @@ Every template takes these, in its constructor or in `copyWith`:
 | `facing`, `initialZoom` | The camera to start with and its zoom |
 | `mirror` | Whether the camera preview is a mirror image: `PreviewMirror.auto` (front cameras and webcams), `on` or `off` |
 | `repeatAfter` | How long a code must be out of view before it counts again: 1 second by default; longer, such as 10 seconds, keeps a list from counting a box twice |
-| `torchButton`, `photoButton`, `zoomButtons`, `switchCameraButton`, `closeButton` | Which buttons show |
+| `torchButton`, `photoButton`, `zoomButtons`, `switchCameraButton`, `closeButton` | Which buttons show; the photo button only with `onPickImage` |
+| `onPickImage` | Picks photos and reads them with `controller.readImage`, for example with `image_picker` ([A photo the user picks](../reading/images#a-photo-the-user-picks)); `BarcodeScanner.onPickImage` replaces it |
 | `controlsLayout`, `torchPosition` | Where the buttons go ([The buttons](#the-buttons)) |
 | `onClose` | What the close button does; `Navigator.maybePop` by default |
 | `onOpenSettings` | Opens the app's settings from the error card when camera access is off |
@@ -293,8 +294,9 @@ BarcodeScanner(
 
 Anywhere else, turn the template's buttons off and place your own with
 `foregroundBuilder`, relative to the scan window it gives you. The
-built-in `TorchButton` and `PickImageButton` work there with the scanner's
-controller, and a `ScannerButton` takes your icon and action:
+built-in `TorchButton` works there with the scanner's controller,
+`PickImageButton` calls your photo picker, and a `ScannerButton` takes your
+icon and action:
 
 ```dart
 BarcodeScanner(
@@ -312,7 +314,8 @@ BarcodeScanner(
       spacing: 24,
       children: [
         TorchButton(layout.controller),
-        PickImageButton(layout.controller),
+        // Picks and reads a photo, as onPickImage does.
+        PickImageButton(onPressed: () {}),
         ScannerButton(
           icon: const ScannerIconData.fromIconData(Icons.help_outline),
           label: 'Help',

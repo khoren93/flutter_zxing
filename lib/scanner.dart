@@ -27,7 +27,7 @@ export 'src/scanning/scanner_controller.dart'
         ScannerControllerGlimpse,
         ScannerFrameSample;
 export 'src/scanning/style_content.dart';
-export 'src/scanning/ui/controls.dart' hide pickAndReadImage;
+export 'src/scanning/ui/controls.dart';
 export 'src/scanning/ui/glass.dart';
 export 'src/scanning/ui/result_sheet.dart' hide defaultResultActions;
 export 'src/scanning/ui/scan_field_button.dart';

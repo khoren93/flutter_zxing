@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../legacy.dart' as zxing;
 import '../legacy.dart';
@@ -131,7 +130,8 @@ class ReaderWidget extends StatefulWidget {
   /// Show flashlight button
   final bool showFlashlight;
 
-  /// Show toggle camera
+  /// Ignored since 5.0: the package no longer picks photos. Pick them in
+  /// the app and read them with `zx.readBarcodesImagePath`.
   final bool showGallery;
 
   /// Show toggle camera
@@ -149,7 +149,7 @@ class ReaderWidget extends StatefulWidget {
   /// Custom flash_auto icon
   final Widget flashAutoIcon;
 
-  /// Custom gallery icon
+  /// Ignored since 5.0, like [showGallery].
   final Widget galleryIcon;
 
   /// Custom camera toggle icon
@@ -1014,12 +1014,6 @@ class _ReaderWidgetState extends State<ReaderWidget>
                                   controller?.value.flashMode ?? FlashMode.off,
                                 ),
                               ),
-                            if (widget.showGallery)
-                              IconButton(
-                                onPressed: _onGalleryButtonTapped,
-                                color: Colors.white,
-                                icon: widget.galleryIcon,
-                              ),
                             if (widget.showToggleCamera)
                               IconButton(
                                 onPressed: _onCameraButtonTapped,
@@ -1105,54 +1099,6 @@ class _ReaderWidgetState extends State<ReaderWidget>
     }
     if (mounted) {
       setState(() {});
-    }
-  }
-
-  Future<void> _onGalleryButtonTapped() async {
-    final XFile? file = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-    );
-    if (file != null) {
-      final bool isMultiScan = _multiScanEnabled;
-      // Mirror every decoding option used for the camera stream, so a picture
-      // from the gallery is scanned exactly the same way a frame would be.
-      final DecodeParams params = DecodeParams(
-        imageFormat: zxing.ImageFormat.rgb,
-        format: widget.codeFormat,
-        tryHarder: widget.tryHarder,
-        tryRotate: widget.tryRotate,
-        tryInverted: widget.tryInverted,
-        tryDownscale: widget.tryDownscale,
-        maxNumberOfSymbols: widget.maxNumberOfSymbols,
-        isMultiScan: isMultiScan,
-      );
-      if (isMultiScan) {
-        final Codes result = await zx.readBarcodesImagePath(file, params);
-        if (result.codes.isNotEmpty) {
-          results = result;
-          widget.onMultiScan?.call(result);
-          if (!mounted) {
-            return;
-          }
-          setState(() {});
-        } else {
-          _clearResults();
-          widget.onMultiScanFailure?.call(result);
-        }
-      } else {
-        final Code result = await zx.readBarcodeImagePath(file, params);
-        if (result.isValid) {
-          results = Codes(codes: <Code>[result]);
-          widget.onScan?.call(result);
-          if (!mounted) {
-            return;
-          }
-          setState(() {});
-        } else {
-          _clearResults();
-          widget.onScanFailure?.call(result);
-        }
-      }
     }
   }
 

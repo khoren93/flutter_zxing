@@ -103,11 +103,20 @@ class BarcodeScanner extends StatefulWidget {
   final VoidCallback? onOpenSettings;
 
   /// Called by the [template]'s photo button, and by its error view's,
-  /// instead of the built-in photo picker: the app offers its own sources,
-  /// such as several photos, files or the clipboard, and reads them itself
-  /// (for instance with [ScannerController.readImage]). The button shows
-  /// only with [ScannerTemplate.photoButton].
-  final VoidCallback? onPickImage;
+  /// with the scanner's controller: the app picks photos, with
+  /// `image_picker` or its own sources such as files or the clipboard, and
+  /// reads them with [ScannerController.readImage]. The template shows the
+  /// codes found, or says there is none. The buttons show only with it (or
+  /// the template's [ScannerTemplate.onPickImage], which this replaces) and
+  /// [ScannerTemplate.photoButton].
+  ///
+  /// ```dart
+  /// onPickImage: (controller) async {
+  ///   final photo = await ImagePicker().pickImage(source: ImageSource.gallery);
+  ///   if (photo != null) await controller.readImage(await photo.readAsBytes());
+  /// },
+  /// ```
+  final ValueChanged<ScannerController>? onPickImage;
 
   /// Shown instead of the preview when the camera cannot be used. Default
   /// [ScannerErrorView].
@@ -585,7 +594,13 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
               drawPlaceholder: widget.placeholderBuilder == null,
               drawError: widget.errorBuilder == null,
               onOpenSettings: widget.onOpenSettings ?? template.onOpenSettings,
-              onPickImage: widget.onPickImage,
+              onPickImage: switch (widget.onPickImage ?? template.onPickImage) {
+                final ValueChanged<ScannerController> pick => () => pick(
+                  controller,
+                ),
+                null => null,
+              },
+              imagesWithoutCodes: controller._imagesWithoutCodes,
             );
           }
           return widget.overlayBuilder?.call(context, layout) ??

@@ -46,7 +46,6 @@ dependencies:
     sdk: flutter
   hooks: ">=2.0.2 <3.0.0"
   image: ^4.1.0
-  image_picker: ^1.0.0
   # Plurals and dates of the scanner's texts (ScannerLocalizations).
   # flutter_localizations, which apps use next to it, pins intl: 0.20.2 on
   # Flutter 3.41, ^0.20.3 later; any 0.20 matches both.

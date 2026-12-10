@@ -60,7 +60,7 @@ void main() {
     WidgetTester t,
     ScannerTemplate template, {
     ValueChanged<BarcodeCapture>? onDetect,
-    VoidCallback? onPickImage,
+    ValueChanged<ScannerController>? onPickImage,
     EdgeInsets safe = EdgeInsets.zero,
     Size size = _phone,
   }) async {
@@ -132,6 +132,7 @@ void main() {
         zoomButtons: true,
         switchCameraButton: true,
       ),
+      onPickImage: (_) {},
       size: const Size(360, 780),
     );
     await t.pump();
@@ -300,68 +301,57 @@ void main() {
     });
   });
 
-  testWidgets('the photo picker opens once and its errors are handled', (
+  testWidgets('the photo buttons show only with onPickImage, and call it', (
     WidgetTester t,
   ) async {
-    const MethodChannel picker = MethodChannel(
-      'plugins.flutter.io/image_picker',
-    );
-    int opened = 0;
-    final Completer<Object?> answer = Completer<Object?>();
-    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(picker, (
-      MethodCall call,
-    ) {
-      opened++;
-      return answer.future;
-    });
-    addTearDown(
-      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        picker,
-        null,
-      ),
-    );
     await open(t, const ScannerTemplate(photoButton: true));
+    expect(find.byType(PickImageButton), findsNothing);
+    await close(t);
+
+    c = ScannerController();
+    final List<ScannerController> asked = <ScannerController>[];
+    await open(
+      t,
+      const ScannerTemplate(photoButton: true),
+      onPickImage: asked.add,
+    );
     await t.tap(find.byType(PickImageButton));
     await t.pump();
-    // A second tap while the picker opens.
+    // With the scanner's controller, to read the photo with.
+    expect(asked, <ScannerController>[c]);
+    await close(t);
+
+    // The template's, as for scanBarcode.
+    c = ScannerController();
+    await open(t, ScannerTemplate(photoButton: true, onPickImage: asked.add));
     await t.tap(find.byType(PickImageButton));
     await t.pump();
-    expect(opened, 1);
-    answer.completeError(PlatformException(code: 'photo_access_denied'));
-    await t.pump();
-    await t.pump();
-    expect(t.takeException(), isNull);
-    expect(c.value.status, ScannerStatus.running);
+    expect(asked, hasLength(2));
+    expect(asked.last, c);
     await close(t);
   });
 
-  testWidgets('onPickImage replaces the photo picker', (WidgetTester t) async {
-    const MethodChannel picker = MethodChannel(
-      'plugins.flutter.io/image_picker',
-    );
-    int opened = 0;
-    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(picker, (
-      MethodCall call,
-    ) async {
-      opened++;
-      return null;
-    });
-    addTearDown(
-      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        picker,
-        null,
-      ),
-    );
+  testWidgets('the error view offers a photo only with onPickImage', (
+    WidgetTester t,
+  ) async {
+    camera.openError = const CameraPermissionException();
+    await open(t, const ScannerTemplate(photoButton: true));
+    await t.pump();
+    expect(find.byType(ScannerErrorView), findsOneWidget);
+    expect(find.text('Choose a photo'), findsNothing);
+    await close(t);
+
+    c = ScannerController();
+    camera.openError = const CameraPermissionException();
     int asked = 0;
     await open(
       t,
       const ScannerTemplate(photoButton: true),
-      onPickImage: () => asked++,
+      onPickImage: (_) => asked++,
     );
-    await t.tap(find.byType(PickImageButton));
     await t.pump();
+    await t.tap(find.text('Choose a photo'));
     expect(asked, 1);
-    expect(opened, 0);
     await close(t);
   });
 }

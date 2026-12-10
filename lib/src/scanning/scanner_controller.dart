@@ -457,6 +457,8 @@ class ScannerController extends ValueNotifier<ScannerState> {
 
   // What the overlay shows: the latest barcodes, in the display frame.
   final ValueNotifier<_Visible?> _visible = ValueNotifier<_Visible?>(null);
+  // Counts the images [readImage] found no code in: a template says so.
+  final ValueNotifier<int> _imagesWithoutCodes = ValueNotifier<int>(0);
   final List<_Track> _tracks = <_Track>[];
   int _nextTrack = 0;
   Size? _trackedIn;
@@ -847,7 +849,11 @@ class ScannerController extends ValueNotifier<ScannerState> {
       for (final Barcode b in result.barcodes)
         if (b.isValid) b,
     ];
-    if (barcodes.isEmpty || _disposed) {
+    if (_disposed) {
+      return null;
+    }
+    if (barcodes.isEmpty) {
+      _imagesWithoutCodes.value++;
       return null;
     }
     final BarcodeCapture capture = BarcodeCapture._(
@@ -1096,6 +1102,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
     unawaited(_barcodes.close());
     unawaited(_samples.close());
     _visible.dispose();
+    _imagesWithoutCodes.dispose();
     super.dispose();
   }
 

@@ -75,5 +75,6 @@ imported on its own, and exports the ones it builds on:
 | `package:flutter_zxing/scanner.dart` | `BarcodeScanner`, `ScannerController`, templates, themes, widgets |
 | `package:flutter_zxing/flutter_zxing.dart` | all of the above and the deprecated 3.x API |
 
-The package works in Flutter apps, not in plain Dart programs. `camera` and
-`image_picker` come with any of the imports.
+The package works in Flutter apps, not in plain Dart programs. `camera`
+comes with any of the imports. To read photos the user picks, add a picker
+such as `image_picker` ([A photo the user picks](../reading/images#a-photo-the-user-picks)).

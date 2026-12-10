@@ -40,6 +40,7 @@ class TemplateOverlay extends StatefulWidget {
     this.drawError = true,
     this.onOpenSettings,
     this.onPickImage,
+    this.imagesWithoutCodes,
   });
 
   /// The template.
@@ -57,9 +58,13 @@ class TemplateOverlay extends StatefulWidget {
   /// Opens the app's settings from the error view.
   final VoidCallback? onOpenSettings;
 
-  /// Called by the photo buttons instead of the built-in photo picker;
-  /// see [BarcodeScanner.onPickImage].
+  /// Called by the photo buttons, which show only with it; see
+  /// [BarcodeScanner.onPickImage].
   final VoidCallback? onPickImage;
+
+  /// Notifies when [ScannerController.readImage] found no code in an
+  /// image: the overlay says so.
+  final Listenable? imagesWithoutCodes;
 
   @override
   State<TemplateOverlay> createState() => _TemplateOverlayState();
@@ -88,6 +93,7 @@ const Duration _pictureFade = Duration(milliseconds: 150);
 class _TemplateOverlayState extends State<TemplateOverlay>
     with TickerProviderStateMixin {
   StreamSubscription<BarcodeCapture>? _captures;
+  Listenable? _imagesWithoutCodes;
 
   /// The code found, cut out of the frame, flying into the window.
   late final AnimationController _flight;
@@ -290,6 +296,7 @@ class _TemplateOverlayState extends State<TemplateOverlay>
   void dispose() {
     unawaited(_captures?.cancel());
     _controller?.removeListener(_onState);
+    _imagesWithoutCodes?.removeListener(_onImageWithoutCodes);
     _showResult?.cancel();
     _hideNotice?.cancel();
     _hideVerdict?.cancel();
@@ -310,6 +317,11 @@ class _TemplateOverlayState extends State<TemplateOverlay>
   }
 
   void _listen() {
+    if (widget.imagesWithoutCodes != _imagesWithoutCodes) {
+      _imagesWithoutCodes?.removeListener(_onImageWithoutCodes);
+      _imagesWithoutCodes = widget.imagesWithoutCodes
+        ?..addListener(_onImageWithoutCodes);
+    }
     final ScannerController controller = widget.layout.controller;
     if (controller == _controller) {
       return;
@@ -1157,17 +1169,8 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     _labelsBelow.clear();
   }
 
-  Future<void> _pickPhoto() async {
-    final (bool picked, BarcodeCapture? capture) = await pickAndReadImage(
-      widget.layout.controller,
-    );
-    if (picked && mounted) {
-      _photoRead(capture);
-    }
-  }
-
-  void _photoRead(BarcodeCapture? capture) {
-    if (capture == null && mounted) {
+  void _onImageWithoutCodes() {
+    if (mounted) {
       _showNotice(ScannerLocalizations.of(context).noCodeInPhoto);
     }
   }
@@ -1322,7 +1325,7 @@ class _TemplateOverlayState extends State<TemplateOverlay>
         template.torchPosition == ScannerTorchPosition.withControls &&
         template.mode != ScannerMode.collect;
     final bool controls =
-        template.photoButton ||
+        (template.photoButton && widget.onPickImage != null) ||
         template.zoomButtons ||
         template.switchCameraButton ||
         torchInControls;
@@ -1455,9 +1458,7 @@ class _TemplateOverlayState extends State<TemplateOverlay>
               error,
               onRetry: () => unawaited(controller.start()),
               onOpenSettings: widget.onOpenSettings,
-              onPickImage: template.photoButton
-                  ? widget.onPickImage ?? () => unawaited(_pickPhoto())
-                  : null,
+              onPickImage: template.photoButton ? widget.onPickImage : null,
             ),
         ] else if (widget.drawPlaceholder)
           ScannerPlaceholder(
@@ -1818,12 +1819,9 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     bool torch,
   ) {
     final List<Widget> start = <Widget>[
-      if (template.photoButton)
-        PickImageButton(
-          controller,
-          onResult: _photoRead,
-          onPressed: widget.onPickImage,
-        ),
+      if (widget.onPickImage case final VoidCallback pick
+          when template.photoButton)
+        PickImageButton(onPressed: pick),
     ];
     final List<Widget> end = <Widget>[
       if (template.switchCameraButton) SwitchCameraButton(controller),
@@ -1875,12 +1873,9 @@ class _TemplateOverlayState extends State<TemplateOverlay>
           mainAxisSize: MainAxisSize.min,
           spacing: 16,
           children: <Widget>[
-            if (template.photoButton)
-              PickImageButton(
-                controller,
-                onResult: _photoRead,
-                onPressed: widget.onPickImage,
-              ),
+            if (widget.onPickImage case final VoidCallback pick
+                when template.photoButton)
+              PickImageButton(onPressed: pick),
             if (template.zoomButtons)
               ZoomButtons(controller, direction: Axis.vertical),
             // Hidden without a second camera or a torch: no gap.

@@ -26,6 +26,8 @@ const List<String> _prelude = <String>[
   "import 'package:flutter_zxing/scanner.dart';",
   // Samples open links the way apps do.
   "import 'package:url_launcher/url_launcher.dart';",
+  // And pick photos the way apps do: the package has no picker.
+  "import 'package:image_picker/image_picker.dart';",
 ];
 
 final class Sample {
@@ -72,6 +74,7 @@ dependencies:
   flutter_zxing:
     path: ../..
   url_launcher: ^6.3.0
+  image_picker: ^1.2.0
 ''');
   // No lints: only errors decide.
   File('${pkg.path}/analysis_options.yaml').writeAsStringSync('''

@@ -1,10 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:image_picker/image_picker.dart';
 
-import '../../errors.dart';
 import '../l10n/scanner_localizations.dart';
 import '../scanner_controller.dart';
 import 'glass.dart';
@@ -175,84 +172,24 @@ class ScannerCloseButton extends StatelessWidget {
   );
 }
 
-/// A glass button that lets the user pick a photo and reads the codes in
-/// it with [ScannerController.readImage]: they are reported like the
-/// camera's.
-///
-/// Uses `image_picker`; on iOS and Android the system photo picker needs
-/// no permission.
+/// A glass button with the photo icon, for an app that picks photos itself
+/// and reads them with [ScannerController.readImage]: the codes are then
+/// reported like the camera's. The package has no photo picker; the app
+/// can use `image_picker` or its own sources, such as files or the
+/// clipboard.
 class PickImageButton extends StatelessWidget {
   /// Creates the button.
-  const PickImageButton(
-    this.controller, {
-    super.key,
-    this.onResult,
-    this.onPressed,
-  });
+  const PickImageButton({super.key, required this.onPressed});
 
-  /// The controller that reads the photo.
-  final ScannerController controller;
-
-  /// Called after a photo was read, with its capture or `null` when no
-  /// code could be read in it. Not called when the user cancels, or when
-  /// the picker cannot open.
-  final ValueChanged<BarcodeCapture?>? onResult;
-
-  /// Called on tap instead of picking a photo: the app picks and reads
-  /// images itself. [onResult] is then not called.
-  final VoidCallback? onPressed;
+  /// Called on tap: the app picks and reads images.
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) => ScannerButton(
     icon: ScannerTheme.of(context).icons.photo,
     label: ScannerLocalizations.of(context).pickImage,
-    onPressed: onPressed ?? () => unawaited(_pick()),
+    onPressed: onPressed,
   );
-
-  Future<void> _pick() async {
-    final (bool picked, BarcodeCapture? capture) = await pickAndReadImage(
-      controller,
-    );
-    if (picked) {
-      onResult?.call(capture);
-    }
-  }
-}
-
-/// Whether the photo picker is open: a second tap meanwhile is ignored.
-bool _picking = false;
-
-/// Lets the user pick a photo and reads it with [controller]. Returns
-/// whether a photo was picked and its capture (`null` without a code, for
-/// a file that is not an image, or when the engine failed on it). Nothing
-/// is picked while the picker is already open, or when it cannot open,
-/// such as without access to the photos.
-Future<(bool, BarcodeCapture?)> pickAndReadImage(
-  ScannerController controller,
-) async {
-  if (_picking) {
-    return (false, null);
-  }
-  _picking = true;
-  final XFile? file;
-  try {
-    file = await ImagePicker().pickImage(source: ImageSource.gallery);
-  } on PlatformException {
-    return (false, null);
-  } finally {
-    _picking = false;
-  }
-  if (file == null) {
-    return (false, null);
-  }
-  try {
-    return (true, await controller.readImage(await file.readAsBytes()));
-  } on ImageDecodeException {
-    return (true, null);
-  } on EngineException {
-    // The next read starts the engine again.
-    return (true, null);
-  }
 }
 
 /// Glass zoom presets; hidden when there are fewer than two. On a device

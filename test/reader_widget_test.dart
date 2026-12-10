@@ -657,7 +657,8 @@ void main() {
 
     expect(find.byType(CameraPreview), findsOneWidget);
     expect(find.byIcon(Icons.flash_off), findsNothing);
-    expect(find.byIcon(Icons.photo_library), findsOneWidget);
+    // The buttons are still there.
+    expect(find.byIcon(Icons.switch_camera), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await disposeReader(tester);

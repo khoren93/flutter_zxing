@@ -98,7 +98,11 @@ void main() {
           ),
           child: Directionality(
             textDirection: TextDirection.ltr,
-            child: BarcodeScanner(controller: controller, template: template),
+            child: BarcodeScanner(
+              controller: controller,
+              template: template,
+              onPickImage: (_) {},
+            ),
           ),
         ),
       );
@@ -338,6 +342,17 @@ void main() {
       expect(find.bySemanticsLabel('Read a code from a photo'), findsOneWidget);
       expect(controller.value.status, ScannerStatus.running);
       semantics.dispose();
+      await close(tester);
+    });
+
+    testWidgets('a photo without a code is said', (WidgetTester tester) async {
+      await open(tester);
+      await read(
+        tester,
+        const <String>[],
+        find.text('No code found in this photo'),
+      );
+      expect(controller.value.status, ScannerStatus.running);
       await close(tester);
     });
 

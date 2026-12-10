@@ -211,6 +211,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.photoButton = false,
     this.zoomButtons = false,
@@ -250,6 +251,7 @@ final class ScannerTemplate {
     required this.closeButton,
     required this.onClose,
     required this.onOpenSettings,
+    required this.onPickImage,
     required this.torchButton,
     required this.photoButton,
     required this.zoomButtons,
@@ -292,6 +294,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.photoButton = true,
     this.zoomButtons = true,
@@ -336,6 +339,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = false,
     this.photoButton = false,
     this.check,
@@ -383,6 +387,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.onDone,
     this.check,
@@ -434,6 +439,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.check,
     this.resultBuilder,
@@ -481,6 +487,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.photoButton = true,
     this.check,
@@ -526,6 +533,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.photoButton = true,
     this.check,
@@ -576,6 +584,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.zoomButtons = true,
     this.check,
@@ -622,6 +631,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = false,
     this.check,
     this.haptics = true,
@@ -672,6 +682,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.counter = true,
     this.resumeAfter = const Duration(seconds: 2),
@@ -719,6 +730,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.check,
     this.resultBuilder,
@@ -764,6 +776,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.photoButton = true,
     this.onPick,
@@ -813,6 +826,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.onDone,
     this.check,
@@ -862,6 +876,7 @@ final class ScannerTemplate {
     this.check,
     this.hiddenExit = false,
     this.onOpenSettings,
+    this.onPickImage,
     this.counter = false,
     this.resumeAfter = const Duration(seconds: 3),
     this.facing = CameraFacing.front,
@@ -901,6 +916,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.photoButton = true,
     this.zoomButtons = true,
@@ -955,6 +971,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.check,
     this.resultBuilder,
@@ -1008,6 +1025,7 @@ final class ScannerTemplate {
     this.closeButton = true,
     this.onClose,
     this.onOpenSettings,
+    this.onPickImage,
     this.torchButton = true,
     this.photoButton = true,
     this.check,
@@ -1115,12 +1133,19 @@ final class ScannerTemplate {
   /// `BarcodeScanner.onOpenSettings` takes precedence.
   final VoidCallback? onOpenSettings;
 
+  /// Called by the photo buttons ([photoButton]) with the scanner's
+  /// controller: the app picks photos and reads them with
+  /// [ScannerController.readImage]. Without it there are no photo buttons;
+  /// `BarcodeScanner.onPickImage` takes precedence.
+  final ValueChanged<ScannerController>? onPickImage;
+
   /// A torch button, when the camera has a torch: at the top right, or
   /// with the other controls ([torchPosition]).
   final bool torchButton;
 
-  /// A button that reads a code from a photo, first of the controls (at
-  /// the bottom left by default; see [controlsLayout]).
+  /// A photo button, first of the controls (at the bottom left by
+  /// default; see [controlsLayout]), and one in the error view. They show
+  /// only when the app picks photos: with [onPickImage].
   final bool photoButton;
 
   /// Zoom presets, in the middle of the controls.
@@ -1284,8 +1309,8 @@ final class ScannerTemplate {
   /// ```
   ///
   /// For [title] and [hint], `null` is the preset's text; `''` shows none.
-  /// [onClose] and [onOpenSettings] take a function that returns the
-  /// callback, as in `onClose: () => () => leave()`, and cannot be
+  /// [onClose], [onOpenSettings] and [onPickImage] take a function that
+  /// returns the callback, as in `onClose: () => () => leave()`, and cannot be
   /// cleared: `onClose: () {}` would be read as the callback itself, so it
   /// does not compile.
   ScannerTemplate copyWith({
@@ -1300,6 +1325,7 @@ final class ScannerTemplate {
     bool? closeButton,
     ValueGetter<VoidCallback>? onClose,
     ValueGetter<VoidCallback>? onOpenSettings,
+    ValueGetter<ValueChanged<ScannerController>>? onPickImage,
     bool? torchButton,
     bool? photoButton,
     bool? zoomButtons,
@@ -1338,6 +1364,7 @@ final class ScannerTemplate {
     onOpenSettings: onOpenSettings == null
         ? this.onOpenSettings
         : onOpenSettings(),
+    onPickImage: onPickImage == null ? this.onPickImage : onPickImage(),
     torchButton: torchButton ?? this.torchButton,
     photoButton: photoButton ?? this.photoButton,
     zoomButtons: zoomButtons ?? this.zoomButtons,

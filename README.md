@@ -82,6 +82,19 @@ BarcodeScanner(
 const BarcodeView('https://pub.dev/packages/flutter_zxing', width: 200)
 ```
 
+The photo button shows when the app picks photos, for example with
+`image_picker`; the scanner reads them like camera frames:
+
+```dart
+BarcodeScanner(
+  template: const ScannerTemplate.pick(),
+  onPickImage: (controller) async {
+    final photo = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (photo != null) await controller.readImage(await photo.readAsBytes());
+  },
+)
+```
+
 `scanner.dart` is the whole 4.0 API; `flutter_zxing.dart` adds the
 deprecated 3.x API. No CMake, CocoaPods or Gradle setup: a build hook
 compiles the engine.

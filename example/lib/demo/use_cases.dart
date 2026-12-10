@@ -91,6 +91,7 @@ final List<UseCase> useCases = <UseCase>[
     icon: Icons.touch_app_outlined,
     group: UseCaseGroup.scan,
     builder: (_) => const OwnButtonsPage(),
+    needs: <String>['image_picker'],
   ),
   UseCase(
     id: 'scan_into_form',
@@ -212,6 +213,7 @@ final List<UseCase> useCases = <UseCase>[
     icon: Icons.touch_app_outlined,
     group: UseCaseGroup.scan,
     builder: (_) => const PickOnePage(),
+    needs: <String>['image_picker'],
   ),
   UseCase(
     id: 'read_from_photo',

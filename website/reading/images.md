@@ -27,7 +27,7 @@ reads. `readAll(bytes, maxBarcodes: 5)` stops after five codes.
 
 ## A photo the user picks
 
-`image_picker` comes with the package:
+Pick it with a plugin such as `image_picker`, which the app adds itself:
 
 ```dart
 import 'package:image_picker/image_picker.dart';
@@ -39,9 +39,21 @@ Future<Barcode?> pickAndRead() async {
 }
 ```
 
-In a scanner, the photo button of the templates does this for you, and
-`ScannerController.readImage` reads a photo like a camera frame: see
-[The controller](../scanning/controller#photos-and-frames).
+In a scanner, `ScannerController.readImage` reads a photo like a camera
+frame: the template shows its codes, or says there is none. The templates'
+photo button shows when `onPickImage` picks photos:
+
+```dart
+BarcodeScanner(
+  template: const ScannerTemplate.pick(),
+  onPickImage: (controller) async {
+    final photo = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (photo != null) await controller.readImage(await photo.readAsBytes());
+  },
+)
+```
+
+See [The controller](../scanning/controller#photos-and-frames).
 
 ## Raw pixels
 

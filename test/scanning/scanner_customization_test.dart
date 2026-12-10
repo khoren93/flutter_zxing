@@ -181,6 +181,7 @@ void main() {
           BarcodeScanner(
             controller: controller,
             template: ScannerTemplate.minimal(onClose: () {}),
+            onPickImage: (_) {},
             theme: const ScannerTheme(
               icons: ScannerIconSet(
                 torchOn: ScannerIconData.fromIconData(_flashOn),
@@ -413,6 +414,7 @@ void main() {
             controller: controller,
             template: full,
             foregroundBuilder: foregroundBuilder,
+            onPickImage: (_) {},
           ),
           size: size,
           safe: safe,
