@@ -94,7 +94,7 @@ final class FakeFrame extends CameraFrame {
 }
 
 /// A camera whose frames come from [push].
-final class FakeCamera implements CameraSource {
+final class FakeCamera extends CameraSource {
   FakeCamera({
     this.transform = const FrameTransform(Size(640, 480), rotation: 90),
     this.capabilities = const CameraCapabilities(
@@ -340,7 +340,8 @@ final class FakeCamera implements CameraSource {
   Future<void> setZoom(double zoom) async => this.zoom = zoom;
 
   @override
-  Future<void> setFocusPoint(Offset point) async => focus = point;
+  Future<void> setFocusPoint(Offset point, {bool lock = false}) async =>
+      focus = point;
 
   /// The lens position [lensFocus] reports; `null` like a camera that does
   /// not say.

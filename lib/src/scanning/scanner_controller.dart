@@ -23,6 +23,7 @@ import '../reading/pixel_buffer.dart';
 import '../reading/reader_options.dart';
 import 'auto_lens.dart';
 import 'camera/camera_source.dart';
+import 'camera/camera_source_zx.dart';
 import 'camera/frame_colors.dart';
 import 'frame_geometry.dart';
 import 'l10n/scanner_localizations.dart';
@@ -40,8 +41,28 @@ part 'barcode_scanner.dart';
 part 'scanner_debug.dart';
 part 'scanner_state.dart';
 
+/// Which camera the scanner opens: zx_camera, or the camera plugin, which
+/// stays beside it until the two are compared. Internal, for the example's
+/// diagnostics; see [ScannerControllerDebug.cameraPlugin].
+enum ScannerCameraPlugin {
+  /// zx_camera: the engine reads the frames in native code (WebAssembly on
+  /// the web), only what it finds comes to Dart.
+  zxCamera,
+
+  /// The camera plugin (getUserMedia on the web): the frames are read in
+  /// Dart's engine isolate.
+  camera,
+}
+
+ScannerCameraPlugin _cameraPlugin = ScannerCameraPlugin.zxCamera;
+
+CameraSource _platformCamera() => switch (_cameraPlugin) {
+  ScannerCameraPlugin.zxCamera => ZxCameraSource(),
+  ScannerCameraPlugin.camera => CameraSource.create(),
+};
+
 /// Creates the camera of a controller; replaced in tests.
-CameraSource Function() _cameraFactory = CameraSource.create;
+CameraSource Function() _cameraFactory = _platformCamera;
 
 /// The clock of [DetectionMode.distinct] and of the outlines; replaced in
 /// tests.
@@ -330,6 +351,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
       _tracks.clear();
       _visible.value = null;
       _set(this.value.copyWith(mirrored: _mirrored));
+      _pushSettings();
     }
   }
 
@@ -427,8 +449,11 @@ class ScannerController extends ValueNotifier<ScannerState> {
 
   final StreamController<BarcodeCapture> _barcodes =
       StreamController<BarcodeCapture>.broadcast();
-  final StreamController<ScannerFrameSample> _samples =
-      StreamController<ScannerFrameSample>.broadcast();
+  late final StreamController<ScannerFrameSample> _samples =
+      StreamController<ScannerFrameSample>.broadcast(
+        onListen: _pushSettings,
+        onCancel: _pushSettings,
+      );
 
   // What the overlay shows: the latest barcodes, in the display frame.
   final ValueNotifier<_Visible?> _visible = ValueNotifier<_Visible?>(null);
@@ -463,6 +488,53 @@ class ScannerController extends ValueNotifier<ScannerState> {
   void _onConfigChanged() {
     _readOptions = _engineOptions();
     _seen.clear();
+    _pushSettings();
+  }
+
+  /// Tells a camera that reads its frames itself how and where to read: the
+  /// scan window as the user sees it, in fractions of the camera's picture.
+  void _pushSettings() {
+    final CameraSource? source = _source;
+    if (source == null || !source.readsItself || _disposed) {
+      return;
+    }
+    final FrameTransform? preview = source.previewTransform.value;
+    Rect window = const Rect.fromLTWH(0, 0, 1, 1);
+    if (preview != null) {
+      final Size shown = preview.displaySize;
+      final _View? view = _view;
+      final Rect? inPreview = view == null
+          ? _scanWindow.resolve(shown)
+          : PreviewFit(
+              shown,
+              view.size,
+              view.fit,
+            ).rectToFrame(_scanWindow.resolve(view.size));
+      window = inPreview == null
+          // Nothing of the picture: the camera reads nothing.
+          ? Rect.zero
+          : Rect.fromLTRB(
+              inPreview.left / shown.width,
+              inPreview.top / shown.height,
+              inPreview.right / shown.width,
+              inPreview.bottom / shown.height,
+            );
+      if (_flipped) {
+        // The camera knows its picture as it shows it, not flipped here.
+        window = Rect.fromLTRB(
+          1 - window.right,
+          window.top,
+          1 - window.left,
+          window.bottom,
+        );
+      }
+    }
+    source.configure(
+      _readOptions,
+      window,
+      once: _detection == DetectionMode.once && _glimpse == null,
+      samples: _samples.hasListener,
+    );
   }
 
   // --- lenses ----------------------------------------------------------------
@@ -732,6 +804,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
       return;
     }
     source.previewTransform.addListener(_onPreviewChanged);
+    _pushSettings();
     final bool paused = _pauseWhenStarted;
     _pauseWhenStarted = false;
     _set(
@@ -811,6 +884,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
     if (value.status == ScannerStatus.paused) {
       _seen.clear();
       _set(value.copyWith(status: ScannerStatus.running));
+      _source?.goOn();
       _wakeUp();
     }
   }
@@ -884,14 +958,30 @@ class ScannerController extends ValueNotifier<ScannerState> {
   /// barcode, cut out and straightened, use [BarcodeCapture.snapshot].
   Future<ui.Image?> lastFrameImage() async {
     final CameraFrame? frame = _lastFrame?.$1;
-    final FrameColors? colors = frame?.colors;
-    if (frame == null || colors == null) {
+    FrameColors? colors = frame?.colors;
+    FrameTransform? transform = frame?.transform;
+    final CameraSource? source = _source;
+    if (source != null && source.readsItself) {
+      // Such a camera keeps the colors of a find with DetectionMode.once;
+      // otherwise those of the next frame.
+      if (value.status != ScannerStatus.paused || colors == null) {
+        colors = null;
+        if (value.status.hasCamera) {
+          final int session = _session;
+          final (FrameColors, FrameTransform)? next = await source.nextColors();
+          if (next != null && session == _session) {
+            (colors, transform) = next;
+          }
+        }
+      }
+    }
+    if (colors == null || transform == null) {
       return null;
     }
     try {
       final (Uint8List rgba, int width, int height) = await compute(
         frameToRgba,
-        (colors, _shown(frame.transform)),
+        (colors, _shown(transform)),
       );
       final Completer<ui.Image> image = Completer<ui.Image>();
       ui.decodeImageFromPixels(
@@ -1074,6 +1164,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
     _session++;
     _endGlimpse();
     _wakeUp();
+    _fade?.cancel();
     _lastFrame = null;
     _lifecycle?.dispose();
     final CameraSource? source = _source;
@@ -1102,7 +1193,11 @@ class ScannerController extends ValueNotifier<ScannerState> {
       }
       final CameraFrame? frame;
       try {
-        frame = await source.nextFrame().timeout(_cameraStall);
+        // A camera that reads itself is silent while there is nothing to
+        // find, and watches for its own stalls.
+        frame = source.readsItself
+            ? await source.nextFrame()
+            : await source.nextFrame().timeout(_cameraStall);
       } on ScannerException catch (e) {
         await _fail(e, session);
         return;
@@ -1127,7 +1222,9 @@ class ScannerController extends ValueNotifier<ScannerState> {
       if (value.status != ScannerStatus.running && _glimpse == null) {
         continue;
       }
-      final (bool visible, Rect? crop) = _cropFor(_shown(frame.transform));
+      final (bool visible, Rect? crop) = source.readsItself
+          ? (true, frame.readCrop)
+          : _cropFor(_shown(frame.transform));
       if (!visible) {
         continue; // the scan window shows none of the frame
       }
@@ -1300,6 +1397,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
       _lastFound = now;
     }
     _follow(barcodes, display, now);
+    _scheduleFade();
 
     _seen.removeWhere(
       (String _, DateTime seen) => now.difference(seen) > _repeatAfter,
@@ -1391,6 +1489,26 @@ class ScannerController extends ValueNotifier<ScannerState> {
         : _Visible(<_Seen>[for (final _Track t in _tracks) t.seenAs], frame);
   }
 
+  /// A camera that reads itself sends nothing while there is nothing to
+  /// find: the outlines of codes that are gone fade out without a frame.
+  Timer? _fade;
+
+  void _scheduleFade() {
+    _fade?.cancel();
+    _fade = null;
+    final Size? frame = _trackedIn;
+    if (_tracks.isEmpty || frame == null || !(_source?.readsItself ?? false)) {
+      return;
+    }
+    _fade = Timer(_outlineHold + const Duration(milliseconds: 50), () {
+      _fade = null;
+      if (!_disposed && _trackedIn == frame) {
+        _follow(const <Barcode>[], frame, _now());
+        _scheduleFade();
+      }
+    });
+  }
+
   /// Reports [barcodes] ([raw]: the same in frame pixels) with the part of
   /// the frame around them, for [BarcodeCapture.snapshot].
   void _emit(
@@ -1473,6 +1591,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
     }
     glimpse.end.cancel();
     _glimpse = null;
+    _pushSettings();
     if (!_disposed && value.status == ScannerStatus.paused) {
       _source?.setFramesWanted(false);
     }
@@ -1485,6 +1604,8 @@ class ScannerController extends ValueNotifier<ScannerState> {
   }
 
   void _clearResults() {
+    _fade?.cancel();
+    _fade = null;
     _seen.clear();
     _tracks.clear();
     if (!_disposed) {
@@ -1493,6 +1614,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
   }
 
   void _onPreviewChanged() {
+    _pushSettings();
     final Size? size = _source?.previewTransform.value?.displaySize;
     if (size != null && value.status.hasCamera && !_disposed) {
       final ScannerState before = value;
@@ -1586,7 +1708,13 @@ class ScannerController extends ValueNotifier<ScannerState> {
     }
   }
 
-  void _layout(Size size, BoxFit fit) => _view = _View(size, fit);
+  void _layout(Size size, BoxFit fit) {
+    final _View view = _View(size, fit);
+    if (view != _view) {
+      _view = view;
+      _pushSettings();
+    }
+  }
 }
 
 extension on CameraFacing {
@@ -1668,6 +1796,13 @@ final class _View {
   const _View(this.size, this.fit);
   final Size size;
   final BoxFit fit;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _View && other.size == size && other.fit == fit;
+
+  @override
+  int get hashCode => Object.hash(size, fit);
 }
 
 /// While paused, the code a template's window still looks for.
@@ -1713,6 +1848,8 @@ extension ScannerControllerGlimpse on ScannerController {
       }),
     );
     _glimpse = glimpse;
+    // Reads every frame meanwhile, also with DetectionMode.once.
+    _pushSettings();
     _source?.setFramesWanted(true);
     _wakeUp();
   }

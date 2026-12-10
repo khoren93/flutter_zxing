@@ -10,7 +10,14 @@ import 'package:flutter_zxing/src/engine/engine_protocol.dart'
     show EngineReadOptions, fzxDownscaleFlags;
 // ignore: implementation_imports
 import 'package:flutter_zxing/src/scanning/scanner_controller.dart'
-    show ScannerControllerDebug;
+    show ScannerCameraPlugin, ScannerControllerDebug;
+
+/// The camera plugin the scanner starts with: zx_camera, or the camera
+/// plugin with `--dart-define=CAMERA=camera`, to compare the two.
+const ScannerCameraPlugin diagDefaultCamera =
+    String.fromEnvironment('CAMERA') == 'camera'
+    ? ScannerCameraPlugin.camera
+    : ScannerCameraPlugin.zxCamera;
 
 /// The formats to look for.
 enum DiagFormats {
@@ -60,6 +67,7 @@ final class DiagSettings {
     this.downscaleThreshold = 0,
     this.formats = DiagFormats.all,
     this.resolution = CameraResolution.hd,
+    this.camera = diagDefaultCamera,
     this.autoZoom = true,
     this.window = DiagWindow.square,
     this.maxBarcodes = 1,
@@ -92,6 +100,9 @@ final class DiagSettings {
   final int downscaleThreshold;
   final DiagFormats formats;
   final CameraResolution resolution;
+
+  /// The camera plugin; like [resolution], it needs a new camera.
+  final ScannerCameraPlugin camera;
   final bool autoZoom;
   final DiagWindow window;
 
@@ -142,7 +153,8 @@ final class DiagSettings {
     maxSymbols: maxBarcodes,
   ).withFlags(engineFlags);
 
-  /// Applies everything but [resolution], which needs a new camera.
+  /// Applies everything but [resolution] and [camera], which need a new
+  /// camera.
   void applyTo(ScannerController controller) {
     controller
       ..options = readerOptions
@@ -177,6 +189,7 @@ final class DiagSettings {
     int? downscaleThreshold,
     DiagFormats? formats,
     CameraResolution? resolution,
+    ScannerCameraPlugin? camera,
     bool? autoZoom,
     DiagWindow? window,
     int? maxBarcodes,
@@ -202,6 +215,7 @@ final class DiagSettings {
     downscaleThreshold: downscaleThreshold ?? this.downscaleThreshold,
     formats: formats ?? this.formats,
     resolution: resolution ?? this.resolution,
+    camera: camera ?? this.camera,
     autoZoom: autoZoom ?? this.autoZoom,
     window: window ?? this.window,
     maxBarcodes: maxBarcodes ?? this.maxBarcodes,
@@ -236,6 +250,7 @@ final class DiagSettings {
       downscaleThreshold: number('downscaleThreshold', d.downscaleThreshold),
       formats: choice('formats', DiagFormats.values, d.formats),
       resolution: choice('resolution', CameraResolution.values, d.resolution),
+      camera: choice('camera', ScannerCameraPlugin.values, d.camera),
       autoZoom: flag('autoZoom', d.autoZoom),
       window: choice('window', DiagWindow.values, d.window),
       maxBarcodes: number('maxBarcodes', d.maxBarcodes),
@@ -265,6 +280,7 @@ final class DiagSettings {
     'downscaleThreshold': downscaleThreshold,
     'formats': formats.name,
     'resolution': resolution.name,
+    'camera': camera.name,
     'autoZoom': autoZoom,
     'window': window.name,
     'maxBarcodes': maxBarcodes,

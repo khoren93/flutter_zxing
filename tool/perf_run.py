@@ -15,6 +15,9 @@ QUICK=1 is the check between full runs: each step measured 10 s once instead
 of 20 s twice, the paused scanner 10 s, scenes AB by default; about 5 minutes
 instead of 25. A number near its budget there wants a full run.
 
+CAMERA=camera measures the scanner on the camera plugin instead of zx_camera,
+to compare the two; the camera goes into the file names and the summary.
+
 Keep the phone on a cable (the VM service does not connect over Wi-Fi on
 iOS 27), still, on a stand, at a steady light. The log and a JSON summary go
 to build/perf/.
@@ -33,6 +36,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STEPS = 'L0,L2,L3,L8,L9,L11,L12'
 QUICK = os.environ.get('QUICK', '') not in ('', '0')
+CAMERA = os.environ.get('CAMERA', '') or 'zxCamera'
 WARMUP, MEASURE, REPEATS = (5, 10, 1) if QUICK else (5, 20, 2)
 PAUSE_SECONDS = 10 if QUICK else 20
 # Scene M, the memory: the demo template held open (L13), then the camera
@@ -106,7 +110,7 @@ class App:
             # by about 2 MB a minute in a profile build, and release has none.
             ['flutter', 'run', '-d', device, '-t', 'lib/diagnostics.dart',
              '--profile', '--no-enable-dart-profiling',
-             '--dart-define=DIAG_LOG=true'],
+             '--dart-define=DIAG_LOG=true', f'--dart-define=CAMERA={CAMERA}'],
             cwd=os.path.join(ROOT, 'example'), stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         threading.Thread(target=self._read, daemon=True).start()
@@ -359,8 +363,9 @@ def main():
     out_dir = os.path.join(ROOT, 'build', 'perf')
     os.makedirs(out_dir, exist_ok=True)
     base = os.path.join(out_dir, f"{model.replace(' ', '_')}-{stamp}"
-                        + ('-quick' if QUICK else ''))
-    print(f"{model}: starting the diagnostics page (profile build)"
+                        + ('-quick' if QUICK else '')
+                        + ('-camera' if CAMERA == 'camera' else ''))
+    print(f"{model}: starting the diagnostics page (profile build, {CAMERA})"
           f"{', quick check' if QUICK else ''}...", flush=True)
     app = App(device, base + '.log')
     results, paused, mem = [], {}, {}
@@ -420,7 +425,7 @@ def main():
         print(f"\n{'All budgets met.' if not failed else f'{len(failed)} over budget.'}")
     else:
         print(f'\nNo budgets for {model}: numbers only.')
-    json.dump({'model': model, 'quick': QUICK, 'steps': steps, 'pause': paused, 'memory': mem,
+    json.dump({'model': model, 'camera': CAMERA, 'quick': QUICK, 'steps': steps, 'pause': paused, 'memory': mem,
                'checks': checks, 'results': results},
               open(base + '.json', 'w'), indent=1)
     print(f'Log and results: {base}.log, {base}.json')

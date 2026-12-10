@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* The scanner's camera is zx_camera: each frame is read where the camera
+  puts it, in native code or in WebAssembly on the web, and only what was
+  found comes to Dart.
+
 ## 4.2.0
 
 * `BarcodeScanner.onPickImage`: the template's photo button calls the app

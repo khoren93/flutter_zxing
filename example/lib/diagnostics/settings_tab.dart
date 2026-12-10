@@ -7,6 +7,10 @@ import 'dart:async';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
+// The camera plugin switch is outside the public API.
+// ignore: implementation_imports
+import 'package:flutter_zxing/src/scanning/scanner_controller.dart'
+    show ScannerCameraPlugin;
 
 import 'diag_settings.dart';
 
@@ -140,6 +144,16 @@ class DiagSettingsTab extends StatelessWidget {
           CameraResolution.values,
           (CameraResolution v) => v.name,
           (CameraResolution v) => s.copyWith(resolution: v),
+        ),
+        _choice<ScannerCameraPlugin>(
+          'Camera plugin',
+          s.camera,
+          ScannerCameraPlugin.values,
+          (ScannerCameraPlugin v) => switch (v) {
+            ScannerCameraPlugin.zxCamera => 'zx_camera',
+            ScannerCameraPlugin.camera => 'camera',
+          },
+          (ScannerCameraPlugin v) => s.copyWith(camera: v),
         ),
         _CameraChoice(controller),
         _choice<PreviewMirror>(

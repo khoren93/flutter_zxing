@@ -17,7 +17,11 @@ APP ?= main
 MODE ?= release
 DEVICE ?=
 TAB ?=
-RUN_FLAGS = -t lib/$(APP).dart --$(MODE) $(if $(TAB),--dart-define=TAB=$(TAB),) $(ARGS)
+# CAMERA=camera: the scanner on the camera plugin instead of zx_camera, to
+# compare them (make run, diag, perf).
+CAMERA ?=
+RUN_FLAGS = -t lib/$(APP).dart --$(MODE) $(if $(TAB),--dart-define=TAB=$(TAB),) \
+	$(if $(CAMERA),--dart-define=CAMERA=$(CAMERA),) $(ARGS)
 # DEVICE, or the first connected device of a platform (android, ios; phones
 # before tablets) from `flutter devices --machine`; empty if there is none.
 first_device = $(or $(DEVICE),$(shell cd example && flutter devices --machine 2>/dev/null | \
@@ -90,6 +94,8 @@ help:
 	@echo "  make run-macos | run-windows | run-linux"
 	@echo ""
 	@echo "  DEVICE=<id or name>  The device for 'make run', e.g. DEVICE=emulator-5554"
+	@echo "  CAMERA=camera        make run, diag and perf on the camera plugin instead"
+	@echo "                       of zx_camera, to compare them"
 	@echo "  APP=main             The entry point in example/lib: main (the demo),"
 	@echo "                       showcase, diagnostics, api_tour, legacy_3x"
 	@echo "  MODE=debug           debug, profile or release (the camera is smoother"
@@ -246,7 +252,7 @@ diag:
 SCENES ?= $(if $(QUICK),AB,ABM)
 perf:
 	@[ -n "$(DEVICE)" ] || { echo "Set DEVICE=<id> (make devices)."; exit 1; }
-	python3 tool/perf_run.py "$(DEVICE)" $(SCENES)
+	CAMERA="$(CAMERA)" python3 tool/perf_run.py "$(DEVICE)" $(SCENES)
 
 diag-pull:
 	./tool/pull_recordings.sh "$(DEVICE)"

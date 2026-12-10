@@ -28,7 +28,7 @@ import 'camera_source.dart';
 CameraSource createCameraSource() => WebCameraSource();
 
 /// A camera through getUserMedia.
-final class WebCameraSource implements CameraSource {
+final class WebCameraSource extends CameraSource {
   /// Creates the source and its `<video>` element.
   WebCameraSource() {
     _video = web.document.createElement('video') as web.HTMLVideoElement
@@ -513,7 +513,7 @@ final class WebCameraSource implements CameraSource {
   // Browsers barely support points of interest; the camera keeps focusing
   // continuously on its own.
   @override
-  Future<void> setFocusPoint(Offset point) async {}
+  Future<void> setFocusPoint(Offset point, {bool lock = false}) async {}
 
   // Browsers do not report the focus.
   @override

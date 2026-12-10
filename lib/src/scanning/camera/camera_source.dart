@@ -65,6 +65,8 @@ final class CameraCapabilities {
     this.hasOtherFacing = false,
     this.camera,
     this.previewMirrored = false,
+    this.lensZooms = const <double>[],
+    this.canLockFocus = false,
   });
 
   /// Whether the camera has a torch that can be switched.
@@ -101,6 +103,15 @@ final class CameraCapabilities {
   /// Whether the preview, as [CameraSource.buildPreview] shows it, is a
   /// mirror image of the scene: front cameras and computer webcams.
   final bool previewMirrored;
+
+  /// The zooms at which the camera changes to another lens of its side, 1
+  /// among them, where it does so by itself (zx_camera's cameras that join
+  /// several lenses); empty where it does not.
+  final List<double> lensZooms;
+
+  /// Whether focus and exposure can be held ([CameraSource.setFocusPoint]
+  /// with `lock`).
+  final bool canLockFocus;
 }
 
 /// Where a camera's lens is focused (iPhones: AVCaptureDevice).
@@ -209,12 +220,47 @@ abstract class CameraSource {
   /// Zooms to [zoom] (within the capabilities).
   Future<void> setZoom(double zoom);
 
-  /// Focuses and meters at [point], in fractions of the preview as shown.
-  Future<void> setFocusPoint(Offset point);
+  /// Focuses and meters at [point], in fractions of the preview as shown;
+  /// with [lock] holds them there, where [CameraCapabilities.canLockFocus].
+  Future<void> setFocusPoint(Offset point, {bool lock = false});
+
+  /// Back to focusing and metering on its own, also from a lock.
+  Future<void> resetFocus() async {}
+
+  /// Whether focus and exposure are held now.
+  bool get focusLocked => false;
+
+  /// Tells when the camera's controls change by themselves ([focusLocked]);
+  /// `null` where they do not.
+  Listenable? get changes => null;
 
   /// Where the open camera's lens is focused; `null` where unknown: only
   /// iPhones report it. Read on every frame by the automatic zoom.
   LensFocus? lensFocus();
+
+  /// Whether the camera reads its frames itself, with the settings of
+  /// [configure]: its frames come only with what it found (and once without
+  /// after them), already read, and the camera is not silent when it stalls.
+  /// zx_camera's camera does; the camera plugin's frames are read by the
+  /// controller.
+  bool get readsItself => false;
+
+  /// For a camera that [readsItself]: how and where to read, [window] in
+  /// fractions of the preview as the camera shows it. With [once], a find
+  /// stops reading until [goOn]; with [samples], every frame read comes.
+  void configure(
+    EngineReadOptions options,
+    Rect window, {
+    required bool once,
+    required bool samples,
+  }) {}
+
+  /// For a camera that [readsItself]: reads again after a find with `once`.
+  void goOn() {}
+
+  /// For a camera that [readsItself]: the colors of the next frame, and how
+  /// it is shown; `null` if none came.
+  Future<(FrameColors, FrameTransform)?> nextColors() async => null;
 }
 
 /// One camera frame, ready to decode.
@@ -244,6 +290,10 @@ abstract class CameraFrame {
     final PixelBuffer? pixels = this.pixels;
     return pixels == null ? null : cutFrame(pixels, positions, linear: linear);
   }
+
+  /// The part of the frame a camera that reads itself read, in its pixels;
+  /// `null` for the frames the controller reads.
+  Rect? get readCrop => null;
 
   /// When the frame reached Dart, on [cameraClock].
   int get arrivalMicros;

@@ -80,6 +80,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
   DiagSettings get _active => _live == 'B' ? _b ?? _a : _a;
 
   ScannerController _newController() {
+    ScannerControllerDebug.cameraPlugin = _a.camera;
     final ScannerController c = ScannerController(resolution: _a.resolution);
     _a.applyTo(c);
     return c;
@@ -283,6 +284,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
     await _change(
       const DiagSettings().copyWith(
         resolution: _a.resolution,
+        camera: _a.camera,
         window: _a.window,
       ),
     );
@@ -379,7 +381,8 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
   }
 
   Future<void> _change(DiagSettings next) async {
-    final bool newCamera = next.resolution != _shown.resolution;
+    final bool newCamera =
+        next.resolution != _shown.resolution || next.camera != _shown.camera;
     setState(() {
       if (_editing == 'B') {
         _b = next;
@@ -388,8 +391,8 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
       }
       if (newCamera) {
         // One camera for both sides.
-        _a = _a.copyWith(resolution: next.resolution);
-        _b = _b?.copyWith(resolution: next.resolution);
+        _a = _a.copyWith(resolution: next.resolution, camera: next.camera);
+        _b = _b?.copyWith(resolution: next.resolution, camera: next.camera);
       }
     });
     if (newCamera) {
@@ -408,7 +411,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
     }
   }
 
-  /// A new resolution needs a new camera.
+  /// A new resolution or camera plugin needs a new camera.
   Future<void> _reopen() async {
     // The benchmark measures the camera that closes now.
     _benchmark?.cancel();

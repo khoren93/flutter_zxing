@@ -22,6 +22,7 @@ export 'src/scanning/scan_window.dart';
 export 'src/scanning/scanner_controller.dart'
     hide
         BarcodeCapturePhoto,
+        ScannerCameraPlugin,
         ScannerControllerDebug,
         ScannerControllerGlimpse,
         ScannerFrameSample;

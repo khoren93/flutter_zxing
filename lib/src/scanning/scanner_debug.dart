@@ -58,7 +58,12 @@ extension ScannerControllerDebug on ScannerController {
   /// Replaces the camera of controllers started afterwards; `null` restores
   /// the platform camera.
   static set cameraFactory(CameraSource Function()? factory) =>
-      _cameraFactory = factory ?? CameraSource.create;
+      _cameraFactory = factory ?? _platformCamera;
+
+  /// The camera of the controllers started afterwards: zx_camera (the
+  /// default) or the camera plugin, to compare them.
+  static ScannerCameraPlugin get cameraPlugin => _cameraPlugin;
+  static set cameraPlugin(ScannerCameraPlugin plugin) => _cameraPlugin = plugin;
 
   /// Replaces the clock of every controller; `null` restores the real one.
   static set clock(DateTime Function()? now) => _now = now ?? DateTime.now;
@@ -100,6 +105,10 @@ extension ScannerControllerDebug on ScannerController {
   /// How often the camera stalled and was opened again.
   int get cameraRestarts => _cameraRestarts;
 
-  /// How often the engine got stuck and was replaced.
-  int get engineRestarts => _engineRestarts;
+  /// How often the engine got stuck and was replaced: the engine isolate,
+  /// or zx_camera's processor.
+  int get engineRestarts => switch (_source) {
+    final ZxCameraSource source => _engineRestarts + source.restarts,
+    _ => _engineRestarts,
+  };
 }

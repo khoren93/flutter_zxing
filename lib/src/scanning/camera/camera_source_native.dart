@@ -28,7 +28,7 @@ import 'ios_lens.dart';
 CameraSource createCameraSource() => NativeCameraSource();
 
 /// A camera through the camera plugin.
-final class NativeCameraSource implements CameraSource {
+final class NativeCameraSource extends CameraSource {
   CameraController? _camera;
   CameraDescription? _description;
 
@@ -585,7 +585,7 @@ final class NativeCameraSource implements CameraSource {
   }
 
   @override
-  Future<void> setFocusPoint(Offset point) async {
+  Future<void> setFocusPoint(Offset point, {bool lock = false}) async {
     final CameraController? camera = _camera;
     if (camera == null) {
       return;
