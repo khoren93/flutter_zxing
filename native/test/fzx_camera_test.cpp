@@ -1,6 +1,7 @@
 // The engine's processor on zx_camera's core, for ThreadSanitizer: a camera
 // thread submits frames, with and without a code, in three formats, while
-// this thread sends settings, "go on" and "colors" and takes the results.
+// this thread sends settings, "go on" and "colors" and takes the results,
+// some of them with the window's pixels.
 // Usage: fzx_camera_test <an image with a QR code>
 #include "fzx_camera.h"
 
@@ -134,7 +135,7 @@ int main(int argc, char** argv)
 	}
 
 	CHECK(fzx_camera_abi_version() == ZXC_ABI_VERSION);
-	int found = 0, results = 0;
+	int found = 0, results = 0, withPixels = 0;
 	for (int round = 0; round < 6; round++) {
 		zxc_camera* camera = zxc_camera_create(post);
 		zxc_session* session = zxc_session_create(camera);
@@ -161,7 +162,7 @@ int main(int argc, char** argv)
 			std::vector<uint8_t> m;
 			switch (random() % 6) {
 			case 0:
-				m = message(FZX_CAMERA_SETTINGS, static_cast<uint32_t>(random() % 4),
+				m = message(FZX_CAMERA_SETTINGS, static_cast<uint32_t>(random() % 8),
 							0.3 + static_cast<double>(random() % 8) / 10, formats[random() % 4]);
 				break;
 			case 1:
@@ -195,6 +196,15 @@ int main(int argc, char** argv)
 					CHECK(size[0] == width && size[1] == height);
 					if (head[1] & FZX_CAMERA_HAS_BARCODES)
 						found++;
+					if (head[1] == FZX_CAMERA_HAS_PIXELS) {
+						// Alone: the window, then its brightness.
+						int32_t window[4], pixels[4];
+						std::memcpy(window, result.data + 40, sizeof window);
+						std::memcpy(pixels, result.data + 60, sizeof pixels);
+						CHECK(std::memcmp(window, pixels, sizeof window) == 0);
+						CHECK(result.size == 76 + static_cast<size_t>(window[2]) * static_cast<size_t>(window[3]));
+						withPixels++;
+					}
 				}
 				zxc_free(result.data);
 			}
@@ -205,8 +215,9 @@ int main(int argc, char** argv)
 		zxc_task_release(task);
 		zxc_camera_release(camera);
 	}
-	std::printf("%d results, %d with codes\n", results, found);
+	std::printf("%d results, %d with codes, %d with pixels alone\n", results, found, withPixels);
 	CHECK(found > 0);
+	CHECK(withPixels > 0);
 	CHECK(results > found);
 	if (failures == 0)
 		std::puts("ok");

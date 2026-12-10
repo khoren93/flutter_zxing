@@ -84,13 +84,32 @@ extension ScannerControllerDebug on ScannerController {
   /// Whether the last decoded frame was read mirrored (a front camera).
   bool get lastFrameMirrored => _lastFrame?.$1.mirrored ?? false;
 
+  /// Whether a camera that reads its frames itself sends the brightness of
+  /// the part it read with every frame, for [lastFrame]. Costs a copy of
+  /// that part on every frame.
+  bool get recordPixels => _debugPixels;
+  set recordPixels(bool value) {
+    _debugPixels = value;
+    _pushSettings();
+  }
+
   /// The pixels of the last decoded frame and the part of them that was
   /// decoded (`null` for all), to save a frame while debugging. `null` before
-  /// the first frame and on the web.
+  /// the first frame and on the web; from a camera that reads its frames
+  /// itself, only the part it read, with [recordPixels].
   (PixelBuffer, Rect?)? get lastFrame {
     final (CameraFrame, Rect?)? last = _lastFrame;
-    final PixelBuffer? pixels = last?.$1.pixels;
-    return pixels == null ? null : (pixels, last!.$2);
+    if (last == null) {
+      return null;
+    }
+    final PixelBuffer? pixels = last.$1.pixels;
+    if (pixels != null) {
+      return (pixels, last.$2);
+    }
+    return switch (last.$1.readPixels) {
+      final PixelBuffer read => (read, null),
+      null => null,
+    };
   }
 
   /// The physical camera that is open and where its lens is focused

@@ -617,6 +617,50 @@ void main() {
     code.dispose();
   });
 
+  test('pixels: every frame read brings the brightness of its window', () {
+    final math.Random random = math.Random(11);
+    final Uint8List gray = Uint8List.fromList(
+      List<int>.generate(300 * 200, (_) => random.nextInt(256)),
+    );
+    camera.send(
+      fzxCameraSettings(
+        const EngineReadOptions(),
+        window: const Rect.fromLTRB(0.25, 0.5, 0.75, 1),
+        pixels: true,
+      ),
+    );
+    for (final int format in _formatNames.keys) {
+      final _TestFrame frame = _TestFrame(gray, 300, 200, format: format);
+      final FzxCameraResult result = camera.read(frame)!;
+      // The middle of the lower half, on even pixels.
+      final Rect window = result.window!;
+      expect(window.left, inInclusiveRange(74, 75));
+      expect(window.top, 100);
+      expect(window.right, inInclusiveRange(225, 226));
+      expect(window.bottom, 200);
+      final FrameCut pixels = result.pixels!;
+      final int left = window.left.toInt();
+      final int width = window.width.toInt();
+      expect((pixels.width, pixels.height), (width, 100));
+      expect((pixels.origin.dx, pixels.origin.dy), (window.left, 100.0));
+      for (final (int x, int y) in <(int, int)>[
+        (0, 0),
+        (width - 1, 99),
+        (61, 37),
+      ]) {
+        final int want = gray[(100 + y) * 300 + left + x];
+        // RGBA and BGRA give the brightness of gray pixels back exactly.
+        expect(pixels.gray[y * width + x], closeTo(want, 1), reason: '$format');
+      }
+      frame.dispose();
+    }
+    // Without it, a frame without codes sends nothing.
+    camera.send(fzxCameraSettings(const EngineReadOptions()));
+    final _TestFrame frame = _TestFrame(gray, 300, 200);
+    expect(camera.read(frame), isNull);
+    frame.dispose();
+  });
+
   test('colors: of the next frame, at most 1280 pixels long', () async {
     final math.Random random = math.Random(7);
     for (final int format in _formatNames.keys) {

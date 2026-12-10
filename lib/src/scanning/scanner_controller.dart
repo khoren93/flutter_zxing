@@ -478,6 +478,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
   // Set by ScannerControllerDebug, for the example's diagnostics page.
   int _debugEngineFlags = 0;
   Duration? _debugReadInterval;
+  bool _debugPixels = false;
 
   EngineReadOptions _engineOptions() => EngineReadOptions.from(
     _formats,
@@ -535,6 +536,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
       window,
       once: _detection == DetectionMode.once && _glimpse == null,
       samples: _samples.hasListener,
+      pixels: _debugPixels,
     );
   }
 

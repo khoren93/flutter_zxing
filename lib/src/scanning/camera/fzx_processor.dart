@@ -23,10 +23,12 @@ const int _colors = 3;
 
 const int _once = 1 << 0;
 const int _samples = 1 << 1;
+const int _pixels = 1 << 2;
 
 const int _hasBarcodes = 1 << 0;
 const int _hasCut = 1 << 1;
 const int _hasColors = 1 << 2;
+const int _hasPixels = 1 << 3;
 
 // ZXC_FORMAT_*.
 const int _formatGray = 1;
@@ -49,12 +51,14 @@ void checkFzxCameraAbi(int built, {int abiVersion = zxcAbiVersion}) {
 /// The settings message: how to read, and where. [window] is in fractions
 /// of the picture the preview shows, the margin around what the screen
 /// shows included. With [once], a find stops reading until [fzxCameraGoOn];
-/// with [samples], every frame read sends a result.
+/// with [samples], every frame read sends a result; with [pixels], every
+/// frame read sends one with the brightness of its window.
 Uint8List fzxCameraSettings(
   EngineReadOptions options, {
   Rect window = const Rect.fromLTRB(0, 0, 1, 1),
   bool once = false,
   bool samples = false,
+  bool pixels = false,
 }) {
   final Uint8List formats = utf8.encode(options.formats);
   final ByteData b = ByteData(8 + 24 + 32 + 4 + formats.length);
@@ -81,7 +85,7 @@ Uint8List fzxCameraSettings(
   i32(options.maxSymbols);
   i32(options.minLineCount);
   i32(options.characterSet);
-  u32((once ? _once : 0) | (samples ? _samples : 0));
+  u32((once ? _once : 0) | (samples ? _samples : 0) | (pixels ? _pixels : 0));
   f64(window.left);
   f64(window.top);
   f64(window.right);
@@ -121,6 +125,7 @@ final class FzxCameraResult {
     this.barcodes,
     this.cut,
     this.colors,
+    this.pixels,
   });
 
   /// When the frame was captured, in nanoseconds of the monotonic clock.
@@ -157,6 +162,9 @@ final class FzxCameraResult {
 
   /// The colors of the frame, asked for or brought by a find in `once` mode.
   final FrameColors? colors;
+
+  /// The brightness of the [window] read, in `pixels` mode.
+  final FrameCut? pixels;
 }
 
 /// Parses a result of the processor. Throws a [FormatException] if it is
@@ -230,19 +238,20 @@ FzxCameraResult decodeFzxCameraResult(Uint8List bytes) {
     );
   }
 
-  FrameCut? cut;
-  if (parts & _hasCut != 0) {
+  FrameCut gray() {
     final int x = i32();
     final int y = i32();
     final int w = i32();
     final int h = i32();
-    cut = FrameCut(
+    return FrameCut(
       Uint8List.fromList(take(w * h)),
       w,
       h,
       Offset(x.toDouble(), y.toDouble()),
     );
   }
+
+  final FrameCut? cut = parts & _hasCut != 0 ? gray() : null;
 
   FrameColors? colors;
   if (parts & _hasColors != 0) {
@@ -283,6 +292,8 @@ FzxCameraResult decodeFzxCameraResult(Uint8List bytes) {
     }
   }
 
+  final FrameCut? pixels = parts & _hasPixels != 0 ? gray() : null;
+
   return FzxCameraResult(
     timeNs: timeNs,
     sequence: sequence,
@@ -302,5 +313,6 @@ FzxCameraResult decodeFzxCameraResult(Uint8List bytes) {
     barcodes: barcodes,
     cut: cut,
     colors: colors,
+    pixels: pixels,
   );
 }

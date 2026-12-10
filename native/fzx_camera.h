@@ -11,7 +11,7 @@
 //   1 settings
 //     u32 flags, i32 binarizer, i32 max symbols, i32 min line count,
 //     i32 character set                    (as fzx_read takes them)
-//     u32 mode                             FZX_CAMERA_ONCE | FZX_CAMERA_SAMPLES
+//     u32 mode                             FZX_CAMERA_ONCE | _SAMPLES | _PIXELS
 //     f64 left, top, right, bottom         the window, in fractions of the
 //                                          picture the preview shows, the
 //                                          margin around what the screen
@@ -41,12 +41,15 @@
 //     _BGRA), width, height, color matrix, full range, then the planes
 //     without padding: the frame at most FZX_CAMERA_COLORS_SIDE pixels on its
 //     longer side, every n-th pixel
+//   FZX_CAMERA_HAS_PIXELS: as FZX_CAMERA_HAS_CUT, of the window read: the
+//     brightness the engine read, to record the frame while debugging
 //
 // When it sends one:
 //   - a frame with barcodes;
 //   - the first frame read without any after one with them, so that the
 //     outlines go out;
 //   - in FZX_CAMERA_SAMPLES mode, every frame;
+//   - in FZX_CAMERA_PIXELS mode, every frame read, with its window;
 //   - the next frame after a "colors" message.
 // FZX_CAMERA_ONCE: after a frame with barcodes, which also brings its colors,
 // frames are not read until "go on".
@@ -75,12 +78,14 @@ enum {
 enum {
 	FZX_CAMERA_ONCE = 1 << 0,
 	FZX_CAMERA_SAMPLES = 1 << 1,
+	FZX_CAMERA_PIXELS = 1 << 2,
 };
 
 enum {
 	FZX_CAMERA_HAS_BARCODES = 1 << 0,
 	FZX_CAMERA_HAS_CUT = 1 << 1,
 	FZX_CAMERA_HAS_COLORS = 1 << 2,
+	FZX_CAMERA_HAS_PIXELS = 1 << 3,
 };
 
 // The ABI of zx_camera processors this library was built for:

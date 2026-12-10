@@ -215,6 +215,41 @@ void main() {
     await listening.cancel();
   });
 
+  test('frames to record: the part read, with what was read', () async {
+    await open();
+    final List<ScannerFrameSample> samples = <ScannerFrameSample>[];
+    final StreamSubscription<ScannerFrameSample> listening = controller
+        .frameSamples
+        .listen(samples.add);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await submit(await _frame());
+    await _until(() => samples.isNotEmpty, 'a sample');
+    // Not asked for: no pixels.
+    expect(controller.lastFrame, isNull);
+
+    controller.recordPixels = true;
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    samples.clear();
+    await submit(await _frame(<String, Offset>{'kept': _middle}));
+    await _until(
+      () => samples.any((ScannerFrameSample s) => s.found),
+      'the code',
+    );
+    final (PixelBuffer pixels, Rect? crop) = controller.lastFrame!;
+    // The part read, as large as the sample's crop, and nothing outside.
+    expect(crop, isNull);
+    final Rect read = samples
+        .lastWhere((ScannerFrameSample s) => s.found)
+        .crop!;
+    expect(pixels.width, read.width);
+    expect(pixels.height, read.height);
+    expect(pixels.bytes.length, pixels.width * pixels.height);
+    // It reads as the frame did.
+    final Barcode? again = await const BarcodeReader().readPixels(pixels);
+    expect(again?.text, 'kept');
+    await listening.cancel();
+  });
+
   test('the next frame in color while it runs', () async {
     await open();
     final Future<ui.Image?> image = controller.lastFrameImage();

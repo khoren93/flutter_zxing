@@ -247,6 +247,7 @@ abstract class CameraSource {
     Rect window, {
     required bool once,
     required bool samples,
+    bool pixels = false,
   }) {}
 
   /// For a camera that [readsItself]: reads again after a find with `once`.
@@ -288,6 +289,10 @@ abstract class CameraFrame {
   /// The part of the frame a camera that reads itself read, in its pixels;
   /// `null` for the frames the controller reads.
   Rect? get readCrop => null;
+
+  /// The brightness of [readCrop], where the camera was asked for it
+  /// (`configure` with `pixels`), to record frames while debugging.
+  PixelBuffer? get readPixels => null;
 
   /// When the frame reached Dart, on [cameraClock].
   int get arrivalMicros;

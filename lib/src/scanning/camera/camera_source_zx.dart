@@ -376,12 +376,14 @@ final class ZxCameraSource extends CameraSource {
     Rect window, {
     required bool once,
     required bool samples,
+    bool pixels = false,
   }) {
     final Uint8List settings = fzxCameraSettings(
       options,
       window: window,
       once: once,
       samples: samples,
+      pixels: pixels,
     );
     final Uint8List? before = _settings;
     if (before != null && listEquals(before, settings)) {
@@ -529,6 +531,12 @@ final class _ProcessedFrame extends CameraFrame {
 
   @override
   Rect? get readCrop => result.window;
+
+  @override
+  PixelBuffer? get readPixels => switch (result.pixels) {
+    final FrameCut p => PixelBuffer(p.gray, width: p.width, height: p.height),
+    null => null,
+  };
 
   @override
   FrameCut? cut(List<BarcodePosition> positions, {List<bool>? linear}) =>

@@ -277,7 +277,8 @@ void process(zxc_processor* self, const zxc_frame* frame, zxc_context* context)
 		if (wasRead)
 			me->hadBarcodes = found > 0;
 		const bool colors = me->wantsColors || (found > 0 && once);
-		if (found == 0 && !gone && !colors && !(me->settings.mode & FZX_CAMERA_SAMPLES))
+		const bool pixels = wasRead && (me->settings.mode & FZX_CAMERA_PIXELS);
+		if (found == 0 && !gone && !colors && !pixels && !(me->settings.mode & FZX_CAMERA_SAMPLES))
 			return;
 
 		int32_t area[4];
@@ -286,7 +287,7 @@ void process(zxc_processor* self, const zxc_frame* frame, zxc_context* context)
 		Writer w{me->out};
 		w.u32(FZX_CAMERA_VERSION);
 		w.u32((found > 0 ? FZX_CAMERA_HAS_BARCODES : 0) | (cut ? FZX_CAMERA_HAS_CUT : 0)
-			  | (colors ? FZX_CAMERA_HAS_COLORS : 0));
+			  | (colors ? FZX_CAMERA_HAS_COLORS : 0) | (pixels ? FZX_CAMERA_HAS_PIXELS : 0));
 		w.i64(frame->time_ns);
 		w.u64(frame->sequence);
 		w.i32(frame->width);
@@ -307,6 +308,8 @@ void process(zxc_processor* self, const zxc_frame* frame, zxc_context* context)
 			writeColors(w, *frame);
 			me->wantsColors = false;
 		}
+		if (pixels)
+			writeCut(w, *frame, window);
 		if (found > 0 && once)
 			me->waiting = true;
 		context->emit(context, me->out.data(), me->out.size());
