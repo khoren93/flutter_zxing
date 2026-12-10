@@ -5,6 +5,9 @@
 * The scanner's camera is zx_camera: each frame is read where the camera
   puts it, in native code or in WebAssembly on the web, and only what was
   found comes to Dart.
+* The scanner works on macOS, Linux and Windows without `camera_desktop`.
+  It needs Android 7 (API 24), iOS 15, macOS 12, Windows 10, a V4L2 camera
+  and libjpeg on Linux, Chrome, Edge, Safari 16.4 or Firefox 132.
 * Automatic zoom is gone: `setAutoZoom`, `toggleAutoZoom`,
   `ScannerState.autoZoom`, `AutoZoomState`, the `autoZoom` setting of the
   controller and the "Auto" zoom button. Close up, iPhones move to the

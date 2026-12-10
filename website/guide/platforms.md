@@ -3,49 +3,55 @@
 The same zxing-cpp code reads on a phone, a desktop and in the browser, so a
 code that reads on one platform reads on the others.
 
-| Platform | Read and create | Camera scanner |
-|---|---|---|
-| Android | ✅ | ✅ |
-| iOS | ✅ | ✅ |
-| Web | ✅ | ✅ Chrome, Safari, Firefox |
-| macOS | ✅ | ✅ with `camera_desktop` |
-| Linux | ✅ | ✅ with `camera_desktop` |
-| Windows | ✅ | ✅ with `camera_desktop` |
+| Platform | Read and create | Camera scanner | Needs |
+|---|---|---|---|
+| Android | ✅ | ✅ | Android 7 (API 24) |
+| iOS | ✅ | ✅ | iOS 15 |
+| Web | ✅ | ✅ | Chrome, Edge, Safari 16.4, Firefox 132 |
+| macOS | ✅ | ✅ | macOS 12 |
+| Linux | ✅ | ✅ | a camera of V4L2, libjpeg |
+| Windows | ✅ | ✅ | Windows 10 |
+
+The camera is [zx_camera](https://pub.dev/packages/zx_camera), on every
+platform.
 
 ## Off the UI thread
 
 Every call that touches the engine runs on a background isolate, or in a
 Web Worker on the web, and returns a `Future`. A 12-megapixel photo is read
-without a dropped frame. The scanner decodes only the scan window of each
-camera frame.
+without a dropped frame. The scanner reads each camera frame where the
+camera puts it, in native code, and only the scan window of it; only the
+codes found come to Dart.
 
 ## The web
 
 The engine is compiled to WebAssembly and runs in a Web Worker. Reading
 loads a 312 KB module (brotli); the 507 KB full module loads when the app
-first creates a code. See [Installation](./installation#web) for HTTPS and
-`--base-href`.
+first creates a code. The scanner reads the camera's frames in a module of
+its own, also WebAssembly. See [Installation](./installation#web) for HTTPS
+and `--base-href`.
 
 ## Camera on the desktop
 
-The `camera` package has no desktop implementations. Add
-[`camera_desktop`](https://pub.dev/packages/camera_desktop) to your app and
-`BarcodeScanner` works on macOS, Linux and Windows unchanged:
-
-```yaml
-dependencies:
-  camera_desktop: ^2.0.0
-```
+`BarcodeScanner` works on macOS, Linux and Windows as on a phone:
 
 - **macOS:** add `NSCameraUsageDescription` to `macos/Runner/Info.plist`,
-  and for a sandboxed app `com.apple.security.device.camera` to both
-  entitlements files (the example app's `macos/Runner` has them).
-- **Linux:** install the GStreamer development packages:
-  `libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good`.
-- **Windows:** nothing more to set up.
+  and `com.apple.security.device.camera` to both
+  `macos/Runner/*.entitlements` (the example app's `macos/Runner` has
+  them). With `NSCameraUseContinuityCameraDeviceType` in `Info.plist`, an
+  iPhone nearby is a camera too.
+- **Linux:** libjpeg to build the app, for cameras that send JPEG:
+  `sudo apt install libjpeg-dev` on Debian and Ubuntu,
+  `sudo dnf install libjpeg-turbo-devel` on Fedora. The user needs to be
+  allowed to open the camera in `/dev`, as the desktop of most
+  distributions allows; otherwise to be in its group, often `video`. With
+  the headers of PipeWire too (`libpipewire-0.3-dev`, `pipewire-devel`),
+  the cameras that only libcamera drives work too.
+- **Windows:** nothing more to set up. Where the privacy settings keep the
+  camera from desktop apps, the scanner says camera access is off.
 
-Desktop cameras do not report a zoom or a focus, so the zoom stays where it
-is set.
+Most desktop cameras cannot zoom or focus on a point: the scanner hides
+those controls there. Focus on a point works on macOS where the camera can.
 
 ## Lenses on iPhones
 

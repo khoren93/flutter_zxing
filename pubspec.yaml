@@ -13,8 +13,8 @@ topics:
   - zxing
 
 # Declared: pub.dev would otherwise take the platforms of `camera` (Android,
-# iOS, web). Reading and creating work everywhere; the desktop camera comes
-# from camera_desktop, which the app adds (README, "Camera on desktop").
+# iOS, web). Reading, creating and the scanner, on zx_camera, work on all
+# six.
 platforms:
   android:
   ios:

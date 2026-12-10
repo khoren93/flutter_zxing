@@ -15,35 +15,29 @@ computer needs a C++ compiler too: Xcode or its command line tools on macOS
 "Desktop development with C++" on Windows.
 
 Reading images and creating barcodes need nothing more. The camera scanner
-needs the settings below.
+runs on [zx_camera](https://pub.dev/packages/zx_camera), which comes with the
+package, and needs the settings below.
+
+| Android | iOS | Web | macOS | Linux | Windows |
+|---|---|---|---|---|---|
+| Android 7 (API 24) | iOS 15 | Chrome, Edge, Safari 16.4, Firefox 132 | macOS 12 | V4L2, libjpeg | Windows 10 |
 
 ## Android
 
-The `camera` plugin declares the camera permission. Its CameraX
-implementation also adds `RECORD_AUDIO`, and `WRITE_EXTERNAL_STORAGE` on
-Android 9 and older, to every app. If your app does not record video, remove
-them in `android/app/src/main/AndroidManifest.xml`:
-
-```xml
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-  <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
-  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
-```
+Nothing to add: the camera permission comes with the package.
 
 ## iOS
 
-Add `NSCameraUsageDescription` to `ios/Runner/Info.plist`, and
-`NSPhotoLibraryUsageDescription` if users pick photos. App Store Connect may
-ask for the camera text even without a scanner: the camera plugin is always
-linked.
+Add `NSCameraUsageDescription` to `ios/Runner/Info.plist`. App Store Connect
+may ask for it even without a scanner: the camera is always linked.
 
 ```xml
 <key>NSCameraUsageDescription</key>
 <string>Scans barcodes</string>
-<key>NSPhotoLibraryUsageDescription</key>
-<string>Reads barcodes from your photos</string>
 ```
+
+An app that picks photos with a plugin such as `image_picker` sets that
+plugin up as its page says.
 
 ## Web
 
@@ -51,16 +45,17 @@ linked.
 WebAssembly in a Web Worker, loaded from the app's assets:
 
 - An app served under a sub-path needs `--base-href /sub-path/`.
-- The camera works on pages served over HTTPS, or on `localhost`.
+- The camera works on pages served over HTTPS, or on `localhost`, in
+  Chrome, Edge, Safari 16.4 and Firefox 132 or newer. The scanner reads
+  the frames in WebAssembly too.
 - The package on pub.dev has the WebAssembly engine built in, and adds it
   to web builds only. A git or path dependency on the repository has not:
   run `make wasm` in a clone and depend on it by path.
 
 ## macOS, Linux and Windows
 
-Reading and creating work as they are. For the camera, add
-[`camera_desktop`](https://pub.dev/packages/camera_desktop): see
-[Platforms](./platforms#camera-on-the-desktop).
+Reading and creating work as they are. The camera needs a little setup on
+macOS and Linux: see [Platforms](./platforms#camera-on-the-desktop).
 
 ## What to import
 
@@ -75,6 +70,7 @@ imported on its own, and exports the ones it builds on:
 | `package:flutter_zxing/scanner.dart` | `BarcodeScanner`, `ScannerController`, templates, themes, widgets |
 | `package:flutter_zxing/flutter_zxing.dart` | all of the above and the deprecated 3.x API |
 
-The package works in Flutter apps, not in plain Dart programs. `camera`
-comes with any of the imports. To read photos the user picks, add a picker
-such as `image_picker` ([A photo the user picks](../reading/images#a-photo-the-user-picks)).
+The package works in Flutter apps, not in plain Dart programs.
+`zx_camera` comes with any of the imports. To read photos the user picks,
+add a picker such as `image_picker`
+([A photo the user picks](../reading/images#a-photo-the-user-picks)).

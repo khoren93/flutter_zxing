@@ -119,11 +119,12 @@ for the web and desktop.
 | | Android | iOS | Web | macOS | Linux | Windows |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
 | Read images and create codes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Camera scanner | ✅ | ✅ | ✅ | ✅ ᶜ | ✅ ᶜ | ✅ ᶜ |
+| Camera scanner | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Needs | Android 7 (API 24) | iOS 15 | Chrome, Edge, Safari 16.4, Firefox 132 | macOS 12 | V4L2, libjpeg | Windows 10 |
 
-ᶜ with [`camera_desktop`](https://pub.dev/packages/camera_desktop).
-The web runs the same engine as WebAssembly in a Web Worker, in Chrome,
-Safari and Firefox.
+The camera is [zx_camera](https://pub.dev/packages/zx_camera): each frame
+is read where the camera puts it, in native code, or in WebAssembly on the
+web, and only the codes found come to Dart.
 
 ## Performance
 
