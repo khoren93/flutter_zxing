@@ -86,6 +86,22 @@ void main() {
     expect(camera.value.status, ZxCameraStatus.failed);
   });
 
+  testWidgets('a camera chosen by its id opens at a rate it cannot do', (
+    tester,
+  ) async {
+    final id = (await ZxCamera.devices()).first.id;
+    final camera = ZxCamera(
+      ZxCameraConfig(
+        selector: ZxCameraSelector.device(id),
+        frameRate: const ZxFrameRate(240),
+      ),
+    );
+    addTearDown(camera.dispose);
+    await camera.open();
+    final state = await until(tester, camera, (state) => state.isRunning);
+    expect(state.device?.id, id);
+  });
+
   testWidgets('a frame of your own pixels converts', (tester) async {
     // The conversion loads when the app starts.
     final deadline = DateTime.now().add(const Duration(seconds: 5));

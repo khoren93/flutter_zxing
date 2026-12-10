@@ -201,8 +201,9 @@ final class WebCameraPlatform implements CameraPlatform {
           .getUserMedia(web.MediaStreamConstraints(video: video.jsify()!))
           .toDart;
     } on Object catch (error) {
-      // A camera that cannot do the frame rate asked for still opens.
-      if (_errorName(error) != 'OverconstrainedError' || id != null) {
+      // A camera that cannot do the frame rate asked for still opens; a
+      // device that is not there fails again without the rate.
+      if (_errorName(error) != 'OverconstrainedError') {
         throw _refused(error);
       }
       video.remove('frameRate');

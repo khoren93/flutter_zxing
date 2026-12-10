@@ -1,3 +1,8 @@
+## Unreleased
+
+* On the web, a camera chosen by its id opens also when it cannot give the
+  frame rate asked for, as a camera chosen by its side did.
+
 ## 0.1.1
 
 * On the web on iPhones and iPads, the frames of processors stand as the
