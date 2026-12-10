@@ -43,10 +43,12 @@ final class FrameRecorder extends ChangeNotifier {
   }
 
   /// Whether frames are being kept. Copying them costs a little time on
-  /// every frame, so it is off unless asked for.
+  /// every frame, so it is off unless asked for. On zx_camera the camera's
+  /// processor sends the part it read with every frame meanwhile.
   bool get armed => _armed;
   set armed(bool value) {
     _armed = value;
+    _controller?.recordPixels = value;
     if (!value) {
       _clear();
     }
@@ -56,7 +58,7 @@ final class FrameRecorder extends ChangeNotifier {
   /// Follows [controller] from now on.
   void attach(ScannerController controller) {
     unawaited(_subscription?.cancel());
-    _controller = controller;
+    _controller = controller..recordPixels = _armed;
     _clear();
     _subscription = controller.frameSamples.listen(_onSample);
   }

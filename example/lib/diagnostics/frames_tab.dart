@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'diag_dropdown.dart';
 import 'diag_settings.dart';
 import 'frame_recorder.dart';
 import 'recording.dart';
@@ -133,14 +134,12 @@ class _DiagFramesTabState extends State<DiagFramesTab> {
           ListTile(
             dense: true,
             title: const Text('Seconds to keep'),
-            trailing: DropdownButton<int>(
+            trailing: DiagDropdown<int>(
               value: r.keepSeconds,
-              underline: const SizedBox.shrink(),
-              items: <DropdownMenuItem<int>>[
-                for (final int s in const <int>[2, 5, 10, 20])
-                  DropdownMenuItem<int>(value: s, child: Text('$s s')),
-              ],
-              onChanged: (int? v) => r.keepSeconds = v!,
+              values: const <int>[2, 5, 10, 20],
+              label: (int s) => '$s s',
+              semanticLabel: 'Seconds to keep',
+              onChanged: (int v) => r.keepSeconds = v,
             ),
           ),
           Padding(

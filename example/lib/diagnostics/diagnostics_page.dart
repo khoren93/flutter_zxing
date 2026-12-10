@@ -13,7 +13,7 @@ import 'package:flutter_zxing/flutter_zxing.dart';
 // The frames are not public API.
 // ignore: implementation_imports
 import 'package:flutter_zxing/src/scanning/scanner_controller.dart'
-    show ScannerControllerDebug, ScannerFrameSample;
+    show ScannerCameraPlugin, ScannerControllerDebug, ScannerFrameSample;
 
 import 'diag_metrics.dart';
 import 'diag_runs.dart';
@@ -142,13 +142,15 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
       return developer.ServiceExtensionResponse.result(jsonEncode(answer));
     });
     // ext.diag.ladder?action=open|close|step|run|stop|status, with step=L3
-    // or for a run steps=L0,L5 warmup=10 measure=60 repeats=3 scene=A.
+    // or for a run steps=L0,L5 warmup=10 measure=60 repeats=3 scene=A;
+    // action=camera&value=zxCamera|camera changes the camera.
     developer.registerExtension('ext.diag.ladder', (
       String method,
       Map<String, String> params,
     ) async {
       final String action = params['action'] ?? 'status';
       if (action == 'open' ||
+          action == 'camera' ||
           action == 'step' ||
           action == 'run' ||
           action == 'watch') {
@@ -198,6 +200,12 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
           }
         case 'pause' || 'resume':
           await ladder?.pauseScanner(paused: action == 'pause');
+        case 'camera':
+          for (final ScannerCameraPlugin c in ScannerCameraPlugin.values) {
+            if (c.name == params['value']) {
+              await ladder?.setCamera(c);
+            }
+          }
         case 'stop':
           ladder?.stopRun();
       }
@@ -206,6 +214,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
         jsonEncode(<String, Object?>{
           'open': now != null,
           'step': now?.step.label,
+          'camera': ScannerControllerDebug.cameraPlugin.name,
           'running': now?.running ?? false,
           'progress': now?.progress,
           'results': now?.results.length ?? 0,
@@ -241,7 +250,14 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
         _ladderOpen = null;
         if (mounted) {
           _metrics.quiet = !_showNumbers;
-          unawaited(_controller.start());
+          final ScannerCameraPlugin chosen =
+              ScannerControllerDebug.cameraPlugin;
+          if (chosen != _a.camera) {
+            // Changed on the ladder: the page follows.
+            unawaited(_change(_shown.copyWith(camera: chosen)));
+          } else {
+            unawaited(_controller.start());
+          }
         }
       }),
     );
@@ -473,11 +489,29 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
     _say('Saved');
   }
 
-  void _saveFrame() {
-    final String? path = saveLastFrame(_controller, <String, Object?>{
+  Future<void> _saveFrame() async {
+    final ScannerController controller = _controller;
+    // zx_camera reads its frames itself: the pixels of the next one.
+    final bool record = !controller.recordPixels;
+    if (record) {
+      controller.recordPixels = true;
+      // A frame read with the setting, not one on its way meanwhile.
+      try {
+        await controller.frameSamples
+            .skip(1)
+            .first
+            .timeout(const Duration(seconds: 2));
+      } on TimeoutException {
+        // No frame read: the camera is paused or gone.
+      }
+    }
+    final String? path = saveLastFrame(controller, <String, Object?>{
       'settings': _active.toJson(),
       'last': _lastRead.value,
     });
+    if (record) {
+      controller.recordPixels = false;
+    }
     _say(path == null ? 'No frame yet' : 'Saved $path');
   }
 

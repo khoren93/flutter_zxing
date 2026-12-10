@@ -12,6 +12,7 @@ import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:flutter_zxing/src/scanning/scanner_controller.dart'
     show ScannerCameraPlugin;
 
+import 'diag_dropdown.dart';
 import 'diag_settings.dart';
 
 /// The settings of one side of the run.
@@ -245,14 +246,12 @@ class DiagSettingsTab extends StatelessWidget {
   ) => ListTile(
     dense: true,
     title: Text(title),
-    trailing: DropdownButton<T>(
+    trailing: DiagDropdown<T>(
       value: value,
-      underline: const SizedBox.shrink(),
-      items: <DropdownMenuItem<T>>[
-        for (final T v in values)
-          DropdownMenuItem<T>(value: v, child: Text(label(v))),
-      ],
-      onChanged: (T? v) => onChanged(change(v as T)),
+      values: values,
+      label: label,
+      semanticLabel: title,
+      onChanged: (T v) => onChanged(change(v)),
     ),
   );
 }
@@ -301,16 +300,15 @@ class _CameraChoiceState extends State<_CameraChoice> {
           state.camera == null ? 'closed' : 'open: ${_label(state.camera!)}',
         ),
       ),
-      trailing: DropdownButton<String?>(
+      trailing: DiagDropdown<String?>(
         value: _cameras.any((ScannerCamera c) => c.id == chosen)
             ? chosen
             : null,
-        underline: const SizedBox.shrink(),
-        items: <DropdownMenuItem<String?>>[
-          const DropdownMenuItem<String?>(child: Text('By side')),
-          for (final ScannerCamera c in _cameras)
-            DropdownMenuItem<String?>(value: c.id, child: Text(_label(c))),
-        ],
+        values: <String?>[null, for (final ScannerCamera c in _cameras) c.id],
+        label: (String? id) => id == null
+            ? 'By side'
+            : _label(_cameras.firstWhere((ScannerCamera c) => c.id == id)),
+        semanticLabel: 'Camera',
         onChanged: (String? id) async {
           if (id == null) {
             await controller.switchCamera(controller.facing);

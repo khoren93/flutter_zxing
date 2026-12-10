@@ -913,7 +913,7 @@ packages:
     source: hosted
     version: "3.1.4"
   zx_camera:
-    dependency: "direct dev"
+    dependency: "direct main"
     description:
       name: zx_camera
       sha256: "8f97dc78c652d0d86fcb316e6ec77c7a09c400d6c0e40a4cd54d9d631f6666fa"

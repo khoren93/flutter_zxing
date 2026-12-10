@@ -1,6 +1,9 @@
 // The load ladder (R4-02): steps that each add one layer of the scanner,
 // from an empty screen to the demo's template, measured one after the other
-// so that each layer's cost is the difference to the step before.
+// so that each layer's cost is the difference to the step before. The camera
+// steps run on the camera of the diagnostics' setting: zx_camera, whose
+// processor reads the frames where they are, or the camera plugin, whose
+// frames come to Dart.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
@@ -18,14 +21,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
 // The frame samples are not public API.
 // ignore: implementation_imports
+import 'package:flutter_zxing/src/engine/engine_protocol.dart'
+    show EngineReadOptions;
+// ignore: implementation_imports
 import 'package:flutter_zxing/src/scanning/camera/camera_source.dart'
     show CameraLens;
 // ignore: implementation_imports
+import 'package:flutter_zxing/src/scanning/camera/fzx_camera_task.dart';
+// ignore: implementation_imports
+import 'package:flutter_zxing/src/scanning/camera/fzx_processor.dart';
+// ignore: implementation_imports
 import 'package:flutter_zxing/src/scanning/scanner_controller.dart'
-    show ScannerControllerDebug, ScannerFrameSample;
+    show ScannerCameraPlugin, ScannerControllerDebug, ScannerFrameSample;
 import 'package:path_provider/path_provider.dart';
+import 'package:zx_camera/zx_camera.dart';
 
 import 'cpu_usage_stub.dart' if (dart.library.ffi) 'cpu_usage.dart';
+import 'diag_dropdown.dart';
 import 'diag_metrics.dart';
 import 'diag_runs.dart';
 import 'ios_camera_numbers.dart';
@@ -34,9 +46,15 @@ import 'ios_camera_numbers.dart';
 enum LadderStep {
   l0('Empty page, no animations'),
   l1('L0 and the numbers panel'),
-  l2('Camera preview, no frame stream'),
-  l3('L2 and the frame stream, empty handler'),
-  l4('L3 and the scan window copied to native memory'),
+  l2('Camera preview, no frame stream', 'Camera preview, no processor'),
+  l3(
+    'L2 and the frame stream, empty handler',
+    'L2 and the processor, which reads nothing',
+  ),
+  l4(
+    'L3 and the scan window copied to native memory',
+    'L3 and a result to Dart for every frame',
+  ),
   l5('L4 and the engine, minimal options'),
   l6('L5 with ReaderOptions.camera()'),
   l7('ScannerController alone, no widgets'),
@@ -47,9 +65,19 @@ enum LadderStep {
   l12('L11 with a scan line'),
   l13('L11 held for minutes: memory over time');
 
-  const LadderStep(this.description);
+  const LadderStep(this.description, [this._onZxCamera]);
 
+  /// What the step adds on the camera plugin, and on zx_camera unless
+  /// [describe] says otherwise.
   final String description;
+
+  final String? _onZxCamera;
+
+  /// What the step adds on [camera].
+  String describe(ScannerCameraPlugin camera) =>
+      camera == ScannerCameraPlugin.zxCamera
+      ? _onZxCamera ?? description
+      : description;
 
   String get label => name.toUpperCase();
 
@@ -69,6 +97,12 @@ enum LadderStep {
   }
 }
 
+/// The name of [camera] as its package is called.
+String _cameraLabel(ScannerCameraPlugin camera) => switch (camera) {
+  ScannerCameraPlugin.zxCamera => 'zx_camera',
+  ScannerCameraPlugin.camera => 'camera',
+};
+
 /// The value at [p] (0 to 1) of [sorted] numbers, 0 without values.
 double _pct(List<num> sorted, double p) =>
     sorted.isEmpty ? 0 : sorted[((sorted.length - 1) * p).round()].toDouble();
@@ -77,10 +111,11 @@ double _r(double v) => (v * 10).round() / 10;
 
 /// Collects the numbers of one step while it is measured.
 final class _Recorder {
-  _Recorder(this.step, this.repeat, this.scene)
+  _Recorder(this.step, this.repeat, this.scene, this.camera)
     : thermalStart = CpuMeter.thermalState;
 
   final LadderStep step;
+  final ScannerCameraPlugin camera;
   final int repeat;
   final String scene;
   final int? thermalStart;
@@ -152,7 +187,10 @@ final class _Recorder {
           // Android: the Java heap's collector, the camera plugin's threads
           // and the binder calls they make.
           'HeapTaskDaemon' => 'javaGc',
-          _ when name.startsWith('CameraX') || name.startsWith('CXCP') =>
+          _
+              when name.startsWith('CameraX') ||
+                  name.startsWith('CXCP') ||
+                  name.startsWith('zx_camera') =>
             'camera',
           _ when name.startsWith('binder:') => 'binder',
           _ => 'other',
@@ -180,6 +218,7 @@ final class _Recorder {
         .length;
     return <String, Object?>{
       'step': step.label,
+      'camera': camera.name,
       'repeat': repeat,
       'scene': scene,
       'seconds': seconds.length,
@@ -321,6 +360,18 @@ class LadderPageState extends State<LadderPage> {
   cam.CameraImage? _lastDone;
   Completer<void>? _frameWaiter;
 
+  // The camera steps on zx_camera.
+  ZxCamera? _zxCamera;
+  ZxFrameTask<FzxCameraResult>? _zxTask;
+  StreamSubscription<FzxCameraResult>? _zxResults;
+  int _zxSkipped = 0;
+  int _zxDelivered = 0;
+
+  /// The camera of the camera steps and of the scanner: the diagnostics'
+  /// setting "Camera plugin".
+  ScannerCameraPlugin get camera => ScannerControllerDebug.cameraPlugin;
+  bool get _zx => camera == ScannerCameraPlugin.zxCamera;
+
   ScannerController? _scanner;
   StreamSubscription<ScannerFrameSample>? _samples;
 
@@ -357,6 +408,7 @@ class LadderPageState extends State<LadderPage> {
 
   @override
   void dispose() {
+    _disposing = true;
     _run++;
     _cameraTimer?.cancel();
     _generation++;
@@ -371,6 +423,12 @@ class LadderPageState extends State<LadderPage> {
   void _onSecond(CpuSecond s) {
     _lastSecond = s;
     _recorder?.onSecond(s);
+    // zx_camera's frames reach no Dart callback: counted by the camera.
+    if (_zxCamera case final ZxCamera camera?) {
+      final int delivered = camera.stats.delivered;
+      _recorder?.cameraFrames += delivered - _zxDelivered;
+      _zxDelivered = delivered;
+    }
     _watchTick(s);
     _updatePanel();
   }
@@ -393,7 +451,15 @@ class LadderPageState extends State<LadderPage> {
     }
   }
 
+  // Closing the cameras from dispose: no setState then.
+  bool _disposing = false;
+
+  /// Frames read since the ladder opened.
+  @visibleForTesting
+  int reads = 0;
+
   void _onRead(int micros, {int? engine, bool hit = false, int lost = 0}) {
+    reads++;
     _recorder?.onRead(micros, engine: engine, hit: hit, lost: lost);
     final _WatchSecond? w = _watchSecond;
     if (w != null) {
@@ -418,7 +484,7 @@ class LadderPageState extends State<LadderPage> {
     }
     final List<int> reads = List<int>.of(_recentReads)..sort();
     _panel.value = <String>[
-      '${_step.label}  ${_step.description}',
+      '${_step.label}  ${_step.describe(camera)}  (${_cameraLabel(camera)})',
       'CPU ${s.cpu.toStringAsFixed(1)} %  '
           '${s.threads.take(4).map(((String, double) t) => '${t.$1} ${t.$2.toStringAsFixed(1)}').join(' · ')}',
       'RAM ${switch (CpuMeter.residentBytes) {
@@ -445,7 +511,12 @@ class LadderPageState extends State<LadderPage> {
       return;
     }
     setState(() => _step = next);
-    if (next.rawCamera) {
+    if (next.rawCamera && _zx) {
+      await _openZxCamera();
+      if (generation == _generation) {
+        _configureZx(next);
+      }
+    } else if (next.rawCamera) {
       await _openCamera();
       final cam.CameraController? camera = _camera;
       if (camera == null || generation != _generation) {
@@ -488,12 +559,134 @@ class LadderPageState extends State<LadderPage> {
     await _samples?.cancel();
     _samples = null;
     if (scanner != null) {
-      if (mounted) {
+      if (mounted && !_disposing) {
         setState(() {}); // the scanner leaves the tree before it goes
       }
       await SchedulerBinding.instance.endOfFrame;
       scanner.dispose();
     }
+  }
+
+  /// Changes the camera of the camera steps and of the scanner, and shows
+  /// the step again on it: `ext.diag.ladder?action=camera`.
+  Future<void> setCamera(ScannerCameraPlugin next) async {
+    if (next == camera) {
+      return;
+    }
+    ScannerControllerDebug.cameraPlugin = next;
+    final LadderStep step = _step;
+    await setStep(LadderStep.l0);
+    await setStep(step);
+  }
+
+  /// Opens the back camera on zx_camera, as the scanner does: hd.
+  Future<void> _openZxCamera() async {
+    if (_zxCamera != null) {
+      return;
+    }
+    final ZxCamera camera = ZxCamera(
+      const ZxCameraConfig(resolution: ZxCameraResolution.hd),
+    );
+    try {
+      await camera.open();
+    } on Object catch (e) {
+      debugPrint('ladder: zx_camera did not open: $e');
+      camera.dispose();
+      return;
+    }
+    if (!mounted || !_step.rawCamera || !_zx) {
+      camera.dispose();
+      return;
+    }
+    _zxDelivered = camera.stats.delivered;
+    setState(() => _zxCamera = camera);
+  }
+
+  /// L2 without the processor; L3 and up with it, reading nothing (L3, L4)
+  /// or the scan window (L5, L6); L4 and up with a result for every frame.
+  void _configureZx(LadderStep step) {
+    final ZxCamera? camera = _zxCamera;
+    if (camera == null) {
+      return;
+    }
+    if (step == LadderStep.l2) {
+      _stopZxTask();
+      return;
+    }
+    final ZxFrameTask<FzxCameraResult> task = _zxTask ??= _startZxTask(camera);
+    final ReaderOptions options = step == LadderStep.l6
+        ? const ReaderOptions.camera()
+        : const ReaderOptions(
+            tryHarder: false,
+            tryRotate: false,
+            tryInvert: false,
+            tryDownscale: false,
+          );
+    task.send(
+      fzxCameraSettings(
+        EngineReadOptions.from(null, options),
+        window: step.index >= LadderStep.l5.index
+            ? _zxWindow(camera)
+            : Rect.zero,
+        samples: step.index >= LadderStep.l4.index,
+      ),
+    );
+  }
+
+  ZxFrameTask<FzxCameraResult> _startZxTask(ZxCamera camera) {
+    final ZxFrameTask<FzxCameraResult> task = addFzxProcessor(camera);
+    _zxSkipped = task.stats.skipped;
+    _zxResults = task.results.listen((FzxCameraResult r) {
+      final int skipped = task.stats.skipped;
+      final int lost = skipped - _zxSkipped;
+      _zxSkipped = skipped;
+      final int? micros = r.readMicros;
+      if (micros != null) {
+        _onRead(micros, engine: micros, hit: r.barcodes != null, lost: lost);
+      }
+    });
+    return task;
+  }
+
+  void _stopZxTask() {
+    unawaited(_zxResults?.cancel());
+    _zxResults = null;
+    final ZxFrameTask<FzxCameraResult>? task = _zxTask;
+    _zxTask = null;
+    if (task != null) {
+      unawaited(task.cancel());
+    }
+  }
+
+  /// The scanner's default window, the centered 70 % square, in fractions
+  /// of the picture.
+  static Rect _zxWindow(ZxCamera camera) {
+    final ZxFrameGeometry? g = camera.value.geometry;
+    if (g == null) {
+      return const Rect.fromLTRB(0.15, 0.15, 0.85, 0.85);
+    }
+    final bool turned = g.rotation % 180 != 0;
+    final double w = (turned ? g.height : g.width).toDouble();
+    final double h = (turned ? g.width : g.height).toDouble();
+    final double side = math.min(w, h) * 0.7;
+    final double fx = side / w / 2;
+    final double fy = side / h / 2;
+    return Rect.fromLTRB(0.5 - fx, 0.5 - fy, 0.5 + fx, 0.5 + fy);
+  }
+
+  Future<void> _closeZxCamera() async {
+    final ZxCamera? camera = _zxCamera;
+    if (camera == null) {
+      return;
+    }
+    _stopZxTask();
+    _zxCamera = null;
+    if (mounted && !_disposing) {
+      setState(() {});
+    }
+    await SchedulerBinding.instance.endOfFrame;
+    await camera.close();
+    camera.dispose();
   }
 
   Future<void> _openCamera() async {
@@ -530,6 +723,7 @@ class LadderPageState extends State<LadderPage> {
   }
 
   Future<void> _closeCamera() async {
+    await _closeZxCamera();
     final cam.CameraController? camera = _camera;
     if (camera == null) {
       return;
@@ -537,7 +731,7 @@ class LadderPageState extends State<LadderPage> {
     _camera = null;
     _latest = null;
     _lastDone = null;
-    if (mounted) {
+    if (mounted && !_disposing) {
       setState(() {});
     }
     await SchedulerBinding.instance.endOfFrame;
@@ -651,7 +845,7 @@ class LadderPageState extends State<LadderPage> {
         if (run != _run || !mounted) {
           break;
         }
-        _recorder = _Recorder(step, r, scene);
+        _recorder = _Recorder(step, r, scene, camera);
         await Future<void>.delayed(measure);
         final _Recorder? recorder = _recorder;
         _recorder = null;
@@ -815,13 +1009,14 @@ class LadderPageState extends State<LadderPage> {
           .split('.')
           .first;
       final File file = File(
-        '${dir.path}/watch-$scene-${step.label}-$stamp.json',
+        '${dir.path}/watch-$scene-${step.label}-${camera.name}-$stamp.json',
       );
       await file.writeAsString(
         jsonEncode(<String, Object?>{
           'device': diagDevice,
           'build': diagBuild,
           'step': step.label,
+          'camera': camera.name,
           'scene': scene,
           'rows': _watchRows,
         }),
@@ -868,12 +1063,15 @@ class LadderPageState extends State<LadderPage> {
           .replaceAll(':', '-')
           .split('.')
           .first;
-      final File file = File('${dir.path}/ladder-$scene-$stamp.json');
+      final File file = File(
+        '${dir.path}/ladder-$scene-${camera.name}-$stamp.json',
+      );
       await file.writeAsString(
         const JsonEncoder.withIndent(' ').convert(<String, Object?>{
           'device': diagDevice,
           'build': diagBuild,
           'cores': CpuMeter.cores,
+          'camera': camera.name,
           'scene': scene,
           'tookSeconds': took.inSeconds,
           'results': _results,
@@ -897,6 +1095,9 @@ class LadderPageState extends State<LadderPage> {
           LadderStep.l4 ||
           LadderStep.l5 ||
           LadderStep.l6:
+        if (_zxCamera case final ZxCamera zx?) {
+          return ZxCameraPreview(zx);
+        }
         if (camera == null || !camera.value.isInitialized) {
           return const SizedBox.expand();
         }
@@ -963,17 +1164,14 @@ class LadderPageState extends State<LadderPage> {
               icon: Icon(_running ? Icons.stop : Icons.play_arrow),
               onPressed: _running ? stopRun : () => unawaited(run()),
             ),
-            DropdownButton<LadderStep>(
+            DiagDropdown<LadderStep>(
               value: _step,
-              underline: const SizedBox.shrink(),
-              items: <DropdownMenuItem<LadderStep>>[
-                for (final LadderStep s in LadderStep.values)
-                  DropdownMenuItem<LadderStep>(value: s, child: Text(s.label)),
-              ],
-              onChanged: _running
-                  ? null
-                  : (LadderStep? s) => s == null ? null : setStep(s),
+              values: LadderStep.values,
+              label: (LadderStep s) => s.label,
+              semanticLabel: 'Step',
+              onChanged: _running ? null : (LadderStep s) => setStep(s),
             ),
+            const SizedBox(width: 8),
           ],
         ),
       ),
