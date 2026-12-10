@@ -565,4 +565,13 @@ class ScannerLocalizationsDe extends ScannerLocalizations {
 
   @override
   String get titleSignIn => 'Zum Anmelden scannen';
+
+  @override
+  String get focusLocked => 'Fokus gesperrt';
+
+  @override
+  String get unlockFocus => 'Fokus und Belichtung gesperrt. Entsperren';
+
+  @override
+  String get lockFocusOnWindow => 'Fokus auf das Fenster sperren';
 }

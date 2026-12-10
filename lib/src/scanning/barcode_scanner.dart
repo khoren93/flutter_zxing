@@ -150,6 +150,12 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
   double _zoomAtPinchStart = 1;
   final BackdropKey _backdrop = BackdropKey();
 
+  /// Where a tap focused, a long press that is locking focus, or the lock,
+  /// in fractions of the preview as shown.
+  final ValueNotifier<_FocusMark?> _focusMark = ValueNotifier<_FocusMark?>(
+    null,
+  );
+
   /// [BarcodeScanner.pauseWhenHidden]: whether tickers are on here, and
   /// whether the scanner is treated as hidden.
   bool _shown = true;
@@ -344,7 +350,20 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
     }
     _disconnect(_controller);
     _own?.dispose();
+    _focusMark.dispose();
     super.dispose();
+  }
+
+  /// Locks focus and exposure at [at], in fractions of the preview, with a
+  /// tick; the mark goes if the camera did not hold them.
+  Future<void> _lockFocus(ScannerController controller, Offset at) async {
+    final _FocusMark mark = _FocusMark(_FocusKind.locked, at);
+    _focusMark.value = mark;
+    unawaited(HapticFeedback.selectionClick());
+    await controller.setFocusPoint(at, lock: true);
+    if (mounted && !controller.value.focusLocked && _focusMark.value == mark) {
+      _focusMark.value = null;
+    }
   }
 
   /// Pauses the camera when the scanner hides and releases it a little
@@ -578,24 +597,55 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
 
     final bool focus = ready && widget.tapToFocus;
     final bool zoom = ready && widget.pinchToZoom;
+    // A long press locks focus and exposure where the camera can hold them;
+    // elsewhere it is a tap.
+    final bool lockable = focus && controller._capabilities.canLockFocus;
+    // A place in the widget in fractions of the preview as shown, and back.
+    Offset toPreview(Offset local) {
+      final Offset p = fit!.toFrame(local);
+      return Offset(
+        p.dx / preview!.displaySize.width,
+        p.dy / preview.displaySize.height,
+      );
+    }
+
+    Offset toView(Offset at) => fit!.toView(
+      Offset(
+        at.dx * preview!.displaySize.width,
+        at.dy * preview.displaySize.height,
+      ),
+    );
     // Gestures go to the preview only: the overlay's buttons, pills and
     // sheets take their own taps, and the camera gets the rest.
-    final Widget camera = !focus && !zoom
+    Widget camera = !focus && !zoom
         ? base
         : GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTapUp: focus
                 ? (TapUpDetails details) {
-                    final Offset p = fit!.toFrame(details.localPosition);
-                    unawaited(
-                      controller.setFocusPoint(
-                        Offset(
-                          p.dx / preview.displaySize.width,
-                          p.dy / preview.displaySize.height,
-                        ),
-                      ),
-                    );
+                    final Offset at = toPreview(details.localPosition);
+                    _focusMark.value = _FocusMark(_FocusKind.tap, at);
+                    unawaited(controller.setFocusPoint(at));
                   }
+                : null,
+            onLongPressDown: lockable
+                ? (LongPressDownDetails details) =>
+                      _focusMark.value = _FocusMark(
+                        _FocusKind.hold,
+                        toPreview(details.localPosition),
+                      )
+                : null,
+            onLongPressCancel: lockable
+                ? () {
+                    if (_focusMark.value?.kind == _FocusKind.hold) {
+                      _focusMark.value = null;
+                    }
+                  }
+                : null,
+            onLongPressStart: lockable
+                ? (LongPressStartDetails details) => unawaited(
+                    _lockFocus(controller, toPreview(details.localPosition)),
+                  )
                 : null,
             onScaleStart: zoom
                 ? (ScaleStartDetails _) => _zoomAtPinchStart = state.zoom
@@ -611,6 +661,22 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
                 : null,
             child: base,
           );
+    if (lockable && !state.focusLocked) {
+      // For screen readers, the long press's lock on the scan window.
+      camera = Semantics(
+        customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+          CustomSemanticsAction(
+            label: ScannerLocalizations.of(context).lockFocusOnWindow,
+          ): () => unawaited(
+            _lockFocus(
+              controller,
+              toPreview(controller.scanWindow.resolve(size).center),
+            ),
+          ),
+        },
+        child: camera,
+      );
+    }
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -626,6 +692,15 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
         ),
         if (overlay != null)
           KeyedSubtree(key: const ValueKey<String>('overlay'), child: overlay),
+        if (focus)
+          KeyedSubtree(
+            key: const ValueKey<String>('focus'),
+            child: _FocusMarks(
+              mark: _focusMark,
+              controller: controller,
+              toView: toView,
+            ),
+          ),
         if (foreground != null)
           KeyedSubtree(
             key: const ValueKey<String>('foreground'),
@@ -1053,4 +1128,278 @@ class _ScanPage extends StatelessWidget {
       ),
     );
   }
+}
+
+enum _FocusKind {
+  /// A tap focused there: a square that fades.
+  tap,
+
+  /// A finger rests there: a line runs round the square until it locks.
+  hold,
+
+  /// Focus and exposure are held there.
+  locked,
+}
+
+/// A mark of focus on the preview, at [at] in fractions of the preview as
+/// shown. Each mark is new: the same place twice starts again.
+final class _FocusMark {
+  _FocusMark(this.kind, this.at);
+
+  final _FocusKind kind;
+  final Offset at;
+}
+
+/// The marks of focus over the preview: the square of a tap, the line of a
+/// long press, and the amber square of a lock while it holds.
+class _FocusMarks extends StatefulWidget {
+  const _FocusMarks({
+    required this.mark,
+    required this.controller,
+    required this.toView,
+  });
+
+  final ValueNotifier<_FocusMark?> mark;
+  final ScannerController controller;
+
+  /// A place in fractions of the preview, in the widget.
+  final Offset Function(Offset at) toView;
+
+  @override
+  State<_FocusMarks> createState() => _FocusMarksState();
+}
+
+class _FocusMarksState extends State<_FocusMarks>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _time = AnimationController(vsync: this);
+  bool _wasLocked = false;
+
+  static const Map<_FocusKind, Duration> _durations = <_FocusKind, Duration>{
+    _FocusKind.tap: Duration(milliseconds: 1000),
+    // As long as the press takes to become a long one.
+    _FocusKind.hold: kLongPressTimeout,
+    _FocusKind.locked: Duration(milliseconds: 250),
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    widget.mark.addListener(_onMark);
+    widget.controller.addListener(_onState);
+    _wasLocked = widget.controller.value.focusLocked;
+    _time.addStatusListener(_onTime);
+  }
+
+  @override
+  void didUpdateWidget(_FocusMarks old) {
+    super.didUpdateWidget(old);
+    if (old.mark != widget.mark) {
+      old.mark.removeListener(_onMark);
+      widget.mark.addListener(_onMark);
+    }
+    if (old.controller != widget.controller) {
+      old.controller.removeListener(_onState);
+      widget.controller.addListener(_onState);
+      _wasLocked = widget.controller.value.focusLocked;
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.mark.removeListener(_onMark);
+    widget.controller.removeListener(_onState);
+    _time.dispose();
+    super.dispose();
+  }
+
+  void _onMark() {
+    final _FocusMark? mark = widget.mark.value;
+    if (mark == null) {
+      _time.stop();
+    } else {
+      _time.duration = _durations[mark.kind];
+      unawaited(_time.forward(from: 0));
+    }
+    setState(() {});
+  }
+
+  /// A tap's square is gone once it faded.
+  void _onTime(AnimationStatus status) {
+    if (status == AnimationStatus.completed &&
+        widget.mark.value?.kind == _FocusKind.tap) {
+      widget.mark.value = null;
+    }
+  }
+
+  /// The lock ended (a tap, the pill, another camera): its mark goes.
+  void _onState() {
+    final bool locked = widget.controller.value.focusLocked;
+    if (_wasLocked && !locked && widget.mark.value?.kind == _FocusKind.locked) {
+      widget.mark.value = null;
+    }
+    _wasLocked = locked;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final _FocusMark? mark = widget.mark.value;
+    if (mark == null) {
+      return const SizedBox.shrink();
+    }
+    final ScannerTheme theme = ScannerTheme.of(context);
+    final Offset at = widget.toView(mark.at);
+    final bool still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _time,
+        builder: (BuildContext context, Widget? _) {
+          final double t = still && mark.kind != _FocusKind.hold
+              ? 1
+              : _time.value;
+          return Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              CustomPaint(
+                painter: _FocusMarkPainter(
+                  kind: mark.kind,
+                  at: at,
+                  t: t,
+                  window: theme.windowColor,
+                  signal: theme.signalColor,
+                ),
+              ),
+              if (mark.kind == _FocusKind.locked)
+                // The lock's badge on the square's corner.
+                Positioned(
+                  left: at.dx + _FocusMarkPainter.side / 2 - 12,
+                  top: at.dy - _FocusMarkPainter.side / 2 - 12,
+                  width: 24,
+                  height: 24,
+                  child: Opacity(
+                    opacity: t,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: theme.signalColor,
+                      ),
+                      child: Center(
+                        child: ScannerIcon(
+                          theme.icons.focusLock,
+                          size: 14,
+                          color: theme.onSignalColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _FocusMarkPainter extends CustomPainter {
+  _FocusMarkPainter({
+    required this.kind,
+    required this.at,
+    required this.t,
+    required this.window,
+    required this.signal,
+  });
+
+  /// The square's side, and that of a long press, which is a little
+  /// larger: the finger's place, not yet the lock.
+  static const double side = 72;
+  static const double holdSide = 88;
+
+  final _FocusKind kind;
+  final Offset at;
+  final double t;
+  final Color window;
+  final Color signal;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    switch (kind) {
+      case _FocusKind.tap:
+        // Settles from a little larger, stays, then fades.
+        final double grow = t < 0.2 ? 1 + 0.15 * (1 - t / 0.2) : 1;
+        final double alpha = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4;
+        final RRect square = _square(side * grow, 18);
+        canvas
+          ..drawRRect(
+            square,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2.5
+              ..color = const Color(0x2E000000).withValues(alpha: 0.18 * alpha),
+          )
+          ..drawRRect(
+            square,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.5
+              ..color = window.withValues(alpha: alpha),
+          );
+      case _FocusKind.hold:
+        // Nothing for a quick tap; then the line runs round.
+        final double alpha = ((t - 0.2) / 0.15).clamp(0, 1);
+        if (alpha == 0) {
+          return;
+        }
+        final RRect square = _square(holdSide, 20);
+        canvas.drawRRect(
+          square,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5
+            ..color = window.withValues(alpha: 0.35 * alpha),
+        );
+        final ui.PathMetric outline = (Path()..addRRect(square))
+            .computeMetrics()
+            .first;
+        canvas.drawPath(
+          outline.extractPath(0, outline.length * t),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5
+            ..strokeCap = StrokeCap.round
+            ..color = signal.withValues(alpha: alpha),
+        );
+      case _FocusKind.locked:
+        final double grow = 1 + 0.2 * (1 - t);
+        final RRect square = _square(side * grow, 18);
+        canvas
+          ..drawRRect(
+            square,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 4
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6)
+              ..color = signal.withValues(alpha: 0.45 * t),
+          )
+          ..drawRRect(
+            square,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.5
+              ..color = signal,
+          );
+    }
+  }
+
+  RRect _square(double side, double radius) => RRect.fromRectAndRadius(
+    Rect.fromCenter(center: at, width: side, height: side),
+    Radius.circular(radius),
+  );
+
+  @override
+  bool shouldRepaint(_FocusMarkPainter old) =>
+      old.kind != kind ||
+      old.at != at ||
+      old.t != t ||
+      old.window != window ||
+      old.signal != signal;
 }

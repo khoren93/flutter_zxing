@@ -52,7 +52,8 @@ const List<Type> _types = <Type>[
   BarcodeScanner, ScannerController, ScannerState, ScannerStatus, TorchState,
   CameraFacing, CameraResolution, DetectionMode, BarcodeCapture, ScanWindow,
   ScannerLayout, VisibleBarcode, ScannerOverlay, ScanWindowOverlay,
-  BarcodeOutlines, TorchButton, SwitchCameraButton, ScannerOverlayBuilder,
+  BarcodeOutlines, TorchButton, SwitchCameraButton, FocusLockButton,
+  ScannerOverlayBuilder,
   CaptureSource, ScannerCamera, PreviewMirror,
   // Scanner screens
   ScannerTemplate, ScannerMode, ScannerControlsLayout, ScannerTorchPosition,

@@ -43,6 +43,95 @@ class TorchButton extends StatelessWidget {
   );
 }
 
+/// An amber pill while focus and exposure are held on a place
+/// ([ScannerState.focusLocked]: a long press on the preview, or
+/// [ScannerController.setFocusPoint] with `lock`): "Focus locked ×". A tap
+/// unlocks ([ScannerController.resetFocus]). Hidden while focus is not
+/// locked. The templates show it in place of their title.
+class FocusLockButton extends StatelessWidget {
+  /// Creates the button.
+  const FocusLockButton(this.controller, {super.key});
+
+  /// The controller whose lock to show and end.
+  final ScannerController controller;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<ScannerState>(
+    valueListenable: controller,
+    builder: (BuildContext context, ScannerState state, Widget? _) {
+      if (!state.focusLocked) {
+        return const SizedBox.shrink();
+      }
+      final ScannerLocalizations texts = ScannerLocalizations.of(context);
+      final ScannerTheme theme = ScannerTheme.of(context);
+      final Color ink = theme.onSignalColor;
+      return Semantics(
+        container: true,
+        button: true,
+        label: texts.unlockFocus,
+        child: Pressable(
+          onPressed: () => unawaited(controller.resetFocus()),
+          shape: theme.pillBorder,
+          child: ExcludeSemantics(
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: theme.pillBorder,
+                color: theme.signalColor,
+                shadows: <BoxShadow>[
+                  BoxShadow(
+                    color: theme.shadowColor,
+                    blurRadius: 30,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 40),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 10, 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      ScannerIcon(theme.icons.focusLock, size: 18, color: ink),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          texts.focusLocked,
+                          style: theme.hintStyle.copyWith(
+                            color: ink,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: ink.withValues(alpha: 0.14),
+                        ),
+                        child: SizedBox.square(
+                          dimension: 20,
+                          child: Center(
+                            child: ScannerIcon(
+                              ScannerIcons.close,
+                              size: 12,
+                              color: ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
 /// A glass button that switches between the back and the front camera;
 /// hidden when there is no camera to switch to
 /// ([ScannerState.canSwitchCamera]).

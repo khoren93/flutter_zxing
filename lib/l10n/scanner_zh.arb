@@ -157,5 +157,8 @@
   "hintField": "对准条码",
   "titlePayment": "扫码付款",
   "titleTicket": "扫描门票",
-  "titleSignIn": "扫码登录"
+  "titleSignIn": "扫码登录",
+  "focusLocked": "对焦已锁定",
+  "unlockFocus": "对焦和曝光已锁定。解锁",
+  "lockFocusOnWindow": "将对焦锁定在扫描框"
 }

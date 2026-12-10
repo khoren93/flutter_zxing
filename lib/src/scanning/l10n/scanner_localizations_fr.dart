@@ -566,4 +566,14 @@ class ScannerLocalizationsFr extends ScannerLocalizations {
 
   @override
   String get titleSignIn => 'Scannez pour vous connecter';
+
+  @override
+  String get focusLocked => 'Mise au point verrouillée';
+
+  @override
+  String get unlockFocus =>
+      'Mise au point et exposition verrouillées. Déverrouiller';
+
+  @override
+  String get lockFocusOnWindow => 'Verrouiller la mise au point sur la fenêtre';
 }

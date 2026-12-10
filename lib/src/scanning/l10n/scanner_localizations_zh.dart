@@ -557,4 +557,13 @@ class ScannerLocalizationsZh extends ScannerLocalizations {
 
   @override
   String get titleSignIn => '扫码登录';
+
+  @override
+  String get focusLocked => '对焦已锁定';
+
+  @override
+  String get unlockFocus => '对焦和曝光已锁定。解锁';
+
+  @override
+  String get lockFocusOnWindow => '将对焦锁定在扫描框';
 }

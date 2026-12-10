@@ -98,6 +98,7 @@ final class ScannerIconSet with Diagnosticable {
     ScannerIconData? cameraOff,
     ScannerIconData? cameraError,
     ScannerIconData? scan,
+    ScannerIconData? focusLock,
   }) : _close = close,
        _torchOn = torchOn,
        _torchOff = torchOff,
@@ -114,7 +115,8 @@ final class ScannerIconSet with Diagnosticable {
        _counter = counter,
        _cameraOff = cameraOff,
        _cameraError = cameraError,
-       _scan = scan;
+       _scan = scan,
+       _focusLock = focusLock;
 
   final ScannerIconData? _close;
   final ScannerIconData? _torchOn;
@@ -133,6 +135,7 @@ final class ScannerIconSet with Diagnosticable {
   final ScannerIconData? _cameraOff;
   final ScannerIconData? _cameraError;
   final ScannerIconData? _scan;
+  final ScannerIconData? _focusLock;
 
   /// Closes the scanner (`ScannerCloseButton`), a sheet, or a photo back to
   /// the camera. Default [ScannerIcons.close].
@@ -193,6 +196,10 @@ final class ScannerIconSet with Diagnosticable {
   /// The button of a `ScanFieldButton`. Default [ScannerIcons.scan].
   ScannerIconData get scan => _scan ?? ScannerIcons.scan;
 
+  /// Focus and exposure held on a place: `FocusLockButton` and the mark of
+  /// the lock on the preview. Default [ScannerIcons.lock].
+  ScannerIconData get focusLock => _focusLock ?? ScannerIcons.lock;
+
   List<ScannerIconData?> get _all => <ScannerIconData?>[
     _close,
     _torchOn,
@@ -211,6 +218,7 @@ final class ScannerIconSet with Diagnosticable {
     _cameraOff,
     _cameraError,
     _scan,
+    _focusLock,
   ];
 
   /// This set with the icons [other] gives on top.
@@ -236,6 +244,7 @@ final class ScannerIconSet with Diagnosticable {
       cameraOff: other._cameraOff ?? _cameraOff,
       cameraError: other._cameraError ?? _cameraError,
       scan: other._scan ?? _scan,
+      focusLock: other._focusLock ?? _focusLock,
     );
   }
 
@@ -544,6 +553,14 @@ abstract final class ScannerIcons {
     stroke:
         'M5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13 '
         'A2.5 2.5 0 0 1 3 16.5v-9A2.5 2.5 0 0 1 5.5 5zM3 10h18M7 15h4',
+  );
+
+  /// A closed padlock: focus and exposure held on a place.
+  static const ScannerIconData lock = ScannerIconData(
+    stroke:
+        'M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6 '
+        'a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3',
+    strokeWidth: 2,
   );
 
   /// Corners of a scan window around bars: scan a code into a field.

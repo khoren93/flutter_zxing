@@ -141,6 +141,8 @@ lens by itself when a code is too close for the main one to focus.
 `BarcodeScanner` calls it on a tap. With `lock: true`, focus and exposure
 stay on that place until `resetFocus()` or another focus, whatever the scene
 does, where the camera can hold them; `ScannerState.focusLocked` tells.
+`BarcodeScanner` locks on a long press and shows a pill that unlocks;
+`FocusLockButton` is that pill for a custom overlay.
 Where the camera cannot focus on a point, it does nothing.
 
 ## Choosing a camera

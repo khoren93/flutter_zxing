@@ -157,5 +157,8 @@
   "hintField": "Apunte al código",
   "titlePayment": "Pagar con QR",
   "titleTicket": "Escanee su entrada",
-  "titleSignIn": "Escanee para iniciar sesión"
+  "titleSignIn": "Escanee para iniciar sesión",
+  "focusLocked": "Enfoque bloqueado",
+  "unlockFocus": "Enfoque y exposición bloqueados. Desbloquear",
+  "lockFocusOnWindow": "Bloquear el enfoque en la ventana"
 }

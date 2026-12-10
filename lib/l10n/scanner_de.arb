@@ -157,5 +157,8 @@
   "hintField": "Auf den Code richten",
   "titlePayment": "Mit QR bezahlen",
   "titleTicket": "Ticket scannen",
-  "titleSignIn": "Zum Anmelden scannen"
+  "titleSignIn": "Zum Anmelden scannen",
+  "focusLocked": "Fokus gesperrt",
+  "unlockFocus": "Fokus und Belichtung gesperrt. Entsperren",
+  "lockFocusOnWindow": "Fokus auf das Fenster sperren"
 }

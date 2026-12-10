@@ -157,5 +157,8 @@
   "hintField": "Visez le code",
   "titlePayment": "Payer par QR code",
   "titleTicket": "Scannez votre billet",
-  "titleSignIn": "Scannez pour vous connecter"
+  "titleSignIn": "Scannez pour vous connecter",
+  "focusLocked": "Mise au point verrouillée",
+  "unlockFocus": "Mise au point et exposition verrouillées. Déverrouiller",
+  "lockFocusOnWindow": "Verrouiller la mise au point sur la fenêtre"
 }

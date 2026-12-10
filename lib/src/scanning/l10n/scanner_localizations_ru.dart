@@ -570,4 +570,13 @@ class ScannerLocalizationsRu extends ScannerLocalizations {
 
   @override
   String get titleSignIn => 'Отсканируйте, чтобы войти';
+
+  @override
+  String get focusLocked => 'Фокус зафиксирован';
+
+  @override
+  String get unlockFocus => 'Фокус и экспозиция зафиксированы. Снять фиксацию';
+
+  @override
+  String get lockFocusOnWindow => 'Зафиксировать фокус на окне';
 }

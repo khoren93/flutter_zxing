@@ -10,7 +10,11 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show compute, listEquals, setEquals;
+import 'package:flutter/gestures.dart'
+    show LongPressDownDetails, kLongPressTimeout;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/widgets.dart';
 
 import '../barcode/barcode.dart';
@@ -29,6 +33,7 @@ import 'l10n/scanner_localizations.dart';
 import 'scan_window.dart';
 import 'snapshot.dart';
 import 'ui/scan_verdict.dart';
+import 'ui/scanner_icons.dart';
 import 'ui/scanner_template.dart';
 import 'ui/scanner_theme.dart';
 import 'ui/states.dart';

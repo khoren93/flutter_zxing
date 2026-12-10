@@ -1650,7 +1650,15 @@ class _TemplateOverlayState extends State<TemplateOverlay>
                     alignment: AlignmentDirectional.centerStart,
                     child: ScannerCloseButton(onPressed: template.onClose),
                   ),
-                if (title != null)
+                // While focus is locked, its pill takes the title's place.
+                if (camera && photo == null && layout.state.focusLocked)
+                  Align(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 60),
+                      child: FocusLockButton(controller),
+                    ),
+                  )
+                else if (title != null)
                   Align(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 60),

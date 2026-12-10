@@ -238,6 +238,7 @@ final class FakeCamera extends CameraSource {
 
   @override
   Future<void> close() {
+    _locked.value = false;
     final Completer<void>? waiter = _waiter;
     _waiter = null;
     waiter?.complete();
@@ -341,8 +342,23 @@ final class FakeCamera extends CameraSource {
   Future<void> setZoom(double zoom) async => this.zoom = zoom;
 
   @override
-  Future<void> setFocusPoint(Offset point, {bool lock = false}) async =>
-      focus = point;
+  Future<void> setFocusPoint(Offset point, {bool lock = false}) async {
+    focus = point;
+    _locked.value = lock && capabilities.canLockFocus;
+  }
+
+  @override
+  Future<void> resetFocus() async => _locked.value = false;
+
+  /// Focus held by [setFocusPoint] with `lock`, where
+  /// [CameraCapabilities.canLockFocus].
+  final ValueNotifier<bool> _locked = ValueNotifier<bool>(false);
+
+  @override
+  bool get focusLocked => _locked.value;
+
+  @override
+  Listenable get changes => _locked;
 
   /// The lens position [lensFocus] reports; `null` like a camera that does
   /// not say.

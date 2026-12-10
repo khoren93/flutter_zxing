@@ -564,4 +564,13 @@ class ScannerLocalizationsHy extends ScannerLocalizations {
 
   @override
   String get titleSignIn => 'Սկանավորեք՝ մուտք գործելու համար';
+
+  @override
+  String get focusLocked => 'Ֆոկուսը կողպված է';
+
+  @override
+  String get unlockFocus => 'Ֆոկուսը և լուսակայումը կողպված են։ Ապակողպել';
+
+  @override
+  String get lockFocusOnWindow => 'Կողպել ֆոկուսը պատուհանի վրա';
 }

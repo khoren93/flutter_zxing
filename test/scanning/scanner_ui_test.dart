@@ -2258,6 +2258,141 @@ void main() {
     });
   });
 
+  group('focus lock', () {
+    late FakeCamera camera;
+
+    setUp(() {
+      camera = FakeCamera(transform: const FrameTransform(_phone))
+        ..capabilities = const CameraCapabilities(canLockFocus: true);
+      ScannerControllerDebug.cameraFactory = () => camera;
+    });
+
+    tearDown(() => ScannerControllerDebug.cameraFactory = null);
+
+    Future<ScannerController> open(
+      WidgetTester tester, {
+      ScannerTemplate template = const ScannerTemplate.minimal(),
+    }) async {
+      tester.view
+        ..physicalSize = _phone
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_host(BarcodeScanner(template: template)));
+      await tester.pump();
+      return _findController(tester);
+    }
+
+    Finder marks() => find.byWidgetPredicate(
+      (Widget w) =>
+          w is CustomPaint &&
+          w.painter.runtimeType.toString() == '_FocusMarkPainter',
+    );
+
+    testWidgets('a long press locks; the pill takes the title and unlocks', (
+      WidgetTester tester,
+    ) async {
+      final ScannerController c = await open(
+        tester,
+        template: const ScannerTemplate.payment(),
+      );
+      expect(find.text('Pay with QR'), findsOneWidget);
+      await tester.longPressAt(const Offset(195, 420));
+      await tester.pump();
+      expect(camera.focusLocked, isTrue);
+      expect(c.value.focusLocked, isTrue);
+      expect(find.text('Focus locked'), findsOneWidget);
+      expect(find.text('Pay with QR'), findsNothing);
+      expect(marks(), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Focus and exposure locked. Unlock'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Focus locked'));
+      await tester.pump();
+      expect(camera.focusLocked, isFalse);
+      expect(c.value.focusLocked, isFalse);
+      await tester.pump();
+      expect(find.text('Focus locked'), findsNothing);
+      expect(find.text('Pay with QR'), findsOneWidget);
+      expect(marks(), findsNothing);
+    });
+
+    testWidgets('a tap focuses elsewhere and ends the lock', (
+      WidgetTester tester,
+    ) async {
+      final ScannerController c = await open(tester);
+      await tester.longPressAt(const Offset(195, 420));
+      await tester.pump();
+      expect(c.value.focusLocked, isTrue);
+      await tester.tapAt(const Offset(120, 300));
+      await tester.pump();
+      expect(c.value.focusLocked, isFalse);
+      expect(find.text('Focus locked'), findsNothing);
+      // The tap's square, which fades.
+      expect(marks(), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1100));
+      await tester.pump();
+      expect(marks(), findsNothing);
+    });
+
+    testWidgets('a camera that cannot hold focus: a long press is a tap', (
+      WidgetTester tester,
+    ) async {
+      camera.capabilities = const CameraCapabilities();
+      final ScannerController c = await open(tester);
+      await tester.longPressAt(const Offset(195, 420));
+      await tester.pump();
+      expect(camera.focus, isNotNull);
+      expect(c.value.focusLocked, isFalse);
+      expect(find.text('Focus locked'), findsNothing);
+    });
+
+    testWidgets('screen readers lock on the scan window', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      final ScannerController c = await open(tester);
+      final int action = CustomSemanticsAction.getIdentifier(
+        const CustomSemanticsAction(label: 'Lock focus on the window'),
+      );
+      final SemanticsOwner owner =
+          tester.binding.renderViews.first.owner!.semanticsOwner!;
+      SemanticsNode? node;
+      void visit(SemanticsNode n) {
+        if (n.getSemanticsData().customSemanticsActionIds?.contains(action) ??
+            false) {
+          node = n;
+        }
+        n.visitChildren((SemanticsNode child) {
+          visit(child);
+          return true;
+        });
+      }
+
+      visit(owner.rootSemanticsNode!);
+      expect(node, isNotNull);
+      owner.performAction(node!.id, SemanticsAction.customAction, action);
+      await tester.pump();
+      await tester.pump();
+      expect(c.value.focusLocked, isTrue);
+      // The middle of the window, in fractions of the preview.
+      expect(camera.focus!.dx, closeTo(0.5, 0.01));
+      semantics.dispose();
+    });
+
+    testWidgets('a lock ends with the camera', (WidgetTester tester) async {
+      final ScannerController c = await open(tester);
+      await tester.longPressAt(const Offset(195, 420));
+      await tester.pump();
+      expect(c.value.focusLocked, isTrue);
+      await c.stop();
+      await tester.pump();
+      expect(c.value.focusLocked, isFalse);
+      expect(marks(), findsNothing);
+    });
+  });
+
   group('BarcodeThumbnail', () {
     BarcodeSymbol grid(BarcodeFormat format) => BarcodeSymbol(
       format: format,

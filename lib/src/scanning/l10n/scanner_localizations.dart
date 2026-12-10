@@ -1012,6 +1012,24 @@ abstract class ScannerLocalizations {
   /// In en, this message translates to:
   /// **'Scan to sign in'**
   String get titleSignIn;
+
+  /// Text of the pill shown while focus and exposure are locked (a long press on the camera).
+  ///
+  /// In en, this message translates to:
+  /// **'Focus locked'**
+  String get focusLocked;
+
+  /// Label for screen readers of the pill shown while focus is locked; tapping it unlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus and exposure locked. Unlock'**
+  String get unlockFocus;
+
+  /// A screen reader action on the camera preview: lock focus and exposure on the middle of the scan window.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock focus on the window'**
+  String get lockFocusOnWindow;
 }
 
 class _ScannerLocalizationsDelegate

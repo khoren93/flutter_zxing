@@ -14,6 +14,10 @@
 * `setFocusPoint(point, lock: true)` holds focus and exposure on a place
   until `resetFocus()`, whatever the scene does; `ScannerState.focusLocked`
   tells.
+* In `BarcodeScanner`, a long press locks focus and exposure where it was
+  pressed, and an amber pill at the top unlocks them; screen readers get a
+  "Lock focus on the window" action. `FocusLockButton` is that pill for
+  custom overlays.
 
 ## 4.2.0
 
