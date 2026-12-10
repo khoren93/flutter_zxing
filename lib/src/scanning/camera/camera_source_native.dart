@@ -277,7 +277,6 @@ final class NativeCameraSource extends CameraSource {
       minZoom: minZoom,
       maxZoom: maxZoom < minZoom ? minZoom : maxZoom,
       ultraWide: _ios && wide != null && ultra != null ? _iosUltraWide : null,
-      ultraWideFocusesCloser: _ios && _focusesCloser(ultra, than: wide),
       telephoto: teleZoom,
       hasOtherFacing: switch (_mainCamera(
         cameras,
@@ -608,20 +607,6 @@ final class NativeCameraSource extends CameraSource {
 
   @override
   LensFocus? lensFocus() => _lens?.focus;
-
-  /// Whether [camera] focuses closer than [than] (iOS): a fixed-focus
-  /// ultra-wide camera reports no minimum focus distance.
-  static bool _focusesCloser(
-    CameraDescription? camera, {
-    required CameraDescription? than,
-  }) {
-    if (camera == null || than == null) {
-      return false;
-    }
-    final int? near = IosLens.minimumFocusDistanceOf(camera.name);
-    final int? other = IosLens.minimumFocusDistanceOf(than.name);
-    return near != null && (other == null || near < other);
-  }
 }
 
 final class _NativeFrame extends CameraFrame {

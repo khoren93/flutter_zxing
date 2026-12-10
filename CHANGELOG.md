@@ -5,6 +5,15 @@
 * The scanner's camera is zx_camera: each frame is read where the camera
   puts it, in native code or in WebAssembly on the web, and only what was
   found comes to Dart.
+* Automatic zoom is gone: `setAutoZoom`, `toggleAutoZoom`,
+  `ScannerState.autoZoom`, `AutoZoomState`, the `autoZoom` setting of the
+  controller and the "Auto" zoom button. Close up, iPhones move to the
+  ultra-wide lens by themselves.
+* `ScannerState.lensZooms` replaces `telephotoZoom`: the zooms of every lens
+  of the side, such as 0.5, 1 and 4; the zoom buttons offer them.
+* `setFocusPoint(point, lock: true)` holds focus and exposure on a place
+  until `resetFocus()`, whatever the scene does; `ScannerState.focusLocked`
+  tells.
 
 ## 4.2.0
 

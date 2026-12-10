@@ -101,24 +101,6 @@ abstract class ScannerLocalizations {
   /// **'Zoom'**
   String get zoom;
 
-  /// Text of the automatic zoom button, before the zoom presets.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto'**
-  String get autoZoom;
-
-  /// Label of the automatic zoom button while it is off.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn on automatic zoom'**
-  String get autoZoomOn;
-
-  /// Label of the automatic zoom button while it is on.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn off automatic zoom'**
-  String get autoZoomOff;
-
   /// Shown while the camera starts.
   ///
   /// In en, this message translates to:

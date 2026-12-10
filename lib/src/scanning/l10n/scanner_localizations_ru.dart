@@ -27,15 +27,6 @@ class ScannerLocalizationsRu extends ScannerLocalizations {
   String get zoom => 'Масштаб';
 
   @override
-  String get autoZoom => 'Авто';
-
-  @override
-  String get autoZoomOn => 'Включить автомасштаб';
-
-  @override
-  String get autoZoomOff => 'Выключить автомасштаб';
-
-  @override
   String get starting => 'Запуск камеры…';
 
   @override

@@ -27,15 +27,6 @@ class ScannerLocalizationsEn extends ScannerLocalizations {
   String get zoom => 'Zoom';
 
   @override
-  String get autoZoom => 'Auto';
-
-  @override
-  String get autoZoomOn => 'Turn on automatic zoom';
-
-  @override
-  String get autoZoomOff => 'Turn off automatic zoom';
-
-  @override
   String get starting => 'Starting the camera…';
 
   @override

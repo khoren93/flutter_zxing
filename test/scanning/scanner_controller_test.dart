@@ -956,20 +956,23 @@ void main() {
       expect(c.value.zoom, 1);
     });
 
-    test('the initial zoom leaves automatic zoom on', () async {
-      camera
-        ..capabilities = const CameraCapabilities(
-          maxZoom: 10,
-          ultraWide: 0.5,
-          ultraWideFocusesCloser: true,
-        )
-        ..lens = 0.3;
-      final ScannerController c = make(initialZoom: 2);
+    test('the lenses of a side are the zooms of its cameras', () async {
+      camera.capabilities = const CameraCapabilities(
+        maxZoom: 10,
+        ultraWide: 0.5,
+        telephoto: 4,
+      );
+      final ScannerController c = make();
       await c.start();
-      expect(c.value.autoZoom, AutoZoomState.on);
-      expect(c.value.zoom, 2);
-      await c.setZoom(1.5);
-      expect(c.value.autoZoom, AutoZoomState.off, reason: 'zoomed by hand');
+      expect(c.value.lensZooms, <double>[0.5, 1, 4]);
+      expect(c.value.minZoom, 0.5);
+    });
+
+    test('a camera with one lens has just 1', () async {
+      camera.capabilities = const CameraCapabilities(maxZoom: 10);
+      final ScannerController c = make();
+      await c.start();
+      expect(c.value.lensZooms, <double>[1]);
     });
 
     test('a stop while the torch comes on leaves the closed state', () async {

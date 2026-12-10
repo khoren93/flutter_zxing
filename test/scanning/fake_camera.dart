@@ -224,11 +224,12 @@ final class FakeCamera extends CameraSource {
         minZoom: c.minZoom,
         maxZoom: c.maxZoom,
         ultraWide: c.ultraWide,
-        ultraWideFocusesCloser: c.ultraWideFocusesCloser,
         telephoto: c.telephoto,
         hasOtherFacing: c.hasOtherFacing,
         camera: camera ?? c.camera,
         previewMirrored: c.previewMirrored,
+        lensZooms: c.lensZooms,
+        canLockFocus: c.canLockFocus,
       );
     });
   }

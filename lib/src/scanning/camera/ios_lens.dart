@@ -201,14 +201,6 @@ final class IosLens {
     }
   }
 
-  /// The nearest the camera named [uniqueId] can focus, in millimeters;
-  /// `null` for a fixed focus, before iOS 15 and where unknown.
-  static int? minimumFocusDistanceOf(String uniqueId) {
-    final IosLens? lens = open(uniqueId);
-    lens?.release();
-    return lens?.minimumFocusDistance;
-  }
-
   _Id? _device;
 
   /// The nearest the camera can focus, in millimeters; `null` where iOS

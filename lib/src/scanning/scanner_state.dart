@@ -8,11 +8,11 @@ final class ScannerState {
     this.status = ScannerStatus.idle,
     this.error,
     this.torch = TorchState.unavailable,
-    this.autoZoom = AutoZoomState.unavailable,
     this.zoom = 1,
     this.minZoom = 1,
     this.maxZoom = 1,
-    this.telephotoZoom,
+    this.lensZooms = const <double>[1],
+    this.focusLocked = false,
     this.facing = CameraFacing.back,
     this.canSwitchCamera = false,
     this.previewSize,
@@ -29,10 +29,6 @@ final class ScannerState {
   /// Torch availability and state.
   final TorchState torch;
 
-  /// Whether the scanner picks the lens and zoom by itself; see
-  /// [ScannerController.setAutoZoom].
-  final AutoZoomState autoZoom;
-
   /// Current zoom factor, in terms of the main camera.
   final double zoom;
 
@@ -43,10 +39,16 @@ final class ScannerState {
   /// Largest supported zoom factor.
   final double maxZoom;
 
-  /// With a separate telephoto camera (iPhone Pro models): the zoom at which
-  /// it takes over, e.g. 4 (3 or 5 on other models); zooms from it on use
-  /// it. `null` without one.
-  final double? telephotoZoom;
+  /// The zooms at which the camera shows a lens's whole view, in ascending
+  /// order, for zoom buttons: 0.5, 1 and 4 on an iPhone 17 Pro (its
+  /// ultra-wide, main and telephoto cameras). Just 1 where the device has
+  /// one lens on this side or does not tell.
+  final List<double> lensZooms;
+
+  /// Whether focus and exposure are held on a place:
+  /// [ScannerController.setFocusPoint] with `lock`, until
+  /// [ScannerController.resetFocus] or another camera.
+  final bool focusLocked;
 
   /// The camera in use.
   final CameraFacing facing;
@@ -75,11 +77,11 @@ final class ScannerState {
     ScannerStatus? status,
     ScannerException? error,
     TorchState? torch,
-    AutoZoomState? autoZoom,
     double? zoom,
     double? minZoom,
     double? maxZoom,
-    double? telephotoZoom,
+    List<double>? lensZooms,
+    bool? focusLocked,
     CameraFacing? facing,
     bool? canSwitchCamera,
     Size? previewSize,
@@ -89,11 +91,11 @@ final class ScannerState {
     status: status ?? this.status,
     error: error ?? this.error,
     torch: torch ?? this.torch,
-    autoZoom: autoZoom ?? this.autoZoom,
     zoom: zoom ?? this.zoom,
     minZoom: minZoom ?? this.minZoom,
     maxZoom: maxZoom ?? this.maxZoom,
-    telephotoZoom: telephotoZoom ?? this.telephotoZoom,
+    lensZooms: lensZooms ?? this.lensZooms,
+    focusLocked: focusLocked ?? this.focusLocked,
     facing: facing ?? this.facing,
     canSwitchCamera: canSwitchCamera ?? this.canSwitchCamera,
     previewSize: previewSize ?? this.previewSize,
@@ -107,11 +109,11 @@ final class ScannerState {
       other.status == status &&
       other.error == error &&
       other.torch == torch &&
-      other.autoZoom == autoZoom &&
       other.zoom == zoom &&
       other.minZoom == minZoom &&
       other.maxZoom == maxZoom &&
-      other.telephotoZoom == telephotoZoom &&
+      listEquals(other.lensZooms, lensZooms) &&
+      other.focusLocked == focusLocked &&
       other.facing == facing &&
       other.canSwitchCamera == canSwitchCamera &&
       other.previewSize == previewSize &&
@@ -123,11 +125,11 @@ final class ScannerState {
     status,
     error,
     torch,
-    autoZoom,
     zoom,
     minZoom,
     maxZoom,
-    telephotoZoom,
+    Object.hashAll(lensZooms),
+    focusLocked,
     facing,
     canSwitchCamera,
     previewSize,
@@ -216,19 +218,6 @@ enum TorchState {
   off,
 
   /// The torch is on.
-  on,
-}
-
-/// Whether the scanner picks the lens and zoom by itself.
-enum AutoZoomState {
-  /// The camera does not report its focus: only iPhones do.
-  unavailable,
-
-  /// Off: the zoom stays where it is set.
-  off,
-
-  /// On: the ultra-wide camera when a code is too close for the main lens
-  /// to focus, a longer zoom when it is far.
   on,
 }
 

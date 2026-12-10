@@ -43,8 +43,8 @@ final controller = ScannerController(
 
 For small codes on parts and boards, start zoomed in:
 `ScannerController(initialZoom: 2)`, or the `ScannerTemplate.small()`
-template. On iPhones, automatic zoom moves to the ultra-wide camera for
-codes too close for the main camera to focus.
+template. iPhones move to the ultra-wide lens by themselves for codes too
+close for the main camera to focus.
 
 ## Faster frames
 

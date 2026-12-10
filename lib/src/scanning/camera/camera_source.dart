@@ -60,7 +60,6 @@ final class CameraCapabilities {
     this.minZoom = 1,
     this.maxZoom = 1,
     this.ultraWide,
-    this.ultraWideFocusesCloser = false,
     this.telephoto,
     this.hasOtherFacing = false,
     this.camera,
@@ -82,11 +81,6 @@ final class CameraCapabilities {
   /// of the main camera's view it shows at its own zoom 1, e.g. 0.5 for
   /// twice as wide; it focuses much closer (macro). `null` without one.
   final double? ultraWide;
-
-  /// Whether the [ultraWide] camera focuses closer than the main one (macro:
-  /// iPhone 13 Pro and later Pro models, iPhone 16 and later). Older ones
-  /// have a fixed focus: no help close up.
-  final bool ultraWideFocusesCloser;
 
   /// With a separate telephoto camera on the same side (iPhone Pro models):
   /// its zoom in the main camera's terms, e.g. 4 (3 or 5 on other models).
@@ -235,7 +229,7 @@ abstract class CameraSource {
   Listenable? get changes => null;
 
   /// Where the open camera's lens is focused; `null` where unknown: only
-  /// iPhones report it. Read on every frame by the automatic zoom.
+  /// iPhones report it. Shown by the example's diagnostics.
   LensFocus? lensFocus();
 
   /// Whether the camera reads its frames itself, with the settings of

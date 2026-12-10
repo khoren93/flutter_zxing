@@ -163,11 +163,6 @@ class DiagSettingsTab extends StatelessWidget {
           (PreviewMirror v) => v.name,
           (PreviewMirror v) => s.copyWith(mirror: v),
         ),
-        _flag(
-          'Automatic zoom',
-          s.autoZoom,
-          (bool v) => s.copyWith(autoZoom: v),
-        ),
         ValueListenableBuilder<ScannerState>(
           valueListenable: controller,
           builder: (BuildContext context, ScannerState state, _) => ListTile(
@@ -178,14 +173,8 @@ class DiagSettingsTab extends StatelessWidget {
                     value: state.zoom.clamp(state.minZoom, state.maxZoom),
                     min: state.minZoom,
                     max: state.maxZoom,
-                    // Zooming by hand turns the automatic zoom off; the
-                    // settings say so, or the next apply turns it on again.
-                    onChanged: (double zoom) {
-                      unawaited(controller.setZoom(zoom));
-                      if (s.autoZoom) {
-                        onChanged(s.copyWith(autoZoom: false));
-                      }
-                    },
+                    onChanged: (double zoom) =>
+                        unawaited(controller.setZoom(zoom)),
                   )
                 : null,
           ),

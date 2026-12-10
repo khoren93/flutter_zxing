@@ -236,6 +236,38 @@ void main() {
     await controller.setFocusPoint(const Offset(0.25, 0.75));
     // The fake camera keeps it in the frame's terms: turned by 90°.
     expect(cameras.focus, const Offset(0.75, 0.75));
+    expect(controller.value.focusLocked, isFalse);
+  });
+
+  test('the lenses of the camera, for the zoom buttons', () async {
+    await open();
+    expect(controller.value.lensZooms, <double>[0.5, 1, 3]);
+    expect(controller.value.minZoom, 0.5);
+    expect(controller.value.maxZoom, 10);
+  });
+
+  test('a lock of focus holds until reset, and ends with the camera', () async {
+    await open();
+    await controller.setFocusPoint(const Offset(0.5, 0.5), lock: true);
+    expect(cameras.focusLocked, isTrue);
+    expect(controller.value.focusLocked, isTrue);
+    await controller.resetFocus();
+    expect(cameras.focusLocked, isFalse);
+    expect(controller.value.focusLocked, isFalse);
+
+    await controller.setFocusPoint(const Offset(0.5, 0.5), lock: true);
+    expect(controller.value.focusLocked, isTrue);
+    // A tap focuses again without the lock.
+    await controller.setFocusPoint(const Offset(0.3, 0.3));
+    expect(controller.value.focusLocked, isFalse);
+
+    await controller.setFocusPoint(const Offset(0.5, 0.5), lock: true);
+    await controller.switchCamera();
+    expect(controller.value.facing, CameraFacing.front);
+    expect(controller.value.focusLocked, isFalse);
+    // The front camera cannot hold focus.
+    await controller.setFocusPoint(const Offset(0.5, 0.5), lock: true);
+    expect(controller.value.focusLocked, isFalse);
   });
 
   test('lists the cameras and opens the one chosen', () async {

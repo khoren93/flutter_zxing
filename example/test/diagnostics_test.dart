@@ -300,36 +300,26 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('zooming by hand turns the automatic zoom off', (
+    testWidgets('the zoom slider zooms the camera', (
       WidgetTester tester,
     ) async {
       await open(tester);
-      SwitchListTile autoZoom() => tester.widget<SwitchListTile>(
-        find.widgetWithText(SwitchListTile, 'Automatic zoom'),
-      );
-      // Both the switch and the zoom slider below it on screen, whatever
-      // the height of the numbers above the tabs.
-      for (final Finder f in <Finder>[
+      // The slider on screen, whatever the height of the numbers above the
+      // tabs.
+      await tester.scrollUntilVisible(
         find.byType(Slider),
-        find.widgetWithText(SwitchListTile, 'Automatic zoom'),
-      ]) {
-        await tester.scrollUntilVisible(
-          f,
-          200,
-          scrollable: find
-              .descendant(
-                of: find.byType(DiagSettingsTab),
-                matching: find.byType(Scrollable),
-              )
-              .first,
-        );
-      }
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(DiagSettingsTab),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.pump();
-      expect(find.byType(Slider), findsWidgets);
-      expect(autoZoom().value, isTrue);
       tester.widget<Slider>(find.byType(Slider)).onChanged!(2);
       await tester.pump();
-      expect(autoZoom().value, isFalse);
+      expect(camera.zoom, 2);
       await close(tester);
     });
 

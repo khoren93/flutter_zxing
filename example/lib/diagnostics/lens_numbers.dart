@@ -1,7 +1,5 @@
-// The camera's lens in the developer numbers (iPhones): which physical
-// camera is open, where its lens is focused, and where automatic zoom is
-// heading. Read by the library itself for automatic zoom; shown here to tune
-// AutoLensTuning (lib/src/scanning/auto_lens.dart).
+// The camera's lens in the developer numbers (iPhones, on the camera
+// plugin): which physical camera is open and where its lens is focused.
 import 'dart:async';
 
 // material.dart is deprecated since Flutter 3.47 in favour of package:material_ui,
@@ -33,7 +31,7 @@ typedef _Point = ({double position, bool adjusting, bool switched});
 
 class _LensNumbersState extends State<LensNumbers> {
   StreamSubscription<ScannerFrameSample>? _sub;
-  ({CameraLens lens, LensFocus? focus, double? autoTarget})? _now;
+  ({CameraLens lens, LensFocus? focus})? _now;
 
   /// The last 3 seconds or so (one point a frame).
   final List<_Point> _history = <_Point>[];
@@ -54,7 +52,7 @@ class _LensNumbersState extends State<LensNumbers> {
   }
 
   void _onFrame() {
-    final ({CameraLens lens, LensFocus? focus, double? autoTarget}) now =
+    final ({CameraLens lens, LensFocus? focus}) now =
         widget.controller.lensSample;
     // Kept, not drawn: the numbers panel redraws 4 times a second.
     final LensFocus? focus = now.focus;
@@ -85,7 +83,7 @@ class _LensNumbersState extends State<LensNumbers> {
 
   @override
   Widget build(BuildContext context) {
-    final ({CameraLens lens, LensFocus? focus, double? autoTarget})? now = _now;
+    final ({CameraLens lens, LensFocus? focus})? now = _now;
     final LensFocus? focus = now?.focus;
     if (now == null || focus == null) {
       return const SizedBox.shrink();
@@ -116,7 +114,6 @@ class _LensNumbersState extends State<LensNumbers> {
       ],
     );
     final ScannerState state = widget.controller.value;
-    final double? target = now.autoTarget;
     final String camera = switch (now.lens) {
       CameraLens.ultraWide => 'ultra-wide',
       CameraLens.main => 'main',
@@ -127,10 +124,7 @@ class _LensNumbersState extends State<LensNumbers> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         const SizedBox(height: 16),
-        Text(
-          'LENS · $camera camera · auto zoom ${state.autoZoom.name}',
-          style: k,
-        ),
+        Text('LENS · $camera camera', style: k),
         const SizedBox(height: 12),
         Row(
           children: <Widget>[
@@ -163,19 +157,8 @@ class _LensNumbersState extends State<LensNumbers> {
           children: <Widget>[
             Expanded(child: stat('Zoom', _format(state.zoom))),
             Expanded(
-              child: stat(
-                'Heading to',
-                target == null ? '—' : _format(target),
-                color: target == null ? null : const Color(0xFF34D399),
-              ),
-            ),
-            Expanded(
-              child: stat(
-                'Telephoto',
-                state.telephotoZoom == null
-                    ? '—'
-                    : _format(state.telephotoZoom!),
-              ),
+              flex: 2,
+              child: stat('Lenses', state.lensZooms.map(_format).join(' · ')),
             ),
           ],
         ),

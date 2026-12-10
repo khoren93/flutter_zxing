@@ -2153,39 +2153,54 @@ void main() {
       expect(seen!.isDark, isTrue);
     });
 
-    testWidgets('an iPhone with three cameras: Auto and the cameras', (
+    testWidgets('an iPhone with three cameras: the cameras', (
       WidgetTester tester,
     ) async {
       await phone(tester);
-      camera
-        ..capabilities = const CameraCapabilities(
-          maxZoom: 10,
-          ultraWide: 0.5,
-          ultraWideFocusesCloser: true,
-          telephoto: 4,
-        )
-        ..lens = 0.3;
+      camera.capabilities = const CameraCapabilities(
+        maxZoom: 10,
+        ultraWide: 0.5,
+        telephoto: 4,
+      );
       await tester.pumpWidget(
         _host(const BarcodeScanner(template: ScannerTemplate.minimal())),
       );
       await tester.pump();
-      for (final String preset in <String>['Auto', '0.5×', '1×', '4×']) {
+      for (final String preset in <String>['0.5×', '1×', '4×']) {
         expect(find.text(preset), findsOneWidget, reason: preset);
       }
       expect(find.text('2×'), findsNothing, reason: 'not a camera');
-      expect(_findController(tester).value.autoZoom, AutoZoomState.on);
       await tester.tap(find.text('4×'));
       await tester.pump();
       await tester.pump();
       expect(camera.lenses.last, CameraLens.telephoto);
-      expect(_findController(tester).value.autoZoom, AutoZoomState.off);
-      await tester.tap(find.text('Auto'));
-      await tester.pump();
-      await tester.pump();
-      expect(_findController(tester).value.autoZoom, AutoZoomState.on);
     });
 
-    testWidgets('a camera that zooms out (Android): all the presets, no Auto', (
+    testWidgets('one camera of several lenses (zx_camera): its lenses', (
+      WidgetTester tester,
+    ) async {
+      await phone(tester);
+      camera.capabilities = const CameraCapabilities(
+        minZoom: 0.5,
+        maxZoom: 15,
+        lensZooms: <double>[0.5, 1, 4],
+      );
+      await tester.pumpWidget(
+        _host(const BarcodeScanner(template: ScannerTemplate.minimal())),
+      );
+      await tester.pump();
+      for (final String preset in <String>['0.5×', '1×', '4×']) {
+        expect(find.text(preset), findsOneWidget, reason: preset);
+      }
+      expect(find.text('2×'), findsNothing, reason: 'not a lens');
+      await tester.tap(find.text('4×'));
+      await tester.pump();
+      await tester.pump();
+      expect(_findController(tester).value.zoom, 4);
+      expect(camera.lenses.last, CameraLens.main, reason: 'no lens switch');
+    });
+
+    testWidgets('a camera that zooms out (Android): all the presets', (
       WidgetTester tester,
     ) async {
       await phone(tester);
@@ -2195,23 +2210,6 @@ void main() {
       );
       await tester.pump();
       for (final String preset in <String>['0.6×', '1×', '2×', '4×']) {
-        expect(find.text(preset), findsOneWidget, reason: preset);
-      }
-      expect(find.text('Auto'), findsNothing);
-    });
-
-    testWidgets('an iPhone with one camera: Auto and digital presets', (
-      WidgetTester tester,
-    ) async {
-      await phone(tester);
-      camera
-        ..capabilities = const CameraCapabilities(maxZoom: 10)
-        ..lens = 0.3;
-      await tester.pumpWidget(
-        _host(const BarcodeScanner(template: ScannerTemplate.minimal())),
-      );
-      await tester.pump();
-      for (final String preset in <String>['Auto', '1×', '2×', '4×']) {
         expect(find.text(preset), findsOneWidget, reason: preset);
       }
     });

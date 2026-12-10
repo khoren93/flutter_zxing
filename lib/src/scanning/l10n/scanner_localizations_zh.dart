@@ -27,15 +27,6 @@ class ScannerLocalizationsZh extends ScannerLocalizations {
   String get zoom => '缩放';
 
   @override
-  String get autoZoom => '自动';
-
-  @override
-  String get autoZoomOn => '开启自动缩放';
-
-  @override
-  String get autoZoomOff => '关闭自动缩放';
-
-  @override
   String get starting => '正在启动相机…';
 
   @override

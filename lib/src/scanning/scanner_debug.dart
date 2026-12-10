@@ -93,13 +93,11 @@ extension ScannerControllerDebug on ScannerController {
     return pixels == null ? null : (pixels, last!.$2);
   }
 
-  /// The physical camera that is open, where its lens is focused (`null`
-  /// where the camera does not say) and the zoom automatic zoom is heading
-  /// for (`null`: staying).
-  ({CameraLens lens, LensFocus? focus, double? autoTarget}) get lensSample => (
+  /// The physical camera that is open and where its lens is focused
+  /// (`null` where the camera does not say).
+  ({CameraLens lens, LensFocus? focus}) get lensSample => (
     lens: _lens,
     focus: value.status.hasCamera ? _source?.lensFocus() : null,
-    autoTarget: _autoTarget,
   );
 
   /// How often the camera stalled and was opened again.

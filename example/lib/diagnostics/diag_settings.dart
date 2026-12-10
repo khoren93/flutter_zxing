@@ -1,7 +1,5 @@
 // Everything the diagnostics page can change, as one value: it is applied to
 // the scanner, compared in A/B runs and saved with every run.
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
 // Engine settings outside the public API.
@@ -68,7 +66,6 @@ final class DiagSettings {
     this.formats = DiagFormats.all,
     this.resolution = CameraResolution.hd,
     this.camera = diagDefaultCamera,
-    this.autoZoom = true,
     this.window = DiagWindow.square,
     this.maxBarcodes = 1,
     this.readIntervalMs = 0,
@@ -103,7 +100,6 @@ final class DiagSettings {
 
   /// The camera plugin; like [resolution], it needs a new camera.
   final ScannerCameraPlugin camera;
-  final bool autoZoom;
   final DiagWindow window;
 
   /// 0 looks for all barcodes in the frame.
@@ -168,7 +164,6 @@ final class DiagSettings {
       ..readInterval = readIntervalMs == 0
           ? null
           : Duration(milliseconds: readIntervalMs);
-    unawaited(controller.setAutoZoom(autoZoom));
   }
 
   /// Creates a copy with the given fields replaced.
@@ -190,7 +185,6 @@ final class DiagSettings {
     DiagFormats? formats,
     CameraResolution? resolution,
     ScannerCameraPlugin? camera,
-    bool? autoZoom,
     DiagWindow? window,
     int? maxBarcodes,
     int? readIntervalMs,
@@ -216,7 +210,6 @@ final class DiagSettings {
     formats: formats ?? this.formats,
     resolution: resolution ?? this.resolution,
     camera: camera ?? this.camera,
-    autoZoom: autoZoom ?? this.autoZoom,
     window: window ?? this.window,
     maxBarcodes: maxBarcodes ?? this.maxBarcodes,
     readIntervalMs: readIntervalMs ?? this.readIntervalMs,
@@ -251,7 +244,6 @@ final class DiagSettings {
       formats: choice('formats', DiagFormats.values, d.formats),
       resolution: choice('resolution', CameraResolution.values, d.resolution),
       camera: choice('camera', ScannerCameraPlugin.values, d.camera),
-      autoZoom: flag('autoZoom', d.autoZoom),
       window: choice('window', DiagWindow.values, d.window),
       maxBarcodes: number('maxBarcodes', d.maxBarcodes),
       readIntervalMs: number('readIntervalMs', d.readIntervalMs),
@@ -281,7 +273,6 @@ final class DiagSettings {
     'formats': formats.name,
     'resolution': resolution.name,
     'camera': camera.name,
-    'autoZoom': autoZoom,
     'window': window.name,
     'maxBarcodes': maxBarcodes,
     'readIntervalMs': readIntervalMs,

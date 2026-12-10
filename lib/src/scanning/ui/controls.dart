@@ -166,17 +166,12 @@ Future<(bool, BarcodeCapture?)> pickAndReadImage(
   }
 }
 
-/// Glass zoom presets; hidden when there are fewer than two. On an iPhone
-/// with several cameras on the back they are its cameras: "0.5×" (the
-/// ultra-wide camera, [ScannerState.minZoom]), "1×" and the telephoto camera
-/// ([ScannerState.telephotoZoom], "4×" on an iPhone 17 Pro). Elsewhere "1×",
-/// "2×" and "4×", as far as the camera zooms, after [ScannerState.minZoom]
-/// when it is below 1 (an Android camera that zooms out).
-/// A preset selected after pinching shows the actual zoom ("1.6×").
-///
-/// Where the camera can zoom by itself ([ScannerState.autoZoom]), an "Auto"
-/// button comes first. While it is selected, the scanner picks the zoom, and
-/// the preset it picked is lit faintly; a tap on a preset zooms by hand.
+/// Glass zoom presets; hidden when there are fewer than two. On a device
+/// with several lenses on this side they are its lenses
+/// ([ScannerState.lensZooms]: "0.5×", "1×" and "4×" on an iPhone 17 Pro).
+/// Elsewhere "1×", "2×" and "4×", as far as the camera zooms, after
+/// [ScannerState.minZoom] when it is below 1 (an Android camera that zooms
+/// out). A preset selected after pinching shows the actual zoom ("1.6×").
 class ZoomButtons extends StatelessWidget {
   /// Creates the buttons.
   const ZoomButtons(
@@ -208,19 +203,21 @@ class ZoomButtons extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<ScannerState>(
     valueListenable: controller,
     builder: (BuildContext context, ScannerState state, Widget? _) {
-      // The cameras themselves where automatic zoom knows them (an iPhone
-      // with more than one on the back); elsewhere digital zoom levels.
-      final double? telephoto = state.telephotoZoom;
-      final bool cameras =
-          state.autoZoom != AutoZoomState.unavailable &&
-          (state.minZoom < 0.95 || telephoto != null);
-      final List<double> available = <double>[
-        if (state.minZoom < 0.95) state.minZoom,
-        for (final double level
-            in levels ??
-                (cameras ? <double>[1, ?telephoto] : const <double>[1, 2, 4]))
-          if (level >= 1 && level <= state.maxZoom + 0.01) level,
-      ];
+      // The lenses themselves where the device has several on this side;
+      // elsewhere digital zoom levels.
+      final List<double> lenses = state.lensZooms;
+      final List<double> available = levels == null && lenses.length > 1
+          ? <double>[
+              for (final double lens in lenses)
+                if (lens >= state.minZoom - 0.01 &&
+                    lens <= state.maxZoom + 0.01)
+                  lens,
+            ]
+          : <double>[
+              if (state.minZoom < 0.95) state.minZoom,
+              for (final double level in levels ?? const <double>[1, 2, 4])
+                if (level >= 1 && level <= state.maxZoom + 0.01) level,
+            ];
       if (available.length < 2) {
         return const SizedBox.shrink();
       }
@@ -235,13 +232,10 @@ class ZoomButtons extends StatelessWidget {
         required String label,
         required bool selected,
         required VoidCallback onPressed,
-        bool toggle = false,
-        bool lit = false,
       }) => Semantics(
         container: true,
         button: true,
-        selected: toggle ? null : selected,
-        toggled: toggle ? selected : null,
+        selected: selected,
         label: label,
         child: Pressable(
           onPressed: onPressed,
@@ -262,11 +256,7 @@ class ZoomButtons extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: ShapeDecoration(
                     shape: theme.pillBorder,
-                    color: selected
-                        ? theme.inkColor
-                        : lit
-                        ? theme.inkColor.withValues(alpha: 0.22)
-                        : const Color(0x00000000),
+                    color: selected ? theme.inkColor : const Color(0x00000000),
                   ),
                   alignment: Alignment.center,
                   child: Text(
@@ -287,7 +277,6 @@ class ZoomButtons extends StatelessWidget {
         ),
       );
 
-      final bool auto = state.autoZoom == AutoZoomState.on;
       int current = 0;
       for (int i = 0; i < available.length; i++) {
         if (state.zoom >= available[i] - 0.05) {
@@ -295,22 +284,13 @@ class ZoomButtons extends StatelessWidget {
         }
       }
       final List<Widget> buttons = <Widget>[
-        if (state.autoZoom != AutoZoomState.unavailable)
-          button(
-            text: texts.autoZoom,
-            label: auto ? texts.autoZoomOff : texts.autoZoomOn,
-            selected: auto,
-            toggle: true,
-            onPressed: () => unawaited(controller.setAutoZoom(!auto)),
-          ),
         for (int i = 0; i < available.length; i++)
           button(
             text: i == current && (state.zoom - available[i]).abs() > 0.05
                 ? _format(state.zoom)
                 : _format(available[i]),
             label: _format(available[i]),
-            selected: !auto && i == current,
-            lit: auto && i == current,
+            selected: i == current,
             onPressed: () => unawaited(controller.setZoom(available[i])),
           ),
       ];

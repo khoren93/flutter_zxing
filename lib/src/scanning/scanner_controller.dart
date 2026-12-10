@@ -9,7 +9,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show compute, setEquals;
+import 'package:flutter/foundation.dart' show compute, listEquals, setEquals;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/widgets.dart';
 
@@ -21,7 +21,6 @@ import '../engine/engine_protocol.dart';
 import '../errors.dart';
 import '../reading/pixel_buffer.dart';
 import '../reading/reader_options.dart';
-import 'auto_lens.dart';
 import 'camera/camera_source.dart';
 import 'camera/camera_source_zx.dart';
 import 'camera/frame_colors.dart';
@@ -117,12 +116,10 @@ class ScannerController extends ValueNotifier<ScannerState> {
     this.resolution = CameraResolution.hd,
     this.autoStart = true,
     this.stopInBackground = true,
-    bool autoZoom = true,
     double? initialZoom,
     bool torch = false,
   }) : _formats = _checkFormats(formats),
        _initialZoom = initialZoom,
-       _autoZoom = autoZoom,
        _torch = torch,
        _options = options,
        _detection = detection,
@@ -156,7 +153,6 @@ class ScannerController extends ValueNotifier<ScannerState> {
     CameraResolution resolution = CameraResolution.hd,
     bool autoStart = true,
     bool stopInBackground = true,
-    bool autoZoom = true,
     bool torch = false,
   }) => ScannerController(
     formats: template.formats,
@@ -170,7 +166,6 @@ class ScannerController extends ValueNotifier<ScannerState> {
     resolution: resolution,
     autoStart: autoStart,
     stopInBackground: stopInBackground,
-    autoZoom: autoZoom,
     initialZoom: template.initialZoom,
     torch: torch,
   );
@@ -457,7 +452,6 @@ class ScannerController extends ValueNotifier<ScannerState> {
 
   // What the overlay shows: the latest barcodes, in the display frame.
   final ValueNotifier<_Visible?> _visible = ValueNotifier<_Visible?>(null);
-  DateTime _lastFound = DateTime.fromMillisecondsSinceEpoch(0);
   final List<_Track> _tracks = <_Track>[];
   int _nextTrack = 0;
   Size? _trackedIn;
@@ -547,10 +541,6 @@ class ScannerController extends ValueNotifier<ScannerState> {
   /// to switch to.
   double? _telephoto;
 
-  /// See [CameraCapabilities.ultraWideFocusesCloser]: only then does
-  /// automatic zoom go to the ultra-wide camera.
-  bool _ultraWideFocusesCloser = false;
-
   /// The camera that is open. Zoom factors stay in the main camera's terms
   /// ([ScannerState.zoom] 0.5 is the ultra-wide camera's 1, 4 a 4×
   /// telephoto camera's 1).
@@ -585,68 +575,6 @@ class ScannerController extends ValueNotifier<ScannerState> {
   double? _wantedZoom;
   Future<void>? _zoomWorker;
 
-  // --- automatic zoom (the numbers are in auto_lens.dart) -------------------
-
-  /// Whether automatic zoom is wanted: [setAutoZoom]; zooming by hand turns
-  /// it off.
-  bool _autoZoom;
-
-  /// The step the lens position points to, and since when.
-  double? _autoTarget;
-  DateTime _autoSince = DateTime(0);
-
-  /// When automatic zoom last changed the zoom.
-  DateTime _autoChanged = DateTime(0);
-
-  /// The cameras automatic zoom moves between: the ultra-wide one only
-  /// where it focuses closer than the main one (a fixed-focus one is no
-  /// help close up, and would be left again at once).
-  AutoLensZooms get _autoLensZooms => autoLensZooms(
-    ultraWide: _ultraWideFocusesCloser ? _ultraWide : null,
-    telephoto: _telephoto,
-  );
-
-  /// Automatic zoom works with the back camera of an iPhone: the cameras
-  /// that report their focus.
-  AutoZoomState _autoZoomState(CameraSource source) =>
-      _facing == CameraFacing.back && source.lensFocus() != null
-      ? (_autoZoom ? AutoZoomState.on : AutoZoomState.off)
-      : AutoZoomState.unavailable;
-
-  /// After a decoded frame: moves to the zoom step the lens position points
-  /// to, once it has pointed there long enough and no code is being read.
-  void _autoZoomStep(CameraSource source) {
-    if (value.autoZoom != AutoZoomState.on ||
-        _lensSwitch != null ||
-        _zoomWorker != null) {
-      _autoTarget = null;
-      return;
-    }
-    final double? lens = source.lensFocus()?.position;
-    final DateTime now = _now();
-    final double? target =
-        lens == null ||
-            now.difference(_autoChanged) < AutoLensTuning.settle ||
-            now.difference(_lastFound) < AutoLensTuning.idle
-        ? null
-        : autoLensTarget(value.zoom, lens, _autoLensZooms);
-    if (target != _autoTarget) {
-      _autoTarget = target;
-      _autoSince = now;
-      return;
-    }
-    if (target == null ||
-        now.difference(_autoSince) <
-            (target < value.zoom
-                ? AutoLensTuning.holdNear
-                : AutoLensTuning.holdFar)) {
-      return;
-    }
-    _autoTarget = null;
-    _autoChanged = now;
-    unawaited(_zoom(target).whenComplete(() => _autoChanged = _now()));
-  }
-
   Future<void> _applyWantedZoom() async {
     while (!_disposed) {
       while (_lensSwitch != null) {
@@ -676,7 +604,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
       session = ++_session;
       _wakeUp();
       _clearResults();
-      source.previewTransform.removeListener(_onPreviewChanged);
+      _unlisten(source);
       try {
         await source.close();
         if (session != _session || _disposed) {
@@ -704,7 +632,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
         }
         return;
       }
-      source.previewTransform.addListener(_onPreviewChanged);
+      _listen(source);
       // The torch as chosen now: setTorch may have been called meanwhile,
       // and reached the camera that closed.
       if (_torch && value.torch != TorchState.unavailable) {
@@ -768,11 +696,9 @@ class ScannerController extends ValueNotifier<ScannerState> {
     final int session = ++_session;
     _engineFailures = 0;
     _lens = CameraLens.main;
-    _autoTarget = null;
-    _autoChanged = DateTime(0);
     _set(_closed.copyWith(status: ScannerStatus.starting));
     final CameraSource source = _source ??= _cameraFactory();
-    source.previewTransform.removeListener(_onPreviewChanged);
+    _unlisten(source);
     try {
       final CameraCapabilities capabilities = await source.open(
         _facing,
@@ -790,7 +716,6 @@ class ScannerController extends ValueNotifier<ScannerState> {
       _facing = capabilities.camera?.facing ?? _facing;
       _ultraWide = capabilities.ultraWide;
       _telephoto = capabilities.telephoto;
-      _ultraWideFocusesCloser = capabilities.ultraWideFocusesCloser;
       _lensMaxZoom = capabilities.maxZoom;
       _otherFacing =
           capabilities.hasOtherFacing && !_missing.contains(_facing.other);
@@ -803,7 +728,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
       }
       return;
     }
-    source.previewTransform.addListener(_onPreviewChanged);
+    _listen(source);
     _pushSettings();
     final bool paused = _pauseWhenStarted;
     _pauseWhenStarted = false;
@@ -811,14 +736,15 @@ class ScannerController extends ValueNotifier<ScannerState> {
       ScannerState(
         status: paused ? ScannerStatus.paused : ScannerStatus.running,
         torch: _capabilities.hasTorch ? TorchState.off : TorchState.unavailable,
-        autoZoom: _autoZoomState(source),
         minZoom:
             _ultraWide ??
             (_capabilities.minZoom > 0.2
                 ? math.min(1, _capabilities.minZoom)
                 : 1),
         maxZoom: math.max(_telephoto ?? 1, _capabilities.maxZoom),
-        telephotoZoom: _telephoto,
+        lensZooms: _capabilities.lensZooms.isNotEmpty
+            ? _capabilities.lensZooms
+            : <double>[?_ultraWide, 1, ?_telephoto],
         facing: _facing,
         canSwitchCamera: _otherFacing ?? false,
         previewSize: source.previewTransform.value?.displaySize,
@@ -850,7 +776,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
     _clearResults();
     _lastFrame = null;
     final CameraSource? source = _source;
-    source?.previewTransform.removeListener(_onPreviewChanged);
+    _unlisten(source);
     _set(_closed);
     await source?.close();
   }
@@ -1033,39 +959,10 @@ class ScannerController extends ValueNotifier<ScannerState> {
 
   /// Zooms to [zoom], clamped to [ScannerState.minZoom] …
   /// [ScannerState.maxZoom]. Below 1 an iPhone's ultra-wide camera is used
-  /// (0.5 is its whole view); it also focuses much closer. Turns automatic
-  /// zoom off.
-  Future<void> setZoom(double zoom) async {
-    if (value.autoZoom == AutoZoomState.on) {
-      await setAutoZoom(false);
-    }
-    await _zoom(zoom);
-  }
-
-  /// Turns automatic zoom on or off. While it is on, an iPhone's scanner
-  /// picks the lens and zoom by itself from where the camera is focused: the
-  /// ultra-wide camera when a code is too close for the main lens to focus,
-  /// a longer zoom when it is far, never while codes are being read. Zooming
-  /// by hand ([setZoom]) turns it off. Where the camera does not report its
-  /// focus ([AutoZoomState.unavailable]) the choice is kept for later.
-  Future<void> setAutoZoom(bool enabled) async {
-    _autoZoom = enabled;
-    _autoTarget = null;
-    if (value.autoZoom == AutoZoomState.unavailable) {
-      return;
-    }
-    _set(
-      value.copyWith(autoZoom: enabled ? AutoZoomState.on : AutoZoomState.off),
-    );
-    // From a zoom set by hand, start over at 1×.
-    if (enabled && !isAutoLensZoom(value.zoom, _autoLensZooms)) {
-      await _zoom(1);
-    }
-  }
-
-  /// Turns automatic zoom on if it is off, and off if it is on.
-  Future<void> toggleAutoZoom() =>
-      setAutoZoom(value.autoZoom != AutoZoomState.on);
+  /// (0.5 is its whole view); it also focuses much closer. Where one camera
+  /// joins several lenses ([ScannerState.lensZooms]), it changes lens by
+  /// itself.
+  Future<void> setZoom(double zoom) => _zoom(zoom);
 
   Future<void> _zoom(double zoom) async {
     final CameraSource? source = _source;
@@ -1107,14 +1004,32 @@ class ScannerController extends ValueNotifier<ScannerState> {
   /// ));
   /// ```
   ///
-  /// Does nothing where the camera cannot focus on a point (the web).
-  Future<void> setFocusPoint(Offset point) async {
-    if (value.status.hasCamera) {
+  /// With [lock], focus and exposure stay on that place until [resetFocus]
+  /// or a focus without `lock`, whatever the scene does, where the camera
+  /// can hold them ([ScannerState.focusLocked] tells); `BarcodeScanner`
+  /// locks on a long press.
+  ///
+  /// Does nothing where the camera cannot focus on a point.
+  Future<void> setFocusPoint(Offset point, {bool lock = false}) async {
+    final CameraSource? source = _source;
+    if (source != null && value.status.hasCamera) {
       // The camera knows its preview as it shows it, not flipped here.
       final double x = point.dx.clamp(0, 1).toDouble();
-      await _source?.setFocusPoint(
+      await source.setFocusPoint(
         Offset(_flipped ? 1 - x : x, point.dy.clamp(0, 1)),
+        lock: lock,
       );
+      _onSourceChanged();
+    }
+  }
+
+  /// Lets the camera focus and meter on its own again, also from a lock
+  /// ([setFocusPoint] with `lock`).
+  Future<void> resetFocus() async {
+    final CameraSource? source = _source;
+    if (source != null && value.status.hasCamera) {
+      await source.resetFocus();
+      _onSourceChanged();
     }
   }
 
@@ -1168,7 +1083,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
     _lastFrame = null;
     _lifecycle?.dispose();
     final CameraSource? source = _source;
-    source?.previewTransform.removeListener(_onPreviewChanged);
+    _unlisten(source);
     if (source != null) {
       unawaited(source.close().whenComplete(source.dispose));
     }
@@ -1279,7 +1194,6 @@ class ScannerController extends ValueNotifier<ScannerState> {
         dropped: waited ? 0 : frame.dropped,
       );
       waited = false;
-      _autoZoomStep(source);
       final Duration? interval = _debugReadInterval;
       if (interval != null && clock.elapsed < interval) {
         await Future<void>.delayed(interval - clock.elapsed);
@@ -1392,9 +1306,6 @@ class ScannerController extends ValueNotifier<ScannerState> {
           reads: found,
         ),
       );
-    }
-    if (barcodes.isNotEmpty) {
-      _lastFound = now;
     }
     _follow(barcodes, display, now);
     _scheduleFade();
@@ -1548,7 +1459,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
     _clearResults();
     _lastFrame = null;
     final CameraSource? source = _source;
-    source?.previewTransform.removeListener(_onPreviewChanged);
+    _unlisten(source);
     _set(_closed.copyWith(status: ScannerStatus.error, error: error));
     await source?.close();
   }
@@ -1610,6 +1521,25 @@ class ScannerController extends ValueNotifier<ScannerState> {
     _tracks.clear();
     if (!_disposed) {
       _visible.value = null;
+    }
+  }
+
+  /// Follows [source]'s preview and the controls it changes by itself.
+  void _listen(CameraSource source) {
+    source.previewTransform.addListener(_onPreviewChanged);
+    source.changes?.addListener(_onSourceChanged);
+  }
+
+  void _unlisten(CameraSource? source) {
+    source?.previewTransform.removeListener(_onPreviewChanged);
+    source?.changes?.removeListener(_onSourceChanged);
+  }
+
+  /// A lock of focus that began or ended, also by itself (another device).
+  void _onSourceChanged() {
+    final bool locked = _source?.focusLocked ?? false;
+    if (locked != value.focusLocked && value.status.hasCamera && !_disposed) {
+      _set(value.copyWith(focusLocked: locked));
     }
   }
 

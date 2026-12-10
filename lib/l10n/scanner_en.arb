@@ -24,18 +24,6 @@
   "@zoom": {
     "description": "Label of the zoom buttons."
   },
-  "autoZoom": "Auto",
-  "@autoZoom": {
-    "description": "Text of the automatic zoom button, before the zoom presets."
-  },
-  "autoZoomOn": "Turn on automatic zoom",
-  "@autoZoomOn": {
-    "description": "Label of the automatic zoom button while it is off."
-  },
-  "autoZoomOff": "Turn off automatic zoom",
-  "@autoZoomOff": {
-    "description": "Label of the automatic zoom button while it is on."
-  },
   "starting": "Starting the camera…",
   "@starting": {
     "description": "Shown while the camera starts."

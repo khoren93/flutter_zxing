@@ -47,12 +47,10 @@ dependencies:
 Desktop cameras do not report a zoom or a focus, so the zoom stays where it
 is set.
 
-## Automatic zoom on iPhones
+## Lenses on iPhones
 
-On iPhones the scanner picks the camera by itself from where the lens is
-focused: the ultra-wide camera, at 0.9×, when a code is too close for the
-main camera to focus, 2× and then the telephoto camera when it is far. It never switches
-while codes are being read. See [The controller](../scanning/controller#zoom-torch-and-focus).
-
-Android, the desktop and the web keep the zoom where it is set: their
-cameras do not report their focus.
+On iPhones the scanner opens the camera that joins the lenses of the back:
+the lens changes as the zoom passes 0.5×, 1× and the telephoto's zoom, and
+the camera moves to the ultra-wide lens by itself when a code is too close
+for the main one to focus. See
+[The controller](../scanning/controller#zoom-torch-and-focus).

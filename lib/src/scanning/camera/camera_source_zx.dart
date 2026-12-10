@@ -143,6 +143,7 @@ final class ZxCameraSource extends CameraSource {
       ),
     );
     _camera = camera;
+    _locked = false;
     _failure = null;
     camera.addListener(_onCamera);
     _startTask(camera);
@@ -249,6 +250,10 @@ final class ZxCameraSource extends CameraSource {
         _preview.value = transform;
       }
     }
+    if (state.focusLocked != _locked) {
+      _locked = state.focusLocked;
+      _changes.notify();
+    }
     final ZxCameraException? error = state.error;
     if (state.status == ZxCameraStatus.failed && error != null) {
       _failure = _error(error);
@@ -337,6 +342,7 @@ final class ZxCameraSource extends CameraSource {
   void dispose() {
     unawaited(close());
     _preview.dispose();
+    _changes.dispose();
   }
 
   @override
@@ -479,8 +485,12 @@ final class ZxCameraSource extends CameraSource {
   @override
   bool get focusLocked => _camera?.value.focusLocked ?? false;
 
+  /// Whether the camera held focus when it last told.
+  bool _locked = false;
+  final _Changes _changes = _Changes();
+
   @override
-  Listenable? get changes => _camera;
+  Listenable get changes => _changes;
 
   @override
   LensFocus? lensFocus() => null;
@@ -538,4 +548,10 @@ final class _ProcessedFrame extends CameraFrame {
                 engineMicros: result.readMicros ?? 0,
               ))
           .asPrinted(options);
+}
+
+/// Tells the controller of changes of the camera's controls: one notifier
+/// for every camera the source opens.
+final class _Changes extends ChangeNotifier {
+  void notify() => notifyListeners();
 }

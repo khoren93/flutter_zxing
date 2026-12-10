@@ -27,15 +27,6 @@ class ScannerLocalizationsHy extends ScannerLocalizations {
   String get zoom => 'Խոշորացում';
 
   @override
-  String get autoZoom => 'Ավտո';
-
-  @override
-  String get autoZoomOn => 'Միացնել ավտոմատ խոշորացումը';
-
-  @override
-  String get autoZoomOff => 'Անջատել ավտոմատ խոշորացումը';
-
-  @override
   String get starting => 'Տեսախցիկը միանում է…';
 
   @override

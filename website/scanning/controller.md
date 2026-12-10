@@ -34,7 +34,6 @@ void listen() {
 | `resolution` | `CameraResolution.hd` | About 1280×720; `sd` and `fullHd` too |
 | `autoStart` | `true` | Open the camera when the scanner is shown |
 | `stopInBackground` | `true` | Release the camera while the app is in the background |
-| `autoZoom` | `true` | Automatic zoom on iPhones |
 | `initialZoom` | none | A zoom to start at, such as 2 for small codes |
 | `torch` | `false` | Start with the torch on |
 
@@ -97,8 +96,9 @@ Widget status(ScannerController controller) => ValueListenableBuilder<ScannerSta
 | `status` | `idle`, `starting`, `running`, `paused` or `error` |
 | `error` | The `ScannerException` when the status is `error` |
 | `torch` | `TorchState.unavailable`, `off` or `on` |
-| `zoom`, `minZoom`, `maxZoom`, `telephotoZoom` | The zoom and its range; below 1 is an iPhone's ultra-wide camera |
-| `autoZoom` | `AutoZoomState.unavailable`, `off` or `on` |
+| `zoom`, `minZoom`, `maxZoom` | The zoom and its range; below 1 is an ultra-wide lens |
+| `lensZooms` | The zooms of the lenses on this side, such as 0.5, 1 and 4 |
+| `focusLocked` | Whether focus and exposure are held on a place |
 | `facing`, `canSwitchCamera` | The side in use, and whether there is a camera on the other side |
 | `camera` | The camera open now, a `ScannerCamera` |
 | `mirrored` | Whether the preview shows a mirror image |
@@ -124,24 +124,24 @@ scanner is hidden, such as on another tab.
 Future<void> controls(ScannerController controller) async {
   await controller.toggleTorch();
   await controller.setZoom(2);
-  await controller.setAutoZoom(true);
   await controller.switchCamera();
   await controller.setFocusPoint(const Offset(0.5, 0.5));
+  await controller.setFocusPoint(const Offset(0.5, 0.5), lock: true);
+  await controller.resetFocus();
 }
 ```
 
-`setZoom` clamps to the camera's range and turns automatic zoom off. On
-iPhones, automatic zoom picks the camera from where the lens is focused:
-the ultra-wide camera when a code is too close for the main camera to
-focus (zoomed to 0.9×, so that the code stays big in the frame), and 2×
-and then the telephoto camera (`ScannerState.telephotoZoom`) when it is
-far. It never switches while
-codes are being read, and the Auto button of `ZoomButtons` turns it back
-on. Other platforms do not report their focus and keep the zoom where it is
-set.
+`setZoom` clamps to the camera's range. Where a phone joins its lenses in
+one camera, the lens changes as the zoom passes `ScannerState.lensZooms`
+(0.5, 1 and 4 on an iPhone 17 Pro), and an iPhone moves to the ultra-wide
+lens by itself when a code is too close for the main one to focus.
+`ZoomButtons` offers the lenses.
 
 `setFocusPoint` takes a point in the preview, from 0 to 1 on both axes.
-`BarcodeScanner` calls it on a tap; it does nothing on the web.
+`BarcodeScanner` calls it on a tap. With `lock: true`, focus and exposure
+stay on that place until `resetFocus()` or another focus, whatever the scene
+does, where the camera can hold them; `ScannerState.focusLocked` tells.
+Where the camera cannot focus on a point, it does nothing.
 
 ## Choosing a camera
 
