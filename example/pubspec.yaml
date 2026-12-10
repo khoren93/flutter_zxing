@@ -38,6 +38,9 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   plugin_platform_interface: ^2.1.0
+  # The engine's camera processor on zx_camera's test cameras
+  # (integration_test/web_processor_test.dart).
+  zx_camera: ^0.1.1
 
 flutter:
   uses-material-design: true

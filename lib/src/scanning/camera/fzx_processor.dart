@@ -182,10 +182,13 @@ FzxCameraResult decodeFzxCameraResult(Uint8List bytes) {
     return b.getInt32(at - 4, Endian.little);
   }
 
+  // In two halves: dart2js has no 64-bit accessors. Exact up to 2^53, past
+  // what a clock in nanoseconds or a frame count reaches.
   int i64() {
     need(8);
     at += 8;
-    return b.getInt64(at - 8, Endian.little);
+    return b.getInt32(at - 4, Endian.little) * 0x100000000 +
+        b.getUint32(at - 8, Endian.little);
   }
 
   Uint8List take(int n) {
@@ -202,7 +205,7 @@ FzxCameraResult decodeFzxCameraResult(Uint8List bytes) {
   }
   final int parts = u32();
   final int timeNs = i64();
-  // u64 in C; 63 bits are more than any camera counts.
+  // u64 in C; far below 2^53 in any camera's life.
   final int sequence = i64();
   final int width = i32();
   final int height = i32();

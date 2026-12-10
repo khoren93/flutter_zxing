@@ -18,11 +18,15 @@
 
 #include <stdint.h>
 
+// A build may define FZX_KEEP as nothing to export only what it lists
+// (the zx_camera processor on the web).
+#ifndef FZX_KEEP
 #ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
 #define FZX_KEEP EMSCRIPTEN_KEEPALIVE
 #else
 #define FZX_KEEP
+#endif
 #endif
 
 #ifdef _WIN32

@@ -48,3 +48,20 @@ target_include_directories(fzx PRIVATE ${STB_DIR})
 # As in hook/build.dart: fzx.cpp uses zxing-cpp's internal headers.
 target_compile_definitions(fzx PRIVATE ZXING_INTERNAL)
 target_link_libraries(fzx PRIVATE ZXing::ZXing)
+
+# The reader as a frame processor of zx_camera on the web
+# (ZxCamera.addWasmProcessor): a standalone module without Emscripten's
+# JavaScript, which zx_camera's worker runs. Readers only.
+if (EMSCRIPTEN AND NOT FZX_WRITERS)
+  add_executable(fzx_camera fzx.cpp fzx_camera.cpp)
+  set_target_properties(fzx_camera PROPERTIES SUFFIX ".wasm")
+  target_include_directories(fzx_camera PRIVATE ${STB_DIR})
+  # Only the exports listed below: the rest of fzx goes.
+  target_compile_definitions(fzx_camera PRIVATE ZXING_INTERNAL FZX_KEEP=)
+  target_link_libraries(fzx_camera PRIVATE ZXing::ZXing)
+  target_link_options(fzx_camera PRIVATE
+    --no-entry -sSTANDALONE_WASM=1 -sALLOW_MEMORY_GROWTH=1 -sALLOW_TABLE_GROWTH=1
+    -sSTACK_SIZE=1MB -sFILESYSTEM=0
+    -sEXPORTED_FUNCTIONS=_fzx_camera_create,_fzx_camera_abi_version,_malloc,_free
+    -fwasm-exceptions)
+endif()

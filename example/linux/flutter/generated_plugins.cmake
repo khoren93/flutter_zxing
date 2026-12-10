@@ -6,6 +6,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   camera_desktop
   file_selector_linux
   url_launcher_linux
+  zx_camera
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

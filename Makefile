@@ -55,8 +55,9 @@ help:
 	@echo "  make integration     Its integration tests on DEVICE (macos, an iPhone,"
 	@echo "                       an emulator...): the engine, the corpus, the UI"
 	@echo "  make web-test        The engine in headless Chrome: the corpus and the"
-	@echo "                       scanner, built with dart2js and dart2wasm (needs"
-	@echo "                       make fixtures, ffmpeg and Chrome)"
+	@echo "                       scanner, built with dart2js and dart2wasm; and the"
+	@echo "                       camera processor in Chrome and Firefox (needs"
+	@echo "                       make fixtures, ffmpeg, Chrome and Firefox)"
 	@echo ""
 	@echo "  make l10n            Regenerate the scanner's texts from lib/l10n/*.arb"
 	@echo "  make sheets          Draw every supported code into files of many sizes"
@@ -162,6 +163,8 @@ integration:
 
 # One build per compiler: lib/web_checks.dart is the corpus page and, with
 # ?check=scanner, the scanner (a zxing-cpp sample as the camera, by ffmpeg).
+# tool/web_processor_test.py builds its own page: the engine's zx_camera
+# processor (fzx_camera.wasm) on test and fake cameras.
 # make wasm skips the build when the engine is of the same sources.
 web-test: wasm
 	cd tool && npm ci --silent
@@ -171,6 +174,7 @@ web-test: wasm
 	cd example && flutter build web --wasm -t lib/web_checks.dart
 	node tool/web_corpus_test.mjs example/build/web dart2wasm
 	node tool/web_scanner_test.mjs example/build/web dart2wasm
+	python3 tool/web_processor_test.py
 
 # The scanner's texts: lib/l10n/*.arb -> lib/src/scanning/l10n/ (committed).
 # CI runs it and fails on a diff: the generated code matches the ARB files.

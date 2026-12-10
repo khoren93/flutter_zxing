@@ -67,6 +67,7 @@ jobs:
             assets/web/fzx.wasm
             assets/web/fzx_reader.js
             assets/web/fzx_reader.wasm
+            assets/web/fzx_camera.wasm
           key: wasm-engine-${{ steps.wasm.outputs.hash }}
 
       - uses: actions/cache@v6

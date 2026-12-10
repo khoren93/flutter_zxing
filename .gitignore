@@ -55,3 +55,4 @@ example/assets/fixtures/corpus/*
 /assets/web/fzx.wasm
 /assets/web/fzx_reader.js
 /assets/web/fzx_reader.wasm
+/assets/web/fzx_camera.wasm

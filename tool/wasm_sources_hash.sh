@@ -23,7 +23,8 @@ sha() { if command -v sha256sum >/dev/null; then sha256sum; else shasum -a 256; 
   }
   echo "zxing-cpp $(commit third_party/zxing-cpp third_party/zxing-cpp .)"
   echo "zint $(commit third_party/zxing-cpp/zint zint third_party/zxing-cpp)"
-  for f in native/fzx.h native/fzx.cpp native/CMakeLists.txt native/generated/Version.h \
+  for f in native/fzx.h native/fzx.cpp native/fzx_camera.h native/fzx_camera.cpp \
+           native/fzx_internal.h native/zxc_processor.h native/CMakeLists.txt native/generated/Version.h \
            third_party/stb/stb_image.h tool/wasm_config.sh tool/build_wasm.sh; do
     echo "$f $(tr -d '\r' < "$f" | sha | cut -d' ' -f1)"
   done
