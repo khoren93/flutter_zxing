@@ -14,7 +14,7 @@ class Scanners {
     ScannerController? controller,
     ScannerOverlayBuilder? foregroundBuilder,
     VoidCallback? onOpenSettings,
-    VoidCallback? onPickImage,
+    ValueChanged<ScannerController>? onPickImage,
   }) => BarcodeScanner(
     template: template,
     controller: controller,

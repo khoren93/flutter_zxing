@@ -234,7 +234,7 @@ class _CameraScanState extends ConsumerState<CameraScan> {
               controller: _controller,
               template: template,
               // Photos, files and the clipboard (board ZxsScanSources).
-              onPickImage: () => unawaited(showImportSources(context, ref)),
+              onPickImage: (_) => unawaited(showImportSources(context, ref)),
               foregroundBuilder: (BuildContext context, ScannerLayout layout) {
                 final EdgeInsets safe = MediaQuery.viewPaddingOf(context);
                 return Positioned.fill(

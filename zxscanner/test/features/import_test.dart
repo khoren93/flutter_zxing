@@ -325,7 +325,7 @@ void main() {
     ) async {
       final FakeScanners scanners = FakeScanners();
       await pumpApp(tester, scanners: scanners);
-      scanners.onPickImage!();
+      scanners.onPickImage!(scanners.controller!);
       await tester.pumpAndSettle();
       expect(find.text('Read codes from'), findsOneWidget);
       expect(find.text('Photos'), findsOneWidget);

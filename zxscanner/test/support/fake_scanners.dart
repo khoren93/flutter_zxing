@@ -20,7 +20,7 @@ class FakeScanners extends Scanners {
   VoidCallback? onOpenSettings;
 
   /// What its photo button does.
-  VoidCallback? onPickImage;
+  ValueChanged<ScannerController>? onPickImage;
 
   @override
   Widget scanner({
@@ -28,7 +28,7 @@ class FakeScanners extends Scanners {
     ScannerController? controller,
     ScannerOverlayBuilder? foregroundBuilder,
     VoidCallback? onOpenSettings,
-    VoidCallback? onPickImage,
+    ValueChanged<ScannerController>? onPickImage,
   }) {
     this.template = template;
     this.controller = controller;
