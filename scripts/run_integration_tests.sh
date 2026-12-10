@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 
 # Runs the example app's integration tests on one device: every file of
-# integration_test/ that ends in _test.dart, one per run. There is one,
-# app_test.dart, which runs all the parts in a single launch of the app: a
-# desktop app cannot be started a second time within one `flutter test`
-# ("Unable to start the app on the device"), and every launch is a build, an
-# install and a start of its own.
+# integration_test/ that ends in _test.dart, one per run, but those of the
+# browser (make web-test). There is one, app_test.dart, which runs all the
+# parts in a single launch of the app: a desktop app cannot be started a
+# second time within one `flutter test` ("Unable to start the app on the
+# device"), and every launch is a build, an install and a start of its own.
 #
 # Usage: scripts/run_integration_tests.sh [device]
 #   device: passed to `flutter test -d`; omit it to use the only device attached.
@@ -53,6 +53,10 @@ run() {
 }
 
 for test in integration_test/*_test.dart; do
+  # Tests of the browser (make web-test) have nothing to run on a device.
+  if grep -q "^@TestOn('browser')" "$test"; then
+    continue
+  fi
   for attempt in 1 2; do
     run "$test"
     status=$?
