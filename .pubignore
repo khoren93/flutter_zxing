@@ -59,6 +59,8 @@ benchmark/
 # The documentation site, published to GitHub Pages, not with the package.
 website/
 native/CMakeLists.txt
+# The zx_camera processor under sanitizers, on zx_camera's core.
+native/test/
 # The corpus images only: the example declares the folder and
 # corpus_expected.json as assets, and a missing asset file fails its build.
 example/assets/fixtures/corpus/*

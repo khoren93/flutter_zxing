@@ -6,7 +6,8 @@
 //
 // zxing-cpp is compiled in parallel chunks into static libraries (one C
 // builder compiles its files one after another), which are then linked into
-// one shared library that exports only the fzx_* functions of native/fzx.h.
+// one shared library that exports only the fzx_* functions of native/fzx.h
+// and native/fzx_camera.h.
 //
 // The source list and defines at the end of this file come from zxing-cpp's
 // CMake build, see tool/gen_sources.dart. They live in this file because
@@ -154,7 +155,7 @@ void main(List<String> args) async {
     final CBuilder engine = CBuilder.library(
       name: 'fzx',
       assetName: 'fzx',
-      sources: const <String>['native/fzx.cpp'],
+      sources: const <String>['native/fzx.cpp', 'native/fzx_camera.cpp'],
       includes: _includes,
       defines: defines(zxingCppDefines),
       flags: <String>[
@@ -200,14 +201,20 @@ void main(List<String> args) async {
     await _run(engine, input, output, logger);
 
     // The C builders report their sources and the headers under their
-    // include directories. Not reported by them: native/fzx.h, and zint's
-    // sources, which the files in core/src/libzint only #include (a change
-    // to zint would leave the cached library as it was).
+    // include directories. Not reported by them: the headers of native/,
+    // and zint's sources, which the files in core/src/libzint only #include
+    // (a change to zint would leave the cached library as it was).
     final Directory zint = Directory.fromUri(
       input.packageRoot.resolve('third_party/zxing-cpp/zint/backend/'),
     );
     output.dependencies.addAll(<Uri>[
-      input.packageRoot.resolve('native/fzx.h'),
+      for (final String header in const <String>[
+        'fzx.h',
+        'fzx_camera.h',
+        'fzx_internal.h',
+        'zxc_processor.h',
+      ])
+        input.packageRoot.resolve('native/$header'),
       if (zint.existsSync())
         for (final FileSystemEntity f in zint.listSync())
           if (f is File && (f.path.endsWith('.c') || f.path.endsWith('.h')))

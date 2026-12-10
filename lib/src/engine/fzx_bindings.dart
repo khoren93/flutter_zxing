@@ -141,3 +141,12 @@ external int fzxResultSize(Pointer<FzxContext> ctx);
   isLeaf: true,
 )
 external Pointer<Char> fzxError(Pointer<FzxContext> ctx);
+
+/// A zx_camera processor (`zxc_processor*` of native/zxc_processor.h).
+final class FzxCameraProcessor extends Opaque {}
+
+@Native<Int Function()>(symbol: 'fzx_camera_abi_version', isLeaf: true)
+external int fzxCameraAbiVersion();
+
+@Native<Pointer<FzxCameraProcessor> Function()>(symbol: 'fzx_camera_create')
+external Pointer<FzxCameraProcessor> fzxCameraCreate();

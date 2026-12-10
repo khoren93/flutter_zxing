@@ -32,6 +32,7 @@
 // Every target we build for is little-endian, so integers are copied verbatim.
 
 #include "fzx.h"
+#include "fzx_internal.h"
 
 #include "BarcodeData.h"
 #include "Content.h"
@@ -75,6 +76,8 @@ struct fzx_ctx
 	// Parsed `formats` of the last call, keyed by the string it came from.
 	std::string formatsKey;
 	BarcodeFormats formats;
+	// The barcodes of the last read, for the frame processor.
+	std::vector<FzxBox> boxes;
 };
 
 namespace {
@@ -264,6 +267,7 @@ void encodeBarcodes(fzx_ctx* ctx, const Barcodes& barcodes, int imageWidth, int 
 {
 	ctx->out.clear();
 	ctx->out.reserve(256 * (barcodes.size() + 1));
+	ctx->boxes.clear();
 	Writer w{ctx->out};
 	w.u32(FZX_ABI_VERSION);
 	w.u32(KIND_BARCODES);
@@ -281,10 +285,14 @@ void encodeBarcodes(fzx_ctx* ctx, const Barcodes& barcodes, int imageWidth, int 
 		w.i32(bc.rotation());
 		const Position position =
 			image && (bc.format() & BarcodeFormat::AllLinear) ? barsOf(*image, bc.position()) : bc.position();
-		for (const auto& p : position) {
-			w.i32(p.x + dx);
-			w.i32(p.y + dy);
+		FzxBox box{{}, {}, static_cast<bool>(bc.format() & BarcodeFormat::AllLinear)};
+		for (int i = 0; i < 4; i++) {
+			box.x[i] = position[i].x + dx;
+			box.y[i] = position[i].y + dy;
+			w.i32(box.x[i]);
+			w.i32(box.y[i]);
 		}
+		ctx->boxes.push_back(box);
 		w.i32(bc.lineCount());
 		w.i32(bc.sequenceIndex());
 		w.i32(bc.sequenceSize());
@@ -440,6 +448,11 @@ void firstDark(const Image& img, int& x, int& y)
 #endif
 
 } // namespace
+
+const std::vector<FzxBox>& fzx_boxes(const fzx_ctx* ctx)
+{
+	return ctx->boxes;
+}
 
 extern "C" {
 

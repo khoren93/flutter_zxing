@@ -3,6 +3,7 @@
 #   - tool/gen_sources.dart configures it to learn zxing-cpp's source list,
 #     defines and Version.h (CMake is the source of truth for those);
 #   - tool/build_wasm.sh builds the WebAssembly modules with Emscripten.
+# native/test/CMakeLists.txt tests the zx_camera processor under sanitizers.
 cmake_minimum_required(VERSION 3.16)
 project(fzx CXX C)
 set(CMAKE_CXX_STANDARD 20)
@@ -41,7 +42,7 @@ if (EMSCRIPTEN)
     -sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8,UTF8ToString
     -fwasm-exceptions)
 else()
-  add_library(fzx SHARED fzx.cpp)
+  add_library(fzx SHARED fzx.cpp fzx_camera.cpp)
 endif()
 target_include_directories(fzx PRIVATE ${STB_DIR})
 # As in hook/build.dart: fzx.cpp uses zxing-cpp's internal headers.

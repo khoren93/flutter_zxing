@@ -23,7 +23,7 @@ RUN_FLAGS = -t lib/$(APP).dart --$(MODE) $(if $(TAB),--dart-define=TAB=$(TAB),) 
 first_device = $(or $(DEVICE),$(shell cd example && flutter devices --machine 2>/dev/null | \
 	python3 -c "import json,sys; d=sorted((x for x in json.load(sys.stdin) if x['targetPlatform'].startswith('$(1)')), key=lambda x: 'iPad' in x['name'] or 'tablet' in x['name'].lower()); print(d[0]['id'] if d else '')"))
 
-.PHONY: help publish publish-dry test analyze outdated l10n sheets fixtures wasm sources \
+.PHONY: help publish publish-dry test analyze camera-sanitize outdated l10n sheets fixtures wasm sources \
 	example-test integration web-test \
 	devices run run-android run-ios run-web run-macos run-windows run-linux \
 	run-desktop web-engine diag perf diag-pull replay accuracy accuracy-causes \
@@ -44,6 +44,8 @@ help:
 	@echo "  make test            Run the Dart tests, after checking that no committed"
 	@echo "                      file points into the local plans folder"
 	@echo "  make analyze         Run the analyzer"
+	@echo "  make camera-sanitize The engine's zx_camera processor on zx_camera's"
+	@echo "                       core under SANITIZE=thread (or address,undefined)"
 	@echo "  make outdated        What can be updated: the Dart and npm packages, the"
 	@echo "                       CI actions, zxing-cpp, Emscripten (the monthly"
 	@echo "                       check; changes nothing)"
@@ -140,6 +142,13 @@ test:
 
 analyze:
 	flutter analyze
+
+# native/test: frames, messages and results on threads of their own.
+SANITIZE ?= thread
+camera-sanitize:
+	cmake -S native/test -B build/native-test/$(SANITIZE) -DSANITIZE=$(SANITIZE)
+	cmake --build build/native-test/$(SANITIZE) -j
+	ctest --test-dir build/native-test/$(SANITIZE) --output-on-failure
 
 outdated:
 	./tool/outdated.sh
