@@ -1312,6 +1312,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.4"
+  zx_camera:
+    dependency: transitive
+    description:
+      name: zx_camera
+      sha256: "8f97dc78c652d0d86fcb316e6ec77c7a09c400d6c0e40a4cd54d9d631f6666fa"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
 sdks:
   dart: ">=3.14.0 <4.0.0"
   flutter: ">=3.50.0"

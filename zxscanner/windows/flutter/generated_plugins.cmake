@@ -9,6 +9,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   pasteboard
   url_launcher_windows
   share_plus
+  zx_camera
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
