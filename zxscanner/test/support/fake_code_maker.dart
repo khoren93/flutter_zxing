@@ -19,6 +19,10 @@ class FakeCodeMaker implements CodeMaker {
   /// Pictures read back as nothing.
   bool unreadable = false;
 
+  /// The label sheets made, with their items.
+  final List<(BarcodeLabelSheet, List<String>)> sheets =
+      <(BarcodeLabelSheet, List<String>)>[];
+
   @override
   Future<BarcodeSymbol> encode(CodeSpec spec, BarcodeStyle style) async {
     encoded.add(spec);
@@ -79,5 +83,40 @@ class FakeCodeMaker implements CodeMaker {
       );
     }
     return qr(text);
+  }
+
+  /// The first item in [refused] is the one the writer cannot encode.
+  @override
+  Future<BarcodeItemIssue?> checkItems(
+    BarcodeWriter writer,
+    List<String> items,
+  ) async {
+    for (int i = 0; i < items.length; i++) {
+      if (refused.contains(items[i])) {
+        return BarcodeItemIssue(i, items[i], 'does not fit');
+      }
+    }
+    return null;
+  }
+
+  /// A "PDF" naming the grid and the items.
+  @override
+  Future<Uint8List> labelSheetPdf(
+    BarcodeLabelSheet sheet,
+    List<String> items, {
+    void Function(int done, int total)? onProgress,
+  }) async {
+    sheets.add((sheet, items));
+    for (final String item in items) {
+      if (refused.contains(item)) {
+        throw BarcodeWriteException('Item "$item" cannot be encoded');
+      }
+    }
+    onProgress?.call(items.length, items.length);
+    return Uint8List.fromList(
+      utf8.encode(
+        '%PDF labels ${sheet.columns}x${sheet.rows} ${items.join(',')}',
+      ),
+    );
   }
 }

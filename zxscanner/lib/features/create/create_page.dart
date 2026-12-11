@@ -21,6 +21,7 @@ import 'code_image.dart';
 import 'create_data.dart';
 import 'create_kinds.dart';
 import 'create_widgets.dart';
+import 'labels/many_codes_page.dart' show ManyCodesEntry;
 
 /// The Create tab (board ZxsCreateHome): my codes, the kinds made most
 /// often, and the codes made lately.
@@ -66,6 +67,8 @@ class CreatePage extends ConsumerWidget {
                 ),
             ],
           ),
+          const SizedBox(height: space3),
+          const ManyCodesEntry(),
           if (lately.isNotEmpty) ...<Widget>[
             const SizedBox(height: space4),
             CreateSection(

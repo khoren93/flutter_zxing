@@ -4548,6 +4548,570 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In the code'**
   String get createInTheCode;
+
+  /// Row in the Create tab that opens Many codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbered, a list or a CSV'**
+  String get labelsEntry;
+
+  /// Second line of the Many codes row in the Create tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Label sheets for any printer paper'**
+  String get labelsEntryDetail;
+
+  /// Title of the page that makes many codes at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Many codes'**
+  String get labelsManyTitle;
+
+  /// Spoken name of the switch between numbered codes, a list and a CSV file.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes from'**
+  String get labelsSourceLabel;
+
+  /// Choice: codes numbered from a pattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbered'**
+  String get labelsNumbered;
+
+  /// Choice: codes typed or pasted one a line.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get labelsList;
+
+  /// Spoken name of the barcode format menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get labelsFormat;
+
+  /// Beside the preview of the first numbered code.
+  ///
+  /// In en, this message translates to:
+  /// **'The first of {count}'**
+  String labelsFirstOf(String count);
+
+  /// While the codes are checked against the format.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get labelsChecking;
+
+  /// Every code can be made in the format.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} fit'**
+  String labelsAllFit(String count);
+
+  /// A numbered code cannot be made in the format.
+  ///
+  /// In en, this message translates to:
+  /// **'“{item}” does not fit'**
+  String labelsItemNotFit(String item);
+
+  /// Label of the field with the pattern of numbered codes, such as AA{n:6}.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern'**
+  String get labelsPattern;
+
+  /// Help under the pattern field.
+  ///
+  /// In en, this message translates to:
+  /// **'{example} is the number with 6 digits; the text around it stays.'**
+  String labelsPatternHelp(String example);
+
+  /// The pattern has no place for the number, or two.
+  ///
+  /// In en, this message translates to:
+  /// **'Put {n} or {padded} once where the number goes'**
+  String labelsPatternProblem(String n, String padded);
+
+  /// Field: the first number.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get labelsStart;
+
+  /// Field: what each number adds.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get labelsStep;
+
+  /// Field: how many codes.
+  ///
+  /// In en, this message translates to:
+  /// **'How many'**
+  String get labelsCount;
+
+  /// The first number is not a whole number from 0.
+  ///
+  /// In en, this message translates to:
+  /// **'A whole number from 0'**
+  String get labelsStartProblem;
+
+  /// The step is not a whole number or is 0.
+  ///
+  /// In en, this message translates to:
+  /// **'A whole number other than 0'**
+  String get labelsStepProblem;
+
+  /// How many is not a whole number from 1, or counting down goes below 0.
+  ///
+  /// In en, this message translates to:
+  /// **'From 1, and the numbers cannot go below 0'**
+  String get labelsCountProblem;
+
+  /// Too many codes for one batch.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max}'**
+  String labelsTooMany(String max);
+
+  /// Label of the choice of a check digit added to each numbered code.
+  ///
+  /// In en, this message translates to:
+  /// **'Check digit'**
+  String get labelsCheckDigit;
+
+  /// Choice: no check digit.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get labelsCheckDigitNone;
+
+  /// The pattern has letters while a GS1 or Luhn check digit is on.
+  ///
+  /// In en, this message translates to:
+  /// **'A check digit needs a pattern of digits only'**
+  String get labelsCheckDigitProblem;
+
+  /// Label of the field where a list of codes is typed or pasted.
+  ///
+  /// In en, this message translates to:
+  /// **'One code per line'**
+  String get labelsOnePerLine;
+
+  /// How many codes the list has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No codes yet} one{1 code} other{{count} codes}}'**
+  String labelsCodes(int count);
+
+  /// Empty lines of the list that make no code.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 empty line left out} other{{count} empty lines left out}}'**
+  String labelsEmptyLeftOut(int count);
+
+  /// A code is in the list twice.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} is there twice'**
+  String labelsTwice(String item);
+
+  /// Several codes are in the list more than once.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 line repeats a code above it} other{{count} lines repeat codes above them}}'**
+  String labelsRepeats(int count);
+
+  /// Under a code that is in the list twice.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both, or make one label for it'**
+  String get labelsTwiceDetail;
+
+  /// Button: keep the repeated codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get labelsKeepBoth;
+
+  /// Button: make one label for each repeated code.
+  ///
+  /// In en, this message translates to:
+  /// **'One label'**
+  String get labelsOneLabel;
+
+  /// Switch: print the code's text under it on the labels.
+  ///
+  /// In en, this message translates to:
+  /// **'Text under each code'**
+  String get labelsCaption;
+
+  /// Under the switch of the text under each code in a list.
+  ///
+  /// In en, this message translates to:
+  /// **'The line itself'**
+  String get labelsCaptionDetail;
+
+  /// A code of the list that does not fit the format, and why.
+  ///
+  /// In en, this message translates to:
+  /// **'“{item}”: {problem}'**
+  String labelsItemProblem(String item, String problem);
+
+  /// A code of the CSV file that does not fit the format: its row, the code and why.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, “{item}”: {problem}'**
+  String labelsRowProblem(int row, String item, String problem);
+
+  /// Why a code cannot be made, in languages other than English.
+  ///
+  /// In en, this message translates to:
+  /// **'it does not fit {format}'**
+  String labelsNotFit(String format);
+
+  /// Other codes that do not fit either.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 more like it} other{{count} more like it}}'**
+  String labelsLikeIt(int count);
+
+  /// Button: leave out the codes that do not fit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Leave out 1 code} other{Leave out {count} codes}}'**
+  String labelsLeaveOut(int count);
+
+  /// Button: switch to Code 128, which holds letters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Code 128'**
+  String get labelsUseCode128;
+
+  /// Row that opens a CSV file.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a CSV file'**
+  String get labelsCsvPick;
+
+  /// Under the row that opens a CSV file.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel, Numbers and Google Sheets save one'**
+  String get labelsCsvPickDetail;
+
+  /// The CSV file picked is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no rows'**
+  String get labelsCsvEmpty;
+
+  /// How many rows the CSV file has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 row} other{{count} rows}}'**
+  String labelsRows(int count);
+
+  /// The character between the cells of the CSV file.
+  ///
+  /// In en, this message translates to:
+  /// **'separated by {separator}'**
+  String labelsSeparatedBy(String separator);
+
+  /// On the row of the CSV file: pick another file.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get labelsReplace;
+
+  /// Label over the columns of the CSV file to pick from.
+  ///
+  /// In en, this message translates to:
+  /// **'Column with the codes'**
+  String get labelsColumn;
+
+  /// Switch: the first row of the CSV file names the columns.
+  ///
+  /// In en, this message translates to:
+  /// **'Header row'**
+  String get labelsHeaderRow;
+
+  /// Button and page title: the codes on a sheet of labels to print.
+  ///
+  /// In en, this message translates to:
+  /// **'Label sheet'**
+  String get labelsSheet;
+
+  /// The label sheet was opened without codes.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no codes for the sheet yet: make them in Many codes.'**
+  String get labelsNoCodes;
+
+  /// On the row of the label paper: pick another.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get labelsChange;
+
+  /// Spoken text of the row of the label paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper: {name}. Change'**
+  String labelsChangePaper(String name);
+
+  /// Code size: as large as the label allows.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get labelsAuto;
+
+  /// Label of the order the codes fill the labels in.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get labelsOrder;
+
+  /// Order: row by row.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows'**
+  String get labelsOrderRows;
+
+  /// Order: column by column.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns'**
+  String get labelsOrderColumns;
+
+  /// Note under the label sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Print at 100 % (actual size), not “Fit to page”, or the codes miss the labels.'**
+  String get labelsActualSize;
+
+  /// Button that makes the PDF of the label sheet, with its pages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{PDF · 1 page} other{PDF · {count} pages}}'**
+  String labelsPdfPages(int count);
+
+  /// While the PDF of the label sheet is made.
+  ///
+  /// In en, this message translates to:
+  /// **'Making… {percent} %'**
+  String labelsMaking(int percent);
+
+  /// The label sheet stopped at a code the format cannot hold.
+  ///
+  /// In en, this message translates to:
+  /// **'A code could not be made: check the codes in Many codes'**
+  String get labelsItemFailed;
+
+  /// The labels are too small for a code.
+  ///
+  /// In en, this message translates to:
+  /// **'The labels leave no room for a code'**
+  String get labelsNoRoom;
+
+  /// Button under the preview of the label sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get labelsPreviousPage;
+
+  /// Button under the preview of the label sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get labelsNextPage;
+
+  /// The page of the label sheet shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {pages}'**
+  String labelsPageOf(int page, int pages);
+
+  /// How many labels a sheet of paper has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 label} other{{count} labels}}'**
+  String labelsPerSheet(int count);
+
+  /// Millimetres, after a length.
+  ///
+  /// In en, this message translates to:
+  /// **'mm'**
+  String get labelsMm;
+
+  /// Title of the catalogue of label paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get labelsPaper;
+
+  /// Hint of the search of label paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Number on the box: L7160, 5160, 4360'**
+  String get labelsPaperSearch;
+
+  /// Button that clears the search of label paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the search'**
+  String get labelsClearSearch;
+
+  /// Filter: label paper of every maker.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get labelsFilterAll;
+
+  /// Filter: the label paper the user added.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get labelsFilterMine;
+
+  /// Spoken name of the A4 or Letter switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper size'**
+  String get labelsPaperSize;
+
+  /// Section of the label paper picked before.
+  ///
+  /// In en, this message translates to:
+  /// **'Used before'**
+  String get labelsUsedBefore;
+
+  /// How many kinds of label paper the list shows, after A4 or Letter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 kind} other{{count} kinds}}'**
+  String labelsSheets(int count);
+
+  /// How many kinds of label paper the search found.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing found} one{1 found} other{{count} found}}'**
+  String labelsFound(int count);
+
+  /// The catalogue has no label paper for the filters.
+  ///
+  /// In en, this message translates to:
+  /// **'No paper here. Search by the number on the box, or add your own below.'**
+  String get labelsNoPaper;
+
+  /// Other product numbers of the same label paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Also {numbers}'**
+  String labelsAlso(String numbers);
+
+  /// Row that adds label paper the user measured.
+  ///
+  /// In en, this message translates to:
+  /// **'My own paper'**
+  String get labelsOwnPaper;
+
+  /// Under the row that adds the user's own label paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns, rows, label size and margins'**
+  String get labelsOwnPaperDetail;
+
+  /// The name the user's own label paper starts with.
+  ///
+  /// In en, this message translates to:
+  /// **'My labels'**
+  String get labelsOwnPaperName;
+
+  /// Field: the name of the user's own label paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get labelsPaperName;
+
+  /// Label of the menu of the page size of the user's own label paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get labelsPage;
+
+  /// Labels side by side on a sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Across'**
+  String get labelsAcross;
+
+  /// Labels one above the other on a sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get labelsDown;
+
+  /// Field in millimetres.
+  ///
+  /// In en, this message translates to:
+  /// **'Label width'**
+  String get labelsLabelWidth;
+
+  /// Field in millimetres.
+  ///
+  /// In en, this message translates to:
+  /// **'Label height'**
+  String get labelsLabelHeight;
+
+  /// Field in millimetres: from the top of the page to the first row.
+  ///
+  /// In en, this message translates to:
+  /// **'Top margin'**
+  String get labelsTopMargin;
+
+  /// Field in millimetres: from the left of the page to the first column.
+  ///
+  /// In en, this message translates to:
+  /// **'Left margin'**
+  String get labelsLeftMargin;
+
+  /// Field in millimetres: between labels side by side.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap across'**
+  String get labelsGapAcross;
+
+  /// Field in millimetres: between labels one above the other.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap down'**
+  String get labelsGapDown;
+
+  /// A size of the user's own label paper is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in every size'**
+  String get labelsFillIn;
+
+  /// The labels fit the page: the space they take of the page's size.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits {page}: {used} of {size}'**
+  String labelsFits(String page, String used, String size);
+
+  /// The labels do not fit the page: the space they need of the page's size.
+  ///
+  /// In en, this message translates to:
+  /// **'Too big for {page}: {used} of {size}'**
+  String labelsTooBig(String page, String used, String size);
+
+  /// Button that keeps the user's own label paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Save paper'**
+  String get labelsSavePaper;
 }
 
 class _AppLocalizationsDelegate

@@ -58,6 +58,18 @@ const String componentsPath = '/debug/components';
 /// Every kind a code can be made of.
 const String createKindsPath = '/create/kinds';
 
+/// Many codes at once: numbered, a list or a CSV file.
+const String createManyPath = '/create/many';
+
+/// The codes of Many codes on a sheet of labels.
+const String labelSheetPath = '/create/many/sheet';
+
+/// The catalogue of label paper.
+const String labelPaperPath = '/create/many/sheet/paper';
+
+/// The user's own label paper, measured.
+const String labelPaperNewPath = '/create/many/sheet/paper/new';
+
 /// The form of a kind of code, by the name of its `CreateKind`; a link may
 /// name the service it opens, an edit the made code it starts from.
 String createFormPath(String kind, {String? service, String? from}) {

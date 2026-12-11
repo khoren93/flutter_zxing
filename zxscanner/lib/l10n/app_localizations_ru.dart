@@ -2641,4 +2641,428 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get createInTheCode => 'В коде';
+
+  @override
+  String get labelsEntry => 'Нумерация, список или CSV';
+
+  @override
+  String get labelsEntryDetail => 'Листы этикеток на любой бумаге';
+
+  @override
+  String get labelsManyTitle => 'Много кодов';
+
+  @override
+  String get labelsSourceLabel => 'Откуда коды';
+
+  @override
+  String get labelsNumbered => 'Нумерация';
+
+  @override
+  String get labelsList => 'Список';
+
+  @override
+  String get labelsFormat => 'Формат';
+
+  @override
+  String labelsFirstOf(String count) {
+    return 'Первый из $count';
+  }
+
+  @override
+  String get labelsChecking => 'Проверяем…';
+
+  @override
+  String labelsAllFit(String count) {
+    return 'Подходят все $count';
+  }
+
+  @override
+  String labelsItemNotFit(String item) {
+    return '«$item» не подходит';
+  }
+
+  @override
+  String get labelsPattern => 'Шаблон';
+
+  @override
+  String labelsPatternHelp(String example) {
+    return '$example — номер из 6 цифр; текст вокруг остаётся.';
+  }
+
+  @override
+  String labelsPatternProblem(String n, String padded) {
+    return 'Поставьте $n или $padded один раз там, где нужен номер';
+  }
+
+  @override
+  String get labelsStart => 'Начало';
+
+  @override
+  String get labelsStep => 'Шаг';
+
+  @override
+  String get labelsCount => 'Сколько';
+
+  @override
+  String get labelsStartProblem => 'Целое число от 0';
+
+  @override
+  String get labelsStepProblem => 'Целое число, не 0';
+
+  @override
+  String get labelsCountProblem => 'От 1, и номера не могут уйти ниже 0';
+
+  @override
+  String labelsTooMany(String max) {
+    return 'Не больше $max';
+  }
+
+  @override
+  String get labelsCheckDigit => 'Контрольная цифра';
+
+  @override
+  String get labelsCheckDigitNone => 'Нет';
+
+  @override
+  String get labelsCheckDigitProblem =>
+      'Для контрольной цифры шаблон должен состоять только из цифр';
+
+  @override
+  String get labelsOnePerLine => 'По коду в строке';
+
+  @override
+  String labelsCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count кода',
+      many: '$count кодов',
+      few: '$count кода',
+      one: '$count код',
+      zero: 'Кодов пока нет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsEmptyLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пустой строки пропущено',
+      many: '$count пустых строк пропущено',
+      few: '$count пустые строки пропущены',
+      one: '$count пустая строка пропущена',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsTwice(String item) {
+    return '«$item» встречается дважды';
+  }
+
+  @override
+  String labelsRepeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count строки повторяют коды выше',
+      many: '$count строк повторяют коды выше',
+      few: '$count строки повторяют коды выше',
+      one: '$count строка повторяет код выше',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelsTwiceDetail => 'Оставить оба или сделать одну этикетку';
+
+  @override
+  String get labelsKeepBoth => 'Оставить оба';
+
+  @override
+  String get labelsOneLabel => 'Одна этикетка';
+
+  @override
+  String get labelsCaption => 'Текст под каждым кодом';
+
+  @override
+  String get labelsCaptionDetail => 'Сама строка';
+
+  @override
+  String labelsItemProblem(String item, String problem) {
+    return '«$item»: $problem';
+  }
+
+  @override
+  String labelsRowProblem(int row, String item, String problem) {
+    return 'Строка $row, «$item»: $problem';
+  }
+
+  @override
+  String labelsNotFit(String format) {
+    return 'не подходит для $format';
+  }
+
+  @override
+  String labelsLikeIt(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'И ещё $count таких',
+      many: 'И ещё $count таких',
+      few: 'И ещё $count таких',
+      one: 'И ещё $count такой',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsLeaveOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Пропустить $count кода',
+      many: 'Пропустить $count кодов',
+      few: 'Пропустить $count кода',
+      one: 'Пропустить $count код',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelsUseCode128 => 'Взять Code 128';
+
+  @override
+  String get labelsCsvPick => 'Выбрать файл CSV';
+
+  @override
+  String get labelsCsvPickDetail =>
+      'Его сохраняют Excel, Numbers и Google Таблицы';
+
+  @override
+  String get labelsCsvEmpty => 'В этом файле нет строк';
+
+  @override
+  String labelsRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count строки',
+      many: '$count строк',
+      few: '$count строки',
+      one: '$count строка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsSeparatedBy(String separator) {
+    return 'разделитель $separator';
+  }
+
+  @override
+  String get labelsReplace => 'Заменить';
+
+  @override
+  String get labelsColumn => 'Столбец с кодами';
+
+  @override
+  String get labelsHeaderRow => 'Строка заголовков';
+
+  @override
+  String get labelsSheet => 'Лист этикеток';
+
+  @override
+  String get labelsNoCodes =>
+      'Для листа пока нет кодов: сделайте их в разделе «Много кодов».';
+
+  @override
+  String get labelsChange => 'Сменить';
+
+  @override
+  String labelsChangePaper(String name) {
+    return 'Бумага: $name. Сменить';
+  }
+
+  @override
+  String get labelsAuto => 'Авто';
+
+  @override
+  String get labelsOrder => 'Порядок';
+
+  @override
+  String get labelsOrderRows => 'По строкам';
+
+  @override
+  String get labelsOrderColumns => 'По столбцам';
+
+  @override
+  String get labelsActualSize =>
+      'Печатайте в масштабе 100 % (реальный размер), а не «по размеру страницы», иначе коды не попадут на этикетки.';
+
+  @override
+  String labelsPdfPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PDF · $count страницы',
+      many: 'PDF · $count страниц',
+      few: 'PDF · $count страницы',
+      one: 'PDF · $count страница',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsMaking(int percent) {
+    return 'Готовим… $percent %';
+  }
+
+  @override
+  String get labelsItemFailed =>
+      'Не удалось сделать код: проверьте коды в разделе «Много кодов»';
+
+  @override
+  String get labelsNoRoom => 'На этикетках не остаётся места для кода';
+
+  @override
+  String get labelsPreviousPage => 'Предыдущая страница';
+
+  @override
+  String get labelsNextPage => 'Следующая страница';
+
+  @override
+  String labelsPageOf(int page, int pages) {
+    return 'Страница $page из $pages';
+  }
+
+  @override
+  String labelsPerSheet(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count этикетки',
+      many: '$count этикеток',
+      few: '$count этикетки',
+      one: '$count этикетка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelsMm => 'мм';
+
+  @override
+  String get labelsPaper => 'Бумага';
+
+  @override
+  String get labelsPaperSearch => 'Номер на коробке: L7160, 5160, 4360';
+
+  @override
+  String get labelsClearSearch => 'Очистить поиск';
+
+  @override
+  String get labelsFilterAll => 'Все';
+
+  @override
+  String get labelsFilterMine => 'Мои';
+
+  @override
+  String get labelsPaperSize => 'Размер бумаги';
+
+  @override
+  String get labelsUsedBefore => 'Уже использовали';
+
+  @override
+  String labelsSheets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count вида',
+      many: '$count видов',
+      few: '$count вида',
+      one: '$count вид',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Найдено $count',
+      many: 'Найдено $count',
+      few: 'Найдено $count',
+      one: 'Найдена $count',
+      zero: 'Ничего не найдено',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelsNoPaper =>
+      'Здесь нет бумаги. Найдите её по номеру на коробке или добавьте свою ниже.';
+
+  @override
+  String labelsAlso(String numbers) {
+    return 'Также $numbers';
+  }
+
+  @override
+  String get labelsOwnPaper => 'Своя бумага';
+
+  @override
+  String get labelsOwnPaperDetail => 'Столбцы, строки, размер этикетки и поля';
+
+  @override
+  String get labelsOwnPaperName => 'Мои этикетки';
+
+  @override
+  String get labelsPaperName => 'Название';
+
+  @override
+  String get labelsPage => 'Лист';
+
+  @override
+  String get labelsAcross => 'По ширине';
+
+  @override
+  String get labelsDown => 'По высоте';
+
+  @override
+  String get labelsLabelWidth => 'Ширина этикетки';
+
+  @override
+  String get labelsLabelHeight => 'Высота этикетки';
+
+  @override
+  String get labelsTopMargin => 'Поле сверху';
+
+  @override
+  String get labelsLeftMargin => 'Поле слева';
+
+  @override
+  String get labelsGapAcross => 'Зазор по ширине';
+
+  @override
+  String get labelsGapDown => 'Зазор по высоте';
+
+  @override
+  String get labelsFillIn => 'Заполните все размеры';
+
+  @override
+  String labelsFits(String page, String used, String size) {
+    return 'Помещается на $page: $used из $size';
+  }
+
+  @override
+  String labelsTooBig(String page, String used, String size) {
+    return 'Не помещается на $page: $used из $size';
+  }
+
+  @override
+  String get labelsSavePaper => 'Сохранить бумагу';
 }

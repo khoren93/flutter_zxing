@@ -3584,5 +3584,543 @@
   "createInTheCode": "In the code",
   "@createInTheCode": {
     "description": "Label of the list of what a code holds."
+  },
+  "labelsEntry": "Numbered, a list or a CSV",
+  "@labelsEntry": {
+    "description": "Row in the Create tab that opens Many codes."
+  },
+  "labelsEntryDetail": "Label sheets for any printer paper",
+  "@labelsEntryDetail": {
+    "description": "Second line of the Many codes row in the Create tab."
+  },
+  "labelsManyTitle": "Many codes",
+  "@labelsManyTitle": {
+    "description": "Title of the page that makes many codes at once."
+  },
+  "labelsSourceLabel": "Codes from",
+  "@labelsSourceLabel": {
+    "description": "Spoken name of the switch between numbered codes, a list and a CSV file."
+  },
+  "labelsNumbered": "Numbered",
+  "@labelsNumbered": {
+    "description": "Choice: codes numbered from a pattern."
+  },
+  "labelsList": "List",
+  "@labelsList": {
+    "description": "Choice: codes typed or pasted one a line."
+  },
+  "labelsFormat": "Format",
+  "@labelsFormat": {
+    "description": "Spoken name of the barcode format menu."
+  },
+  "labelsFirstOf": "The first of {count}",
+  "@labelsFirstOf": {
+    "description": "Beside the preview of the first numbered code.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsChecking": "Checking…",
+  "@labelsChecking": {
+    "description": "While the codes are checked against the format."
+  },
+  "labelsAllFit": "All {count} fit",
+  "@labelsAllFit": {
+    "description": "Every code can be made in the format.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsItemNotFit": "“{item}” does not fit",
+  "@labelsItemNotFit": {
+    "description": "A numbered code cannot be made in the format.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsPattern": "Pattern",
+  "@labelsPattern": {
+    "description": "Label of the field with the pattern of numbered codes, such as AA{n:6}."
+  },
+  "labelsPatternHelp": "{example} is the number with 6 digits; the text around it stays.",
+  "@labelsPatternHelp": {
+    "description": "Help under the pattern field.",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsPatternProblem": "Put {n} or {padded} once where the number goes",
+  "@labelsPatternProblem": {
+    "description": "The pattern has no place for the number, or two.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "padded": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsStart": "Start",
+  "@labelsStart": {
+    "description": "Field: the first number."
+  },
+  "labelsStep": "Step",
+  "@labelsStep": {
+    "description": "Field: what each number adds."
+  },
+  "labelsCount": "How many",
+  "@labelsCount": {
+    "description": "Field: how many codes."
+  },
+  "labelsStartProblem": "A whole number from 0",
+  "@labelsStartProblem": {
+    "description": "The first number is not a whole number from 0."
+  },
+  "labelsStepProblem": "A whole number other than 0",
+  "@labelsStepProblem": {
+    "description": "The step is not a whole number or is 0."
+  },
+  "labelsCountProblem": "From 1, and the numbers cannot go below 0",
+  "@labelsCountProblem": {
+    "description": "How many is not a whole number from 1, or counting down goes below 0."
+  },
+  "labelsTooMany": "At most {max}",
+  "@labelsTooMany": {
+    "description": "Too many codes for one batch.",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsCheckDigit": "Check digit",
+  "@labelsCheckDigit": {
+    "description": "Label of the choice of a check digit added to each numbered code."
+  },
+  "labelsCheckDigitNone": "None",
+  "@labelsCheckDigitNone": {
+    "description": "Choice: no check digit."
+  },
+  "labelsCheckDigitProblem": "A check digit needs a pattern of digits only",
+  "@labelsCheckDigitProblem": {
+    "description": "The pattern has letters while a GS1 or Luhn check digit is on."
+  },
+  "labelsOnePerLine": "One code per line",
+  "@labelsOnePerLine": {
+    "description": "Label of the field where a list of codes is typed or pasted."
+  },
+  "labelsCodes": "{count, plural, =0{No codes yet} one{1 code} other{{count} codes}}",
+  "@labelsCodes": {
+    "description": "How many codes the list has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsEmptyLeftOut": "{count, plural, one{1 empty line left out} other{{count} empty lines left out}}",
+  "@labelsEmptyLeftOut": {
+    "description": "Empty lines of the list that make no code.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsTwice": "{item} is there twice",
+  "@labelsTwice": {
+    "description": "A code is in the list twice.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsRepeats": "{count, plural, one{1 line repeats a code above it} other{{count} lines repeat codes above them}}",
+  "@labelsRepeats": {
+    "description": "Several codes are in the list more than once.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsTwiceDetail": "Keep both, or make one label for it",
+  "@labelsTwiceDetail": {
+    "description": "Under a code that is in the list twice."
+  },
+  "labelsKeepBoth": "Keep both",
+  "@labelsKeepBoth": {
+    "description": "Button: keep the repeated codes."
+  },
+  "labelsOneLabel": "One label",
+  "@labelsOneLabel": {
+    "description": "Button: make one label for each repeated code."
+  },
+  "labelsCaption": "Text under each code",
+  "@labelsCaption": {
+    "description": "Switch: print the code's text under it on the labels."
+  },
+  "labelsCaptionDetail": "The line itself",
+  "@labelsCaptionDetail": {
+    "description": "Under the switch of the text under each code in a list."
+  },
+  "labelsItemProblem": "“{item}”: {problem}",
+  "@labelsItemProblem": {
+    "description": "A code of the list that does not fit the format, and why.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsRowProblem": "Row {row}, “{item}”: {problem}",
+  "@labelsRowProblem": {
+    "description": "A code of the CSV file that does not fit the format: its row, the code and why.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsNotFit": "it does not fit {format}",
+  "@labelsNotFit": {
+    "description": "Why a code cannot be made, in languages other than English.",
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsLikeIt": "{count, plural, one{1 more like it} other{{count} more like it}}",
+  "@labelsLikeIt": {
+    "description": "Other codes that do not fit either.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsLeaveOut": "{count, plural, one{Leave out 1 code} other{Leave out {count} codes}}",
+  "@labelsLeaveOut": {
+    "description": "Button: leave out the codes that do not fit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsUseCode128": "Use Code 128",
+  "@labelsUseCode128": {
+    "description": "Button: switch to Code 128, which holds letters."
+  },
+  "labelsCsvPick": "Choose a CSV file",
+  "@labelsCsvPick": {
+    "description": "Row that opens a CSV file."
+  },
+  "labelsCsvPickDetail": "Excel, Numbers and Google Sheets save one",
+  "@labelsCsvPickDetail": {
+    "description": "Under the row that opens a CSV file."
+  },
+  "labelsCsvEmpty": "This file has no rows",
+  "@labelsCsvEmpty": {
+    "description": "The CSV file picked is empty."
+  },
+  "labelsRows": "{count, plural, one{1 row} other{{count} rows}}",
+  "@labelsRows": {
+    "description": "How many rows the CSV file has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsSeparatedBy": "separated by {separator}",
+  "@labelsSeparatedBy": {
+    "description": "The character between the cells of the CSV file.",
+    "placeholders": {
+      "separator": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsReplace": "Replace",
+  "@labelsReplace": {
+    "description": "On the row of the CSV file: pick another file."
+  },
+  "labelsColumn": "Column with the codes",
+  "@labelsColumn": {
+    "description": "Label over the columns of the CSV file to pick from."
+  },
+  "labelsHeaderRow": "Header row",
+  "@labelsHeaderRow": {
+    "description": "Switch: the first row of the CSV file names the columns."
+  },
+  "labelsSheet": "Label sheet",
+  "@labelsSheet": {
+    "description": "Button and page title: the codes on a sheet of labels to print."
+  },
+  "labelsNoCodes": "There are no codes for the sheet yet: make them in Many codes.",
+  "@labelsNoCodes": {
+    "description": "The label sheet was opened without codes."
+  },
+  "labelsChange": "Change",
+  "@labelsChange": {
+    "description": "On the row of the label paper: pick another."
+  },
+  "labelsChangePaper": "Paper: {name}. Change",
+  "@labelsChangePaper": {
+    "description": "Spoken text of the row of the label paper.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsAuto": "Auto",
+  "@labelsAuto": {
+    "description": "Code size: as large as the label allows."
+  },
+  "labelsOrder": "Order",
+  "@labelsOrder": {
+    "description": "Label of the order the codes fill the labels in."
+  },
+  "labelsOrderRows": "Rows",
+  "@labelsOrderRows": {
+    "description": "Order: row by row."
+  },
+  "labelsOrderColumns": "Columns",
+  "@labelsOrderColumns": {
+    "description": "Order: column by column."
+  },
+  "labelsActualSize": "Print at 100 % (actual size), not “Fit to page”, or the codes miss the labels.",
+  "@labelsActualSize": {
+    "description": "Note under the label sheet."
+  },
+  "labelsPdfPages": "{count, plural, one{PDF · 1 page} other{PDF · {count} pages}}",
+  "@labelsPdfPages": {
+    "description": "Button that makes the PDF of the label sheet, with its pages.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsMaking": "Making… {percent} %",
+  "@labelsMaking": {
+    "description": "While the PDF of the label sheet is made.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsItemFailed": "A code could not be made: check the codes in Many codes",
+  "@labelsItemFailed": {
+    "description": "The label sheet stopped at a code the format cannot hold."
+  },
+  "labelsNoRoom": "The labels leave no room for a code",
+  "@labelsNoRoom": {
+    "description": "The labels are too small for a code."
+  },
+  "labelsPreviousPage": "Previous page",
+  "@labelsPreviousPage": {
+    "description": "Button under the preview of the label sheet."
+  },
+  "labelsNextPage": "Next page",
+  "@labelsNextPage": {
+    "description": "Button under the preview of the label sheet."
+  },
+  "labelsPageOf": "Page {page} of {pages}",
+  "@labelsPageOf": {
+    "description": "The page of the label sheet shown.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsPerSheet": "{count, plural, one{1 label} other{{count} labels}}",
+  "@labelsPerSheet": {
+    "description": "How many labels a sheet of paper has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsMm": "mm",
+  "@labelsMm": {
+    "description": "Millimetres, after a length."
+  },
+  "labelsPaper": "Paper",
+  "@labelsPaper": {
+    "description": "Title of the catalogue of label paper."
+  },
+  "labelsPaperSearch": "Number on the box: L7160, 5160, 4360",
+  "@labelsPaperSearch": {
+    "description": "Hint of the search of label paper."
+  },
+  "labelsClearSearch": "Clear the search",
+  "@labelsClearSearch": {
+    "description": "Button that clears the search of label paper."
+  },
+  "labelsFilterAll": "All",
+  "@labelsFilterAll": {
+    "description": "Filter: label paper of every maker."
+  },
+  "labelsFilterMine": "Mine",
+  "@labelsFilterMine": {
+    "description": "Filter: the label paper the user added."
+  },
+  "labelsPaperSize": "Paper size",
+  "@labelsPaperSize": {
+    "description": "Spoken name of the A4 or Letter switch."
+  },
+  "labelsUsedBefore": "Used before",
+  "@labelsUsedBefore": {
+    "description": "Section of the label paper picked before."
+  },
+  "labelsSheets": "{count, plural, one{1 kind} other{{count} kinds}}",
+  "@labelsSheets": {
+    "description": "How many kinds of label paper the list shows, after A4 or Letter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsFound": "{count, plural, =0{Nothing found} one{1 found} other{{count} found}}",
+  "@labelsFound": {
+    "description": "How many kinds of label paper the search found.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsNoPaper": "No paper here. Search by the number on the box, or add your own below.",
+  "@labelsNoPaper": {
+    "description": "The catalogue has no label paper for the filters."
+  },
+  "labelsAlso": "Also {numbers}",
+  "@labelsAlso": {
+    "description": "Other product numbers of the same label paper.",
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsOwnPaper": "My own paper",
+  "@labelsOwnPaper": {
+    "description": "Row that adds label paper the user measured."
+  },
+  "labelsOwnPaperDetail": "Columns, rows, label size and margins",
+  "@labelsOwnPaperDetail": {
+    "description": "Under the row that adds the user's own label paper."
+  },
+  "labelsOwnPaperName": "My labels",
+  "@labelsOwnPaperName": {
+    "description": "The name the user's own label paper starts with."
+  },
+  "labelsPaperName": "Name",
+  "@labelsPaperName": {
+    "description": "Field: the name of the user's own label paper."
+  },
+  "labelsPage": "Page",
+  "@labelsPage": {
+    "description": "Label of the menu of the page size of the user's own label paper."
+  },
+  "labelsAcross": "Across",
+  "@labelsAcross": {
+    "description": "Labels side by side on a sheet."
+  },
+  "labelsDown": "Down",
+  "@labelsDown": {
+    "description": "Labels one above the other on a sheet."
+  },
+  "labelsLabelWidth": "Label width",
+  "@labelsLabelWidth": {
+    "description": "Field in millimetres."
+  },
+  "labelsLabelHeight": "Label height",
+  "@labelsLabelHeight": {
+    "description": "Field in millimetres."
+  },
+  "labelsTopMargin": "Top margin",
+  "@labelsTopMargin": {
+    "description": "Field in millimetres: from the top of the page to the first row."
+  },
+  "labelsLeftMargin": "Left margin",
+  "@labelsLeftMargin": {
+    "description": "Field in millimetres: from the left of the page to the first column."
+  },
+  "labelsGapAcross": "Gap across",
+  "@labelsGapAcross": {
+    "description": "Field in millimetres: between labels side by side."
+  },
+  "labelsGapDown": "Gap down",
+  "@labelsGapDown": {
+    "description": "Field in millimetres: between labels one above the other."
+  },
+  "labelsFillIn": "Fill in every size",
+  "@labelsFillIn": {
+    "description": "A size of the user's own label paper is missing."
+  },
+  "labelsFits": "Fits {page}: {used} of {size}",
+  "@labelsFits": {
+    "description": "The labels fit the page: the space they take of the page's size.",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "used": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsTooBig": "Too big for {page}: {used} of {size}",
+  "@labelsTooBig": {
+    "description": "The labels do not fit the page: the space they need of the page's size.",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "used": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsSavePaper": "Save paper",
+  "@labelsSavePaper": {
+    "description": "Button that keeps the user's own label paper."
   }
 }

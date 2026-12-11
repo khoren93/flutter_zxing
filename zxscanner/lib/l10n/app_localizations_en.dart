@@ -2609,4 +2609,407 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createInTheCode => 'In the code';
+
+  @override
+  String get labelsEntry => 'Numbered, a list or a CSV';
+
+  @override
+  String get labelsEntryDetail => 'Label sheets for any printer paper';
+
+  @override
+  String get labelsManyTitle => 'Many codes';
+
+  @override
+  String get labelsSourceLabel => 'Codes from';
+
+  @override
+  String get labelsNumbered => 'Numbered';
+
+  @override
+  String get labelsList => 'List';
+
+  @override
+  String get labelsFormat => 'Format';
+
+  @override
+  String labelsFirstOf(String count) {
+    return 'The first of $count';
+  }
+
+  @override
+  String get labelsChecking => 'Checking…';
+
+  @override
+  String labelsAllFit(String count) {
+    return 'All $count fit';
+  }
+
+  @override
+  String labelsItemNotFit(String item) {
+    return '“$item” does not fit';
+  }
+
+  @override
+  String get labelsPattern => 'Pattern';
+
+  @override
+  String labelsPatternHelp(String example) {
+    return '$example is the number with 6 digits; the text around it stays.';
+  }
+
+  @override
+  String labelsPatternProblem(String n, String padded) {
+    return 'Put $n or $padded once where the number goes';
+  }
+
+  @override
+  String get labelsStart => 'Start';
+
+  @override
+  String get labelsStep => 'Step';
+
+  @override
+  String get labelsCount => 'How many';
+
+  @override
+  String get labelsStartProblem => 'A whole number from 0';
+
+  @override
+  String get labelsStepProblem => 'A whole number other than 0';
+
+  @override
+  String get labelsCountProblem => 'From 1, and the numbers cannot go below 0';
+
+  @override
+  String labelsTooMany(String max) {
+    return 'At most $max';
+  }
+
+  @override
+  String get labelsCheckDigit => 'Check digit';
+
+  @override
+  String get labelsCheckDigitNone => 'None';
+
+  @override
+  String get labelsCheckDigitProblem =>
+      'A check digit needs a pattern of digits only';
+
+  @override
+  String get labelsOnePerLine => 'One code per line';
+
+  @override
+  String labelsCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count codes',
+      one: '1 code',
+      zero: 'No codes yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsEmptyLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count empty lines left out',
+      one: '1 empty line left out',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsTwice(String item) {
+    return '$item is there twice';
+  }
+
+  @override
+  String labelsRepeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines repeat codes above them',
+      one: '1 line repeats a code above it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelsTwiceDetail => 'Keep both, or make one label for it';
+
+  @override
+  String get labelsKeepBoth => 'Keep both';
+
+  @override
+  String get labelsOneLabel => 'One label';
+
+  @override
+  String get labelsCaption => 'Text under each code';
+
+  @override
+  String get labelsCaptionDetail => 'The line itself';
+
+  @override
+  String labelsItemProblem(String item, String problem) {
+    return '“$item”: $problem';
+  }
+
+  @override
+  String labelsRowProblem(int row, String item, String problem) {
+    return 'Row $row, “$item”: $problem';
+  }
+
+  @override
+  String labelsNotFit(String format) {
+    return 'it does not fit $format';
+  }
+
+  @override
+  String labelsLikeIt(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more like it',
+      one: '1 more like it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsLeaveOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Leave out $count codes',
+      one: 'Leave out 1 code',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelsUseCode128 => 'Use Code 128';
+
+  @override
+  String get labelsCsvPick => 'Choose a CSV file';
+
+  @override
+  String get labelsCsvPickDetail => 'Excel, Numbers and Google Sheets save one';
+
+  @override
+  String get labelsCsvEmpty => 'This file has no rows';
+
+  @override
+  String labelsRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows',
+      one: '1 row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsSeparatedBy(String separator) {
+    return 'separated by $separator';
+  }
+
+  @override
+  String get labelsReplace => 'Replace';
+
+  @override
+  String get labelsColumn => 'Column with the codes';
+
+  @override
+  String get labelsHeaderRow => 'Header row';
+
+  @override
+  String get labelsSheet => 'Label sheet';
+
+  @override
+  String get labelsNoCodes =>
+      'There are no codes for the sheet yet: make them in Many codes.';
+
+  @override
+  String get labelsChange => 'Change';
+
+  @override
+  String labelsChangePaper(String name) {
+    return 'Paper: $name. Change';
+  }
+
+  @override
+  String get labelsAuto => 'Auto';
+
+  @override
+  String get labelsOrder => 'Order';
+
+  @override
+  String get labelsOrderRows => 'Rows';
+
+  @override
+  String get labelsOrderColumns => 'Columns';
+
+  @override
+  String get labelsActualSize =>
+      'Print at 100 % (actual size), not “Fit to page”, or the codes miss the labels.';
+
+  @override
+  String labelsPdfPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PDF · $count pages',
+      one: 'PDF · 1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsMaking(int percent) {
+    return 'Making… $percent %';
+  }
+
+  @override
+  String get labelsItemFailed =>
+      'A code could not be made: check the codes in Many codes';
+
+  @override
+  String get labelsNoRoom => 'The labels leave no room for a code';
+
+  @override
+  String get labelsPreviousPage => 'Previous page';
+
+  @override
+  String get labelsNextPage => 'Next page';
+
+  @override
+  String labelsPageOf(int page, int pages) {
+    return 'Page $page of $pages';
+  }
+
+  @override
+  String labelsPerSheet(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count labels',
+      one: '1 label',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelsMm => 'mm';
+
+  @override
+  String get labelsPaper => 'Paper';
+
+  @override
+  String get labelsPaperSearch => 'Number on the box: L7160, 5160, 4360';
+
+  @override
+  String get labelsClearSearch => 'Clear the search';
+
+  @override
+  String get labelsFilterAll => 'All';
+
+  @override
+  String get labelsFilterMine => 'Mine';
+
+  @override
+  String get labelsPaperSize => 'Paper size';
+
+  @override
+  String get labelsUsedBefore => 'Used before';
+
+  @override
+  String labelsSheets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kinds',
+      one: '1 kind',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count found',
+      one: '1 found',
+      zero: 'Nothing found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelsNoPaper =>
+      'No paper here. Search by the number on the box, or add your own below.';
+
+  @override
+  String labelsAlso(String numbers) {
+    return 'Also $numbers';
+  }
+
+  @override
+  String get labelsOwnPaper => 'My own paper';
+
+  @override
+  String get labelsOwnPaperDetail => 'Columns, rows, label size and margins';
+
+  @override
+  String get labelsOwnPaperName => 'My labels';
+
+  @override
+  String get labelsPaperName => 'Name';
+
+  @override
+  String get labelsPage => 'Page';
+
+  @override
+  String get labelsAcross => 'Across';
+
+  @override
+  String get labelsDown => 'Down';
+
+  @override
+  String get labelsLabelWidth => 'Label width';
+
+  @override
+  String get labelsLabelHeight => 'Label height';
+
+  @override
+  String get labelsTopMargin => 'Top margin';
+
+  @override
+  String get labelsLeftMargin => 'Left margin';
+
+  @override
+  String get labelsGapAcross => 'Gap across';
+
+  @override
+  String get labelsGapDown => 'Gap down';
+
+  @override
+  String get labelsFillIn => 'Fill in every size';
+
+  @override
+  String labelsFits(String page, String used, String size) {
+    return 'Fits $page: $used of $size';
+  }
+
+  @override
+  String labelsTooBig(String page, String used, String size) {
+    return 'Too big for $page: $used of $size';
+  }
+
+  @override
+  String get labelsSavePaper => 'Save paper';
 }
