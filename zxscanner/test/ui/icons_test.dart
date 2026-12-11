@@ -19,6 +19,6 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    expect(ZxIcons.all, hasLength(93));
+    expect(ZxIcons.all, hasLength(94));
   });
 }

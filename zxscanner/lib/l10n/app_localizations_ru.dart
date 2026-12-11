@@ -1085,4 +1085,368 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get historySearchHint => 'Поиск по кодам, заметкам и тегам';
+
+  @override
+  String get historyClearSearch => 'Очистить поиск';
+
+  @override
+  String get historyCancel => 'Отменить';
+
+  @override
+  String get historySelect => 'Выбрать';
+
+  @override
+  String get historySelectAll => 'Выбрать все';
+
+  @override
+  String get historyDone => 'Готово';
+
+  @override
+  String historySelected(int count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String get historyClearSelection => 'Снять выбор';
+
+  @override
+  String get historyToday => 'Сегодня';
+
+  @override
+  String get historyYesterday => 'Вчера';
+
+  @override
+  String get historyFolders => 'Папки';
+
+  @override
+  String get historyFavourites => 'Избранное';
+
+  @override
+  String get historyLinks => 'Ссылки';
+
+  @override
+  String get historyWifi => 'Wi‑Fi';
+
+  @override
+  String get historyProducts => 'Товары';
+
+  @override
+  String get historyCreated => 'Созданные';
+
+  @override
+  String get historyAll => 'Все';
+
+  @override
+  String get historyFilters => 'Фильтры';
+
+  @override
+  String historyFiltersOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'включено $count',
+      many: 'включено $count',
+      few: 'включено $count',
+      one: 'включён $count',
+      zero: 'ни один не включён',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyRepeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Отсканирован $count раза',
+      many: 'Отсканирован $count раз',
+      few: 'Отсканирован $count раза',
+      one: 'Отсканирован $count раз',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyFavourite => 'В избранном';
+
+  @override
+  String get historyKind => 'Вид';
+
+  @override
+  String get historyMoreKinds => 'Ещё виды';
+
+  @override
+  String get historySource => 'Источник';
+
+  @override
+  String get historySourceAny => 'Любой';
+
+  @override
+  String get historySourceCamera => 'Камера';
+
+  @override
+  String get historySourceFile => 'Файл';
+
+  @override
+  String get historyWhen => 'Когда';
+
+  @override
+  String get historyAnyTime => 'За всё время';
+
+  @override
+  String get historyLast7Days => 'За 7 дней';
+
+  @override
+  String get historyLast30Days => 'За 30 дней';
+
+  @override
+  String get historyFolder => 'Папка';
+
+  @override
+  String get historyAnyFolder => 'Любая папка';
+
+  @override
+  String get historyNoFolder => 'Без папки';
+
+  @override
+  String get historyFavouritesOnly => 'Только избранное';
+
+  @override
+  String get historyWithNote => 'С заметкой';
+
+  @override
+  String get historyReset => 'Сбросить';
+
+  @override
+  String historyShowCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Показать $count кода',
+      many: 'Показать $count кодов',
+      few: 'Показать $count кода',
+      one: 'Показать $count код',
+      zero: 'Нет кодов',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyExport => 'Экспорт';
+
+  @override
+  String get historyExportSoon =>
+      'Экспорт появится в одной из следующих версий.';
+
+  @override
+  String get historyMove => 'Переместить';
+
+  @override
+  String get historyTag => 'Тег';
+
+  @override
+  String get historyDelete => 'Удалить';
+
+  @override
+  String historyDeleted(String title) {
+    return '$title удалён';
+  }
+
+  @override
+  String historyDeletedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалено $count кода',
+      many: 'Удалено $count кодов',
+      few: 'Удалено $count кода',
+      one: 'Удалён $count код',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyUndo => 'Отменить';
+
+  @override
+  String get historyAddFavourite => 'В избранное';
+
+  @override
+  String get historyRemoveFavourite => 'Убрать из избранного';
+
+  @override
+  String historyMovedTo(String folder) {
+    return 'Перемещено в «$folder»';
+  }
+
+  @override
+  String get historyMovedOut => 'Убрано из папки';
+
+  @override
+  String historyTagged(String tag) {
+    return 'Добавлен тег #$tag';
+  }
+
+  @override
+  String get historyEmptyTitle => 'Пока пусто';
+
+  @override
+  String get historyEmptyBody =>
+      'Здесь появятся коды, которые вы отсканируете или создадите, новые сверху. Они хранятся на этом устройстве.';
+
+  @override
+  String get historyScanCode => 'Сканировать код';
+
+  @override
+  String get historyCreateOne => 'Создать';
+
+  @override
+  String historyNoMatch(String query) {
+    return 'Нет кодов по запросу «$query»';
+  }
+
+  @override
+  String get historyNoMatchFilters => 'Нет кодов под эти фильтры';
+
+  @override
+  String get historyNoMatchBody => 'Поиск идёт по кодам, заметкам и тегам.';
+
+  @override
+  String historyFiltersAreOn(int count, String filters) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Включено $count фильтра: $filters.',
+      many: 'Включено $count фильтров: $filters.',
+      few: 'Включено $count фильтра: $filters.',
+      one: 'Включён $count фильтр: $filters.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyClearFilters => 'Сбросить фильтры';
+
+  @override
+  String get historyFoldersAndTags => 'Папки и теги';
+
+  @override
+  String get historyTags => 'Теги';
+
+  @override
+  String get historyNewFolder => 'Новая папка';
+
+  @override
+  String get historyNewTag => 'Новый тег';
+
+  @override
+  String get historyName => 'Название';
+
+  @override
+  String get historyCreate => 'Создать';
+
+  @override
+  String get historySave => 'Сохранить';
+
+  @override
+  String get historyRename => 'Переименовать';
+
+  @override
+  String get historyDeleteFolderDetail =>
+      'Её коды останутся в Истории, вне папок.';
+
+  @override
+  String get historyDeleteTagDetail => 'Коды останутся, уйдёт только тег.';
+
+  @override
+  String get historyFoldersNote =>
+      'Код лежит в одной папке и может нести сколько угодно тегов. Список для check-in — это папка, коды в которой — билеты.';
+
+  @override
+  String get historyNoTags => 'Тегов пока нет: добавьте их коду в его заметке.';
+
+  @override
+  String historyCodeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count кода',
+      many: '$count кодов',
+      few: '$count кода',
+      one: '$count код',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyNoteTitle => 'Заметка, папка и теги';
+
+  @override
+  String get historyNote => 'Заметка';
+
+  @override
+  String get historyNoteHint => 'Добавьте заметку';
+
+  @override
+  String get historyAddTag => 'Добавить тег';
+
+  @override
+  String historyRemoveTag(String tag) {
+    return 'Убрать $tag';
+  }
+
+  @override
+  String get historyKeepPlace => 'Сохранять место';
+
+  @override
+  String get historyPlaceSaved =>
+      'Сохранено, потому что в Настройках включено «Место»';
+
+  @override
+  String get historyOriginCamera => 'Камера';
+
+  @override
+  String get historyOriginImage => 'Изображение';
+
+  @override
+  String get historyOriginPdf => 'PDF';
+
+  @override
+  String get historyOriginScreen => 'Область экрана';
+
+  @override
+  String get historyOriginShared => 'Отправлено в приложение';
+
+  @override
+  String get historyOriginCreated => 'Создан';
+
+  @override
+  String get historyOriginImported => 'Импортирован';
+
+  @override
+  String historyDayTime(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get historyCode => 'Код';
+
+  @override
+  String get historyFormat => 'Формат';
+
+  @override
+  String get historyActions => 'Действия';
+
+  @override
+  String get historyMoveTo => 'Переместить в';
+
+  @override
+  String get historyTagWith => 'Поставить тег';
+
+  @override
+  String get historySwipeHint =>
+      'Смахните влево, чтобы удалить, вправо — чтобы добавить в избранное';
 }

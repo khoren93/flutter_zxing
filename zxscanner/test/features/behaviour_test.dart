@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zxscanner/app/preferences.dart';
 import 'package:zxscanner/app/shell.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/scan/scan_behaviour.dart';
 import 'package:zxscanner/features/scan/scan_mode.dart';
+import 'package:zxscanner/platform/location.dart';
 import 'package:zxscanner/platform/system_actions.dart';
 import 'package:zxscanner/ui/controls.dart';
 import 'package:zxscanner/ui/dropdown.dart';
@@ -16,6 +18,7 @@ import '../data/support.dart';
 import '../support/app.dart';
 import '../support/codes.dart';
 import '../support/fake_capabilities.dart';
+import '../support/fake_location.dart';
 import '../support/fake_scanners.dart';
 import '../support/fake_system_actions.dart';
 
@@ -44,15 +47,18 @@ void main() {
   group('a code taken', () {
     late AppDatabase db;
     late FakeSystemActions system;
+    late FakeLocation location;
     late ProviderContainer container;
 
     setUp(() {
       db = testDatabase();
       system = FakeSystemActions();
+      location = FakeLocation(const Place(40.18, 44.51));
       container = ProviderContainer.test(
         overrides: <Override>[
           databaseProvider.overrideWithValue(db),
           systemActionsProvider.overrideWithValue(system),
+          locationProvider.overrideWithValue(location),
         ],
       );
     });
@@ -99,6 +105,18 @@ void main() {
       await take(_otp);
       expect(await saved(), <String>['otp']);
       expect(system.copied, isEmpty);
+    });
+
+    test('gets its place only when Place is on', () async {
+      await take('first');
+      expect(location.asked, 0);
+      container.read(placeProvider.notifier).choose(true);
+      await take('second');
+      final List<CodeRow> rows = await db.select(db.codes).get();
+      expect(
+        rows.map((CodeRow c) => (c.latitude, c.longitude)),
+        <(double?, double?)>[(null, null), (40.18, 44.51)],
+      );
     });
   });
 

@@ -8,6 +8,7 @@ import 'package:flutter_zxing/scanner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/history/folders_page.dart';
 import '../features/import/drop_target.dart';
 import '../features/import/import_start.dart';
 import '../platform/capabilities.dart';
@@ -21,9 +22,12 @@ import 'l10n.dart';
 import 'layout.dart';
 import 'routes.dart';
 
-/// The tab bar's height and its distance from the bottom edge.
-const double _tabBarHeight = 68;
-const double _tabBarMargin = 16;
+/// The tab bar's height.
+const double tabBarHeight = 68;
+
+/// The tab bar's distance from the bottom edge on screens without a home
+/// indicator; pages put their own bars over the tab bar with the same.
+const double tabBarMargin = 16;
 
 /// Width of the side bar.
 const double sideBarWidth = 240;
@@ -100,7 +104,7 @@ class _PhoneShell extends StatelessWidget {
         AppSection.values[shell.currentIndex] == AppSection.scan;
     final double bottom = media.padding.bottom > 0
         ? media.padding.bottom
-        : _tabBarMargin;
+        : tabBarMargin;
     return Scaffold(
       body: Stack(
         children: <Widget>[
@@ -109,10 +113,10 @@ class _PhoneShell extends StatelessWidget {
           MediaQuery(
             data: media.copyWith(
               padding: media.padding.copyWith(
-                bottom: bottom + _tabBarHeight + space3,
+                bottom: bottom + tabBarHeight + space3,
               ),
               viewPadding: media.viewPadding.copyWith(
-                bottom: bottom + _tabBarHeight + space3,
+                bottom: bottom + tabBarHeight + space3,
               ),
             ),
             child: shell,
@@ -122,7 +126,7 @@ class _PhoneShell extends StatelessWidget {
               left: 0,
               right: 0,
               bottom: 0,
-              height: bottom + _tabBarHeight + 36,
+              height: bottom + tabBarHeight + 36,
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -140,10 +144,10 @@ class _PhoneShell extends StatelessWidget {
               ),
             ),
           Positioned(
-            left: _tabBarMargin,
-            right: _tabBarMargin,
+            left: tabBarMargin,
+            right: tabBarMargin,
             bottom: bottom,
-            height: _tabBarHeight,
+            height: tabBarHeight,
             child: _TabBar(
               current: shell.currentIndex,
               onOpen: onOpen,
@@ -342,7 +346,17 @@ class _WideShell extends StatelessWidget {
                             onTap: () => onOpen(section.index),
                           ),
                         ),
-                      const Spacer(),
+                      // History's folders, under the sections.
+                      Expanded(
+                        child:
+                            AppSection.values[shell.currentIndex] ==
+                                AppSection.history
+                            ? const Align(
+                                alignment: Alignment.topCenter,
+                                child: HistorySideFolders(),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                       _SideItem(
                         icon: ZxIcons.settings,
                         label: context.l10n.settings,

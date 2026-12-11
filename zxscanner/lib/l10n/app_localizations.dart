@@ -1806,6 +1806,570 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} scan} other{{count} scans}}'**
   String resultScans(int count);
+
+  /// Hint in the search field of History.
+  ///
+  /// In en, this message translates to:
+  /// **'Search codes, notes and tags'**
+  String get historySearchHint;
+
+  /// Button that empties the search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the search'**
+  String get historyClearSearch;
+
+  /// Leaves the search of History.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get historyCancel;
+
+  /// Starts selecting several codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get historySelect;
+
+  /// Selects every code shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get historySelectAll;
+
+  /// Ends selecting, or closes a sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get historyDone;
+
+  /// Title while selecting codes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String historySelected(int count);
+
+  /// Button that unselects every code.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the selection'**
+  String get historyClearSelection;
+
+  /// Section of the codes added today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get historyToday;
+
+  /// Section of the codes added yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get historyYesterday;
+
+  /// Chip that opens the folders, and their heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get historyFolders;
+
+  /// Chip that shows the favourites only.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get historyFavourites;
+
+  /// Chip that shows links only.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get historyLinks;
+
+  /// Chip that shows Wi‑Fi networks only.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi‑Fi'**
+  String get historyWifi;
+
+  /// Chip that shows products only.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get historyProducts;
+
+  /// Chip that shows the codes made in Create, and their mark in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get historyCreated;
+
+  /// Chip that shows every kind.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get historyAll;
+
+  /// Button that opens the filters, and their heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get historyFilters;
+
+  /// After historyFilters, what a screen reader says for the filters button: “Filters, 2 on”.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{none on} one{1 on} other{{count} on}}'**
+  String historyFiltersOn(int count);
+
+  /// What a screen reader says for ×3 next to a code scanned several times.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Scanned once} other{Scanned {count} times}}'**
+  String historyRepeats(int count);
+
+  /// What a screen reader says for the star of a favourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite'**
+  String get historyFavourite;
+
+  /// Heading of the kinds in the filters, and a column.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get historyKind;
+
+  /// Chip that shows every other kind in the filters.
+  ///
+  /// In en, this message translates to:
+  /// **'More kinds'**
+  String get historyMoreKinds;
+
+  /// Heading of where codes came from, in the filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get historySource;
+
+  /// Any source.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get historySourceAny;
+
+  /// Codes from the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get historySourceCamera;
+
+  /// Codes from photos, files, PDFs and the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get historySourceFile;
+
+  /// Heading of the time filter, and a column.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get historyWhen;
+
+  /// No time filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get historyAnyTime;
+
+  /// Time filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get historyLast7Days;
+
+  /// Time filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get historyLast30Days;
+
+  /// Heading of the folder filter and field, and a column.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get historyFolder;
+
+  /// No folder filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Any folder'**
+  String get historyAnyFolder;
+
+  /// A code out of any folder.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder'**
+  String get historyNoFolder;
+
+  /// Switch in the filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites only'**
+  String get historyFavouritesOnly;
+
+  /// Switch in the filters.
+  ///
+  /// In en, this message translates to:
+  /// **'With a note'**
+  String get historyWithNote;
+
+  /// Turns every filter off.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get historyReset;
+
+  /// Button that applies the filters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No codes} one{Show 1 code} other{Show {count} codes}}'**
+  String historyShowCodes(int count);
+
+  /// Exports the selected codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get historyExport;
+
+  /// Shown for Export until it is built.
+  ///
+  /// In en, this message translates to:
+  /// **'Export comes in a later version.'**
+  String get historyExportSoon;
+
+  /// Moves the selected codes to a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get historyMove;
+
+  /// Puts a tag on the selected codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get historyTag;
+
+  /// Deletes codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get historyDelete;
+
+  /// Snack bar after a code was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} deleted'**
+  String historyDeleted(String title);
+
+  /// Snack bar after codes were deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 code deleted} other{{count} codes deleted}}'**
+  String historyDeletedCount(int count);
+
+  /// Brings deleted codes back.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get historyUndo;
+
+  /// Action on a code.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get historyAddFavourite;
+
+  /// Action on a code.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get historyRemoveFavourite;
+
+  /// Snack bar after codes were moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to “{folder}”'**
+  String historyMovedTo(String folder);
+
+  /// Snack bar after codes were taken out of their folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken out of the folder'**
+  String get historyMovedOut;
+
+  /// Snack bar after a tag was put on codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged #{tag}'**
+  String historyTagged(String tag);
+
+  /// Title of an empty History.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get historyEmptyTitle;
+
+  /// Under historyEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes you scan or create show up here, newest first. They stay on this device.'**
+  String get historyEmptyBody;
+
+  /// Opens the scanner from an empty History.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a code'**
+  String get historyScanCode;
+
+  /// Opens Create from an empty History.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one'**
+  String get historyCreateOne;
+
+  /// Title when a search finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No codes match “{query}”'**
+  String historyNoMatch(String query);
+
+  /// Title when the filters let nothing through.
+  ///
+  /// In en, this message translates to:
+  /// **'No codes match the filters'**
+  String get historyNoMatchFilters;
+
+  /// Under historyNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search looks in codes, notes and tags.'**
+  String get historyNoMatchBody;
+
+  /// Under historyNoMatch: which filters hide codes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One filter is on: {filters}.} other{{count} filters are on: {filters}.}}'**
+  String historyFiltersAreOn(int count, String filters);
+
+  /// Turns the filters and the search off.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the filters'**
+  String get historyClearFilters;
+
+  /// Title of the page of folders and tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders and tags'**
+  String get historyFoldersAndTags;
+
+  /// Heading of the tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get historyTags;
+
+  /// Makes a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get historyNewFolder;
+
+  /// Makes a tag.
+  ///
+  /// In en, this message translates to:
+  /// **'New tag'**
+  String get historyNewTag;
+
+  /// Label of the name field of a folder or a tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get historyName;
+
+  /// Makes the folder or the tag named.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get historyCreate;
+
+  /// Keeps a new name.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get historySave;
+
+  /// Renames a folder or a tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get historyRename;
+
+  /// Under Delete for a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Its codes stay in History, out of any folder.'**
+  String get historyDeleteFolderDetail;
+
+  /// Under Delete for a tag.
+  ///
+  /// In en, this message translates to:
+  /// **'The codes stay; only the tag goes.'**
+  String get historyDeleteTagDetail;
+
+  /// Note under the folders and tags.
+  ///
+  /// In en, this message translates to:
+  /// **'A code sits in one folder and can carry any number of tags. A check-in list is a folder whose codes are the tickets.'**
+  String get historyFoldersNote;
+
+  /// Shown when there are no tags.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet: add them to a code in its note.'**
+  String get historyNoTags;
+
+  /// How many codes a folder or a tag has, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 code} other{{count} codes}}'**
+  String historyCodeCount(int count);
+
+  /// Title of the sheet of one code’s note, folder and tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Note, folder and tags'**
+  String get historyNoteTitle;
+
+  /// Label of the note field.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get historyNote;
+
+  /// Hint in the empty note field.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get historyNoteHint;
+
+  /// Adds a tag to a code.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag'**
+  String get historyAddTag;
+
+  /// Takes a tag off a code.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {tag}'**
+  String historyRemoveTag(String tag);
+
+  /// Switch that keeps where a code was scanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the place'**
+  String get historyKeepPlace;
+
+  /// Under the place of a code.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved because Place is on in Settings'**
+  String get historyPlaceSaved;
+
+  /// Where a code came from.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get historyOriginCamera;
+
+  /// Where a code came from: a photo, a file or the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get historyOriginImage;
+
+  /// Where a code came from.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get historyOriginPdf;
+
+  /// Where a code came from.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen area'**
+  String get historyOriginScreen;
+
+  /// Where a code came from.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared to the app'**
+  String get historyOriginShared;
+
+  /// Where a code came from: made in Create.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get historyOriginCreated;
+
+  /// Where a code came from: an export file.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get historyOriginImported;
+
+  /// When a code was added: “Today, 14:22”.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {time}'**
+  String historyDayTime(String day, String time);
+
+  /// Column of the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get historyCode;
+
+  /// Column of the format.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get historyFormat;
+
+  /// Title of the menu of one code.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get historyActions;
+
+  /// Title of the sheet that moves codes to a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get historyMoveTo;
+
+  /// Title of the sheet that puts a tag on codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Put a tag'**
+  String get historyTagWith;
+
+  /// Hint for screen readers on a row of History.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe left to delete, right to add to favourites'**
+  String get historySwipeHint;
 }
 
 class _AppLocalizationsDelegate

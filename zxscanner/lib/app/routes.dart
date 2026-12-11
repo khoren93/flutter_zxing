@@ -19,6 +19,9 @@ const String importPath = '/scan/import';
 /// Where the web app lands after a share to it; it reads what was shared.
 const String sharedPath = '/scan/shared';
 
+/// The folders and tags of History.
+const String historyFoldersPath = '/history/folders';
+
 /// Settings, opened from every section.
 const String settingsPath = '/settings';
 

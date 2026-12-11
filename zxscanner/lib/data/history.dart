@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show immutable, setEquals;
 
 import 'db/database.dart';
 
@@ -34,6 +37,7 @@ final class NewCode {
 }
 
 /// Which codes of History to show.
+@immutable
 final class HistoryFilter {
   const HistoryFilter({
     this.query = '',
@@ -41,6 +45,9 @@ final class HistoryFilter {
     this.tagId,
     this.favouritesOnly = false,
     this.origins,
+    this.kinds,
+    this.since,
+    this.withNote = false,
   });
 
   /// Words to find in the title, the payload, the note and the tags; every
@@ -58,7 +65,91 @@ final class HistoryFilter {
 
   /// Only codes from these origins, such as [CodeOrigin.created].
   final Set<CodeOrigin>? origins;
+
+  /// Only codes of these kinds, such as `url` and `wifi`.
+  final Set<String>? kinds;
+
+  /// Only codes added at this moment or later.
+  final DateTime? since;
+
+  /// Only codes with a note.
+  final bool withNote;
+
+  /// The words of [query], every one of which must be found.
+  List<String> get words => query
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((String w) => w.isNotEmpty)
+      .toList();
+
+  @override
+  bool operator ==(Object other) =>
+      other is HistoryFilter &&
+      other.query == query &&
+      other.folderId == folderId &&
+      other.tagId == tagId &&
+      other.favouritesOnly == favouritesOnly &&
+      setEquals(other.origins, origins) &&
+      setEquals(other.kinds, kinds) &&
+      other.since == since &&
+      other.withNote == withNote;
+
+  @override
+  int get hashCode => Object.hash(
+    query,
+    folderId,
+    tagId,
+    favouritesOnly,
+    origins == null ? null : Object.hashAllUnordered(origins!),
+    kinds == null ? null : Object.hashAllUnordered(kinds!),
+    since,
+    withNote,
+  );
 }
+
+/// One row of the History list: a code with its repeats folded in.
+///
+/// The same code scanned again (the same format and payload) is one entry
+/// with [repeats]; a created code is always its own entry.
+@immutable
+final class HistoryEntry {
+  const HistoryEntry({
+    required this.code,
+    required this.repeats,
+    required this.favourite,
+    required this.note,
+    required this.tags,
+    required this.folderName,
+  });
+
+  /// The newest of the repeats: its id opens the result page and gets
+  /// edits made from the list.
+  final CodeRow code;
+
+  /// How many times the code is in History: 1 when it is there once.
+  final int repeats;
+
+  /// Whether any of the repeats is a favourite.
+  final bool favourite;
+
+  /// The newest note among the repeats.
+  final String? note;
+
+  /// The names of [code]'s tags, by name.
+  final List<String> tags;
+
+  /// The name of [code]'s folder.
+  final String? folderName;
+
+  /// The id of [code].
+  String get id => code.id;
+}
+
+/// A folder with the number of codes in it.
+typedef FolderCount = ({FolderRow folder, int codes});
+
+/// A tag with the number of codes that carry it.
+typedef TagCount = ({TagRow tag, int codes});
 
 /// History: codes, their folders and tags, and search.
 ///
@@ -142,6 +233,8 @@ class HistoryRepository {
     bool? favourite,
     Value<String?> folderId = const Value<String?>.absent(),
     Value<String?> design = const Value<String?>.absent(),
+    Value<double?> latitude = const Value<double?>.absent(),
+    Value<double?> longitude = const Value<double?>.absent(),
   }) => _update(
     id,
     CodesCompanion(
@@ -150,6 +243,8 @@ class HistoryRepository {
       favourite: Value<bool>.absentIfNull(favourite),
       folderId: folderId,
       design: design,
+      latitude: latitude,
+      longitude: longitude,
     ),
   );
 
@@ -177,18 +272,41 @@ class HistoryRepository {
         );
   });
 
-  /// Brings back the codes [ids] deleted before: Undo.
-  Future<void> restore(Iterable<String> ids) async {
-    await (_db.update(_db.codes)..where(
-          ($CodesTable c) => c.id.isIn(ids.toList()) & c.deletedAt.isNotNull(),
-        ))
-        .write(
-          CodesCompanion(
-            deletedAt: const Value<DateTime?>(null),
-            updatedAt: Value<DateTime>(_db.now()),
-          ),
-        );
-  }
+  /// Brings back the codes [ids] deleted before, with the My codes that
+  /// went with them: Undo.
+  Future<void> restore(Iterable<String> ids) => _db.transaction(() async {
+    final DateTime now = _db.now();
+    for (final List<String> chunk in _chunks(ids)) {
+      final List<CodeRow> codes =
+          await (_db.select(_db.codes)..where(
+                ($CodesTable c) => c.id.isIn(chunk) & c.deletedAt.isNotNull(),
+              ))
+              .get();
+      for (final CodeRow code in codes) {
+        // Only the My codes deleted with the code, not ones removed before.
+        await (_db.update(_db.myCodes)..where(
+              ($MyCodesTable m) =>
+                  m.codeId.equals(code.id) &
+                  m.deletedAt.equalsValue(code.deletedAt),
+            ))
+            .write(
+              MyCodesCompanion(
+                deletedAt: const Value<DateTime?>(null),
+                updatedAt: Value<DateTime>(now),
+              ),
+            );
+      }
+      await (_db.update(_db.codes)..where(
+            ($CodesTable c) => c.id.isIn(chunk) & c.deletedAt.isNotNull(),
+          ))
+          .write(
+            CodesCompanion(
+              deletedAt: const Value<DateTime?>(null),
+              updatedAt: Value<DateTime>(now),
+            ),
+          );
+    }
+  });
 
   Future<void> _update(String id, CodesCompanion changes) async {
     await (_db.update(_db.codes)
@@ -208,15 +326,31 @@ class HistoryRepository {
       _query(filter).watch();
 
   Selectable<CodeRow> _query(HistoryFilter filter) {
+    final _Where w = _where(filter);
+    final String sql =
+        'SELECT c.* FROM codes c ${w.join} WHERE ${w.sql} '
+        'ORDER BY c.created_at DESC, c.rowid DESC';
+    return _db
+        .customSelect(sql, variables: w.args, readsFrom: _reads)
+        .map((QueryRow row) => _db.codes.map(row.data));
+  }
+
+  Set<ResultSetImplementation<dynamic, dynamic>> get _reads =>
+      <ResultSetImplementation<dynamic, dynamic>>{
+        _db.codes,
+        _db.codeTags,
+        _db.tags,
+        _db.folders,
+        _db.codesSearch,
+      };
+
+  /// The `WHERE` of the codes [filter] lets through, over `codes c`.
+  _Where _where(HistoryFilter filter) {
     final List<String> where = <String>['c.deleted_at IS NULL'];
     final List<Variable<Object>> args = <Variable<Object>>[];
     String join = '';
 
-    final List<String> words = filter.query
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((String w) => w.isNotEmpty)
-        .toList();
+    final List<String> words = filter.words;
     // The trigram index finds parts of 3 characters or more; shorter words
     // are looked for with GLOB in the same indexed text.
     final List<String> long = <String>[
@@ -264,22 +398,233 @@ class HistoryRepository {
       );
       args.addAll(origins.map((CodeOrigin o) => Variable<String>(o.name)));
     }
+    if (filter.kinds case final Set<String> kinds) {
+      where.add(
+        kinds.isEmpty
+            ? '0'
+            : 'c.kind IN (${List<String>.filled(kinds.length, '?').join(', ')})',
+      );
+      args.addAll(kinds.map(Variable<String>.new));
+    }
+    if (filter.since case final DateTime since) {
+      where.add('c.created_at >= ?');
+      args.add(Variable<int>(const EpochMs().toSql(since)));
+    }
+    if (filter.withNote) {
+      where.add("trim(coalesce(c.note, '')) != ''");
+    }
+    return (join: join, sql: where.join(' AND '), args: args);
+  }
+
+  // -------------------------------------------------------------------------
+  // Entries: the list with repeats folded.
+
+  /// Repeats are the same format and payload; a created code, and a code
+  /// whose payload is not kept (a one-time password), are their own.
+  static const String _repeatKey =
+      "c.format, CASE WHEN c.payload = '' OR c.origin = 'created' "
+      'THEN c.id ELSE c.payload END';
+
+  /// The entries [filter] lets through, newest first: [limit] of them from
+  /// [offset]. Repeats are folded within what [filter] lets through.
+  Future<List<HistoryEntry>> entries(
+    HistoryFilter filter, {
+    int offset = 0,
+    int limit = 50,
+  }) async {
+    final _Where w = _where(filter);
     final String sql =
-        'SELECT c.* FROM codes c $join WHERE ${where.join(' AND ')} '
-        'ORDER BY c.created_at DESC, c.rowid DESC';
-    return _db
+        '''
+      WITH m AS (
+        SELECT c.*, c.rowid AS rid,
+          row_number() OVER (PARTITION BY $_repeatKey
+            ORDER BY c.created_at DESC, c.rowid DESC) AS nth,
+          count(*) OVER (PARTITION BY $_repeatKey) AS repeats,
+          max(c.favourite) OVER (PARTITION BY $_repeatKey) AS any_favourite
+        FROM codes c ${w.join} WHERE ${w.sql}
+      )
+      SELECT m.*,
+        CASE WHEN m.repeats > 1 THEN coalesce(
+          (SELECT n.note FROM codes n WHERE n.format = m.format
+            AND n.payload = m.payload AND n.origin != 'created'
+            AND n.deleted_at IS NULL AND trim(coalesce(n.note, '')) != ''
+            ORDER BY n.created_at DESC LIMIT 1), m.note)
+          ELSE m.note END AS entry_note,
+        (SELECT group_concat(name, char(31)) FROM (SELECT t.name FROM code_tags ct
+          INNER JOIN tags t ON t.id = ct.tag_id
+          WHERE ct.code_id = m.id AND ct.deleted_at IS NULL
+            AND t.deleted_at IS NULL ORDER BY t.name COLLATE NOCASE)) AS tag_names,
+        (SELECT f.name FROM folders f WHERE f.id = m.folder_id
+          AND f.deleted_at IS NULL) AS folder_name
+      FROM m WHERE m.nth = 1
+      ORDER BY m.created_at DESC, m.rid DESC
+      LIMIT ? OFFSET ?''';
+    final List<QueryRow> rows = await _db
         .customSelect(
           sql,
-          variables: args,
-          readsFrom: <ResultSetImplementation<dynamic, dynamic>>{
+          variables: <Variable<Object>>[
+            ...w.args,
+            Variable<int>(limit),
+            Variable<int>(offset),
+          ],
+          readsFrom: _reads,
+        )
+        .get();
+    return <HistoryEntry>[
+      for (final QueryRow row in rows)
+        HistoryEntry(
+          code: _db.codes.map(row.data),
+          repeats: row.read<int>('repeats'),
+          favourite: row.read<int>('any_favourite') != 0,
+          note: row.readNullable<String>('entry_note'),
+          tags: switch (row.readNullable<String>('tag_names')) {
+            final String names => names.split('\u001f'),
+            null => const <String>[],
+          },
+          folderName: row.readNullable<String>('folder_name'),
+        ),
+    ];
+  }
+
+  /// How many entries [filter] lets through.
+  Future<int> countEntries(HistoryFilter filter) =>
+      _countQuery(filter).getSingle();
+
+  /// [countEntries] as it changes.
+  Stream<int> watchEntryCount(HistoryFilter filter) =>
+      _countQuery(filter).watchSingle();
+
+  Selectable<int> _countQuery(HistoryFilter filter) {
+    final _Where w = _where(filter);
+    return _db
+        .customSelect(
+          'SELECT count(*) AS n FROM (SELECT 1 FROM codes c ${w.join} '
+          'WHERE ${w.sql} GROUP BY $_repeatKey)',
+          variables: w.args,
+          readsFrom: _reads,
+        )
+        .map((QueryRow row) => row.read<int>('n'));
+  }
+
+  /// How many entries of each kind [filter] lets through, most first.
+  Future<Map<String, int>> kindCounts(HistoryFilter filter) async {
+    final _Where w = _where(filter);
+    final List<QueryRow> rows = await _db
+        .customSelect(
+          'SELECT kind, count(*) AS n FROM (SELECT c.kind AS kind FROM codes c '
+          '${w.join} WHERE ${w.sql} GROUP BY $_repeatKey) '
+          'GROUP BY kind ORDER BY n DESC, kind',
+          variables: w.args,
+          readsFrom: _reads,
+        )
+        .get();
+    return <String, int>{
+      for (final QueryRow row in rows)
+        row.read<String>('kind'): row.read<int>('n'),
+    };
+  }
+
+  /// The ids of every entry [filter] lets through, newest first: what
+  /// "Select all" selects.
+  Future<List<String>> entryIds(HistoryFilter filter) async {
+    final _Where w = _where(filter);
+    final List<QueryRow> rows = await _db
+        .customSelect(
+          '''
+          SELECT id FROM (
+            SELECT c.id, c.created_at, c.rowid AS rid,
+              row_number() OVER (PARTITION BY $_repeatKey
+                ORDER BY c.created_at DESC, c.rowid DESC) AS nth
+            FROM codes c ${w.join} WHERE ${w.sql})
+          WHERE nth = 1 ORDER BY created_at DESC, rid DESC''',
+          variables: w.args,
+          readsFrom: _reads,
+        )
+        .get();
+    return <String>[for (final QueryRow row in rows) row.read<String>('id')];
+  }
+
+  /// The live codes [ids] and every repeat of them: what an action on
+  /// entries of the list acts on.
+  Future<List<String>> withRepeats(Iterable<String> ids) async {
+    final Set<String> out = <String>{};
+    for (final List<String> chunk in _chunks(ids)) {
+      final String marks = List<String>.filled(chunk.length, '?').join(', ');
+      final List<QueryRow> rows = await _db
+          .customSelect(
+            '''
+            SELECT c.id FROM codes c WHERE c.deleted_at IS NULL AND (
+              c.id IN ($marks)
+              OR (c.payload != '' AND c.origin != 'created' AND EXISTS (
+                SELECT 1 FROM codes h WHERE h.id IN ($marks)
+                  AND h.format = c.format AND h.payload = c.payload
+                  AND h.origin != 'created')))''',
+            variables: <Variable<Object>>[
+              ...chunk.map(Variable<String>.new),
+              ...chunk.map(Variable<String>.new),
+            ],
+            readsFrom: <ResultSetImplementation<dynamic, dynamic>>{_db.codes},
+          )
+          .get();
+      out.addAll(rows.map((QueryRow row) => row.read<String>('id')));
+    }
+    return out.toList();
+  }
+
+  /// Marks the codes [ids] favourites, or not.
+  Future<void> setFavourite(Iterable<String> ids, bool favourite) =>
+      _updateAll(ids, CodesCompanion(favourite: Value<bool>(favourite)));
+
+  /// Puts the codes [ids] into the folder [folderId], or out of any folder.
+  Future<void> moveToFolder(Iterable<String> ids, String? folderId) =>
+      _updateAll(ids, CodesCompanion(folderId: Value<String?>(folderId)));
+
+  /// Puts the tag [tagId] on the codes [ids], keeping their other tags.
+  Future<void> addTag(Iterable<String> ids, String tagId) =>
+      _db.transaction(() async {
+        for (final String id in ids) {
+          final Set<String> tags = <String>{
+            for (final TagRow t in await tagsOf(id)) t.id,
+          };
+          if (tags.add(tagId)) {
+            await setTags(id, tags);
+          }
+        }
+      });
+
+  Future<void> _updateAll(Iterable<String> ids, CodesCompanion changes) =>
+      _db.transaction(() async {
+        final DateTime now = _db.now();
+        for (final List<String> chunk in _chunks(ids)) {
+          await (_db.update(_db.codes)..where(
+                ($CodesTable c) => c.id.isIn(chunk) & c.deletedAt.isNull(),
+              ))
+              .write(changes.copyWith(updatedAt: Value<DateTime>(now)));
+        }
+      });
+
+  /// [ids] in lists of at most 500: SQLite limits the variables of a
+  /// statement.
+  static Iterable<List<String>> _chunks(Iterable<String> ids) sync* {
+    final List<String> list = ids.toList();
+    for (int i = 0; i < list.length; i += 500) {
+      yield list.sublist(i, math.min(i + 500, list.length));
+    }
+  }
+
+  /// Fires after every change to History: codes, folders and tags.
+  Stream<void> watchChanges() => _db
+      .tableUpdates(
+        TableUpdateQuery.onAllTables(
+          <ResultSetImplementation<dynamic, dynamic>>[
             _db.codes,
             _db.codeTags,
             _db.tags,
-            _db.codesSearch,
-          },
-        )
-        .map((QueryRow row) => _db.codes.map(row.data));
-  }
+            _db.folders,
+          ],
+        ),
+      )
+      .map((Set<TableUpdate> _) {});
 
   /// Every word as an FTS5 string, so quotes and operators in it are text.
   static String _phrase(String word) => '"${word.replaceAll('"', '""')}"';
@@ -346,6 +691,24 @@ class HistoryRepository {
               ($FoldersTable f) => OrderingTerm.asc(f.createdAt),
             ]))
           .watch();
+
+  /// The live folders in their order, each with the number of live codes
+  /// in it.
+  Stream<List<FolderCount>> watchFolderCounts() => _db
+      .customSelect(
+        'SELECT f.*, (SELECT count(*) FROM codes c WHERE c.folder_id = f.id '
+        'AND c.deleted_at IS NULL) AS n FROM folders f '
+        'WHERE f.deleted_at IS NULL ORDER BY f.position, f.created_at',
+        readsFrom: <ResultSetImplementation<dynamic, dynamic>>{
+          _db.folders,
+          _db.codes,
+        },
+      )
+      .map(
+        (QueryRow row) =>
+            (folder: _db.folders.map(row.data), codes: row.read<int>('n')),
+      )
+      .watch();
 
   /// Renames the folder [id].
   Future<void> renameFolder(String id, String name) async {
@@ -434,6 +797,26 @@ class HistoryRepository {
                   OrderingTerm.asc(t.name.collate(Collate.noCase)),
             ]))
           .watch();
+
+  /// The live tags by name, each with the number of live codes that carry
+  /// it.
+  Stream<List<TagCount>> watchTagCounts() => _db
+      .customSelect(
+        'SELECT t.*, (SELECT count(*) FROM code_tags ct INNER JOIN codes c '
+        'ON c.id = ct.code_id WHERE ct.tag_id = t.id AND ct.deleted_at IS NULL '
+        'AND c.deleted_at IS NULL) AS n FROM tags t '
+        'WHERE t.deleted_at IS NULL ORDER BY t.name COLLATE NOCASE',
+        readsFrom: <ResultSetImplementation<dynamic, dynamic>>{
+          _db.tags,
+          _db.codeTags,
+          _db.codes,
+        },
+      )
+      .map(
+        (QueryRow row) =>
+            (tag: _db.tags.map(row.data), codes: row.read<int>('n')),
+      )
+      .watch();
 
   /// The live tags on the code [codeId], by name.
   Future<List<TagRow>> tagsOf(String codeId) {
@@ -549,3 +932,6 @@ class HistoryRepository {
     return row.read(max) ?? -1;
   }
 }
+
+/// The `WHERE` of a filter: a join, the conditions and their values.
+typedef _Where = ({String join, String sql, List<Variable<Object>> args});

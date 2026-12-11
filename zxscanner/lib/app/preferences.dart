@@ -57,3 +57,17 @@ class LanguageNotifier extends Notifier<AppLanguage> {
   /// Switches to [language].
   void choose(AppLanguage language) => state = language;
 }
+
+/// Whether the place of each scan is kept (Place in Settings): off until
+/// the user turns it on. Kept between launches in C3 (Settings).
+final NotifierProvider<PlaceNotifier, bool> placeProvider =
+    NotifierProvider<PlaceNotifier, bool>(PlaceNotifier.new);
+
+/// Holds whether Place is on.
+class PlaceNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Turns Place on or off.
+  void choose(bool on) => state = on;
+}
