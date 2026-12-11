@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zxscanner/app/app.dart';
+import 'package:zxscanner/app/preferences.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/platform/capabilities.dart';
@@ -24,7 +25,8 @@ const Size phoneSize = Size(390, 844);
 const Size desktopSize = Size(1280, 800);
 
 /// Pumps the whole app in a window of [size] on fake platform services and
-/// returns its provider container.
+/// returns its provider container. Onboarding is done unless [onboarded] is
+/// false.
 Future<ProviderContainer> pumpApp(
   WidgetTester tester, {
   Size size = phoneSize,
@@ -33,6 +35,7 @@ Future<ProviderContainer> pumpApp(
   SystemActions? system,
   CodeReaders? readers,
   ImportSources? sources,
+  bool onboarded = true,
 }) async {
   tester.view
     ..physicalSize = size
@@ -52,6 +55,9 @@ Future<ProviderContainer> pumpApp(
       importSourcesProvider.overrideWithValue(sources ?? FakeImportSources()),
     ],
   );
+  if (onboarded) {
+    container.read(onboardedProvider.notifier).finish();
+  }
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,

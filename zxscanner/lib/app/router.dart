@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/create/create_page.dart';
 import '../features/history/history_page.dart';
 import '../features/import/import_page.dart';
+import '../features/onboarding/onboarding_page.dart';
 import '../features/result/result_page.dart';
 import '../features/scan/scan_page.dart';
 import '../features/scan/webcam_page.dart';
@@ -15,6 +16,7 @@ import '../features/settings/formats_page.dart';
 import '../features/settings/online_page.dart';
 import '../features/settings/privacy_page.dart';
 import '../features/settings/settings_page.dart';
+import 'preferences.dart';
 import 'routes.dart';
 import 'shell.dart';
 
@@ -22,7 +24,24 @@ import 'shell.dart';
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
   final GoRouter router = GoRouter(
     initialLocation: AppSection.scan.path,
+    // The first-run pages come first, once; they are never a way back.
+    redirect: (BuildContext context, GoRouterState state) {
+      final bool onboarded = ref.read(onboardedProvider);
+      final bool welcome = state.matchedLocation == welcomePath;
+      if (!onboarded && !welcome) {
+        return welcomePath;
+      }
+      if (onboarded && welcome) {
+        return AppSection.scan.path;
+      }
+      return null;
+    },
     routes: <RouteBase>[
+      GoRoute(
+        path: welcomePath,
+        builder: (BuildContext context, GoRouterState state) =>
+            const OnboardingPage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (
           BuildContext context,

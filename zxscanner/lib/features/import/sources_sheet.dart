@@ -44,6 +44,29 @@ Future<void> showImportSources(BuildContext context, WidgetRef ref) async {
   };
 }
 
+/// Whether the sources sheet should open as soon as Scan shows: Not now
+/// on the camera step of onboarding asks for photos and files instead.
+final NotifierProvider<SourcesRequestedNotifier, bool>
+sourcesRequestedProvider = NotifierProvider<SourcesRequestedNotifier, bool>(
+  SourcesRequestedNotifier.new,
+);
+
+/// Holds whether the sources sheet is asked for.
+class SourcesRequestedNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Asks for the sheet.
+  void request() => state = true;
+
+  /// The sheet was opened: returns whether it was asked for.
+  bool take() {
+    final bool asked = state;
+    state = false;
+    return asked;
+  }
+}
+
 /// The sources, each a row; a tap closes the sheet with its source.
 class ImportSourcesSheet extends ConsumerWidget {
   const ImportSourcesSheet({super.key});

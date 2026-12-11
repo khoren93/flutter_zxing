@@ -31,6 +31,9 @@ const String settingsPrivacyPath = '/settings/privacy';
 /// Settings › About.
 const String settingsAboutPath = '/settings/about';
 
+/// The first-run pages, shown once.
+const String welcomePath = '/welcome';
+
 /// The result page of one code, wherever it was opened from.
 String resultPath(String id) => '/result/$id';
 

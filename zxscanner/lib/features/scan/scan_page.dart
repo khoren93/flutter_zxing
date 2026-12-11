@@ -138,6 +138,12 @@ class _CameraScanState extends ConsumerState<CameraScan> {
     super.initState();
     _choice = ref.read(cameraChoiceProvider.notifier);
     _controller.addListener(_onCamera);
+    // Not now on onboarding's camera step: photos and files at once.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(sourcesRequestedProvider.notifier).take()) {
+        unawaited(showImportSources(context, ref));
+      }
+    });
   }
 
   @override
