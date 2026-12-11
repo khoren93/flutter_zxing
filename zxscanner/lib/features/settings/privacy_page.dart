@@ -16,6 +16,7 @@ import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../history/history_lock.dart';
 import '../import/import_start.dart';
+import 'access.dart';
 import 'lock.dart';
 import 'place.dart';
 import 'privacy.dart';
@@ -24,7 +25,8 @@ import 'settings_scaffold.dart';
 import 'sync.dart';
 
 /// Settings › Privacy and lock (board ZxsSettingsPrivacy): the History
-/// lock, what History keeps, and Clear History.
+/// lock, the app's access to the camera, photos and location, what History
+/// keeps, and Clear History.
 class PrivacyPage extends ConsumerWidget {
   const PrivacyPage({super.key});
 
@@ -40,6 +42,7 @@ class PrivacyPage extends ConsumerWidget {
       children: <Widget>[
         ZxSectionLabel(l10n.lockSection),
         const LockGroup(),
+        const AccessSection(),
         ZxSectionLabel(l10n.settingsPrivacyKeeps),
         ZxGroup(
           children: <Widget>[

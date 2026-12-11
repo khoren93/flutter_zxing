@@ -1385,7 +1385,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get historyPlaceSaved =>
-      'Պահված է, քանի որ Կարգավորումներում «Վայրը» միացված է';
+      'Պահվել է, երբ Կարգավորումներում «Պահպանել վայրը» միացված էր';
 
   @override
   String get historyOriginCamera => 'Տեսախցիկ';
@@ -1632,6 +1632,49 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get settingsPrivacyKeeps => 'Ինչ է պահում Պատմությունը';
+
+  @override
+  String get accessSection => 'Հասանելիություն';
+
+  @override
+  String get accessCamera => 'Տեսախցիկ';
+
+  @override
+  String get accessPhotos => 'Լուսանկարներ';
+
+  @override
+  String get accessLocation => 'Տեղադրություն';
+
+  @override
+  String get accessLocationDetail =>
+      'Հարցվում է միայն, երբ «Պահպանել վայրը» միացված է';
+
+  @override
+  String get accessPhotosSave =>
+      'Միայն կոդերը Լուսանկարներում պահելու համար. լուսանկարներ ընտրելու համար հասանելիություն պետք չէ';
+
+  @override
+  String get accessPhotosPicker =>
+      'Հավելվածը տեսնում է միայն ձեր ընտրած լուսանկարները';
+
+  @override
+  String get accessInBrowser =>
+      'Փոխվում է բրաուզերում՝ կայքի կարգավորումներում';
+
+  @override
+  String get accessAllowed => 'Թույլատրված է';
+
+  @override
+  String get accessNotAsked => 'Չի հարցվել';
+
+  @override
+  String get accessNotAllowed => 'Թույլատրված չէ';
+
+  @override
+  String get accessServiceOff => 'Անջատված է սարքում';
+
+  @override
+  String get accessNotNeeded => 'Պետք չէ';
 
   @override
   String get settingsKeep => 'Պահել կոդերը';

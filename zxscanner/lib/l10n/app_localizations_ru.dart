@@ -1414,7 +1414,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyPlaceSaved =>
-      'Сохранено, потому что в Настройках включено «Место»';
+      'Сохранено, когда в Настройках было включено «Сохранять место»';
 
   @override
   String get historyOriginCamera => 'Камера';
@@ -1660,6 +1660,48 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsPrivacyKeeps => 'Что хранит История';
+
+  @override
+  String get accessSection => 'Доступ';
+
+  @override
+  String get accessCamera => 'Камера';
+
+  @override
+  String get accessPhotos => 'Фото';
+
+  @override
+  String get accessLocation => 'Геопозиция';
+
+  @override
+  String get accessLocationDetail =>
+      'Запрашивается, только когда включено «Сохранять место»';
+
+  @override
+  String get accessPhotosSave =>
+      'Только чтобы сохранять коды в Фото; для выбора фото доступ не нужен';
+
+  @override
+  String get accessPhotosPicker =>
+      'Приложение видит только выбранные вами фото';
+
+  @override
+  String get accessInBrowser => 'Меняется в настройках сайта в браузере';
+
+  @override
+  String get accessAllowed => 'Разрешено';
+
+  @override
+  String get accessNotAsked => 'Не запрошено';
+
+  @override
+  String get accessNotAllowed => 'Не разрешено';
+
+  @override
+  String get accessServiceOff => 'Выключена на устройстве';
+
+  @override
+  String get accessNotNeeded => 'Не нужен';
 
   @override
   String get settingsKeep => 'Хранить коды';

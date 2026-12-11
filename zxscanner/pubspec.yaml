@@ -83,6 +83,9 @@ dependencies:
   # provider of Google Play services, the browser, Windows and GeoClue on
   # Linux; asked only When In Use.
   geolocator: ^14.2.0
+  # The camera's permission for Settings, read without asking: the plugin
+  # the library already brings.
+  zx_camera: ^0.1.1
 
 dev_dependencies:
   flutter_test:

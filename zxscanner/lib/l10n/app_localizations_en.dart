@@ -1388,7 +1388,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyKeepPlace => 'Keep the place';
 
   @override
-  String get historyPlaceSaved => 'Saved because Place is on in Settings';
+  String get historyPlaceSaved =>
+      'Saved while Save the place was on in Settings';
 
   @override
   String get historyOriginCamera => 'Camera';
@@ -1635,6 +1636,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPrivacyKeeps => 'What History keeps';
+
+  @override
+  String get accessSection => 'Access';
+
+  @override
+  String get accessCamera => 'Camera';
+
+  @override
+  String get accessPhotos => 'Photos';
+
+  @override
+  String get accessLocation => 'Location';
+
+  @override
+  String get accessLocationDetail => 'Asked only when Save the place is on';
+
+  @override
+  String get accessPhotosSave =>
+      'Only to save codes to Photos; picking photos needs no access';
+
+  @override
+  String get accessPhotosPicker => 'The app sees only the photos you pick';
+
+  @override
+  String get accessInBrowser => 'Set in the browser\'s site settings';
+
+  @override
+  String get accessAllowed => 'Allowed';
+
+  @override
+  String get accessNotAsked => 'Not asked';
+
+  @override
+  String get accessNotAllowed => 'Not allowed';
+
+  @override
+  String get accessServiceOff => 'Off on this device';
+
+  @override
+  String get accessNotNeeded => 'Not needed';
 
   @override
   String get settingsKeep => 'Keep codes';

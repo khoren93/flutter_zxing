@@ -1905,7 +1905,7 @@
   "@historyKeepPlace": {
     "description": "Switch that keeps where a code was scanned."
   },
-  "historyPlaceSaved": "Saved because Place is on in Settings",
+  "historyPlaceSaved": "Saved while Save the place was on in Settings",
   "@historyPlaceSaved": {
     "description": "Under the place of a code."
   },
@@ -2253,6 +2253,58 @@
   "settingsPrivacyKeeps": "What History keeps",
   "@settingsPrivacyKeeps": {
     "description": "Label of what History keeps."
+  },
+  "accessSection": "Access",
+  "@accessSection": {
+    "description": "Label of the app's system permissions in Privacy and lock."
+  },
+  "accessCamera": "Camera",
+  "@accessCamera": {
+    "description": "The camera permission row."
+  },
+  "accessPhotos": "Photos",
+  "@accessPhotos": {
+    "description": "The photo library permission row."
+  },
+  "accessLocation": "Location",
+  "@accessLocation": {
+    "description": "The location permission row."
+  },
+  "accessLocationDetail": "Asked only when Save the place is on",
+  "@accessLocationDetail": {
+    "description": "Under the location permission: when the system asks for it."
+  },
+  "accessPhotosSave": "Only to save codes to Photos; picking photos needs no access",
+  "@accessPhotosSave": {
+    "description": "Under the photo permission on iOS: it is for adding codes only."
+  },
+  "accessPhotosPicker": "The app sees only the photos you pick",
+  "@accessPhotosPicker": {
+    "description": "Under the photo permission where the system picker needs none."
+  },
+  "accessInBrowser": "Set in the browser's site settings",
+  "@accessInBrowser": {
+    "description": "Under a permission in the browser, which keeps it."
+  },
+  "accessAllowed": "Allowed",
+  "@accessAllowed": {
+    "description": "A permission the app has."
+  },
+  "accessNotAsked": "Not asked",
+  "@accessNotAsked": {
+    "description": "A permission the system has not asked about yet."
+  },
+  "accessNotAllowed": "Not allowed",
+  "@accessNotAllowed": {
+    "description": "A permission refused to the app."
+  },
+  "accessServiceOff": "Off on this device",
+  "@accessServiceOff": {
+    "description": "Location services are off on the whole device."
+  },
+  "accessNotNeeded": "Not needed",
+  "@accessNotNeeded": {
+    "description": "No permission is needed: the system picker gives only what is picked."
   },
   "settingsKeep": "Keep codes",
   "@settingsKeep": {
