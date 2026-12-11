@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/db/database.dart';
+import '../data/history.dart';
 import '../data/providers.dart';
 import '../features/import/import_models.dart';
 import '../features/scan/quick_scan.dart';
@@ -33,8 +34,8 @@ class DesktopMenuHost extends ConsumerStatefulWidget {
 
 class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
   late final DesktopMenu _menu = ref.read(desktopMenuProvider);
-  final List<StreamSubscription<Object>> _subscriptions =
-      <StreamSubscription<Object>>[];
+  final List<StreamSubscription<Object?>> _subscriptions =
+      <StreamSubscription<Object?>>[];
   Locale? _shownIn;
   List<CodeRow> _rows = const <CodeRow>[];
 
@@ -53,15 +54,31 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
         ),
       )
       ..add(
-        ref.read(historyProvider).watch().listen((List<CodeRow> rows) {
-          _rows = rows;
-          _showRecent();
-        }),
+        ref
+            .read(historyProvider)
+            .watchChanges()
+            .listen((_) => unawaited(_readRecent())),
       );
+    unawaited(_readRecent());
     ref.listenManual(
       lockSettingsProvider.select((LockSettings s) => s.on),
       (bool? was, bool on) => _showRecent(),
     );
+  }
+
+  int _reads = 0;
+
+  /// The newest entries, repeats folded; not all of History each time.
+  Future<void> _readRecent() async {
+    final int read = ++_reads;
+    final List<HistoryEntry> entries = await ref
+        .read(historyProvider)
+        .entries(const HistoryFilter(), limit: 6);
+    if (!mounted || read != _reads) {
+      return;
+    }
+    _rows = <CodeRow>[for (final HistoryEntry e in entries) e.code];
+    _showRecent();
   }
 
   /// The last codes in the menu; none while History is locked.
@@ -70,12 +87,12 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
     unawaited(
       _menu.setRecent(<RecentCode>[
         if (!locked)
-          for (final CodeRow row in _rows.take(3))
-            if (row.payload.isNotEmpty)
-              RecentCode(
-                title: row.title.isEmpty ? row.payload : row.title,
-                text: row.payload,
-              ),
+          for (final CodeRow row
+              in _rows.where((CodeRow r) => r.payload.isNotEmpty).take(3))
+            RecentCode(
+              title: row.title.isEmpty ? row.payload : row.title,
+              text: row.payload,
+            ),
       ]),
     );
   }
@@ -120,7 +137,7 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
 
   @override
   void dispose() {
-    for (final StreamSubscription<Object> s in _subscriptions) {
+    for (final StreamSubscription<Object?> s in _subscriptions) {
       unawaited(s.cancel());
     }
     super.dispose();

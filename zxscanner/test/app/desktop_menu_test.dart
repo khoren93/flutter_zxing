@@ -104,6 +104,33 @@ void main() {
 
   Uint8List bytes(String name) => Uint8List.fromList(utf8.encode(name));
 
+  testWidgets('the recent codes fold repeats, as History does', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await app(tester, FakeScreenArea());
+    await tester.runAsync(
+      () => c.read(historyProvider).addAll(<NewCode>[
+        const NewCode(
+          origin: CodeOrigin.camera,
+          format: 'qrCode',
+          payload: 'a',
+        ),
+        for (int i = 0; i < 3; i++)
+          const NewCode(
+            origin: CodeOrigin.camera,
+            format: 'qrCode',
+            payload: 'b',
+          ),
+      ]),
+    );
+    await until(tester, () => menu.recent.length > 1);
+    expect(
+      <String>[for (final RecentCode r in menu.recent) r.text],
+      <String>['b', 'a'],
+    );
+    await closeApp(tester);
+  });
+
   testWidgets(
     'the macOS menu shows in the app language and lists recent codes',
     (WidgetTester tester) async {
