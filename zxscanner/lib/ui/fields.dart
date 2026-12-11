@@ -15,6 +15,7 @@ class FieldBox extends StatelessWidget {
     required this.child,
     this.height = 48,
     this.padding = const EdgeInsets.symmetric(horizontal: 14),
+    this.invalid = false,
     super.key,
   });
 
@@ -22,6 +23,9 @@ class FieldBox extends StatelessWidget {
   final Widget child;
   final double? height;
   final EdgeInsetsGeometry padding;
+
+  /// The value has a problem: a red edge, also while editing.
+  final bool invalid;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +41,9 @@ class FieldBox extends StatelessWidget {
         color: c.raised,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusMd),
-          side: active
+          side: invalid
+              ? BorderSide(color: c.danger, width: 2)
+              : active
               ? BorderSide(
                   color: zx.highContrast ? c.lockInk : lockColor,
                   width: 2,
@@ -64,6 +70,11 @@ class ZxTextField extends StatefulWidget {
     this.onSubmitted,
     this.error,
     this.autofocus = false,
+    this.help,
+    this.trailing = const <Widget>[],
+    this.unit,
+    this.maxLines = 1,
+    this.focusNode,
     super.key,
   });
 
@@ -79,28 +90,57 @@ class ZxTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
-  /// A problem with the value, shown under the field.
+  /// A problem with the value, shown under the field; the field is
+  /// edged in red.
   final String? error;
 
   /// Whether it takes focus when shown, as in a dialog that asks for it.
   final bool autofocus;
+
+  /// A quiet line under the field when there is no [error].
+  final String? help;
+
+  /// Buttons inside the field, after the value: show a password, make one.
+  final List<Widget> trailing;
+
+  /// A unit after the value: `EUR`, `mm`.
+  final String? unit;
+
+  /// More than 1: the field grows up to this many lines.
+  final int maxLines;
+
+  final FocusNode? focusNode;
 
   @override
   State<ZxTextField> createState() => _ZxTextFieldState();
 }
 
 class _ZxTextFieldState extends State<ZxTextField> {
-  final FocusNode _focus = FocusNode();
+  FocusNode? _own;
+
+  FocusNode get _focus => widget.focusNode ?? (_own ??= FocusNode());
 
   @override
   void initState() {
     super.initState();
-    _focus.addListener(() => setState(() {}));
+    _focus.addListener(_changed);
   }
 
   @override
+  void didUpdateWidget(ZxTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      (oldWidget.focusNode ?? _own)?.removeListener(_changed);
+      _focus.addListener(_changed);
+    }
+  }
+
+  void _changed() => setState(() {});
+
+  @override
   void dispose() {
-    _focus.dispose();
+    _focus.removeListener(_changed);
+    _own?.dispose();
     super.dispose();
   }
 
@@ -123,20 +163,46 @@ class _ZxTextFieldState extends State<ZxTextField> {
         ),
         FieldBox(
           active: _focus.hasFocus,
-          child: TextField(
-            controller: widget.controller,
-            focusNode: _focus,
-            autofocus: widget.autofocus,
-            obscureText: widget.obscure,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            onChanged: widget.onChanged,
-            onSubmitted: widget.onSubmitted,
-            style: style,
-            decoration: InputDecoration.collapsed(
-              hintText: widget.hint,
-              hintStyle: style.copyWith(color: c.inkMuted),
-            ),
+          invalid: widget.error != null,
+          height: widget.maxLines > 1 ? null : 48,
+          padding: EdgeInsets.only(
+            left: 14,
+            right: widget.trailing.isEmpty ? 14 : 4,
+            top: widget.maxLines > 1 ? 12 : 0,
+            bottom: widget.maxLines > 1 ? 12 : 0,
+          ),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: TextField(
+                  controller: widget.controller,
+                  focusNode: _focus,
+                  autofocus: widget.autofocus,
+                  obscureText: widget.obscure,
+                  keyboardType: widget.maxLines > 1
+                      ? TextInputType.multiline
+                      : widget.keyboardType,
+                  textInputAction: widget.textInputAction,
+                  onChanged: widget.onChanged,
+                  onSubmitted: widget.onSubmitted,
+                  minLines: 1,
+                  maxLines: widget.obscure ? 1 : widget.maxLines,
+                  style: style,
+                  decoration: InputDecoration.collapsed(
+                    hintText: widget.hint,
+                    hintStyle: style.copyWith(color: c.inkMuted),
+                  ),
+                ),
+              ),
+              if (widget.unit != null) ...<Widget>[
+                const SizedBox(width: space2),
+                Text(
+                  widget.unit!,
+                  style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+                ),
+              ],
+              ...widget.trailing,
+            ],
           ),
         ),
         if (widget.error != null)
@@ -144,10 +210,29 @@ class _ZxTextFieldState extends State<ZxTextField> {
             padding: const EdgeInsets.only(top: 6),
             child: Semantics(
               liveRegion: true,
-              child: Text(
-                widget.error!,
-                style: zx.text.rowDetail.copyWith(color: c.danger),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1, right: 6),
+                    child: ScannerIcon(ZxIcons.warn, size: 16, color: c.danger),
+                  ),
+                  Expanded(
+                    child: Text(
+                      widget.error!,
+                      style: zx.text.rowDetail.copyWith(color: c.danger),
+                    ),
+                  ),
+                ],
               ),
+            ),
+          )
+        else if (widget.help != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              widget.help!,
+              style: zx.text.rowDetail.copyWith(color: c.inkMuted),
             ),
           ),
       ],

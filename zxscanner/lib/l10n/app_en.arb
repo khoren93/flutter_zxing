@@ -2348,5 +2348,1241 @@
   "settingsOnboardingNotNow": "Not now: use photos and files",
   "@settingsOnboardingNotNow": {
     "description": "Ends the first-run pages without the camera and offers photos and files."
+  },
+  "createMyCodes": "My codes",
+  "@createMyCodes": {
+    "description": "Section of the Create tab: the user's own codes shown full screen in one tap."
+  },
+  "createMyCodesFirstTitle": "Your Wi‑Fi or card, one tap away",
+  "@createMyCodesFirstTitle": {
+    "description": "First-run card of My codes: title."
+  },
+  "createMyCodesFirstDetail": "Show it full screen for guests, or from a widget on the Home Screen.",
+  "@createMyCodesFirstDetail": {
+    "description": "First-run card of My codes: detail."
+  },
+  "createAddCode": "Add a code",
+  "@createAddCode": {
+    "description": "Button of the first-run card of My codes."
+  },
+  "createNewCode": "New code",
+  "@createNewCode": {
+    "description": "Section of the Create tab with the frequent kinds."
+  },
+  "createAllKinds": "All kinds",
+  "@createAllKinds": {
+    "description": "Link to and title of the page with every kind of code."
+  },
+  "createMadeLately": "Made lately",
+  "@createMadeLately": {
+    "description": "Section of the Create tab with the codes made lately."
+  },
+  "createInHistory": "In History",
+  "@createInHistory": {
+    "description": "Link from \"Made lately\" to History."
+  },
+  "createSearchKinds": "Search kinds and services",
+  "@createSearchKinds": {
+    "description": "Hint of the search field on the page of all kinds."
+  },
+  "createClearSearch": "Clear the search",
+  "@createClearSearch": {
+    "description": "Button that clears the search field."
+  },
+  "createNoKind": "No kind matches the search",
+  "@createNoKind": {
+    "description": "The search of kinds found nothing."
+  },
+  "createMore": "{count} more",
+  "@createMore": {
+    "description": "Chip that shows the rest of the services.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "18"
+      }
+    }
+  },
+  "createReadOnlyKinds": "Boarding passes, driver’s licences and smart home setup codes are read, not made: airlines, states and device makers issue them.",
+  "@createReadOnlyKinds": {
+    "description": "Note under the list of kinds."
+  },
+  "createGroupEveryday": "Everyday",
+  "@createGroupEveryday": {
+    "description": "Group of kinds."
+  },
+  "createGroupServices": "Apps and services",
+  "@createGroupServices": {
+    "description": "Group of kinds: links to apps and services."
+  },
+  "createGroupPayments": "Payments",
+  "@createGroupPayments": {
+    "description": "Group of kinds."
+  },
+  "createGroupAccounts": "Accounts and devices",
+  "@createGroupAccounts": {
+    "description": "Group of kinds."
+  },
+  "createGroupProducts": "Products",
+  "@createGroupProducts": {
+    "description": "Group of kinds."
+  },
+  "createGroupAnyData": "Any data",
+  "@createGroupAnyData": {
+    "description": "Group of kinds."
+  },
+  "createKindLink": "Link",
+  "@createKindLink": {
+    "description": "Kind of code."
+  },
+  "createKindText": "Text",
+  "@createKindText": {
+    "description": "Kind of code."
+  },
+  "createKindWifi": "Wi‑Fi",
+  "@createKindWifi": {
+    "description": "Kind of code."
+  },
+  "createKindContact": "Contact",
+  "@createKindContact": {
+    "description": "Kind of code."
+  },
+  "createKindEmail": "Email",
+  "@createKindEmail": {
+    "description": "Kind of code."
+  },
+  "createKindPhone": "Phone",
+  "@createKindPhone": {
+    "description": "Kind of code."
+  },
+  "createKindSms": "SMS",
+  "@createKindSms": {
+    "description": "Kind of code."
+  },
+  "createKindGeo": "Location",
+  "@createKindGeo": {
+    "description": "Kind of code."
+  },
+  "createKindEvent": "Event",
+  "@createKindEvent": {
+    "description": "Kind of code."
+  },
+  "createKindPayment": "Payment",
+  "@createKindPayment": {
+    "description": "Tile of the payment kinds and title of their form."
+  },
+  "createKindSepa": "SEPA transfer",
+  "@createKindSepa": {
+    "description": "Kind of code: an EPC payment."
+  },
+  "createKindSwiss": "Swiss QR-bill",
+  "@createKindSwiss": {
+    "description": "Kind of code."
+  },
+  "createKindUpi": "UPI",
+  "@createKindUpi": {
+    "description": "Kind of code: Indian payment."
+  },
+  "createKindPix": "PIX and EMV",
+  "@createKindPix": {
+    "description": "Kind of code: Brazilian payment."
+  },
+  "createKindSpayd": "SPAYD",
+  "@createKindSpayd": {
+    "description": "Kind of code: Czech payment."
+  },
+  "createKindGost": "GOST",
+  "@createKindGost": {
+    "description": "Kind of code: Russian payment, GOST R 56042."
+  },
+  "createKindOtp": "2FA account",
+  "@createKindOtp": {
+    "description": "Kind of code: a one-time password account."
+  },
+  "createKindEsim": "eSIM",
+  "@createKindEsim": {
+    "description": "Kind of code."
+  },
+  "createKindCrypto": "Crypto address",
+  "@createKindCrypto": {
+    "description": "Kind of code."
+  },
+  "createKindWifiDpp": "Wi‑Fi Easy Connect",
+  "@createKindWifiDpp": {
+    "description": "Kind of code: a device to join Wi-Fi."
+  },
+  "createKindProduct": "Product",
+  "@createKindProduct": {
+    "description": "Kind of code: EAN, UPC, ISBN."
+  },
+  "createKindGs1": "GS1 with data",
+  "@createKindGs1": {
+    "description": "Kind of code: GS1 element strings."
+  },
+  "createKindVin": "VIN",
+  "@createKindVin": {
+    "description": "Kind of code: vehicle identification number."
+  },
+  "createKindAnyFormat": "Text in any format",
+  "@createKindAnyFormat": {
+    "description": "Kind of code."
+  },
+  "createKindFile": "From a file",
+  "@createKindFile": {
+    "description": "Kind of code: the bytes of a file."
+  },
+  "createPreview": "Preview",
+  "@createPreview": {
+    "description": "Screen reader label of the live code on the form."
+  },
+  "createPreviewLabel": "The code",
+  "@createPreviewLabel": {
+    "description": "Screen reader label of the picture of the code."
+  },
+  "createFormat": "Format",
+  "@createFormat": {
+    "description": "Label of the format picker of the code."
+  },
+  "createFillIn": "Fill in the form",
+  "@createFillIn": {
+    "description": "Preview while the form is empty."
+  },
+  "createFieldsToFix": "{count, plural, =1{1 field to fix} other{{count} fields to fix}}",
+  "@createFieldsToFix": {
+    "description": "Preview while fields have problems.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "createCodeAppears": "The code appears when every field is right.",
+  "@createCodeAppears": {
+    "description": "Under createFillIn and createFieldsToFix."
+  },
+  "createCannotHold": "This format cannot hold it",
+  "@createCannotHold": {
+    "description": "Preview when the format cannot encode the value."
+  },
+  "createCannotHoldDetail": "Shorten the text or pick another format.",
+  "@createCannotHoldDetail": {
+    "description": "Under createCannotHold."
+  },
+  "createSave": "Save",
+  "@createSave": {
+    "description": "Saves the made code into History."
+  },
+  "createSaveToMine": "Save to My codes",
+  "@createSaveToMine": {
+    "description": "Saves the made code into History and My codes."
+  },
+  "createSaved": "Saved to History",
+  "@createSaved": {
+    "description": "Notice after saving a made code."
+  },
+  "createAddedToMine": "Added to My codes",
+  "@createAddedToMine": {
+    "description": "Notice after saving to My codes."
+  },
+  "createOptional": "{label} (optional)",
+  "@createOptional": {
+    "description": "Label of a field that may stay empty.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Organization"
+      }
+    }
+  },
+  "createShowPassword": "Show the password",
+  "@createShowPassword": {
+    "description": "Button in a password field."
+  },
+  "createHidePassword": "Hide the password",
+  "@createHidePassword": {
+    "description": "Button in a password field."
+  },
+  "createMakePassword": "Make a strong password",
+  "@createMakePassword": {
+    "description": "Button in the Wi-Fi password field."
+  },
+  "createChooseFile": "Choose a file",
+  "@createChooseFile": {
+    "description": "File field without a file."
+  },
+  "createFileDetail": "Its bytes go into the code: a few KB at most",
+  "@createFileDetail": {
+    "description": "Under createChooseFile."
+  },
+  "createFileBytes": "{count, plural, =1{1 byte} other{{count} bytes}}",
+  "@createFileBytes": {
+    "description": "Size of the chosen file.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "512"
+      }
+    }
+  },
+  "createChoose": "Choose",
+  "@createChoose": {
+    "description": "Button of the file field."
+  },
+  "createReplace": "Replace",
+  "@createReplace": {
+    "description": "Button that replaces a file or a logo."
+  },
+  "createFieldScheme": "Scheme",
+  "@createFieldScheme": {
+    "description": "Label of the payment scheme picker."
+  },
+  "createProblemEmpty": "Fill this in",
+  "@createProblemEmpty": {
+    "description": "A required field is empty."
+  },
+  "createProblemTooLong": "At most {limit} characters",
+  "@createProblemTooLong": {
+    "description": "A field is too long.",
+    "placeholders": {
+      "limit": {
+        "type": "int",
+        "example": "70"
+      }
+    }
+  },
+  "createProblemInvalid": "Check this value",
+  "@createProblemInvalid": {
+    "description": "A field has a value of the wrong form."
+  },
+  "createProblemChecksum": "The check digits do not match. Look at the digits again.",
+  "@createProblemChecksum": {
+    "description": "An IBAN, a reference or a product number has wrong check digits."
+  },
+  "createProblemOutOfRange": "Out of range",
+  "@createProblemOutOfRange": {
+    "description": "A number is outside what the field allows."
+  },
+  "createProblemConflict": "Does not go with another field",
+  "@createProblemConflict": {
+    "description": "Two fields do not go together."
+  },
+  "createProblemUnsupported": "Not supported",
+  "@createProblemUnsupported": {
+    "description": "A value that cannot be built."
+  },
+  "createProblemNumber": "Enter a number",
+  "@createProblemNumber": {
+    "description": "A field needs a number."
+  },
+  "createProblemDate": "Write it as 2027-03-14 18:30",
+  "@createProblemDate": {
+    "description": "A date field has another form."
+  },
+  "createFieldLinkTo": "Link to",
+  "@createFieldLinkTo": {
+    "description": "Choice of a link form: a website or an app."
+  },
+  "createLinkWebsite": "Website",
+  "@createLinkWebsite": {
+    "description": "Choice of createFieldLinkTo."
+  },
+  "createLinkService": "App or service",
+  "@createLinkService": {
+    "description": "Choice of createFieldLinkTo."
+  },
+  "createFieldUrl": "Address",
+  "@createFieldUrl": {
+    "description": "Field: web address."
+  },
+  "createFieldService": "Service",
+  "@createFieldService": {
+    "description": "Field: which app or service a link opens."
+  },
+  "createFieldServiceValue": "Phone, user name or ID",
+  "@createFieldServiceValue": {
+    "description": "Field: what a service link takes."
+  },
+  "createFieldUsername": "User name",
+  "@createFieldUsername": {
+    "description": "Field of a service link."
+  },
+  "createFieldServiceId": "ID or link",
+  "@createFieldServiceId": {
+    "description": "Field of a service link: an app id, an invite code."
+  },
+  "createFieldPlace": "Place or address",
+  "@createFieldPlace": {
+    "description": "Field of a maps link."
+  },
+  "createHelpWhatsAppMessage": "The chat opens with this text typed in.",
+  "@createHelpWhatsAppMessage": {
+    "description": "Help under the WhatsApp message field."
+  },
+  "createFieldText": "Text",
+  "@createFieldText": {
+    "description": "Field."
+  },
+  "createFieldNetwork": "Network name",
+  "@createFieldNetwork": {
+    "description": "Field: Wi-Fi SSID."
+  },
+  "createFieldPassword": "Password",
+  "@createFieldPassword": {
+    "description": "Field."
+  },
+  "createFieldSecurity": "Security",
+  "@createFieldSecurity": {
+    "description": "Field: Wi-Fi security."
+  },
+  "createSecurityNone": "None",
+  "@createSecurityNone": {
+    "description": "Wi-Fi without a password."
+  },
+  "createFieldHidden": "Hidden network",
+  "@createFieldHidden": {
+    "description": "Toggle of the Wi-Fi form."
+  },
+  "createFieldHiddenDetail": "The name is not broadcast",
+  "@createFieldHiddenDetail": {
+    "description": "Under createFieldHidden."
+  },
+  "createFieldName": "Name",
+  "@createFieldName": {
+    "description": "Field."
+  },
+  "createFieldOrganization": "Organization",
+  "@createFieldOrganization": {
+    "description": "Field of a contact."
+  },
+  "createFieldJobTitle": "Job title",
+  "@createFieldJobTitle": {
+    "description": "Field of a contact."
+  },
+  "createFieldPhone": "Phone number",
+  "@createFieldPhone": {
+    "description": "Field."
+  },
+  "createFieldEmail": "Email",
+  "@createFieldEmail": {
+    "description": "Field of a contact."
+  },
+  "createFieldWebsite": "Website",
+  "@createFieldWebsite": {
+    "description": "Field of a contact."
+  },
+  "createFieldAddress": "Address",
+  "@createFieldAddress": {
+    "description": "Field: postal or wallet address."
+  },
+  "createFieldNote": "Note",
+  "@createFieldNote": {
+    "description": "Field."
+  },
+  "createFieldCardFormat": "Card format",
+  "@createFieldCardFormat": {
+    "description": "Choice of vCard or MECARD."
+  },
+  "createFieldEmailTo": "To",
+  "@createFieldEmailTo": {
+    "description": "Field: email address."
+  },
+  "createFieldSubject": "Subject",
+  "@createFieldSubject": {
+    "description": "Field of an email."
+  },
+  "createFieldMessage": "Message",
+  "@createFieldMessage": {
+    "description": "Field."
+  },
+  "createFieldCallType": "Call",
+  "@createFieldCallType": {
+    "description": "Choice of the call type."
+  },
+  "createCallVoice": "Phone",
+  "@createCallVoice": {
+    "description": "Call type: a plain phone call."
+  },
+  "createCallFaceTimeAudio": "FaceTime audio",
+  "@createCallFaceTimeAudio": {
+    "description": "Call type."
+  },
+  "createFieldLatitude": "Latitude",
+  "@createFieldLatitude": {
+    "description": "Field of a location."
+  },
+  "createFieldLongitude": "Longitude",
+  "@createFieldLongitude": {
+    "description": "Field of a location."
+  },
+  "createFieldPlaceName": "Place name",
+  "@createFieldPlaceName": {
+    "description": "Field of a location."
+  },
+  "createFieldEventTitle": "Title",
+  "@createFieldEventTitle": {
+    "description": "Field of an event."
+  },
+  "createFieldAllDay": "All day",
+  "@createFieldAllDay": {
+    "description": "Toggle of an event."
+  },
+  "createFieldStart": "Starts",
+  "@createFieldStart": {
+    "description": "Field of an event."
+  },
+  "createFieldEnd": "Ends",
+  "@createFieldEnd": {
+    "description": "Field of an event."
+  },
+  "createHelpDateTime": "Year-month-day and time, or the day only",
+  "@createHelpDateTime": {
+    "description": "Help under the start of an event."
+  },
+  "createFieldLocation": "Place",
+  "@createFieldLocation": {
+    "description": "Field of an event."
+  },
+  "createFieldDescription": "Description",
+  "@createFieldDescription": {
+    "description": "Field of an event."
+  },
+  "createFieldPayee": "Payee",
+  "@createFieldPayee": {
+    "description": "Field of a payment."
+  },
+  "createFieldAmount": "Amount",
+  "@createFieldAmount": {
+    "description": "Field of a payment."
+  },
+  "createFieldCreditorReference": "Structured reference",
+  "@createFieldCreditorReference": {
+    "description": "Field of a payment: RF or QR reference."
+  },
+  "createHelpReferenceOrText": "An RF reference, or leave it empty and write a reference below.",
+  "@createHelpReferenceOrText": {
+    "description": "Help under the structured reference of a SEPA payment."
+  },
+  "createFieldReference": "Reference",
+  "@createFieldReference": {
+    "description": "Field of a payment: free text."
+  },
+  "createFieldStreet": "Street",
+  "@createFieldStreet": {
+    "description": "Field of an address."
+  },
+  "createFieldBuilding": "Building",
+  "@createFieldBuilding": {
+    "description": "Field of an address."
+  },
+  "createFieldPostalCode": "Postal code",
+  "@createFieldPostalCode": {
+    "description": "Field of an address."
+  },
+  "createFieldTown": "Town",
+  "@createFieldTown": {
+    "description": "Field of an address."
+  },
+  "createFieldCountry": "Country code",
+  "@createFieldCountry": {
+    "description": "Field of an address: two letters."
+  },
+  "createFieldCurrency": "Currency",
+  "@createFieldCurrency": {
+    "description": "Field of a payment."
+  },
+  "createFieldUpiId": "UPI ID",
+  "@createFieldUpiId": {
+    "description": "Field of a UPI payment."
+  },
+  "createFieldPixKey": "PIX key",
+  "@createFieldPixKey": {
+    "description": "Field of a PIX payment."
+  },
+  "createFieldVariableSymbol": "Variable symbol",
+  "@createFieldVariableSymbol": {
+    "description": "Field of a Czech payment."
+  },
+  "createFieldAccount": "Account",
+  "@createFieldAccount": {
+    "description": "Field of a GOST payment: account number."
+  },
+  "createFieldBank": "Bank",
+  "@createFieldBank": {
+    "description": "Field of a GOST payment."
+  },
+  "createFieldCorrespondentAccount": "Correspondent account",
+  "@createFieldCorrespondentAccount": {
+    "description": "Field of a GOST payment."
+  },
+  "createFieldIssuer": "Service",
+  "@createFieldIssuer": {
+    "description": "Field of a 2FA account: who issues it."
+  },
+  "createFieldAccountName": "Account",
+  "@createFieldAccountName": {
+    "description": "Field of a 2FA account: the user name."
+  },
+  "createFieldSecret": "Secret key",
+  "@createFieldSecret": {
+    "description": "Field of a 2FA account."
+  },
+  "createHelpSecret": "Base32: letters A–Z and digits 2–7",
+  "@createHelpSecret": {
+    "description": "Help under the secret of a 2FA account."
+  },
+  "createFieldOtpType": "Type",
+  "@createFieldOtpType": {
+    "description": "Choice of a 2FA account."
+  },
+  "createOtpTime": "Time-based",
+  "@createOtpTime": {
+    "description": "Type of one-time password."
+  },
+  "createOtpCounter": "Counter-based",
+  "@createOtpCounter": {
+    "description": "Type of one-time password."
+  },
+  "createFieldDigits": "Digits",
+  "@createFieldDigits": {
+    "description": "Choice of a 2FA account."
+  },
+  "createFieldPeriod": "New code every",
+  "@createFieldPeriod": {
+    "description": "Field of a 2FA account, in seconds."
+  },
+  "createFieldCounter": "Counter",
+  "@createFieldCounter": {
+    "description": "Field of a 2FA account."
+  },
+  "createFieldSmdp": "SM-DP+ address",
+  "@createFieldSmdp": {
+    "description": "Field of an eSIM."
+  },
+  "createFieldMatchingId": "Activation code",
+  "@createFieldMatchingId": {
+    "description": "Field of an eSIM: matching ID."
+  },
+  "createFieldConfirmationCode": "Asks for a confirmation code",
+  "@createFieldConfirmationCode": {
+    "description": "Toggle of an eSIM."
+  },
+  "createFieldPublicKey": "Public key",
+  "@createFieldPublicKey": {
+    "description": "Field of Wi-Fi Easy Connect."
+  },
+  "createFieldChannels": "Channels",
+  "@createFieldChannels": {
+    "description": "Field of Wi-Fi Easy Connect."
+  },
+  "createFieldDeviceInfo": "Device information",
+  "@createFieldDeviceInfo": {
+    "description": "Field of Wi-Fi Easy Connect."
+  },
+  "createFieldNumber": "Number",
+  "@createFieldNumber": {
+    "description": "Field of a product code."
+  },
+  "createHelpCheckDigit": "Without the last digit, it is worked out for you.",
+  "@createHelpCheckDigit": {
+    "description": "Help under the product number."
+  },
+  "createFieldExpiry": "Expiry date (17)",
+  "@createFieldExpiry": {
+    "description": "Field of GS1 data."
+  },
+  "createHelpExpiry": "Year, month and day: YYMMDD",
+  "@createHelpExpiry": {
+    "description": "Help under the GS1 expiry date."
+  },
+  "createFieldBatch": "Batch (10)",
+  "@createFieldBatch": {
+    "description": "Field of GS1 data."
+  },
+  "createFieldSerial": "Serial (21)",
+  "@createFieldSerial": {
+    "description": "Field of GS1 data."
+  },
+  "createHelpVin": "17 letters and digits, no I, O or Q",
+  "@createHelpVin": {
+    "description": "Help under the VIN."
+  },
+  "createFieldData": "Data",
+  "@createFieldData": {
+    "description": "Field of a code in any format."
+  },
+  "createFieldFile": "File",
+  "@createFieldFile": {
+    "description": "Field of a code from a file."
+  },
+  "createStyle": "Style",
+  "@createStyle": {
+    "description": "Title of the style editor; button in the preview that opens it."
+  },
+  "createClose": "Close",
+  "@createClose": {
+    "description": "Button that closes a page without keeping changes."
+  },
+  "createReset": "Reset",
+  "@createReset": {
+    "description": "Button of the style editor: back to the classic style."
+  },
+  "createDone": "Done",
+  "@createDone": {
+    "description": "Button of the style editor that keeps the style."
+  },
+  "createCancel": "Cancel",
+  "@createCancel": {
+    "description": "Button that closes a dialog without doing anything."
+  },
+  "createSaveStyleShort": "Save",
+  "@createSaveStyleShort": {
+    "description": "Last tile of the row of styles: saves the current one."
+  },
+  "createStyleShape": "Shape",
+  "@createStyleShape": {
+    "description": "Part of the style editor."
+  },
+  "createStyleColour": "Colour",
+  "@createStyleColour": {
+    "description": "Part of the style editor."
+  },
+  "createStyleLogo": "Logo",
+  "@createStyleLogo": {
+    "description": "Part of the style editor."
+  },
+  "createStyleFrame": "Frame",
+  "@createStyleFrame": {
+    "description": "Part of the style editor: text and card around the code."
+  },
+  "createModules": "Modules",
+  "@createModules": {
+    "description": "Label of the shape of the small squares of a code."
+  },
+  "createEyes": "Eyes",
+  "@createEyes": {
+    "description": "Label of the shape of the three big corner squares of a QR code."
+  },
+  "createShapeSquare": "Square",
+  "@createShapeSquare": {
+    "description": "Shape choice."
+  },
+  "createShapeRounded": "Rounded",
+  "@createShapeRounded": {
+    "description": "Shape choice."
+  },
+  "createShapeDots": "Dots",
+  "@createShapeDots": {
+    "description": "Shape choice of the modules."
+  },
+  "createShapeCircle": "Circle",
+  "@createShapeCircle": {
+    "description": "Shape choice of the eyes."
+  },
+  "createQuietZone": "Quiet zone",
+  "@createQuietZone": {
+    "description": "Toggle: empty margin around the code."
+  },
+  "createQuietZoneDetail": "An empty margin that helps cameras find the code",
+  "@createQuietZoneDetail": {
+    "description": "Detail of the quiet zone toggle."
+  },
+  "createCodeColour": "Code colour",
+  "@createCodeColour": {
+    "description": "Label of the colour choice."
+  },
+  "createSolid": "Solid",
+  "@createSolid": {
+    "description": "Colour choice: one colour."
+  },
+  "createGradient": "Gradient",
+  "@createGradient": {
+    "description": "Colour choice: two colours."
+  },
+  "createColourLabel": "Colour {colour}",
+  "@createColourLabel": {
+    "description": "Screen reader label of a colour swatch.",
+    "placeholders": {
+      "colour": {
+        "type": "String",
+        "example": "1F3A5F"
+      }
+    }
+  },
+  "createDirection": "Direction",
+  "@createDirection": {
+    "description": "Label of the gradient direction."
+  },
+  "createDiagonal": "Diagonal",
+  "@createDiagonal": {
+    "description": "Gradient direction."
+  },
+  "createAcross": "Across",
+  "@createAcross": {
+    "description": "Gradient direction: left to right."
+  },
+  "createDown": "Down",
+  "@createDown": {
+    "description": "Gradient direction: top to bottom."
+  },
+  "createBackground": "Background",
+  "@createBackground": {
+    "description": "Label of the background colour."
+  },
+  "createTransparent": "Transparent",
+  "@createTransparent": {
+    "description": "Background choice."
+  },
+  "createContrastOne": "Contrast {ratio}:1.",
+  "@createContrastOne": {
+    "description": "Contrast of the code colour with the background.",
+    "placeholders": {
+      "ratio": {
+        "type": "String",
+        "example": "12.4"
+      }
+    }
+  },
+  "createContrastTwo": "Contrast {light}:1 at the light end, {dark}:1 at the dark end.",
+  "@createContrastTwo": {
+    "description": "Contrast of the two gradient colours with the background.",
+    "placeholders": {
+      "light": {
+        "type": "String",
+        "example": "3.9"
+      },
+      "dark": {
+        "type": "String",
+        "example": "8.1"
+      }
+    }
+  },
+  "createContrastAdvice": "Keep the code darker than the background, 3:1 or more, so every camera reads it.",
+  "@createContrastAdvice": {
+    "description": "Advice under the contrast."
+  },
+  "createBuiltIn": "Built in",
+  "@createBuiltIn": {
+    "description": "Label of the built-in logos."
+  },
+  "createNoLogo": "None",
+  "@createNoLogo": {
+    "description": "Logo choice: no logo."
+  },
+  "createYourImage": "Your image",
+  "@createYourImage": {
+    "description": "Logo choice: picks an image."
+  },
+  "createLogoSize": "Size",
+  "@createLogoSize": {
+    "description": "Label of the logo size, in percent of the code."
+  },
+  "createClearBehind": "Clear behind the logo",
+  "@createClearBehind": {
+    "description": "Toggle: no modules behind the logo."
+  },
+  "createClearBehindDetail": "The logo sits on the background, not on the modules",
+  "@createClearBehindDetail": {
+    "description": "Detail of the clear behind toggle."
+  },
+  "createLogoNote": "The logo hides part of the code: error correction rises to {level} so it still reads.",
+  "@createLogoNote": {
+    "description": "Note under the logo controls. level is a QR error correction level letter.",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "H"
+      }
+    }
+  },
+  "createAbove": "Above",
+  "@createAbove": {
+    "description": "Field: text above the code."
+  },
+  "createBelow": "Below",
+  "@createBelow": {
+    "description": "Field: text below the code."
+  },
+  "createScanMe": "Scan me",
+  "@createScanMe": {
+    "description": "Hint of the text above the code."
+  },
+  "createTextSize": "Text size",
+  "@createTextSize": {
+    "description": "Label of the frame text size."
+  },
+  "createCard": "Card",
+  "@createCard": {
+    "description": "Toggle: a rounded card behind the code and text."
+  },
+  "createCardDetail": "A rounded card behind the code and its text",
+  "@createCardDetail": {
+    "description": "Detail of the card toggle."
+  },
+  "createCardColour": "Card colour",
+  "@createCardColour": {
+    "description": "Label of the card colour."
+  },
+  "createCorners": "Corners",
+  "@createCorners": {
+    "description": "Label of the card corners."
+  },
+  "createSmall": "Small",
+  "@createSmall": {
+    "description": "Corner choice."
+  },
+  "createLarge": "Large",
+  "@createLarge": {
+    "description": "Corner choice."
+  },
+  "createSaveStyle": "Save as a style",
+  "@createSaveStyle": {
+    "description": "Title of the sheet that saves a style."
+  },
+  "createKeepLogo": "Keep the logo",
+  "@createKeepLogo": {
+    "description": "Toggle of the save style sheet."
+  },
+  "createKeepText": "Keep the text",
+  "@createKeepText": {
+    "description": "Toggle of the save style sheet."
+  },
+  "createKeepTextDetail": "Usually the text belongs to one code",
+  "@createKeepTextDetail": {
+    "description": "Detail of the keep text toggle."
+  },
+  "createUseForNew": "Use for every new code",
+  "@createUseForNew": {
+    "description": "Toggle of the save style sheet."
+  },
+  "createUseForNewDetail": "New codes start in this style",
+  "@createUseForNewDetail": {
+    "description": "Detail of the use for new toggle."
+  },
+  "createSaveStyleButton": "Save style",
+  "@createSaveStyleButton": {
+    "description": "Main button of the save style sheet."
+  },
+  "createStyleSaved": "Style saved",
+  "@createStyleSaved": {
+    "description": "Notice after a style is saved."
+  },
+  "createDeleteStyleTitle": "Delete the style “{name}”?",
+  "@createDeleteStyleTitle": {
+    "description": "Dialog before a saved style is deleted.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Shop"
+      }
+    }
+  },
+  "createDeleteStyle": "Delete",
+  "@createDeleteStyle": {
+    "description": "Button that deletes a saved style."
+  },
+  "createStyleClassic": "Classic",
+  "@createStyleClassic": {
+    "description": "Name of the plain style in the preview."
+  },
+  "createDeleteStyleNamed": "Delete “{name}”",
+  "@createDeleteStyleNamed": {
+    "description": "Button under the row of styles that deletes the saved style picked.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Shop"
+      }
+    }
+  },
+  "createExport": "Export",
+  "@createExport": {
+    "description": "Main button of a Create form and title of the export sheet."
+  },
+  "createCheck": "Check",
+  "@createCheck": {
+    "description": "Title of the sheet that checks a code before export."
+  },
+  "createCheckOk": "Ready to print",
+  "@createCheckOk": {
+    "description": "Verdict of the check: the code reads well."
+  },
+  "createCheckWarn": "Reads, but not everywhere",
+  "@createCheckWarn": {
+    "description": "Verdict of the check: the code reads, with a warning."
+  },
+  "createCheckBad": "Does not read",
+  "@createCheckBad": {
+    "description": "Verdict of the check: the code does not read back."
+  },
+  "createCheckReads": "Reads back",
+  "@createCheckReads": {
+    "description": "Point of the check."
+  },
+  "createCheckReadsDetail": "flutter_zxing read it and got the same data",
+  "@createCheckReadsDetail": {
+    "description": "Detail of the read back point. flutter_zxing is the name of the reading engine."
+  },
+  "createCheckNotReads": "Does not read back",
+  "@createCheckNotReads": {
+    "description": "Point of the check."
+  },
+  "createCheckNotReadsDetail": "Try a plainer style or more contrast",
+  "@createCheckNotReadsDetail": {
+    "description": "Detail when the code does not read back."
+  },
+  "createCheckLogoTooBig": "The logo hides {hides} % of the code; error correction restores at most {restores} %",
+  "@createCheckLogoTooBig": {
+    "description": "Why the code does not read.",
+    "placeholders": {
+      "hides": {
+        "type": "String",
+        "example": "31"
+      },
+      "restores": {
+        "type": "String",
+        "example": "30"
+      }
+    }
+  },
+  "createCheckContrast": "Contrast {ratio} : 1 at the lightest point",
+  "@createCheckContrast": {
+    "description": "Point of the check.",
+    "placeholders": {
+      "ratio": {
+        "type": "String",
+        "example": "4.3"
+      }
+    }
+  },
+  "createCheckContrastOk": "Above 3 : 1, so phone cameras read it",
+  "@createCheckContrastOk": {
+    "description": "Detail of a good contrast."
+  },
+  "createCheckContrastLow": "Below 3 : 1: older phones and dim light may miss it",
+  "@createCheckContrastLow": {
+    "description": "Detail of a low contrast."
+  },
+  "createCheckInverted": "A light code on a dark ground: some readers miss it",
+  "@createCheckInverted": {
+    "description": "Detail of an inverted code."
+  },
+  "createCheckLogo": "The logo hides {hides} % of the code",
+  "@createCheckLogo": {
+    "description": "Point of the check.",
+    "placeholders": {
+      "hides": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "createCheckLogoRestores": "Error correction restores up to {restores} %",
+  "@createCheckLogoRestores": {
+    "description": "Detail of the logo point.",
+    "placeholders": {
+      "restores": {
+        "type": "String",
+        "example": "30"
+      }
+    }
+  },
+  "createCheckLogoUnknown": "This format does not say how much it restores",
+  "@createCheckLogoUnknown": {
+    "description": "Detail of the logo point for formats other than QR."
+  },
+  "createCheckSize": "Prints from {cm} cm wide",
+  "@createCheckSize": {
+    "description": "Point of the check: the smallest print size.",
+    "placeholders": {
+      "cm": {
+        "type": "String",
+        "example": "2.1"
+      }
+    }
+  },
+  "createCheckSizeDetail": "At arm’s length; {px} px on a screen",
+  "@createCheckSizeDetail": {
+    "description": "Detail of the size point.",
+    "placeholders": {
+      "px": {
+        "type": "int",
+        "example": "160"
+      }
+    }
+  },
+  "createCheckSummary": "Reads back · contrast {ratio} : 1 · from {cm} cm",
+  "@createCheckSummary": {
+    "description": "Summary of the check at the top of the export sheet.",
+    "placeholders": {
+      "ratio": {
+        "type": "String",
+        "example": "4.3"
+      },
+      "cm": {
+        "type": "String",
+        "example": "2.1"
+      }
+    }
+  },
+  "createFixContrast": "Use darker colours",
+  "@createFixContrast": {
+    "description": "Fix of the check: darkens the code."
+  },
+  "createFixLogoSmaller": "Make the logo smaller",
+  "@createFixLogoSmaller": {
+    "description": "Fix of the check."
+  },
+  "createFixLogoRemove": "Remove the logo",
+  "@createFixLogoRemove": {
+    "description": "Fix of the check."
+  },
+  "createFixClassic": "Back to the classic style",
+  "@createFixClassic": {
+    "description": "Fix of the check."
+  },
+  "createExportAnyway": "Export as it is",
+  "@createExportAnyway": {
+    "description": "Button of the check that ignores a warning."
+  },
+  "createExportOff": "Export stays off until the code reads.",
+  "@createExportOff": {
+    "description": "Note under the fixes of an unreadable code."
+  },
+  "createImageSize": "Size",
+  "@createImageSize": {
+    "description": "Label of the PNG size."
+  },
+  "createBackgroundAsStyled": "As styled",
+  "@createBackgroundAsStyled": {
+    "description": "Background choice of an export: the style's own background."
+  },
+  "createFrameAndText": "Frame and text",
+  "@createFrameAndText": {
+    "description": "Toggle of an export."
+  },
+  "createFileName": "File name",
+  "@createFileName": {
+    "description": "Field of an export."
+  },
+  "createSvgNote": "Vector: sharp at any size, for designers and print shops.",
+  "@createSvgNote": {
+    "description": "Note of the SVG export."
+  },
+  "createPaper": "Paper",
+  "@createPaper": {
+    "description": "Label of the PDF paper."
+  },
+  "createPaperCode": "The code’s own size",
+  "@createPaperCode": {
+    "description": "Paper choice of a PDF: the page is as big as the code."
+  },
+  "createCodeSize": "Code size",
+  "@createCodeSize": {
+    "description": "Row of the PDF export: the width of the code."
+  },
+  "createCodeSizeDetail": "{cm} cm is the smallest that reads",
+  "@createCodeSizeDetail": {
+    "description": "Detail of the code size.",
+    "placeholders": {
+      "cm": {
+        "type": "String",
+        "example": "2.5"
+      }
+    }
+  },
+  "createLess": "Smaller",
+  "@createLess": {
+    "description": "Button of a stepper."
+  },
+  "createMore2": "Larger",
+  "@createMore2": {
+    "description": "Button of a stepper."
+  },
+  "createShare": "Share",
+  "@createShare": {
+    "description": "Export action."
+  },
+  "createPhotos": "Photos",
+  "@createPhotos": {
+    "description": "Export action: saves to the photo library."
+  },
+  "createFiles": "Files",
+  "@createFiles": {
+    "description": "Export action: saves a file."
+  },
+  "createCopy": "Copy",
+  "@createCopy": {
+    "description": "Export action."
+  },
+  "createPrint": "Print",
+  "@createPrint": {
+    "description": "Export action."
+  },
+  "createFileSaved": "File saved",
+  "@createFileSaved": {
+    "description": "Notice after an export is saved."
+  },
+  "createImageCopied": "Image copied",
+  "@createImageCopied": {
+    "description": "Notice after a PNG is copied."
+  },
+  "createSvgCopied": "SVG copied",
+  "@createSvgCopied": {
+    "description": "Notice after an SVG is copied as text."
+  },
+  "createExportFailed": "Could not make the file",
+  "@createExportFailed": {
+    "description": "Notice when an export fails."
+  },
+  "createRemoveFromMine": "Remove from My codes",
+  "@createRemoveFromMine": {
+    "description": "Button of the My codes page."
+  },
+  "createRemoveFromMineDetail": "The code stays in History.",
+  "@createRemoveFromMineDetail": {
+    "description": "Note under the remove button."
+  },
+  "createMoreActions": "More",
+  "@createMoreActions": {
+    "description": "Tooltip of the button that opens more actions."
+  },
+  "createCodeOf": "Code {index} of {count}",
+  "@createCodeOf": {
+    "description": "Screen reader label of the page dots of My codes.",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "1"
+      },
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "createEdit": "Edit",
+  "@createEdit": {
+    "description": "Button that opens the form of a made code."
+  },
+  "createBrightnessUp": "Brightness is up while this is open",
+  "@createBrightnessUp": {
+    "description": "Note at the bottom of the My codes page."
+  },
+  "createCannotRedraw": "This code keeps no secret, so it cannot be drawn again.",
+  "@createCannotRedraw": {
+    "description": "Shown instead of a 2FA code, which is saved without its secret."
+  },
+  "createCopyPassword": "Copy the password",
+  "@createCopyPassword": {
+    "description": "Button beside a Wi-Fi password."
+  },
+  "createPasswordCopied": "Password copied",
+  "@createPasswordCopied": {
+    "description": "Notice after the password is copied."
+  },
+  "createInTheCode": "In the code",
+  "@createInTheCode": {
+    "description": "Label of the list of what a code holds."
   }
 }

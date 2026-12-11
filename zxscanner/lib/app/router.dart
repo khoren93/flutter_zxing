@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/create/create_page.dart';
+import '../features/create/create_routes.dart';
+import '../features/create/my_code_page.dart';
 import '../features/history/folders_page.dart';
 import '../features/history/history_page.dart';
 import '../features/import/import_page.dart';
@@ -68,6 +70,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                         builder: (BuildContext context, GoRouterState state) =>
                             const FoldersPage(),
                       ),
+                    if (section == AppSection.create) ...createRoutes(),
                     if (section == AppSection.scan) ...<RouteBase>[
                       GoRoute(
                         path: webcamPath.substring(section.path.length + 1),
@@ -107,6 +110,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         path: batchPath(':id'),
         builder: (BuildContext context, GoRouterState state) =>
             BatchPage(folderId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: myCodePath(':id'),
+        builder: (BuildContext context, GoRouterState state) =>
+            MyCodePage(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: settingsPath,
