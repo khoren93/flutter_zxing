@@ -835,6 +835,12 @@ abstract class AppLocalizations {
   /// **'Copy'**
   String get resultCopy;
 
+  /// Read by screen readers for a value that is hidden, such as a Wi-Fi password before Show.
+  ///
+  /// In en, this message translates to:
+  /// **'hidden'**
+  String get resultValueHidden;
+
   /// Shares the result.
   ///
   /// In en, this message translates to:

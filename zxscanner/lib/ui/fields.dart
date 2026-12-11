@@ -156,53 +156,71 @@ class _ZxTextFieldState extends State<ZxTextField> {
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: Text(
-            widget.label,
-            style: zx.text.label.copyWith(letterSpacing: 0, color: c.inkMuted),
+          // Said by the field itself, below.
+          child: ExcludeSemantics(
+            child: Text(
+              widget.label,
+              style: zx.text.label.copyWith(
+                letterSpacing: 0,
+                color: c.inkMuted,
+              ),
+            ),
           ),
         ),
-        FieldBox(
-          active: _focus.hasFocus,
-          invalid: widget.error != null,
-          height: widget.maxLines > 1 ? null : 48,
-          padding: EdgeInsets.only(
-            left: 14,
-            right: widget.trailing.isEmpty ? 14 : 4,
-            top: widget.maxLines > 1 ? 12 : 0,
-            bottom: widget.maxLines > 1 ? 12 : 0,
-          ),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: TextField(
-                  controller: widget.controller,
-                  focusNode: _focus,
-                  autofocus: widget.autofocus,
-                  obscureText: widget.obscure,
-                  keyboardType: widget.maxLines > 1
-                      ? TextInputType.multiline
-                      : widget.keyboardType,
-                  textInputAction: widget.textInputAction,
-                  onChanged: widget.onChanged,
-                  onSubmitted: widget.onSubmitted,
-                  minLines: 1,
-                  maxLines: widget.obscure ? 1 : widget.maxLines,
-                  style: style,
-                  decoration: InputDecoration.collapsed(
-                    hintText: widget.hint,
-                    hintStyle: style.copyWith(color: c.inkMuted),
-                  ),
-                ),
+        // The whole box is the field: a node of its own named by the label
+        // (alone, a field's semantics joined the page's), and a tap beside
+        // the text still focuses it.
+        Semantics(
+          container: true,
+          label: widget.label,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: _focus.requestFocus,
+            child: FieldBox(
+              active: _focus.hasFocus,
+              invalid: widget.error != null,
+              height: widget.maxLines > 1 ? null : 48,
+              padding: EdgeInsets.only(
+                left: 14,
+                right: widget.trailing.isEmpty ? 14 : 4,
+                top: widget.maxLines > 1 ? 12 : 0,
+                bottom: widget.maxLines > 1 ? 12 : 0,
               ),
-              if (widget.unit != null) ...<Widget>[
-                const SizedBox(width: space2),
-                Text(
-                  widget.unit!,
-                  style: zx.text.rowDetail.copyWith(color: c.inkMuted),
-                ),
-              ],
-              ...widget.trailing,
-            ],
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      controller: widget.controller,
+                      focusNode: _focus,
+                      autofocus: widget.autofocus,
+                      obscureText: widget.obscure,
+                      keyboardType: widget.maxLines > 1
+                          ? TextInputType.multiline
+                          : widget.keyboardType,
+                      textInputAction: widget.textInputAction,
+                      onChanged: widget.onChanged,
+                      onSubmitted: widget.onSubmitted,
+                      minLines: 1,
+                      maxLines: widget.obscure ? 1 : widget.maxLines,
+                      style: style,
+                      decoration: InputDecoration.collapsed(
+                        hintText: widget.hint,
+                        hintStyle: style.copyWith(color: c.inkMuted),
+                      ),
+                    ),
+                  ),
+                  if (widget.unit != null) ...<Widget>[
+                    const SizedBox(width: space2),
+                    Text(
+                      widget.unit!,
+                      style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+                    ),
+                  ],
+                  ...widget.trailing,
+                ],
+              ),
+            ),
           ),
         ),
         if (widget.error != null)
@@ -315,49 +333,60 @@ class _ZxSearchFieldState extends State<ZxSearchField> {
       bindings: <ShortcutActivator, VoidCallback>{
         const SingleActivator(LogicalKeyboardKey.escape): _clear,
       },
-      child: FieldBox(
-        active: _focus.hasFocus,
-        height: 44,
-        padding: const EdgeInsets.only(left: 12, right: 4),
-        child: Row(
-          children: <Widget>[
-            ScannerIcon(ZxIcons.search, size: 20, color: c.inkMuted),
-            const SizedBox(width: space2),
-            Expanded(
-              child: TextField(
-                controller: _controller,
-                focusNode: _focus,
-                onChanged: widget.onChanged,
-                textInputAction: TextInputAction.search,
-                style: style,
-                decoration: InputDecoration.collapsed(
-                  hintText: widget.hint,
-                  hintStyle: style.copyWith(color: c.inkMuted),
-                ),
-              ),
-            ),
-            if (_controller.text.isEmpty && widget.trailing != null)
-              Padding(
-                padding: const EdgeInsets.only(right: space2),
-                child: widget.trailing,
-              ),
-            if (_controller.text.isNotEmpty)
-              Tappable(
-                onTap: _clear,
-                tooltip: widget.clearLabel,
-                builder: (BuildContext context, TapState state) => SizedBox(
-                  width: 36,
-                  height: 36,
-                  child: Center(
-                    child: ScannerIcon(
-                      ZxIcons.xcircle,
-                      size: 20,
-                      color: c.inkMuted,
+      // The whole box is the field: a node of its own (alone, the field's
+      // semantics joined the page's), and a tap beside the text focuses it.
+      child: Semantics(
+        container: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: _focus.requestFocus,
+          child: FieldBox(
+            active: _focus.hasFocus,
+            // Android's smallest target.
+            height: 48,
+            padding: const EdgeInsets.only(left: 12, right: 4),
+            child: Row(
+              children: <Widget>[
+                ScannerIcon(ZxIcons.search, size: 20, color: c.inkMuted),
+                const SizedBox(width: space2),
+                Expanded(
+                  child: TextField(
+                    controller: _controller,
+                    focusNode: _focus,
+                    onChanged: widget.onChanged,
+                    textInputAction: TextInputAction.search,
+                    style: style,
+                    decoration: InputDecoration.collapsed(
+                      hintText: widget.hint,
+                      hintStyle: style.copyWith(color: c.inkMuted),
                     ),
                   ),
                 ),
-              ),
-          ],
+                if (_controller.text.isEmpty && widget.trailing != null)
+                  Padding(
+                    padding: const EdgeInsets.only(right: space2),
+                    child: widget.trailing,
+                  ),
+                if (_controller.text.isNotEmpty)
+                  Tappable(
+                    onTap: _clear,
+                    tooltip: widget.clearLabel,
+                    builder: (BuildContext context, TapState state) => SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: Center(
+                        child: ScannerIcon(
+                          ZxIcons.xcircle,
+                          size: 20,
+                          color: c.inkMuted,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

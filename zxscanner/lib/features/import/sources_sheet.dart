@@ -108,6 +108,7 @@ class ImportSourcesSheet extends ConsumerWidget {
           ),
           const SizedBox(height: space4),
           Semantics(
+            container: true,
             header: true,
             child: Text(
               l10n.importReadFrom,

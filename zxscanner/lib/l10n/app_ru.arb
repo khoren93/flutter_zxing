@@ -123,6 +123,7 @@
   "importCropNothingDetail": "Передвиньте рамку на код и прочитайте ещё раз.",
   "importPart": "{file} · часть",
   "resultCopy": "Копировать",
+  "resultValueHidden": "скрыто",
   "resultShare": "Поделиться",
   "resultShowAsCode": "Показать кодом",
   "resultSearch": "Искать",

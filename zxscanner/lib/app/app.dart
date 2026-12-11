@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/tappable.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import 'desktop_menu_host.dart';
@@ -49,7 +50,9 @@ class ZxScannerApp extends ConsumerWidget {
       builder: (BuildContext context, Widget? child) {
         // The menu bar item of a computer, while the app runs, and the
         // links from outside.
-        final Widget app = EntryHost(child: DesktopMenuHost(child: child!));
+        // Tab keeps the control it reaches in view, both ways.
+        child = FocusTraversalGroup(policy: keyboardTraversal, child: child!);
+        final Widget app = EntryHost(child: DesktopMenuHost(child: child));
         // The canvas fonts write Latin only: other scripts get the system
         // font for every style.
         if (usesLatinScript(Localizations.localeOf(context))) {

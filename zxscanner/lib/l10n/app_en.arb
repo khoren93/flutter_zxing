@@ -659,6 +659,10 @@
   "@resultCopy": {
     "description": "Copies a value of the result."
   },
+  "resultValueHidden": "hidden",
+  "@resultValueHidden": {
+    "description": "Read by screen readers for a value that is hidden, such as a Wi-Fi password before Show."
+  },
   "resultShare": "Share",
   "@resultShare": {
     "description": "Shares the result."

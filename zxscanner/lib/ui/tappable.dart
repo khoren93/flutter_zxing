@@ -1,5 +1,7 @@
-import 'dart:ui' show SemanticsRole;
+import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
@@ -49,6 +51,8 @@ class Tappable extends StatefulWidget {
     this.semanticValue,
     this.expanded,
     this.controlsNodes,
+    this.onLongPress,
+    this.customActions,
     super.key,
   });
 
@@ -94,6 +98,13 @@ class Tappable extends StatefulWidget {
 
   /// The identifiers of what the control opens.
   final Set<String>? controlsNodes;
+
+  /// A menu or another second action on a long press, also offered to
+  /// screen readers on the control itself.
+  final VoidCallback? onLongPress;
+
+  /// More actions screen readers list for the control, such as Delete.
+  final Map<CustomSemanticsAction, VoidCallback>? customActions;
 
   @override
   State<Tappable> createState() => _TappableState();
@@ -141,7 +152,11 @@ class _TappableState extends State<Tappable> {
     );
     child = GestureDetector(
       behavior: HitTestBehavior.opaque,
+      // The tap is in the semantics below: a second one made a separate,
+      // unlabelled node for screen readers.
+      excludeFromSemantics: true,
       onTap: widget.onTap,
+      onLongPress: widget.onLongPress,
       onTapDown: enabled ? (_) => _press(true) : null,
       onTapUp: enabled ? (_) => _press(false) : null,
       onTapCancel: () => _press(false),
@@ -157,19 +172,22 @@ class _TappableState extends State<Tappable> {
       onShowHoverHighlight: (bool value) => setState(() => _hovered = value),
       child: child,
     );
-    child = Semantics(
-      container: true,
-      button: widget.role == null,
-      role: widget.role,
-      enabled: enabled,
-      selected: widget.selected,
-      toggled: widget.toggled,
-      label: widget.semanticLabel ?? widget.tooltip,
-      value: widget.semanticValue,
-      expanded: widget.expanded,
-      controlsNodes: widget.controlsNodes,
+    child = _TargetSemantics(
       excludeSemantics: widget.excludeChildSemantics,
-      onTap: widget.onTap,
+      properties: SemanticsProperties(
+        button: widget.role == null,
+        role: widget.role,
+        enabled: enabled,
+        selected: widget.selected,
+        toggled: widget.toggled,
+        label: widget.semanticLabel ?? widget.tooltip,
+        value: widget.semanticValue,
+        expanded: widget.expanded,
+        controlsNodes: widget.controlsNodes,
+        onTap: widget.onTap,
+        onLongPress: widget.onLongPress,
+        customSemanticsActions: widget.customActions,
+      ),
       child: child,
     );
     if (widget.tooltip != null) {
@@ -180,6 +198,123 @@ class _TappableState extends State<Tappable> {
       );
     }
     return child;
+  }
+}
+
+/// Tab and Shift+Tab in reading order; the control they move to is
+/// scrolled into view either way. Flutter's own looks only the way the key
+/// goes: Tab from the last control to the first left it off screen.
+final FocusTraversalPolicy keyboardTraversal = ReadingOrderTraversalPolicy(
+  requestFocusCallback:
+      (
+        FocusNode node, {
+        ScrollPositionAlignmentPolicy? alignmentPolicy,
+        double? alignment,
+        Duration? duration,
+        Curve? curve,
+      }) {
+        if (alignmentPolicy == null ||
+            alignmentPolicy == ScrollPositionAlignmentPolicy.explicit ||
+            node.context == null) {
+          FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
+            node,
+            alignmentPolicy: alignmentPolicy,
+            alignment: alignment,
+            duration: duration,
+            curve: curve,
+          );
+          return;
+        }
+        node.requestFocus();
+        for (final ScrollPositionAlignmentPolicy policy
+            in <ScrollPositionAlignmentPolicy>[
+              ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+              ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+            ]) {
+          unawaited(
+            Scrollable.ensureVisible(node.context!, alignmentPolicy: policy),
+          );
+        }
+      },
+);
+
+/// For a page's Return shortcut: Return on a focused control presses that
+/// control, as everywhere else; only elsewhere is it the page's [action].
+VoidCallback pressFocusedOr(VoidCallback action) => () {
+  final BuildContext? on = FocusManager.instance.primaryFocus?.context;
+  if (on != null && on.findAncestorWidgetOfExactType<Tappable>() != null) {
+    Actions.maybeInvoke(on, const ActivateIntent());
+    return;
+  }
+  action();
+};
+
+/// The smallest target a control gives touch and screen readers: Android's
+/// 48 × 48 (iOS asks for 44).
+const double minTapTarget = 48;
+
+/// The semantics of a control whose target is at least [minTapTarget]
+/// square, while it keeps the size it is drawn at: a 44 icon button or a
+/// 34 chip is found by touch and by explore-by-touch around its edge too,
+/// as Material's padded targets are, without moving the layout.
+class _TargetSemantics extends Semantics {
+  const _TargetSemantics({
+    required super.properties,
+    super.excludeSemantics,
+    super.child,
+  }) : super.fromProperties(container: true);
+
+  @override
+  RenderSemanticsAnnotations createRenderObject(BuildContext context) =>
+      _RenderTarget(
+        properties: properties,
+        container: container,
+        explicitChildNodes: explicitChildNodes,
+        excludeSemantics: excludeSemantics,
+        blockUserActions: blockUserActions,
+        localeForSubtree: localeForSubtree,
+        textDirection:
+            properties.textDirection ?? Directionality.maybeOf(context),
+      );
+}
+
+class _RenderTarget extends RenderSemanticsAnnotations {
+  _RenderTarget({
+    required super.properties,
+    super.container,
+    super.explicitChildNodes,
+    super.excludeSemantics,
+    super.blockUserActions,
+    super.localeForSubtree,
+    super.textDirection,
+  });
+
+  Rect get _target {
+    final double dx = math.max(0, minTapTarget - size.width) / 2;
+    final double dy = math.max(0, minTapTarget - size.height) / 2;
+    return Rect.fromLTRB(-dx, -dy, size.width + dx, size.height + dy);
+  }
+
+  @override
+  Rect get semanticBounds => _target;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (super.hitTest(result, position: position)) {
+      return true;
+    }
+    final RenderBox? child = this.child;
+    if (child == null || !_target.contains(position)) {
+      return false;
+    }
+    // A touch beside the drawn control lands on its centre.
+    final Offset center = child.size.center(Offset.zero);
+    return result.addWithRawTransform(
+      transform: MatrixUtils.forceToPoint(center),
+      position: center,
+      hitTest: (BoxHitTestResult result, Offset position) =>
+          child.hitTest(result, position: center),
+    );
   }
 }
 

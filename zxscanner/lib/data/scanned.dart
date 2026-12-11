@@ -58,15 +58,19 @@ String contentKind(BarcodeContent content) => switch (content) {
 /// The line a list shows for [barcode], as the scanner labels codes: a
 /// link's host, a network, a person; who a one-time password is for;
 /// otherwise the first line of the text. At most 120 characters.
-String codeTitle(Barcode barcode) {
-  final String text = switch (barcode.content) {
+String codeTitle(Barcode barcode) =>
+    contentTitle(barcode.content, barcode.text);
+
+/// [codeTitle] of [content], read from [raw].
+String contentTitle(BarcodeContent content, String raw) {
+  final String text = switch (content) {
     UrlContent(:final Uri url) when url.host.isNotEmpty =>
       url.host.replaceFirst(RegExp(r'^www\.'), ''),
     WifiContent(:final String ssid) => ssid,
     ContactContent(:final String? name) when name != null => name,
     OtpContent(:final String? issuer, :final String account) =>
       issuer ?? account,
-    _ => barcode.text.trim().split('\n').first.trim(),
+    _ => raw.trim().split('\n').first.trim(),
   };
   final Characters chars = text.characters;
   return chars.length > 120 ? '${chars.take(119)}…' : text;

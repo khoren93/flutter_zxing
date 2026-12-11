@@ -152,6 +152,7 @@ class BatchPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 6),
                   Semantics(
+                    container: true,
                     header: true,
                     child: Text(
                       name,

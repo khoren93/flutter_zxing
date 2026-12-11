@@ -16,6 +16,7 @@ import '../../data/providers.dart';
 import '../../ui/controls.dart';
 import '../../ui/fields.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_content.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
@@ -425,31 +426,37 @@ class HistoryPageState extends ConsumerState<HistoryPage> {
   Widget _header(BuildContext context, HistoryQuery query) {
     final ZxTheme zx = ZxTheme.of(context);
     final AppLocalizations l10n = context.l10n;
+    final Widget title = Semantics(
+      container: true,
+      header: true,
+      child: Text(
+        l10n.sectionHistory,
+        style: zx.text.largeTitle.copyWith(color: zx.colors.ink),
+      ),
+    );
+    final List<Widget> actions = <Widget>[
+      if ((_feed?.count ?? 0) > 0)
+        HistoryTextButton(label: l10n.historySelect, onPressed: startSelection),
+      for (final Widget action in sectionActions(context)) ...<Widget>[
+        const SizedBox(width: space1),
+        action,
+      ],
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  l10n.sectionHistory,
-                  style: zx.text.largeTitle.copyWith(color: zx.colors.ink),
-                ),
-              ),
-            ),
-            if ((_feed?.count ?? 0) > 0)
-              HistoryTextButton(
-                label: l10n.historySelect,
-                onPressed: startSelection,
-              ),
-            for (final Widget action in sectionActions(context)) ...<Widget>[
-              const SizedBox(width: space1),
-              action,
+        // With large text the actions go above the title, as when
+        // selecting: beside them it was squeezed to a letter a line.
+        if (isLargeText(context)) ...<Widget>[
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
+          title,
+        ] else
+          Row(
+            children: <Widget>[
+              Expanded(child: title),
+              ...actions,
             ],
-          ],
-        ),
+          ),
         const SizedBox(height: space3),
         ZxSearchField(
           hint: l10n.historySearchHint,
@@ -556,6 +563,7 @@ class HistoryPageState extends ConsumerState<HistoryPage> {
         ),
         const SizedBox(height: space1),
         Semantics(
+          container: true,
           header: true,
           liveRegion: true,
           child: Text(

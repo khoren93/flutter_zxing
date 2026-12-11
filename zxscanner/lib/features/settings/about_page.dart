@@ -37,9 +37,13 @@ class AboutPage extends ConsumerWidget {
             children: <Widget>[
               const ZxMark(size: 88),
               const SizedBox(height: space2),
-              Text(
-                'ZXScanner',
-                style: zx.text.largeTitle.copyWith(color: c.ink),
+              // One word: with large text it shrinks to fit, not breaks.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'ZXScanner',
+                  style: zx.text.largeTitle.copyWith(color: c.ink),
+                ),
               ),
               Text(
                 '$appVersion ($appBuild)',

@@ -493,6 +493,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultCopy => 'Copy';
 
   @override
+  String get resultValueHidden => 'hidden';
+
+  @override
   String get resultShare => 'Share';
 
   @override

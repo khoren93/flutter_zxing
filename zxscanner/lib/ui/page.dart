@@ -35,6 +35,7 @@ class ZxPage extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: Semantics(
+                      container: true,
                       header: true,
                       child: Text(
                         title,

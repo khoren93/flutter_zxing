@@ -493,6 +493,9 @@ class AppLocalizationsHy extends AppLocalizations {
   String get resultCopy => 'Պատճենել';
 
   @override
+  String get resultValueHidden => 'թաքցված';
+
+  @override
   String get resultShare => 'Կիսվել';
 
   @override

@@ -202,115 +202,114 @@ class HistoryRow extends StatelessWidget {
       when,
       if (entry.favourite) l10n.historyFavourite,
     ].join(', ');
-    return Semantics(
-      customSemanticsActions: customActions,
-      child: Tappable(
-        onTap: onTap,
-        semanticLabel: label,
-        selected: on,
-        excludeChildSemantics: true,
-        focusRadius: BorderRadius.circular(18),
-        builder: (BuildContext context, TapState state) => GestureDetector(
-          onLongPress: onLongPress,
-          onSecondaryTap: onLongPress,
-          child: AnimatedContainer(
-            duration: motion(context, motionFast),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: on ?? false
-                  ? c.lockSoft
-                  : (state.hovered || state.pressed
-                        ? c.ink.withValues(alpha: state.pressed ? 0.06 : 0.03)
-                        : c.surface),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Row(
-              children: <Widget>[
-                if (on != null) ...<Widget>[
-                  ZxCheck(value: on),
-                  const SizedBox(width: space3),
-                ],
-                CodeThumbnail(code),
+    return Tappable(
+      onTap: onTap,
+      // On the row's own node: a Semantics above it gave them to the list.
+      customActions: customActions,
+      semanticLabel: label,
+      selected: on,
+      excludeChildSemantics: true,
+      focusRadius: BorderRadius.circular(18),
+      builder: (BuildContext context, TapState state) => GestureDetector(
+        onLongPress: onLongPress,
+        onSecondaryTap: onLongPress,
+        child: AnimatedContainer(
+          duration: motion(context, motionFast),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: on ?? false
+                ? c.lockSoft
+                : (state.hovered || state.pressed
+                      ? c.ink.withValues(alpha: state.pressed ? 0.06 : 0.03)
+                      : c.surface),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            children: <Widget>[
+              if (on != null) ...<Widget>[
+                ZxCheck(value: on),
                 const SizedBox(width: space3),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Flexible(
-                            child: Text.rich(
-                              highlighted(
-                                title,
-                                words,
-                                zx.text.row.copyWith(color: c.ink),
-                                mark,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+              ],
+              CodeThumbnail(code),
+              const SizedBox(width: space3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Flexible(
+                          child: Text.rich(
+                            highlighted(
+                              title,
+                              words,
+                              zx.text.row.copyWith(color: c.ink),
+                              mark,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          if (entry.repeats > 1) ...<Widget>[
-                            const SizedBox(width: 6),
-                            RepeatsMark(entry.repeats),
-                          ],
-                          if (code.origin == CodeOrigin.created) ...<Widget>[
-                            const SizedBox(width: 6),
-                            const CreatedMark(),
-                          ],
+                        ),
+                        if (entry.repeats > 1) ...<Widget>[
+                          const SizedBox(width: 6),
+                          RepeatsMark(entry.repeats),
                         ],
+                        if (code.origin == CodeOrigin.created) ...<Widget>[
+                          const SizedBox(width: 6),
+                          const CreatedMark(),
+                        ],
+                      ],
+                    ),
+                    Text.rich(
+                      highlighted(
+                        sub,
+                        words,
+                        zx.text.mono.copyWith(
+                          letterSpacing: 0.24,
+                          color: c.inkMuted,
+                        ),
+                        mark,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (note != null)
                       Text.rich(
                         highlighted(
-                          sub,
+                          note,
                           words,
-                          zx.text.mono.copyWith(
-                            letterSpacing: 0.24,
-                            color: c.inkMuted,
-                          ),
+                          zx.text.rowDetail.copyWith(color: c.inkMuted),
                           mark,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (note != null)
-                        Text.rich(
-                          highlighted(
-                            note,
-                            words,
-                            zx.text.rowDetail.copyWith(color: c.inkMuted),
-                            mark,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: space3),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      when,
-                      style: zx.text.mono.copyWith(
-                        letterSpacing: 0,
-                        color: c.inkMuted,
-                        fontFeatures: const <FontFeature>[
-                          FontFeature.tabularFigures(),
-                        ],
-                      ),
-                    ),
-                    if (entry.favourite) ...<Widget>[
-                      const SizedBox(height: space1),
-                      const FavouriteStar(),
-                    ],
                   ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: space3),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    when,
+                    style: zx.text.mono.copyWith(
+                      letterSpacing: 0,
+                      color: c.inkMuted,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
+                  ),
+                  if (entry.favourite) ...<Widget>[
+                    const SizedBox(height: space1),
+                    const FavouriteStar(),
+                  ],
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -410,6 +409,7 @@ class DayHeading extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
       child: Semantics(
+        container: true,
         header: true,
         child: Text(
           text.toUpperCase(),

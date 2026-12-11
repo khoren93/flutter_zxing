@@ -175,10 +175,12 @@ class _CropPageState extends ConsumerState<CropPage> {
       bindings: <ShortcutActivator, VoidCallback>{
         const SingleActivator(LogicalKeyboardKey.escape): () =>
             Navigator.of(context).maybePop(),
-        const SingleActivator(LogicalKeyboardKey.enter): () =>
-            unawaited(_read()),
-        const SingleActivator(LogicalKeyboardKey.numpadEnter): () =>
-            unawaited(_read()),
+        const SingleActivator(LogicalKeyboardKey.enter): pressFocusedOr(
+          () => unawaited(_read()),
+        ),
+        const SingleActivator(LogicalKeyboardKey.numpadEnter): pressFocusedOr(
+          () => unawaited(_read()),
+        ),
       },
       child: Scaffold(
         backgroundColor: cameraColor,
@@ -196,6 +198,7 @@ class _CropPageState extends ConsumerState<CropPage> {
                   ),
                   Expanded(
                     child: Semantics(
+                      container: true,
                       header: true,
                       child: Text(
                         l10n.importCrop,

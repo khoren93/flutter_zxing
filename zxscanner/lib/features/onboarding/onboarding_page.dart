@@ -11,6 +11,7 @@ import '../../app/routes.dart';
 import '../../platform/capabilities.dart';
 import '../../ui/buttons.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_content.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
@@ -78,84 +79,94 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         l10n.settingsOnboardingCameraBody,
       ),
     };
+    final Widget art = Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: switch (step) {
+          OnboardingStep.welcome => const _CodeFan(),
+          OnboardingStep.private => const _Promises(),
+          OnboardingStep.camera => const _CameraArt(),
+        },
+      ),
+    );
+    // With large text the page scrolls and the picture keeps a fixed
+    // height, so the words and buttons are never cut.
+    final bool large = isLargeText(context);
+    Widget page(Widget child) =>
+        large ? SingleChildScrollView(child: child) : child;
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  SizedBox(
-                    height: 48,
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: step == OnboardingStep.camera
-                          ? null
-                          : ZxButton(
-                              label: l10n.settingsOnboardingSkip,
-                              kind: ZxButtonKind.text,
-                              onPressed: _finish,
-                            ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: switch (step) {
-                          OnboardingStep.welcome => const _CodeFan(),
-                          OnboardingStep.private => const _Promises(),
-                          OnboardingStep.camera => const _CameraArt(),
-                        },
+            child: page(
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    SizedBox(
+                      height: 48,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: step == OnboardingStep.camera
+                            ? null
+                            : ZxButton(
+                                label: l10n.settingsOnboardingSkip,
+                                kind: ZxButtonKind.text,
+                                onPressed: _finish,
+                              ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: space5),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: zx.text.largeTitle.copyWith(color: c.ink),
-                    ),
-                  ),
-                  const SizedBox(height: space2),
-                  Text(body, style: zx.text.body.copyWith(color: c.inkMuted)),
-                  const SizedBox(height: space6),
-                  _Dots(index: _index, count: steps.length),
-                  const SizedBox(height: space4),
-                  if (step == OnboardingStep.camera) ...<Widget>[
-                    ZxButton(
-                      label: l10n.settingsOnboardingCamera,
-                      icon: ZxIcons.camera,
-                      kind: ZxButtonKind.primary,
-                      large: true,
-                      expand: true,
-                      // The camera asks as it opens on Scan.
-                      onPressed: _finish,
+                    if (large)
+                      SizedBox(height: 160, child: art)
+                    else
+                      Expanded(child: art),
+                    const SizedBox(height: space5),
+                    Semantics(
+                      container: true,
+                      header: true,
+                      child: Text(
+                        title,
+                        style: zx.text.largeTitle.copyWith(color: c.ink),
+                      ),
                     ),
                     const SizedBox(height: space2),
-                    ZxButton(
-                      label: l10n.settingsOnboardingNotNow,
-                      kind: ZxButtonKind.text,
-                      expand: true,
-                      onPressed: () => _finish(sources: true),
-                    ),
-                  ] else
-                    ZxButton(
-                      label: last
-                          ? l10n.settingsOnboardingStart
-                          : l10n.settingsOnboardingContinue,
-                      kind: ZxButtonKind.primary,
-                      large: true,
-                      expand: true,
-                      onPressed: last
-                          ? _finish
-                          : () => setState(() => _index++),
-                    ),
-                ],
+                    Text(body, style: zx.text.body.copyWith(color: c.inkMuted)),
+                    const SizedBox(height: space6),
+                    _Dots(index: _index, count: steps.length),
+                    const SizedBox(height: space4),
+                    if (step == OnboardingStep.camera) ...<Widget>[
+                      ZxButton(
+                        label: l10n.settingsOnboardingCamera,
+                        icon: ZxIcons.camera,
+                        kind: ZxButtonKind.primary,
+                        large: true,
+                        expand: true,
+                        // The camera asks as it opens on Scan.
+                        onPressed: _finish,
+                      ),
+                      const SizedBox(height: space2),
+                      ZxButton(
+                        label: l10n.settingsOnboardingNotNow,
+                        kind: ZxButtonKind.text,
+                        expand: true,
+                        onPressed: () => _finish(sources: true),
+                      ),
+                    ] else
+                      ZxButton(
+                        label: last
+                            ? l10n.settingsOnboardingStart
+                            : l10n.settingsOnboardingContinue,
+                        kind: ZxButtonKind.primary,
+                        large: true,
+                        expand: true,
+                        onPressed: last
+                            ? _finish
+                            : () => setState(() => _index++),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

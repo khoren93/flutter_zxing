@@ -42,6 +42,7 @@ class OnlinePage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Semantics(
+                      container: true,
                       header: true,
                       child: Text(
                         l10n.settingsOnlineHeadline,

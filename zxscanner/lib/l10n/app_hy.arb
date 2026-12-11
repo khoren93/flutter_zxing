@@ -123,6 +123,7 @@
   "importCropNothingDetail": "Տեղափոխեք շրջանակը կոդի վրա և նորից կարդացեք։",
   "importPart": "{file} · հատված",
   "resultCopy": "Պատճենել",
+  "resultValueHidden": "թաքցված",
   "resultShare": "Կիսվել",
   "resultShowAsCode": "Ցույց տալ կոդով",
   "resultSearch": "Որոնել",

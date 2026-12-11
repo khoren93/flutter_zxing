@@ -178,6 +178,7 @@ class ZxChip extends StatelessWidget {
     required this.onTap,
     this.count,
     this.checkWhenSelected = false,
+    this.onLongPress,
     super.key,
   });
 
@@ -189,12 +190,16 @@ class ZxChip extends StatelessWidget {
   /// A tick before the label while selected: chips that turn things on.
   final bool checkWhenSelected;
 
+  /// A menu on a long press, also offered to screen readers.
+  final VoidCallback? onLongPress;
+
   @override
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
     return Tappable(
       onTap: onTap,
+      onLongPress: onLongPress,
       toggled: selected,
       semanticLabel: count == null ? label : '$label, $count',
       excludeChildSemantics: true,
@@ -205,7 +210,8 @@ class ZxChip extends StatelessWidget {
           child: AnimatedContainer(
             duration: motion(context, motionFast),
             curve: easeStandard,
-            height: 34,
+            // Grows with large text instead of cutting it.
+            constraints: const BoxConstraints(minHeight: 34),
             padding: const EdgeInsets.symmetric(horizontal: space3),
             decoration: ShapeDecoration(
               color: selected ? c.ink : c.raised,
@@ -215,29 +221,38 @@ class ZxChip extends StatelessWidget {
                     : BorderSide(color: c.line, width: zx.edgeWidth),
               ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (checkWhenSelected && selected) ...<Widget>[
-                  ScannerIcon(ZxIcons.check, size: 16, color: ink),
-                  const SizedBox(width: 6),
-                ],
-                Text(
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints box) {
+                final Widget text = Text(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: zx.text.label.copyWith(letterSpacing: 0, color: ink),
-                ),
-                if (count != null) ...<Widget>[
-                  const SizedBox(width: 6),
-                  Text(
-                    '$count',
-                    style: zx.text.mono.copyWith(
-                      fontSize: 11,
-                      letterSpacing: 0,
-                      color: ink.withValues(alpha: 0.7),
-                    ),
-                  ),
-                ],
-              ],
+                );
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (checkWhenSelected && selected) ...<Widget>[
+                      ScannerIcon(ZxIcons.check, size: 16, color: ink),
+                      const SizedBox(width: 6),
+                    ],
+                    // In a scrolling row the chip is as wide as its label; in a
+                    // narrow window a long label ends with an ellipsis.
+                    if (box.maxWidth.isFinite) Flexible(child: text) else text,
+                    if (count != null) ...<Widget>[
+                      const SizedBox(width: 6),
+                      Text(
+                        '$count',
+                        style: zx.text.mono.copyWith(
+                          fontSize: 11,
+                          letterSpacing: 0,
+                          color: ink.withValues(alpha: 0.7),
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
           ),
         );

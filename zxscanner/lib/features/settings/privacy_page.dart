@@ -123,6 +123,7 @@ class ClearHistoryDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Semantics(
+                container: true,
                 header: true,
                 child: Text(
                   l10n.settingsClearTitle,

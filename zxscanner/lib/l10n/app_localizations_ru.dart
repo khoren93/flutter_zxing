@@ -505,6 +505,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resultCopy => 'Копировать';
 
   @override
+  String get resultValueHidden => 'скрыто';
+
+  @override
   String get resultShare => 'Поделиться';
 
   @override

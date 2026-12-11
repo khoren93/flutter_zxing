@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +13,7 @@ import '../../app/routes.dart';
 import '../../data/scanned.dart';
 import '../../platform/capabilities.dart';
 import '../../platform/system_actions.dart';
+import '../../ui/announce.dart';
 import '../../ui/buttons.dart';
 import '../../ui/controls.dart';
 import '../../ui/fields.dart';
@@ -137,6 +138,16 @@ class _ImportPageState extends ConsumerState<ImportPage> {
     ref.listen<ImportPhase>(
       importSessionProvider.select((ImportState s) => s.phase),
       (ImportPhase? before, ImportPhase now) {
+        if (now == ImportPhase.done && before == ImportPhase.reading) {
+          // What was found, said as it shows.
+          final ImportState done = ref.read(importSessionProvider);
+          announce(
+            context,
+            done.found.isEmpty
+                ? context.l10n.importNoCodes
+                : context.l10n.importCodes(done.found.length),
+          );
+        }
         if (now == ImportPhase.reading && before != ImportPhase.reading) {
           // Another import from this page: its own pages.
           setState(() {
@@ -302,6 +313,7 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Semantics(
+                container: true,
                 header: true,
                 child: Text(
                   title,
@@ -764,6 +776,7 @@ class _Nothing extends ConsumerWidget {
           ),
           const SizedBox(height: space4),
           Semantics(
+            container: true,
             header: true,
             child: Text(
               l10n.importNoCodePhoto,
@@ -1055,58 +1068,69 @@ class _PasswordDialogState extends State<_PasswordDialog> {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
     final AppLocalizations l10n = context.l10n;
-    return Dialog(
-      backgroundColor: c.raised,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(radiusLg),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: Padding(
-          padding: const EdgeInsets.all(space5),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.importPasswordTitle(widget.request.file),
-                  style: zx.text.heading.copyWith(color: c.ink),
+    // A tap beside it does not skip the file, but Escape does, as Skip.
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.of(context).pop(),
+      },
+      child: Dialog(
+        backgroundColor: c.raised,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusLg),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(space5),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Semantics(
+                  container: true,
+                  header: true,
+                  child: Text(
+                    l10n.importPasswordTitle(widget.request.file),
+                    style: zx.text.heading.copyWith(color: c.ink),
+                  ),
                 ),
-              ),
-              const SizedBox(height: space2),
-              Text(
-                l10n.importPasswordBody,
-                style: zx.text.body.copyWith(color: c.inkMuted),
-              ),
-              const SizedBox(height: space4),
-              ZxTextField(
-                label: l10n.importPassword,
-                controller: _password,
-                obscure: true,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (String _) => _open(),
-                error: widget.request.wrong ? l10n.importPasswordWrong : null,
-              ),
-              const SizedBox(height: space5),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: space2,
-                runSpacing: space2,
-                children: <Widget>[
-                  ZxButton(
-                    label: l10n.importSkipFile,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  ZxButton(
-                    label: l10n.importOpen,
-                    kind: ZxButtonKind.primary,
-                    onPressed: _open,
-                  ),
-                ],
-              ),
-            ],
+                const SizedBox(height: space2),
+                Text(
+                  l10n.importPasswordBody,
+                  style: zx.text.body.copyWith(color: c.inkMuted),
+                ),
+                const SizedBox(height: space4),
+                ZxTextField(
+                  label: l10n.importPassword,
+                  controller: _password,
+                  obscure: true,
+                  // Focus goes into the dialog: typing starts at once, and
+                  // Escape reaches the shortcut above.
+                  autofocus: true,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (String _) => _open(),
+                  error: widget.request.wrong ? l10n.importPasswordWrong : null,
+                ),
+                const SizedBox(height: space5),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: space2,
+                  runSpacing: space2,
+                  children: <Widget>[
+                    ZxButton(
+                      label: l10n.importSkipFile,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    ZxButton(
+                      label: l10n.importOpen,
+                      kind: ZxButtonKind.primary,
+                      onPressed: _open,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
