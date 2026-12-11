@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="entry_tile_scan">Սկանավորել կոդ</string>
+    <string name="entry_shortcut_scan">Սկան</string>
+    <string name="entry_shortcut_scan_long">Սկանավորել կոդ</string>
+    <string name="entry_shortcut_photo">Լուսանկար</string>
+    <string name="entry_shortcut_photo_long">Գտնել կոդը լուսանկարում</string>
+    <string name="entry_shortcut_history">Պատմություն</string>
+    <string name="entry_shortcut_history_long">Բացել պատմությունը</string>
+    <string name="entry_shortcut_mine">Իմ կոդերը</string>
+    <string name="entry_shortcut_mine_long">Ցույց տալ իմ կոդերը</string>
+</resources>

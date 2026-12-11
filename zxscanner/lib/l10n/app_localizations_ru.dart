@@ -3210,4 +3210,12 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get actionPhotosDenied =>
       'Приложению не разрешено добавлять в Фото: разрешите это в Настройках';
+
+  @override
+  String entryCallerTitle(String app) {
+    return 'Скан для $app';
+  }
+
+  @override
+  String get entryCallerTitleAny => 'Скан для другого приложения';
 }

@@ -37,6 +37,10 @@ const String settingsPrivacyPath = '/settings/privacy';
 /// Settings › About.
 const String settingsAboutPath = '/settings/about';
 
+/// The scanner another app started ZXScanner for (Android's `SCAN`
+/// intent): the first code goes back to that app.
+const String callerScanPath = '/caller/scan';
+
 /// The first-run pages, shown once.
 const String welcomePath = '/welcome';
 

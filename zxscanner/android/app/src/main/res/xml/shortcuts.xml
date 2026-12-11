@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher shortcuts of the app icon; each opens a zxscanner:// link
+     (lib/app/entry_links.dart). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scan"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_scan"
+        android:shortcutShortLabel="@string/entry_shortcut_scan"
+        android:shortcutLongLabel="@string/entry_shortcut_scan_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="zxscanner://scan"
+            android:targetPackage="com.markosyan.zxscanner"
+            android:targetClass="com.markosyan.zxscanner.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="photo"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_photo"
+        android:shortcutShortLabel="@string/entry_shortcut_photo"
+        android:shortcutLongLabel="@string/entry_shortcut_photo_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="zxscanner://scan/photo"
+            android:targetPackage="com.markosyan.zxscanner"
+            android:targetClass="com.markosyan.zxscanner.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="history"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_history"
+        android:shortcutShortLabel="@string/entry_shortcut_history"
+        android:shortcutLongLabel="@string/entry_shortcut_history_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="zxscanner://history"
+            android:targetPackage="com.markosyan.zxscanner"
+            android:targetClass="com.markosyan.zxscanner.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="mine"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_mine"
+        android:shortcutShortLabel="@string/entry_shortcut_mine"
+        android:shortcutLongLabel="@string/entry_shortcut_mine_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="zxscanner://mine"
+            android:targetPackage="com.markosyan.zxscanner"
+            android:targetClass="com.markosyan.zxscanner.MainActivity" />
+    </shortcut>
+</shortcuts>

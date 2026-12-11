@@ -20,6 +20,7 @@ class MainFlutterWindow: NSWindow {
     desktopMenu = DesktopMenu(
       messenger: flutterViewController.engine.binaryMessenger, window: self)
     system = SystemChannel(messenger: flutterViewController.engine.binaryMessenger, window: self)
+    EntryLinks.shared.attach(messenger: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
   }

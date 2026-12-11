@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="entry_tile_scan">Сканировать код</string>
+    <string name="entry_shortcut_scan">Скан</string>
+    <string name="entry_shortcut_scan_long">Сканировать код</string>
+    <string name="entry_shortcut_photo">Скан фото</string>
+    <string name="entry_shortcut_photo_long">Найти код на фото</string>
+    <string name="entry_shortcut_history">История</string>
+    <string name="entry_shortcut_history_long">Открыть историю</string>
+    <string name="entry_shortcut_mine">Мои коды</string>
+    <string name="entry_shortcut_mine_long">Показать мои коды</string>
+</resources>

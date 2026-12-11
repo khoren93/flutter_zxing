@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The texts the system shows outside the app: the Quick Settings tile
+     and the launcher shortcuts. Translated in values-ru and values-hy. -->
+<resources>
+    <string name="entry_tile_scan">Scan a code</string>
+    <string name="entry_shortcut_scan">Scan</string>
+    <string name="entry_shortcut_scan_long">Scan a code</string>
+    <string name="entry_shortcut_photo">Scan a photo</string>
+    <string name="entry_shortcut_photo_long">Scan a code in a photo</string>
+    <string name="entry_shortcut_history">History</string>
+    <string name="entry_shortcut_history_long">Open History</string>
+    <string name="entry_shortcut_mine">My codes</string>
+    <string name="entry_shortcut_mine_long">Show My codes</string>
+</resources>

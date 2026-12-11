@@ -5346,6 +5346,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The app may not add to Photos: allow it in Settings'**
   String get actionPhotosDenied;
+
+  /// Title over the camera when another app started ZXScanner to scan a code for it; app is that app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan for {app}'**
+  String entryCallerTitle(String app);
+
+  /// Title over the camera when another app, whose name is unknown, started ZXScanner to scan a code for it.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan for another app'**
+  String get entryCallerTitleAny;
 }
 
 class _AppLocalizationsDelegate

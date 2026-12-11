@@ -3156,4 +3156,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get actionPhotosDenied =>
       'The app may not add to Photos: allow it in Settings';
+
+  @override
+  String entryCallerTitle(String app) {
+    return 'Scan for $app';
+  }
+
+  @override
+  String get entryCallerTitleAny => 'Scan for another app';
 }

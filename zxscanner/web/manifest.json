@@ -44,6 +44,12 @@
         "utilities",
         "productivity"
     ],
+    "protocol_handlers": [
+        {
+            "protocol": "web+zxscanner",
+            "url": "./#/open?link=%s"
+        }
+    ],
     "share_target": {
         "action": "share-target",
         "method": "POST",

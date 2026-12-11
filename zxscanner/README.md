@@ -56,6 +56,42 @@ What a result does goes through `SystemActions` (`lib/platform/system_actions.da
 - **eSIM** opens Apple's eSIM setup on iPhones with iOS 17.4 or later; Android opens its eSIM settings with the code copied. Elsewhere the code is shown to copy.
 - **Made codes:** the photo library on phones (Android 9 and older through the share sheet), the system's print dialog on phones and Macs, the PDF opened in its default app on Windows and Linux and in a new tab in browsers. The screen is at full brightness on phones while My codes is open.
 
+## Links from outside
+
+Every way into the app from outside opens a link of one scheme, `zxscanner://`: widgets, Shortcuts and Spotlight on iOS, launcher shortcuts and the Quick Settings tile on Android, other apps and the browser. `lib/app/entry_links.dart` maps each link to a route; a link it does not know, or with an id that cannot be one, opens Scan.
+
+| Link | Opens |
+|---|---|
+| `zxscanner://scan` | Scan |
+| `zxscanner://scan/photo`, `/files`, `/paste`, `/area` | Scan, then the photo picker, the file picker, the clipboard or a screen area |
+| `zxscanner://scan/webcam` | the webcam |
+| `zxscanner://history?q=<words>` | History, searching for the words (`q` is optional) |
+| `zxscanner://history/folders` | the folders of History |
+| `zxscanner://create`, `zxscanner://mine` | Create, with My codes |
+| `zxscanner://create/kinds` | every kind of code |
+| `zxscanner://create/<kind>?service=<service>` | the form of a kind, such as `wifi` or `wifi-dpp` (`service` for a link) |
+| `zxscanner://mine/<id>` | one of My codes, full screen |
+| `zxscanner://result/<id>`, `zxscanner://result/<id>/details` | a code of History, or its details |
+| `zxscanner://batch/<folderId>` | a saved batch |
+| `zxscanner://settings`, `zxscanner://settings/<formats\|online\|privacy\|about>` | Settings, or one of its pages |
+
+A page from a link opens over its section, so Back leads there. Before onboarding is done, a link opens onboarding.
+
+How each system hands the link over:
+
+- **Android, iOS:** the scheme is registered in `AndroidManifest.xml` and `Info.plist`, and Flutter's deep linking passes the link to the router.
+- **macOS:** the scheme is in `Info.plist`; `AppDelegate.swift` keeps the link until the app asks for it over `zxscanner/entry`.
+- **Windows, Linux:** the system starts the app with the link as its argument, and `main` reads it. A build registers the scheme when it is installed:
+  - Windows, in the registry: `HKEY_CURRENT_USER\Software\Classes\zxscanner` with the value `URL Protocol` set to an empty string, and `shell\open\command` set to `"<path>\zxscanner.exe" "%1"`.
+  - Linux, in the `.desktop` file: `MimeType=x-scheme-handler/zxscanner;` and `Exec=zxscanner %u`, then `xdg-mime default <file>.desktop x-scheme-handler/zxscanner`.
+
+  Each link starts a new window there, because the app is not yet a single instance.
+- **Web:** the address is the route (`#/history`). The installed app also owns `web+zxscanner://` links through the manifest's `protocol_handlers`, which open `#/open?link=<link>`; `#/open/<link without the scheme>`, such as `#/open/history?q=tea`, works too.
+
+### Scanning for another app (Android)
+
+Other apps can use ZXScanner as their scanner, the way they use ZXing's Barcode Scanner: `startActivityForResult` with the action `com.google.zxing.client.android.SCAN`. The first code goes back in `SCAN_RESULT`, with `SCAN_RESULT_FORMAT` (ZXing's names, such as `QR_CODE` or `EAN_13`), `SCAN_RESULT_BYTES` (the payload's bytes), `SCAN_RESULT_ORIENTATION` and `SCAN_RESULT_ERROR_CORRECTION_LEVEL` where the code has them. Back or Close returns `RESULT_CANCELED`. The scanner reads `SCAN_FORMATS` or `SCAN_MODE` (else the kinds chosen in Settings) and shows `PROMPT_MESSAGE`. The code is not kept in History unless the app passes `SAVE_HISTORY` as true. `ScanForCallerActivity.kt` opens the app on `/caller/scan` and talks to it over `zxscanner/caller`.
+
 ## App icon
 
 The icon is drawn by `tool/icons.py` from the mark of the design canvas, so every platform gets the same shape. To redraw it after a change, run `make icons` from this folder (needs Google Chrome and Pillow).

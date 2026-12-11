@@ -13,6 +13,7 @@ import '../features/import/shared_page.dart';
 import '../features/onboarding/onboarding_page.dart';
 import '../features/result/batch_page.dart';
 import '../features/result/result_page.dart';
+import '../features/scan/caller_scan_page.dart';
 import '../features/scan/scan_page.dart';
 import '../features/scan/webcam_page.dart';
 import '../features/settings/about_page.dart';
@@ -21,6 +22,8 @@ import '../features/settings/formats_page.dart';
 import '../features/settings/online_page.dart';
 import '../features/settings/privacy_page.dart';
 import '../features/settings/settings_page.dart';
+import 'entry_host.dart';
+import 'entry_links.dart';
 import 'preferences.dart';
 import 'routes.dart';
 import 'shell.dart';
@@ -29,14 +32,34 @@ import 'shell.dart';
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
   final GoRouter router = GoRouter(
     initialLocation: AppSection.scan.path,
-    // The first-run pages come first, once; they are never a way back.
+    // A start link that is not an address at all starts on Scan.
+    overridePlatformDefaultLocation:
+        Uri.tryParse(
+          WidgetsBinding.instance.platformDispatcher.defaultRouteName,
+        ) ==
+        null,
     redirect: (BuildContext context, GoRouterState state) {
       final bool onboarded = ref.read(onboardedProvider);
+      // A link from outside (`zxscanner://…`) lands on its section; the
+      // page over it and what it asks for follow once it shows (EntryHost).
+      if (isEntryLink(state.uri)) {
+        final EntryTarget target = entryTarget(state.uri);
+        if (onboarded) {
+          ref.read(entryInboxProvider).leave(target);
+        }
+        return target.location;
+      }
+      // The first-run pages come first, once; they are never a way back.
+      // Another app's scan does not wait for them.
       final bool welcome = state.matchedLocation == welcomePath;
-      if (!onboarded && !welcome) {
+      if (!onboarded && !welcome && state.matchedLocation != callerScanPath) {
         return welcomePath;
       }
       if (onboarded && welcome) {
+        return AppSection.scan.path;
+      }
+      // An address the app does not have opens Scan.
+      if (state.topRoute == null) {
         return AppSection.scan.path;
       }
       return null;
@@ -115,6 +138,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         path: myCodePath(':id'),
         builder: (BuildContext context, GoRouterState state) =>
             MyCodePage(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: callerScanPath,
+        builder: (BuildContext context, GoRouterState state) =>
+            const CallerScanPage(),
       ),
       GoRoute(
         path: settingsPath,
