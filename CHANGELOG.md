@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* EPC payment codes (GiroCode) in ISO 8859-2, -4, -5, -7, -10 and -15 are
+  read in the character set their third line names, like those in UTF-8
+  and ISO 8859-1.
 * `EmailContent.cc` and `bcc` keep the copy recipients of `mailto:` and
   `MATMSG:` codes, and `toPayload` writes them.
 * `ContactContent.givenName` and `familyName` hold the two halves of the

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'barcode_content.dart';
 import 'content_util.dart';
+import 'iso8859.dart';
 import 'payment_checks.dart';
 
 // Parsing and building the payment kinds: EPC (SEPA), Swiss QR-bill,
@@ -558,10 +559,10 @@ String? decodeCyrillic(List<int> bytes, String charset) => switch (charset) {
 };
 
 /// An EPC code's text from its [bytes] in the character set its third
-/// line names (EPC069-12: 1 UTF-8, 2 ISO 8859-1), which a reader without
-/// an ECI may have guessed wrong; `null` if the bytes are no EPC code or
-/// name another set (3 to 8, ISO 8859-2 and others, are left to the
-/// reader).
+/// line names (EPC069-12: 1 UTF-8, 2 ISO 8859-1, 3 ISO 8859-2, 4 ISO
+/// 8859-4, 5 ISO 8859-5, 6 ISO 8859-7, 7 ISO 8859-10, 8 ISO 8859-15),
+/// which a reader without an ECI may have guessed wrong; `null` if the
+/// bytes are no EPC code or name no such set.
 String? decodeEpcBytes(List<int> bytes) {
   if (bytes.length < 8 ||
       latin1.decode(bytes.sublist(0, 3), allowInvalid: true) != 'BCD') {
@@ -584,6 +585,18 @@ String? decodeEpcBytes(List<int> bytes) {
       }
     case '2':
       return latin1.decode(bytes);
+    case '3':
+      return decodeIso8859(bytes, 2);
+    case '4':
+      return decodeIso8859(bytes, 4);
+    case '5':
+      return decodeIso8859(bytes, 5);
+    case '6':
+      return decodeIso8859(bytes, 7);
+    case '7':
+      return decodeIso8859(bytes, 10);
+    case '8':
+      return decodeIso8859(bytes, 15);
   }
   return null;
 }
