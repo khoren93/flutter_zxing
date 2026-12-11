@@ -34,6 +34,13 @@ Finder _switch(String label) => find.byWidgetPredicate(
   (Widget w) => w is ZxSwitch && w.semanticLabel == label,
 );
 
+/// Scrolls to [finder] and taps it.
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+}
+
 /// Opens [location] and waits for it.
 Future<void> _open(
   WidgetTester tester,
@@ -92,7 +99,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('7 of 8'), findsOneWidget);
     await tester.tap(find.text('Telepen'));
-    await tester.tap(_switch('Light codes on dark'));
+    await _tap(tester, _switch('Light codes on dark'));
     await tester.pumpAndSettle();
     expect(find.text('8 of 9'), findsOneWidget);
 
@@ -136,7 +143,7 @@ void main() {
     ]) {
       expect(tester.widget<ZxSwitch>(_switch(label)).value, isFalse);
     }
-    await tester.tap(_switch('Books'));
+    await _tap(tester, _switch('Books'));
     await tester.pumpAndSettle();
     expect(
       container.read(onlineFeaturesProvider).allows(OnlineFeature.books),
@@ -216,7 +223,7 @@ void main() {
     await _open(tester, container, settingsPrivacyPath);
     expect(location.questions, 0, reason: 'asked only when turned on');
 
-    await tester.tap(_switch('Save the place'));
+    await _tap(tester, _switch('Save the place'));
     await tester.pumpAndSettle();
     expect(location.questions, 1);
     expect(container.read(privacyProvider).place, isFalse);
@@ -230,13 +237,13 @@ void main() {
 
     // Allowed in the system's settings meanwhile: on at once.
     location.answer = LocationAccess.allowed;
-    await tester.tap(_switch('Save the place'));
+    await _tap(tester, _switch('Save the place'));
     await tester.pumpAndSettle();
     expect(container.read(privacyProvider).place, isTrue);
     expect(find.text('Location is not allowed'), findsNothing);
 
     // Off asks nothing.
-    await tester.tap(_switch('Save the place'));
+    await _tap(tester, _switch('Save the place'));
     await tester.pumpAndSettle();
     expect(container.read(privacyProvider).place, isFalse);
     expect(location.questions, 2);
@@ -252,7 +259,7 @@ void main() {
       location: location,
     );
     await _open(tester, container, settingsPrivacyPath);
-    await tester.tap(_switch('Save the place'));
+    await _tap(tester, _switch('Save the place'));
     await tester.pumpAndSettle();
     expect(find.text('Location services are off'), findsOneWidget);
     await tester.tap(find.text('Not now'));
@@ -271,7 +278,7 @@ void main() {
       location: location,
     );
     await _open(tester, container, settingsPrivacyPath);
-    await tester.tap(_switch('Save the place'));
+    await _tap(tester, _switch('Save the place'));
     await tester.pumpAndSettle();
     expect(find.text('This device cannot tell where it is'), findsOneWidget);
     expect(container.read(privacyProvider).place, isFalse);
@@ -280,7 +287,7 @@ void main() {
     location
       ..answer = LocationAccess.deniedForever
       ..canOpenSettings = false;
-    await tester.tap(_switch('Save the place'));
+    await _tap(tester, _switch('Save the place'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Save the place stays off'), findsOneWidget);
     expect(find.text('Open Settings'), findsNothing);
@@ -312,15 +319,15 @@ void main() {
     );
     await _open(tester, container, settingsPrivacyPath);
     expect(tester.widget<ZxSwitch>(_switch('Save the place')).value, isFalse);
-    await tester.tap(_switch('Save the place'));
-    await tester.tap(_switch('Pictures of the codes'));
+    await _tap(tester, _switch('Save the place'));
+    await _tap(tester, _switch('Pictures of the codes'));
     await tester.pumpAndSettle();
     expect(
       container.read(privacyProvider),
       const PrivacySettings(images: false, place: true),
     );
 
-    await tester.tap(find.byType(ZxDropdown<Retention>));
+    await _tap(tester, find.byType(ZxDropdown<Retention>));
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
@@ -332,14 +339,14 @@ void main() {
     expect(container.read(privacyProvider).keep, Retention.month);
 
     // Cancel keeps everything.
-    await tester.tap(find.text('Clear History'));
+    await _tap(tester, find.text('Clear History'));
     await tester.pumpAndSettle();
     expect(find.text('Clear History?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(await tester.runAsync(history.list), hasLength(2));
 
-    await tester.tap(find.text('Clear History'));
+    await _tap(tester, find.text('Clear History'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Clear'));
     await tester.pumpAndSettle();

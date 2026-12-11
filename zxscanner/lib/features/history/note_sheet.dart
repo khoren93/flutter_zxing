@@ -6,7 +6,6 @@ import 'package:flutter_zxing/scanner.dart' show ScannerIcon;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
-import '../../app/preferences.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
 import '../../data/providers.dart';
@@ -147,7 +146,6 @@ class _CodeNoteSheetState extends ConsumerState<CodeNoteSheet> {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
     final AppLocalizations l10n = context.l10n;
-    final bool placeOn = ref.watch(placeProvider);
     final List<FolderCount> folders =
         ref.watch(folderCountsProvider).value ?? const <FolderCount>[];
     final List<TagCount> allTags =
@@ -295,9 +293,9 @@ class _CodeNoteSheetState extends ConsumerState<CodeNoteSheet> {
                         ?code.sourceDetail,
                       ].join(' · '),
                     ),
-                    if (placeOn &&
-                        code.latitude != null &&
-                        code.longitude != null)
+                    // Where it was scanned, kept whatever Save the place is
+                    // now, as on the result page.
+                    if (code.latitude != null && code.longitude != null)
                       ZxRow(
                         leading: ScannerIcon(ZxIcons.pin, color: c.ink),
                         title:

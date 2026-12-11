@@ -419,7 +419,7 @@ void main() {
       await _end(tester);
     });
 
-    testWidgets('shows the place only when Place is on', (
+    testWidgets('shows the place kept, whatever Save the place is now', (
       WidgetTester tester,
     ) async {
       final ProviderContainer container = await _history(
@@ -433,12 +433,16 @@ void main() {
           );
         },
       );
-      container.read(privacyProvider.notifier).setPlace(true);
+      expect(container.read(privacyProvider).place, isFalse);
       final HistoryRepository h = container.read(historyProvider);
       final String id = (await tester.runAsync(h.list))!.single.id;
       showCodeNoteSheet(tester.element(find.byType(HistoryPage)), id).ignore();
       await _settle(tester);
       expect(find.text('40.18000, 44.51000'), findsOneWidget);
+      expect(
+        find.text('Saved while Save the place was on in Settings'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byType(ZxSwitch));
       await _settle(tester);

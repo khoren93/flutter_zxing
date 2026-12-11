@@ -22,10 +22,14 @@ import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/onboarding/onboarding_page.dart';
 import 'package:zxscanner/platform/capabilities.dart';
+import 'package:zxscanner/platform/location.dart';
+import 'package:zxscanner/platform/permissions.dart';
 import 'package:zxscanner/ui/dropdown.dart';
 
 import '../test/data/support.dart';
 import '../test/support/fake_capabilities.dart';
+import '../test/support/fake_location.dart';
+import '../test/support/fake_permissions.dart';
 
 Future<void> _loadFonts() async {
   for (final (String family, String file) in <(String, String)>[
@@ -70,6 +74,11 @@ Future<void> _shot(
       capabilitiesProvider.overrideWithValue(
         FakeCapabilities(startsOnCamera: camera, canScanScreenArea: !camera),
       ),
+      // Settings › Privacy and lock shows Access as on the board.
+      locationProvider.overrideWithValue(
+        FakeLocation()..allowed = LocationAccess.denied,
+      ),
+      permissionsProvider.overrideWithValue(FakePermissions()),
     ],
   );
   addTearDown(container.dispose);
@@ -172,7 +181,7 @@ void main() {
           ('settings', settingsPath, 1300),
           ('settings-formats', settingsFormatsPath, 844),
           ('settings-online', settingsOnlinePath, 844),
-          ('settings-privacy', settingsPrivacyPath, 844),
+          ('settings-privacy', settingsPrivacyPath, 1100),
           ('settings-sync', settingsSyncPath, 844),
           ('settings-about', settingsAboutPath, 844),
           ('history-export', historyTransferPath(), 1240),

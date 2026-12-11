@@ -2308,7 +2308,7 @@ abstract class AppLocalizations {
   /// Under the place of a code.
   ///
   /// In en, this message translates to:
-  /// **'Saved because Place is on in Settings'**
+  /// **'Saved while Save the place was on in Settings'**
   String get historyPlaceSaved;
 
   /// Where a code came from.
@@ -2748,6 +2748,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What History keeps'**
   String get settingsPrivacyKeeps;
+
+  /// Label of the app's system permissions in Privacy and lock.
+  ///
+  /// In en, this message translates to:
+  /// **'Access'**
+  String get accessSection;
+
+  /// The camera permission row.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get accessCamera;
+
+  /// The photo library permission row.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get accessPhotos;
+
+  /// The location permission row.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get accessLocation;
+
+  /// Under the location permission: when the system asks for it.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked only when Save the place is on'**
+  String get accessLocationDetail;
+
+  /// Under the photo permission on iOS: it is for adding codes only.
+  ///
+  /// In en, this message translates to:
+  /// **'Only to save codes to Photos; picking photos needs no access'**
+  String get accessPhotosSave;
+
+  /// Under the photo permission where the system picker needs none.
+  ///
+  /// In en, this message translates to:
+  /// **'The app sees only the photos you pick'**
+  String get accessPhotosPicker;
+
+  /// Under a permission in the browser, which keeps it.
+  ///
+  /// In en, this message translates to:
+  /// **'Set in the browser\'s site settings'**
+  String get accessInBrowser;
+
+  /// A permission the app has.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get accessAllowed;
+
+  /// A permission the system has not asked about yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not asked'**
+  String get accessNotAsked;
+
+  /// A permission refused to the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed'**
+  String get accessNotAllowed;
+
+  /// Location services are off on the whole device.
+  ///
+  /// In en, this message translates to:
+  /// **'Off on this device'**
+  String get accessServiceOff;
+
+  /// No permission is needed: the system picker gives only what is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not needed'**
+  String get accessNotNeeded;
 
   /// How long History keeps codes.
   ///

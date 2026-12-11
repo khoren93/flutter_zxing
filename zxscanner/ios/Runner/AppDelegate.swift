@@ -102,6 +102,8 @@ final class SystemChannel: NSObject, CNContactViewControllerDelegate,
       result(nil)
     case "saveToPhotos":
       saveToPhotos(args, result)
+    case "photosAccess":
+      result(photosAccess())
     case "printPdf":
       printPdf(args, result)
     case "takeShared":
@@ -331,6 +333,16 @@ final class SystemChannel: NSObject, CNContactViewControllerDelegate,
       }) { saved, _ in
         DispatchQueue.main.async { result(saved ? "done" : "failed") }
       }
+    }
+  }
+
+  /// Whether codes may be added to the photo library, read without asking:
+  /// "allowed", "notAsked" or "notAllowed". Picking photos needs no access.
+  private func photosAccess() -> String {
+    switch PHPhotoLibrary.authorizationStatus(for: .addOnly) {
+    case .authorized, .limited: return "allowed"
+    case .notDetermined: return "notAsked"
+    default: return "notAllowed"
     }
   }
 
