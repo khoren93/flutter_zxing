@@ -102,6 +102,12 @@ Pictures and PDFs shared to the app, or opened with it, are read on `/scan/share
 
 Other apps can use ZXScanner as their scanner, the way they use ZXing's Barcode Scanner: `startActivityForResult` with the action `com.google.zxing.client.android.SCAN`. The first code goes back in `SCAN_RESULT`, with `SCAN_RESULT_FORMAT` (ZXing's names, such as `QR_CODE` or `EAN_13`), `SCAN_RESULT_BYTES` (the payload's bytes), `SCAN_RESULT_ORIENTATION` and `SCAN_RESULT_ERROR_CORRECTION_LEVEL` where the code has them. Back or Close returns `RESULT_CANCELED`. The scanner reads `SCAN_FORMATS` or `SCAN_MODE` (else the kinds chosen in Settings) and shows `PROMPT_MESSAGE`. The code is not kept in History unless the app passes `SAVE_HISTORY` as true. `ScanForCallerActivity.kt` opens the app on `/caller/scan` and talks to it over `zxscanner/caller`.
 
+### Home-screen widgets (Android)
+
+Five widgets, each opening a link of the table above: **Scan bar** (4 × 1: the camera, a photo, the clipboard), **Scan** (2 × 2), **My code** (2 × 2: one of My codes large enough to scan from the screen; long-press › Reconfigure picks which), **My codes** (4 × 2: a list, a tap shows the code full screen) and **Recent** (4 × 3: the last four entries of History with a Scan button).
+
+They are plain `RemoteViews` in `android/app/src/main/kotlin/.../widgets/`, coloured by the wallpaper on Android 12 and later (`values-v31/widget_colors.xml`). Widgets cannot open the database, so while the app runs `HomeWidgetsHost` sends them a snapshot over `zxscanner/system` (`updateWidgets`, `lib/platform/home_widgets.dart`) whenever My codes, History, the lock or the language change: titles, kinds, formats and each code drawn as a PNG in its own style; never payloads. While History has its lock on, the snapshot holds no History, and Recent shows a lock that opens History. My codes are not History and stay. Codes are drawn dark on white in any theme, so they scan.
+
 ## Menu bar and tray
 
 On computers the app has an item in the menu bar (macOS) or the tray (Windows, Linux): scan an area of the screen, read the clipboard, open the webcam, copy one of the last three codes. The system-wide keys are ⌥⌘S and ⌥⌘V on macOS, Ctrl+Alt+S and Ctrl+Alt+V on Windows and Linux. A notification tells what a scan found; a click opens the code. `DesktopMenu` (`lib/platform/desktop_menu.dart`) talks to the runners over the channel `zxscanner/desktop`: `macos/Runner/MainFlutterWindow.swift`, `windows/runner/desktop_menu.cpp`, `linux/runner/desktop_menu.cc`.

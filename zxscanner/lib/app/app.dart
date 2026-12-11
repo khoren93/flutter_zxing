@@ -6,6 +6,7 @@ import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import 'desktop_menu_host.dart';
 import 'entry_host.dart';
+import 'home_widgets_host.dart';
 import 'l10n.dart';
 import 'preferences.dart';
 import 'router.dart';
@@ -47,9 +48,11 @@ class ZxScannerApp extends ConsumerWidget {
       ),
       routerConfig: router,
       builder: (BuildContext context, Widget? child) {
-        // The menu bar item of a computer, while the app runs, and the
-        // links from outside.
-        final Widget app = EntryHost(child: DesktopMenuHost(child: child!));
+        // The menu bar item of a computer and the home-screen widgets,
+        // while the app runs, and the links from outside.
+        final Widget app = EntryHost(
+          child: DesktopMenuHost(child: HomeWidgetsHost(child: child!)),
+        );
         // The canvas fonts write Latin only: other scripts get the system
         // font for every style.
         if (usesLatinScript(Localizations.localeOf(context))) {

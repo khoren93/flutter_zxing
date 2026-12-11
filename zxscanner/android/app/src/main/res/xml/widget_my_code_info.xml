@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- My code: 2 × 2 and larger, so the code scans. The code is picked after placing it (optional on Android 12 and later: the first of My codes until then). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_my_code_description"
+    android:initialLayout="@layout/widget_my_code"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:previewLayout="@layout/widget_my_code"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:configure="com.markosyan.zxscanner.widgets.MyCodeConfigureActivity"
+    android:updatePeriodMillis="0"
+    android:widgetFeatures="reconfigurable|configuration_optional"
+    android:widgetCategory="home_screen" />

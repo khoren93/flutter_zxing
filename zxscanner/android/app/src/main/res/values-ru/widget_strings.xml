@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_scan_bar_label">Панель сканирования</string>
+    <string name="widget_scan_bar_description">Открывает камеру; кнопки читают фото или буфер обмена.</string>
+    <string name="widget_scan_label">Сканировать</string>
+    <string name="widget_scan_description">Открывает камеру одним касанием.</string>
+    <string name="widget_my_code_label">Мой код</string>
+    <string name="widget_my_code_description">Один из Моих кодов — достаточно крупный, чтобы отсканировать его с экрана.</string>
+    <string name="widget_my_codes_label">Мои коды</string>
+    <string name="widget_my_codes_description">Ваши коды по названиям; касание открывает код на весь экран.</string>
+    <string name="widget_recent_label">Недавние</string>
+    <string name="widget_recent_description">Последние коды из истории и кнопка сканирования. Скрыты, пока история заблокирована.</string>
+
+    <string name="widget_paste">Прочитать буфер обмена</string>
+    <string name="widget_locked">История заблокирована</string>
+    <string name="widget_locked_detail">Откройте приложение, чтобы увидеть коды</string>
+    <string name="widget_recent_empty">Здесь появятся отсканированные коды</string>
+    <string name="widget_mine_empty">Сохраните код в Мои коды, и он появится здесь</string>
+    <string name="widget_yesterday">Вчера</string>
+    <string name="widget_choose_code">Выберите код</string>
+
+    <string name="widget_sample_wifi">Домашний Wi‑Fi</string>
+    <string name="widget_sample_card">Моя визитка</string>
+    <string name="widget_sample_kind_wifi">Сеть Wi‑Fi</string>
+    <string name="widget_sample_kind_contact">Контакт</string>
+    <string name="widget_sample_kind_link">Ссылка</string>
+</resources>

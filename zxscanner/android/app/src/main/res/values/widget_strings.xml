@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home-screen widgets: their names and descriptions in the widget
+     picker, and what they say. Translated in values-ru and values-hy. -->
+<resources>
+    <string name="widget_scan_bar_label">Scan bar</string>
+    <string name="widget_scan_bar_description">Opens the camera; its buttons read a photo or the clipboard.</string>
+    <string name="widget_scan_label">Scan</string>
+    <string name="widget_scan_description">Opens the camera in one tap.</string>
+    <string name="widget_my_code_label">My code</string>
+    <string name="widget_my_code_description">One of My codes, large enough to scan from the screen.</string>
+    <string name="widget_my_codes_label">My codes</string>
+    <string name="widget_my_codes_description">Your codes by name; a tap shows one full screen.</string>
+    <string name="widget_recent_label">Recent</string>
+    <string name="widget_recent_description">The last codes in History and a Scan button. Hidden while History is locked.</string>
+
+    <string name="widget_paste">Read the clipboard</string>
+    <string name="widget_locked">History is locked</string>
+    <string name="widget_locked_detail">Open the app to see your codes</string>
+    <string name="widget_recent_empty">Codes you scan show up here</string>
+    <string name="widget_mine_empty">Save a code to My codes to see it here</string>
+    <string name="widget_yesterday">Yesterday</string>
+    <string name="widget_choose_code">Choose a code</string>
+
+    <!-- Sample codes in the picker's previews. -->
+    <string name="widget_sample_link" translatable="false">pub.dev</string>
+    <string name="widget_sample_wifi">Home Wi‑Fi</string>
+    <string name="widget_sample_card">My card</string>
+    <string name="widget_sample_kind_wifi">Wi‑Fi network</string>
+    <string name="widget_sample_kind_contact">Contact</string>
+    <string name="widget_sample_kind_link">Link</string>
+</resources>

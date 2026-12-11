@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later: the wallpaper's colours, in the roles of
+     Material 3 (surface, secondary container, primary). -->
+<resources>
+    <color name="widget_surface">@android:color/system_neutral1_10</color>
+    <color name="widget_on_surface">@android:color/system_neutral1_900</color>
+    <color name="widget_on_surface_muted">@android:color/system_neutral2_700</color>
+    <color name="widget_row">@android:color/system_neutral2_50</color>
+    <color name="widget_container">@android:color/system_accent2_100</color>
+    <color name="widget_on_container">@android:color/system_accent2_900</color>
+    <color name="widget_primary">@android:color/system_accent1_600</color>
+    <color name="widget_on_primary">@android:color/system_accent1_0</color>
+    <color name="widget_code_card">#FFFFFF</color>
+    <color name="widget_code_ink">#0E1218</color>
+</resources>

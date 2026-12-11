@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The dialog that picks the code of a My code widget: the system's
+         own look (dynamic colour on Android 12 and later). -->
+    <style name="WidgetConfigureTheme" parent="@android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar" />
+</resources>

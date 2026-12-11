@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scan bar, 4 × 1 (board ZxsOsWidgetsAndroid D): the bar opens the
+     camera, its buttons read a photo or the clipboard. Also its preview. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_container"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:paddingStart="10dp"
+    android:paddingEnd="8dp">
+
+    <LinearLayout
+        android:id="@+id/widget_scan"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:contentDescription="@string/entry_tile_scan"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:src="@mipmap/ic_launcher" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/entry_tile_scan"
+            android:textColor="@color/widget_on_container"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/widget_photo"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/entry_shortcut_photo"
+        android:padding="13dp"
+        android:src="@drawable/ic_widget_photo"
+        android:tint="@color/widget_on_container" />
+
+    <ImageView
+        android:id="@+id/widget_paste"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/widget_paste"
+        android:padding="13dp"
+        android:src="@drawable/ic_widget_paste"
+        android:tint="@color/widget_on_container" />
+</LinearLayout>
