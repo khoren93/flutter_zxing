@@ -19,6 +19,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../history/history_lock.dart';
 import '../import/import_start.dart' show showNotice;
 import '../scan/check_in.dart';
 import '../scan/scan_mode.dart';
@@ -265,7 +266,11 @@ class _BatchRow extends StatelessWidget {
     final String kind = ScannerLocalizations.of(context).kindOf(code.content);
     final String title = row.title.isNotEmpty ? row.title : row.payload;
     return Tappable(
-      onTap: () => unawaited(context.push(resultPath(row.id))),
+      onTap: () => unawaited(
+        context.push(
+          resultPath(row.id, fromHistory: HistoryLockGate.covers(context)),
+        ),
+      ),
       semanticLabel: '$title, $kind, ${item.count}',
       excludeChildSemantics: true,
       focusRadius: BorderRadius.circular(radiusMd),

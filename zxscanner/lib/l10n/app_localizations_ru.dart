@@ -1504,7 +1504,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get settingsPrivacy => 'Конфиденциальность';
+  String get settingsPrivacy => 'Конфиденциальность и блокировка';
 
   @override
   String get settingsAboutApp => 'О приложении';
@@ -3518,4 +3518,114 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get trayNoKeys =>
       'Ctrl+Alt+S и Ctrl+Alt+V работают только в сеансе X11';
+
+  @override
+  String get lockTitle => 'История заблокирована';
+
+  @override
+  String get lockBody =>
+      'Разблокируйте, чтобы увидеть свои коды. Сканирование работает и без этого, а новые коды всё равно попадают сюда.';
+
+  @override
+  String get lockWithFaceId => 'Разблокировать с Face ID';
+
+  @override
+  String get lockWithTouchId => 'Разблокировать с Touch ID';
+
+  @override
+  String get lockWithFingerprint => 'Разблокировать отпечатком';
+
+  @override
+  String get lockWithFace => 'Разблокировать по лицу';
+
+  @override
+  String get lockWithHello => 'Разблокировать с Windows Hello';
+
+  @override
+  String get lockUnlock => 'Разблокировать';
+
+  @override
+  String get lockUsePasscode => 'Ввести код-пароль устройства';
+
+  @override
+  String get lockUsePassword => 'Ввести пароль';
+
+  @override
+  String get lockFailed => 'Не распознано. Попробуйте ещё раз.';
+
+  @override
+  String get lockLockedOut =>
+      'Слишком много попыток. Разблокируйте устройство и попробуйте снова.';
+
+  @override
+  String get lockReason => 'Разблокируйте, чтобы открыть Историю';
+
+  @override
+  String get lockPromptTitle => 'Разблокировка Истории';
+
+  @override
+  String get lockSection => 'Блокировка';
+
+  @override
+  String get lockHistory => 'Блокировать Историю';
+
+  @override
+  String get lockDetailFaceId => 'С Face ID. Сканирование работает без неё';
+
+  @override
+  String get lockDetailTouchId => 'С Touch ID. Сканирование работает без неё';
+
+  @override
+  String get lockDetailFingerprint =>
+      'Отпечатком пальца. Сканирование работает без неё';
+
+  @override
+  String get lockDetailFace => 'По лицу. Сканирование работает без неё';
+
+  @override
+  String get lockDetailBiometrics =>
+      'Биометрией или кодом-паролем. Сканирование работает без неё';
+
+  @override
+  String get lockDetailHello =>
+      'С Windows Hello. Сканирование работает без неё';
+
+  @override
+  String get lockDetailPasscode =>
+      'Кодом-паролем устройства. Сканирование работает без неё';
+
+  @override
+  String get lockUnavailableSystem => 'Недоступно в этой системе';
+
+  @override
+  String get lockUnavailableDevice =>
+      'Чтобы включить, задайте блокировку экрана на устройстве';
+
+  @override
+  String get lockAfter => 'Блокировать через';
+
+  @override
+  String get lockAfterImmediately => 'Сразу';
+
+  @override
+  String lockAfterMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count минуты',
+      many: '$count минут',
+      few: '$count минуты',
+      one: '$count минуту',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockAfterHour => '1 час';
+
+  @override
+  String get lockLocked => 'Заблокировано';
+
+  @override
+  String get lockUnlocked => 'Разблокировано';
 }

@@ -22,6 +22,7 @@ import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../scan/code_formats.dart';
 import '../scan/scan_behaviour.dart';
+import 'lock.dart';
 import 'online.dart';
 import 'privacy.dart';
 import 'settings_scaffold.dart';
@@ -381,6 +382,9 @@ class PrivacyDataGroup extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
     final int on = ref.watch(onlineFeaturesProvider).on.length;
     final Retention keep = ref.watch(privacyProvider).keep;
+    final bool lockOn =
+        ref.watch(lockSettingsProvider).on &&
+        ref.watch(lockMethodProvider).value != null;
     return ZxGroup(
       children: <Widget>[
         ZxRow(
@@ -395,7 +399,13 @@ class PrivacyDataGroup extends ConsumerWidget {
         ZxRow(
           leading: const ZxIconTile(ZxIcons.lock),
           title: l10n.settingsPrivacy,
-          trailing: _Value(retentionLabel(l10n, keep)),
+          trailing: _Value(
+            !lockOn
+                ? retentionLabel(l10n, keep)
+                : ref.watch(historyLockedProvider)
+                ? l10n.lockLocked
+                : l10n.lockUnlocked,
+          ),
           chevron: true,
           onTap: () => context.push(settingsPrivacyPath),
         ),

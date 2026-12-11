@@ -20,6 +20,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../history/history_lock.dart';
 import '../history/history_sheets.dart';
 import '../history/note_sheet.dart';
 import '../import/import_start.dart' show showNotice;
@@ -1313,7 +1314,14 @@ class _HistoryPart extends StatelessWidget {
                     ),
                   ),
                 )
-              : () => unawaited(context.push(resultDetailsPath(row.id))),
+              : () => unawaited(
+                  context.push(
+                    resultDetailsPath(
+                      row.id,
+                      fromHistory: HistoryLockGate.covers(context),
+                    ),
+                  ),
+                ),
         ),
       ],
     );

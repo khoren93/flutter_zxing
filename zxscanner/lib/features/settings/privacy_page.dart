@@ -5,19 +5,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
 import '../../data/providers.dart';
+import '../../platform/device_lock.dart';
 import '../../ui/buttons.dart';
 import '../../ui/dropdown.dart';
 import '../../ui/icons.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../history/history_lock.dart';
 import '../import/import_start.dart';
+import 'lock.dart';
 import 'privacy.dart';
 import 'settings_page.dart';
 import 'settings_scaffold.dart';
 
-/// Settings › Privacy (board ZxsSettingsPrivacy): what History keeps, and
-/// Clear History. The lock (C3-04) joins this page later.
+/// Settings › Privacy and lock (board ZxsSettingsPrivacy): the History
+/// lock, what History keeps, and Clear History.
 class PrivacyPage extends ConsumerWidget {
   const PrivacyPage({super.key});
 
@@ -29,6 +32,8 @@ class PrivacyPage extends ConsumerWidget {
     return SettingsScaffold(
       title: l10n.settingsPrivacy,
       children: <Widget>[
+        ZxSectionLabel(l10n.lockSection),
+        const LockGroup(),
         ZxSectionLabel(l10n.settingsPrivacyKeeps),
         ZxGroup(
           children: <Widget>[
@@ -154,3 +159,94 @@ class ClearHistoryDialog extends StatelessWidget {
     );
   }
 }
+
+/// The History lock: on or off, and how long the app may be away before it
+/// locks again. Where the device cannot check its owner, the switch is off
+/// and says why.
+class LockGroup extends ConsumerWidget {
+  const LockGroup({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+    final LockSettings lock = ref.watch(lockSettingsProvider);
+    final AsyncValue<LockMethod?> asked = ref.watch(lockMethodProvider);
+    final LockMethod? method = asked.value;
+    final bool available = method != null;
+    final String detail = switch (method) {
+      null when !ref.watch(deviceLockProvider).supported =>
+        l10n.lockUnavailableSystem,
+      null when asked.hasValue => l10n.lockUnavailableDevice,
+      null => l10n.lockDetailPasscode,
+      LockMethod.faceId => l10n.lockDetailFaceId,
+      LockMethod.touchId => l10n.lockDetailTouchId,
+      LockMethod.fingerprint => l10n.lockDetailFingerprint,
+      LockMethod.face => l10n.lockDetailFace,
+      LockMethod.biometrics => l10n.lockDetailBiometrics,
+      LockMethod.windowsHello => l10n.lockDetailHello,
+      LockMethod.passcode => l10n.lockDetailPasscode,
+    };
+    return ZxGroup(
+      children: <Widget>[
+        SettingsSwitchRow(
+          icon: lockIcon(method),
+          title: l10n.lockHistory,
+          detail: detail,
+          value: available && lock.on,
+          onChanged: available
+              ? (bool on) => unawaited(_turn(context, ref, on))
+              : null,
+        ),
+        if (available && lock.on)
+          ZxRow(
+            leading: const ZxIconTile(ZxIcons.history),
+            title: l10n.lockAfter,
+            trailing: ZxDropdown<LockAfter>(
+              inline: true,
+              semanticLabel: l10n.lockAfter,
+              value: lock.after,
+              items: <ZxDropdownItem<LockAfter>>[
+                for (final LockAfter a in LockAfter.values)
+                  ZxDropdownItem<LockAfter>(a, lockAfterLabel(l10n, a)),
+              ],
+              onChanged: ref.read(lockSettingsProvider.notifier).setAfter,
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Turns the lock on or off once the owner is recognised: turning it on
+  /// shows the lock works; turning it off while History is locked would
+  /// open History without it.
+  Future<void> _turn(BuildContext context, WidgetRef ref, bool on) async {
+    final bool ask = on || ref.read(historyLockedProvider);
+    if (ask) {
+      final UnlockResult result = await ref
+          .read(lockSessionProvider.notifier)
+          .unlock(unlockTexts(context.l10n));
+      if (result != UnlockResult.unlocked) {
+        if (context.mounted &&
+            (result == UnlockResult.failed ||
+                result == UnlockResult.lockedOut)) {
+          showNotice(
+            context,
+            result == UnlockResult.failed
+                ? context.l10n.lockFailed
+                : context.l10n.lockLockedOut,
+          );
+        }
+        return;
+      }
+    }
+    ref.read(lockSettingsProvider.notifier).setOn(on);
+  }
+}
+
+/// How long the app may be away, in words.
+String lockAfterLabel(AppLocalizations l10n, LockAfter after) =>
+    switch (after) {
+      LockAfter.immediately => l10n.lockAfterImmediately,
+      LockAfter.hour => l10n.lockAfterHour,
+      _ => l10n.lockAfterMinutes(after.away.inMinutes),
+    };

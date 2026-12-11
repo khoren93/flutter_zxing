@@ -60,6 +60,12 @@ dependencies:
   # Excel files for export and import of History, read and written in Dart.
   archive: ^4.7.1
   xml: ^7.2.0
+  # The History lock: Face ID, Touch ID, a fingerprint, Windows Hello.
+  # local_auth_android for the prompt's texts in the app's language.
+  local_auth: ^3.0.3
+  local_auth_android: ^2.3.2
+  # The time away before History locks again; tests move it.
+  clock: ^1.1.3
 
 dev_dependencies:
   flutter_test:

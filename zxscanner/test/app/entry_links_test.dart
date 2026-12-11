@@ -75,13 +75,16 @@ void main() {
         ),
         'zxscanner://result/A1_b2': EntryTarget(
           '/history',
-          push: resultPath('A1_b2'),
+          push: resultPath('A1_b2', fromHistory: true),
         ),
         'zxscanner://result/A1/details': EntryTarget(
           '/history',
-          push: resultDetailsPath('A1'),
+          push: resultDetailsPath('A1', fromHistory: true),
         ),
-        'zxscanner://batch/f1': EntryTarget('/history', push: batchPath('f1')),
+        'zxscanner://batch/f1': EntryTarget(
+          '/history',
+          push: batchPath('f1', fromHistory: true),
+        ),
         'zxscanner://settings': const EntryTarget('/scan', push: settingsPath),
         'zxscanner://settings/about': const EntryTarget(
           '/scan',
@@ -192,7 +195,7 @@ void main() {
 
       routerOf(c).go('zxscanner://result/abc');
       await tester.pumpAndSettle();
-      expect(location(c), resultPath('abc'));
+      expect(location(c), resultPath('abc', fromHistory: true));
 
       routerOf(c).pop();
       await tester.pumpAndSettle();

@@ -7,6 +7,7 @@ import '../features/create/create_page.dart';
 import '../features/create/create_routes.dart';
 import '../features/create/my_code_page.dart';
 import '../features/history/folders_page.dart';
+import '../features/history/history_lock.dart';
 import '../features/history/history_page.dart';
 import '../features/import/import_page.dart';
 import '../features/import/shared_page.dart';
@@ -92,7 +93,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                           section.path.length + 1,
                         ),
                         builder: (BuildContext context, GoRouterState state) =>
-                            const FoldersPage(),
+                            const HistoryLockGate(child: FoldersPage()),
                       ),
                     if (section == AppSection.create) ...createRoutes(),
                     if (section == AppSection.scan) ...<RouteBase>[
@@ -121,12 +122,15 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(
         path: resultPath(':id'),
         builder: (BuildContext context, GoRouterState state) =>
-            ResultPage(id: state.pathParameters['id']!),
+            _overHistory(state, ResultPage(id: state.pathParameters['id']!)),
         routes: <RouteBase>[
           GoRoute(
             path: 'details',
             builder: (BuildContext context, GoRouterState state) =>
-                ResultDetailsPage(id: state.pathParameters['id']!),
+                _overHistory(
+                  state,
+                  ResultDetailsPage(id: state.pathParameters['id']!),
+                ),
           ),
         ],
       ),
@@ -146,8 +150,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: batchPath(':id'),
-        builder: (BuildContext context, GoRouterState state) =>
-            BatchPage(folderId: state.pathParameters['id']!),
+        builder: (BuildContext context, GoRouterState state) => _overHistory(
+          state,
+          BatchPage(folderId: state.pathParameters['id']!),
+        ),
       ),
       GoRoute(
         path: myCodePath(':id'),
@@ -190,6 +196,12 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
 
 Widget _sectionPage(AppSection section) => switch (section) {
   AppSection.scan => const ScanPage(),
-  AppSection.history => const HistoryPage(),
+  AppSection.history => const HistoryLockGate(child: HistoryPage()),
   AppSection.create => const CreatePage(),
 };
+
+/// [page] behind the History lock when it was opened from History.
+Widget _overHistory(GoRouterState state, Widget page) =>
+    openedFromHistory(state.uri)
+    ? HistoryLockGate(page: true, child: page)
+    : page;

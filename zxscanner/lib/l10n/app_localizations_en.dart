@@ -1478,7 +1478,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsPrivacy => 'Privacy';
+  String get settingsPrivacy => 'Privacy and lock';
 
   @override
   String get settingsAboutApp => 'About';
@@ -3453,4 +3453,111 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trayNoKeys =>
       'Ctrl+Alt+S and Ctrl+Alt+V work only in an X11 session';
+
+  @override
+  String get lockTitle => 'History is locked';
+
+  @override
+  String get lockBody =>
+      'Unlock to see your codes. Scanning works without it, and new codes still land here.';
+
+  @override
+  String get lockWithFaceId => 'Unlock with Face ID';
+
+  @override
+  String get lockWithTouchId => 'Unlock with Touch ID';
+
+  @override
+  String get lockWithFingerprint => 'Unlock with fingerprint';
+
+  @override
+  String get lockWithFace => 'Unlock with face';
+
+  @override
+  String get lockWithHello => 'Unlock with Windows Hello';
+
+  @override
+  String get lockUnlock => 'Unlock';
+
+  @override
+  String get lockUsePasscode => 'Use the device passcode';
+
+  @override
+  String get lockUsePassword => 'Use your password';
+
+  @override
+  String get lockFailed => 'Not recognised. Try again.';
+
+  @override
+  String get lockLockedOut =>
+      'Too many tries. Unlock the device, then try again.';
+
+  @override
+  String get lockReason => 'Unlock to see your History';
+
+  @override
+  String get lockPromptTitle => 'Unlock History';
+
+  @override
+  String get lockSection => 'Lock';
+
+  @override
+  String get lockHistory => 'Lock History';
+
+  @override
+  String get lockDetailFaceId => 'With Face ID. Scanning works without it';
+
+  @override
+  String get lockDetailTouchId => 'With Touch ID. Scanning works without it';
+
+  @override
+  String get lockDetailFingerprint =>
+      'With your fingerprint. Scanning works without it';
+
+  @override
+  String get lockDetailFace => 'With your face. Scanning works without it';
+
+  @override
+  String get lockDetailBiometrics =>
+      'With biometrics or the passcode. Scanning works without it';
+
+  @override
+  String get lockDetailHello => 'With Windows Hello. Scanning works without it';
+
+  @override
+  String get lockDetailPasscode =>
+      'With the device passcode. Scanning works without it';
+
+  @override
+  String get lockUnavailableSystem => 'Not available on this system';
+
+  @override
+  String get lockUnavailableDevice =>
+      'Set a screen lock on this device to use it';
+
+  @override
+  String get lockAfter => 'Lock after';
+
+  @override
+  String get lockAfterImmediately => 'Immediately';
+
+  @override
+  String lockAfterMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '$count minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockAfterHour => '1 hour';
+
+  @override
+  String get lockLocked => 'Locked';
+
+  @override
+  String get lockUnlocked => 'Unlocked';
 }

@@ -51,6 +51,8 @@
 	<string>ZXScanner reads codes with the camera on this device. The picture is never stored or sent.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>ZXScanner adds the events you scan to your calendar when you tap Add.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>ZXScanner opens your History with Face ID when you lock it.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>ZXScanner adds the contacts you scan when you tap Add.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

@@ -1,10 +1,12 @@
 package com.markosyan.zxscanner
 
 import android.content.Intent
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 
-class MainActivity : FlutterActivity() {
+/// A fragment activity: the History lock's fingerprint prompt (local_auth)
+/// needs one.
+class MainActivity : FlutterFragmentActivity() {
   /// The system's screens for the app's actions (lib/platform/system_actions.dart).
   private var system: SystemChannel? = null
 

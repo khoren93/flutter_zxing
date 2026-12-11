@@ -1475,7 +1475,7 @@ class AppLocalizationsHy extends AppLocalizations {
   }
 
   @override
-  String get settingsPrivacy => 'Գաղտնիություն';
+  String get settingsPrivacy => 'Գաղտնիություն և կողպում';
 
   @override
   String get settingsAboutApp => 'Հավելվածի մասին';
@@ -3461,4 +3461,114 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get trayNoKeys =>
       'Ctrl+Alt+S-ը և Ctrl+Alt+V-ն աշխատում են միայն X11 նստաշրջանում';
+
+  @override
+  String get lockTitle => 'Պատմությունը կողպված է';
+
+  @override
+  String get lockBody =>
+      'Ապակողպեք՝ ձեր կոդերը տեսնելու համար։ Սկանավորումն աշխատում է առանց դրա, և նոր կոդերը միևնույն է հայտնվում են այստեղ։';
+
+  @override
+  String get lockWithFaceId => 'Ապակողպել Face ID-ով';
+
+  @override
+  String get lockWithTouchId => 'Ապակողպել Touch ID-ով';
+
+  @override
+  String get lockWithFingerprint => 'Ապակողպել մատնահետքով';
+
+  @override
+  String get lockWithFace => 'Ապակողպել դեմքով';
+
+  @override
+  String get lockWithHello => 'Ապակողպել Windows Hello-ով';
+
+  @override
+  String get lockUnlock => 'Ապակողպել';
+
+  @override
+  String get lockUsePasscode => 'Օգտագործել սարքի գաղտնակոդը';
+
+  @override
+  String get lockUsePassword => 'Օգտագործել ձեր գաղտնաբառը';
+
+  @override
+  String get lockFailed => 'Չճանաչվեց։ Փորձեք կրկին։';
+
+  @override
+  String get lockLockedOut =>
+      'Չափազանց շատ փորձեր։ Ապակողպեք սարքը, ապա փորձեք կրկին։';
+
+  @override
+  String get lockReason => 'Ապակողպեք՝ Պատմությունը տեսնելու համար';
+
+  @override
+  String get lockPromptTitle => 'Պատմության ապակողպում';
+
+  @override
+  String get lockSection => 'Կողպում';
+
+  @override
+  String get lockHistory => 'Կողպել Պատմությունը';
+
+  @override
+  String get lockDetailFaceId =>
+      'Face ID-ով։ Սկանավորումն աշխատում է առանց դրա';
+
+  @override
+  String get lockDetailTouchId =>
+      'Touch ID-ով։ Սկանավորումն աշխատում է առանց դրա';
+
+  @override
+  String get lockDetailFingerprint =>
+      'Մատնահետքով։ Սկանավորումն աշխատում է առանց դրա';
+
+  @override
+  String get lockDetailFace => 'Դեմքով։ Սկանավորումն աշխատում է առանց դրա';
+
+  @override
+  String get lockDetailBiometrics =>
+      'Կենսաչափությամբ կամ գաղտնակոդով։ Սկանավորումն աշխատում է առանց դրա';
+
+  @override
+  String get lockDetailHello =>
+      'Windows Hello-ով։ Սկանավորումն աշխատում է առանց դրա';
+
+  @override
+  String get lockDetailPasscode =>
+      'Սարքի գաղտնակոդով։ Սկանավորումն աշխատում է առանց դրա';
+
+  @override
+  String get lockUnavailableSystem => 'Հասանելի չէ այս համակարգում';
+
+  @override
+  String get lockUnavailableDevice =>
+      'Միացնելու համար սարքում սահմանեք էկրանի կողպում';
+
+  @override
+  String get lockAfter => 'Կողպել';
+
+  @override
+  String get lockAfterImmediately => 'Անմիջապես';
+
+  @override
+  String lockAfterMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count րոպե անց',
+      one: '$count րոպե անց',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockAfterHour => '1 ժամ անց';
+
+  @override
+  String get lockLocked => 'Կողպված է';
+
+  @override
+  String get lockUnlocked => 'Ապակողպված է';
 }

@@ -158,15 +158,15 @@ EntryTarget entryTarget(Uri uri) {
     ),
     ['result', _] when _isId(parts[1]) => EntryTarget(
       AppSection.history.path,
-      push: resultPath(parts[1]),
+      push: resultPath(parts[1], fromHistory: true),
     ),
     ['result', _, 'details'] when _isId(parts[1]) => EntryTarget(
       AppSection.history.path,
-      push: resultDetailsPath(parts[1]),
+      push: resultDetailsPath(parts[1], fromHistory: true),
     ),
     ['batch', _] when _isId(parts[1]) => EntryTarget(
       AppSection.history.path,
-      push: batchPath(parts[1]),
+      push: batchPath(parts[1], fromHistory: true),
     ),
     ['settings'] => const EntryTarget(scanLocation, push: settingsPath),
     ['settings', final String page] => switch (_settingsPages[page]) {

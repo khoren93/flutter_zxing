@@ -290,7 +290,7 @@ class HistoryPageState extends ConsumerState<HistoryPage> {
 
   /// Opens the code of [entry].
   void open(HistoryEntry entry) =>
-      unawaited(context.push(resultPath(entry.id)));
+      unawaited(context.push(resultPath(entry.id, fromHistory: true)));
 
   /// Marks [entry] a favourite, or not, with its repeats.
   Future<void> toggleFavourite(HistoryEntry entry) async {

@@ -10,6 +10,7 @@ import 'package:zxscanner/app/router.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/history.dart';
 import 'package:zxscanner/data/providers.dart';
+import 'package:zxscanner/features/settings/lock.dart';
 import 'package:zxscanner/platform/desktop_menu.dart';
 
 import '../support/app.dart';
@@ -125,6 +126,14 @@ void main() {
               ),
         );
         await until(tester, () => menu.recent.isNotEmpty);
+        expect(menu.recent.single.text, 'https://pub.dev');
+
+        // The History lock keeps the recent codes out of the menu.
+        c.read(lockSettingsProvider.notifier).setOn(true);
+        await tester.pump();
+        expect(menu.recent, isEmpty);
+        c.read(lockSettingsProvider.notifier).setOn(false);
+        await tester.pump();
         expect(menu.recent.single.text, 'https://pub.dev');
         await closeApp(tester);
       } finally {
