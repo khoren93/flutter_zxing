@@ -10,7 +10,11 @@ optical cut (thicker strokes) for 32 px and below.
 1. Writes SVG masters and renders them at 1024 px with headless Chrome into
    build/icons/ (not in git).
 2. Runs flutter_launcher_icons for iOS, Android and macOS (see
-   flutter_launcher_icons.yaml).
+   flutter_launcher_icons.yaml), and puts back the project files it should
+   leave alone (KEEP): it sets every android:icon of the manifest to the
+   launcher icon, the quick settings tile's too, and writes AppIcon into
+   ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS of the iOS
+   project.
 3. Writes the web and Windows icons itself: the generator gives the maskable
    web icon the same picture as the regular one and puts a single size into
    the Windows .ico. The MSIX package makes its tiles from
@@ -282,6 +286,26 @@ def icon_composer():
         (folder / 'icon.json').write_text(json.dumps(icon, indent=2) + '\n')
 
 
+# Files flutter_launcher_icons rewrites that hold no icon of their own: put
+# back as they were, so that `make icons` changes pictures only.
+KEEP = (
+    ROOT / 'android' / 'app' / 'src' / 'main' / 'AndroidManifest.xml',
+    ROOT / 'ios' / 'Runner.xcodeproj' / 'project.pbxproj',
+    ROOT / 'macos' / 'Runner.xcodeproj' / 'project.pbxproj',
+)
+
+
+def launcher_icons():
+    """Runs flutter_launcher_icons, then restores the files of KEEP."""
+    kept = {path: path.read_bytes() for path in KEEP if path.exists()}
+    try:
+        subprocess.run(['dart', 'run', 'flutter_launcher_icons'], cwd=ROOT, check=True)
+    finally:
+        for path, data in kept.items():
+            if path.read_bytes() != data:
+                path.write_bytes(data)
+
+
 def prune_icon_sets():
     """Removes PNGs no Contents.json entry names.
 
@@ -302,7 +326,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, svg in MASTERS.items():
         render(name, svg)
-    subprocess.run(['dart', 'run', 'flutter_launcher_icons'], cwd=ROOT, check=True)
+    launcher_icons()
     prune_icon_sets()
     web()
     windows()
