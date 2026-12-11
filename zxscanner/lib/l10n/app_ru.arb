@@ -1018,6 +1018,7 @@
   "syncThisDevice": "{name} · это устройство",
   "syncDeviceWeb": "Браузер",
   "syncProblemSignedOut": "Войдите снова, чтобы синхронизировать",
+  "syncProblemSecretStore": "Системное хранилище паролей не смогло сохранить вход: проверьте, что оно доступно и разблокировано, и войдите снова",
   "syncProblemOffline": "{place} недоступен",
   "syncProblemFull": "{place}: нет свободного места",
   "syncProblemTooNew": "На другом устройстве более новый ZXScanner: обновите приложение, чтобы синхронизировать",

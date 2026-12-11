@@ -46,19 +46,42 @@ class SettingsStore {
       _values[key] = value;
     }
     final String? json = value == null ? null : jsonEncode(value);
+    _queue(() async {
+      if (json == null) {
+        await _delete(key);
+      } else {
+        await _db
+            .into(_db.settingsEntries)
+            .insertOnConflictUpdate(
+              SettingsEntriesCompanion.insert(key: key, value: json),
+            );
+      }
+    });
+  }
+
+  /// Removes [key] and overwrites its old value in the database file with
+  /// zeros, for a value that must not linger in the file's free pages.
+  Future<void> erase(String key) {
+    _values.remove(key);
+    _queue(() async {
+      await _db.customStatement('PRAGMA secure_delete = ON');
+      try {
+        await _delete(key);
+      } finally {
+        await _db.customStatement('PRAGMA secure_delete = OFF');
+      }
+    });
+    return _writes;
+  }
+
+  Future<void> _delete(String key) => (_db.delete(
+    _db.settingsEntries,
+  )..where(($SettingsEntriesTable s) => s.key.equals(key))).go();
+
+  void _queue(Future<void> Function() run) {
     _writes = _writes.then((_) async {
       try {
-        if (json == null) {
-          await (_db.delete(
-            _db.settingsEntries,
-          )..where(($SettingsEntriesTable s) => s.key.equals(key))).go();
-        } else {
-          await _db
-              .into(_db.settingsEntries)
-              .insertOnConflictUpdate(
-                SettingsEntriesCompanion.insert(key: key, value: json),
-              );
-        }
+        await run();
       } on Object catch (e, stack) {
         // The setting still holds until the app closes.
         FlutterError.reportError(

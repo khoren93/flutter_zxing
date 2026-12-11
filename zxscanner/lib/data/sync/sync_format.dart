@@ -10,6 +10,10 @@ enum SyncProblem {
   /// The account must be signed in again.
   signedOut,
 
+  /// The system's store for secrets (a keychain, a keyring) could not keep
+  /// or give the sign-in: the user must sign in again once it works.
+  secretStore,
+
   /// The place could not be reached.
   offline,
 

@@ -44,7 +44,7 @@ SyncFile _file(String name) => SyncFile(id: name, name: name);
 SystemSyncServices _services(TargetPlatform target) => SystemSyncServices(
   target: target,
   isWeb: false,
-  vault: (read: () => null, write: (String? _) {}),
+  vault: (read: () async => null, write: (String? _) async {}),
 );
 
 void main() {

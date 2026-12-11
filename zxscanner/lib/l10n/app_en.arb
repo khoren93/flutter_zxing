@@ -5001,6 +5001,10 @@
   "@syncProblemSignedOut": {
     "description": "Sync stopped: the account must sign in again."
   },
+  "syncProblemSecretStore": "The system's password store could not keep the sign-in: check that it is available and unlocked, then sign in again",
+  "@syncProblemSecretStore": {
+    "description": "Sync stopped: the system's keychain or keyring (the Secret Service on Linux) could not keep or give the Google sign-in; the user must sign in again."
+  },
   "syncProblemOffline": "{place} could not be reached",
   "@syncProblemOffline": {
     "description": "Sync stopped: no connection to the place.",

@@ -116,7 +116,15 @@ class LoopbackGoogleAuth implements GoogleAuth {
       });
       _keep(tokens);
       if (tokens['refresh_token'] case final String refresh) {
-        vault.write(refresh);
+        try {
+          await vault.write(refresh);
+        } on Object {
+          // Not kept: no sync on the token of this sign-in either, so the
+          // user sees the problem now rather than at the next launch.
+          _access = null;
+          _expires = null;
+          rethrow;
+        }
       }
       return _email(tokens['id_token']);
     } finally {
@@ -154,7 +162,7 @@ class LoopbackGoogleAuth implements GoogleAuth {
         DateTime.now().isBefore(until)) {
       return held;
     }
-    final String? refresh = vault.read();
+    final String? refresh = await vault.read();
     if (refresh == null) {
       throw const SyncException(SyncProblem.signedOut);
     }
@@ -169,10 +177,19 @@ class LoopbackGoogleAuth implements GoogleAuth {
 
   @override
   Future<void> signOut() async {
-    final String? refresh = vault.read();
-    vault.write(null);
     _access = null;
     _expires = null;
+    String? refresh;
+    try {
+      refresh = await vault.read();
+    } on Object {
+      refresh = null;
+    }
+    try {
+      await vault.write(null);
+    } on Object {
+      // The store cannot be used: there is nothing it could give later.
+    }
     if (refresh != null) {
       try {
         await _client
@@ -219,7 +236,11 @@ class LoopbackGoogleAuth implements GoogleAuth {
     }
     if (json case {'error': 'invalid_grant'}) {
       // Revoked or expired: the user must sign in again.
-      vault.write(null);
+      try {
+        await vault.write(null);
+      } on Object {
+        // Signed out all the same.
+      }
       throw const SyncException(SyncProblem.signedOut, 'invalid_grant');
     }
     if (response.statusCode >= 500) {

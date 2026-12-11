@@ -4,9 +4,15 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../data/sync/sync_format.dart';
 import 'drive_store.dart';
+import 'token_vault.dart';
 
-/// Where the desktop flow keeps its refresh token between launches.
-typedef TokenVault = ({String? Function() read, void Function(String?) write});
+/// Where the desktop flow keeps its refresh token between launches: the
+/// system's secret store ([GoogleTokenVault]). Both throw [SyncException]
+/// with [SyncProblem.secretStore] when the store cannot be used.
+typedef TokenVault = ({
+  Future<String?> Function() read,
+  Future<void> Function(String?) write,
+});
 
 /// The user closed the sign-in, or said no.
 class SignInCanceled implements Exception {
@@ -23,7 +29,8 @@ class SignInCanceled implements Exception {
 /// - macOS, Windows and Linux use the "installed app" flow with a loopback
 ///   redirect and PKCE ([createLoopbackAuth]): no package covers Windows and
 ///   Linux, and the SDK on macOS would need a keychain-sharing entitlement.
-///   Its refresh token is kept in the app's settings table.
+///   Its refresh token is kept in the system's secret store: the Keychain,
+///   Windows data protection, the Secret Service.
 ///
 /// Both ask only for `drive.appdata` (plus `email` on desktops, to show the
 /// account), so the app never sees the rest of the user's Drive.

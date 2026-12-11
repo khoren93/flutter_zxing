@@ -149,6 +149,27 @@ void main() {
     await _end(tester);
   });
 
+  testWidgets('a password store that fails asks to sign in again', (
+    WidgetTester tester,
+  ) async {
+    final FakeSyncServices services = FakeSyncServices();
+    final ProviderContainer container = await _sync(tester, services);
+    services.store_.failing = SyncProblem.secretStore;
+    await tester.tap(find.text('Turn on sync'));
+    await _settle(tester);
+    expect(
+      find.textContaining('password store could not keep the sign-in'),
+      findsOneWidget,
+    );
+
+    services.store_.failing = null;
+    await tester.tap(find.text('Sign in'));
+    await _settle(tester);
+    expect(services.signIns, 2);
+    expect(container.read(syncProvider).problem, isNull);
+    await _end(tester);
+  });
+
   testWidgets('a cancelled sign-in leaves sync off', (
     WidgetTester tester,
   ) async {

@@ -14,6 +14,7 @@ import 'features/settings/privacy.dart';
 import 'features/settings/sync.dart';
 import 'platform/entry_links.dart';
 import 'platform/switcher_cover.dart';
+import 'platform/sync/token_vault.dart';
 import 'platform/system_actions.dart';
 
 /// [arguments] may hold a link to open (`zxscanner://…`) on Windows and
@@ -64,6 +65,9 @@ Future<void> main(List<String> arguments) async {
           unawaited(container.read(switcherCoverProvider).set(hide: hide)),
       fireImmediately: true,
     );
+    // A Google sign-in that an older version kept in the settings table
+    // moves to the system's secret store and leaves the database.
+    unawaited(container.read(googleTokenVaultProvider).migrate());
     // Sync, when the user turned it on, without asking to sign in.
     unawaited(container.read(syncProvider.notifier).syncOnLaunch());
     // And when the app comes back or is left, so another device in use
