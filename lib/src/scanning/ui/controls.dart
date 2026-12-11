@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
@@ -341,4 +342,259 @@ class ZoomButtons extends StatelessWidget {
       );
     },
   );
+}
+
+/// The zoom of a scanner's bottom row: [ZoomButtons], and a dial in their
+/// place while the zoom is being changed (board `ZxsScanZoom`): during a
+/// pinch on the preview ([ScannerController.zoomGesture]) and while the
+/// buttons are dragged sideways, which zooms smoothly between and beyond
+/// them. Fills the width it is given; the buttons shrink to fit it.
+class ZoomControl extends StatefulWidget {
+  /// Creates the control.
+  const ZoomControl(this.controller, {super.key, this.levels});
+
+  /// The controller to zoom.
+  final ScannerController controller;
+
+  /// [ZoomButtons.levels].
+  final List<double>? levels;
+
+  @override
+  State<ZoomControl> createState() => _ZoomControlState();
+}
+
+class _ZoomControlState extends State<ZoomControl> {
+  bool _dragging = false;
+  Timer? _hide;
+  double _zoomAtDragStart = 1;
+  double _dx = 0;
+
+  @override
+  void dispose() {
+    _hide?.cancel();
+    super.dispose();
+  }
+
+  void _start(DragStartDetails _) {
+    _hide?.cancel();
+    _zoomAtDragStart = widget.controller.value.zoom;
+    _dx = 0;
+    setState(() => _dragging = true);
+  }
+
+  void _update(DragUpdateDetails details) {
+    _dx += details.delta.dx;
+    // The scale moves with the finger: to the left brings larger zooms.
+    unawaited(
+      widget.controller.setZoom(
+        _zoomAtDragStart * math.pow(2, -_dx / ZoomDial.stopWidth),
+      ),
+    );
+  }
+
+  void _end([DragEndDetails? _]) {
+    _hide?.cancel();
+    _hide = Timer(const Duration(milliseconds: 1200), () {
+      if (mounted) {
+        setState(() => _dragging = false);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<ScannerState>(
+    valueListenable: widget.controller,
+    builder: (BuildContext context, ScannerState state, Widget? _) {
+      final bool zooms = state.maxZoom > state.minZoom + 0.01;
+      return GestureDetector(
+        onHorizontalDragStart: zooms ? _start : null,
+        onHorizontalDragUpdate: zooms ? _update : null,
+        onHorizontalDragEnd: zooms ? _end : null,
+        onHorizontalDragCancel: zooms ? _end : null,
+        child: ValueListenableBuilder<bool>(
+          valueListenable: widget.controller.zoomGesture,
+          builder: (BuildContext context, bool pinching, Widget? _) =>
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                child: (_dragging || pinching) && zooms
+                    ? ZoomDial(state)
+                    : Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: ZoomButtons(
+                            widget.controller,
+                            levels: widget.levels,
+                          ),
+                        ),
+                      ),
+              ),
+        ),
+      );
+    },
+  );
+}
+
+/// A scale of zooms with the current one in the middle and above it, as
+/// [ZoomControl] shows while zooming. Each doubling of the zoom takes
+/// [stopWidth] pixels. The value above it reaches out of its 48 pixels of
+/// height.
+class ZoomDial extends StatelessWidget {
+  /// Creates the dial for [state].
+  const ZoomDial(this.state, {super.key});
+
+  /// The zoom to show, and its range.
+  final ScannerState state;
+
+  /// The width of one doubling of the zoom on the scale.
+  static const double stopWidth = 64;
+
+  @override
+  Widget build(BuildContext context) {
+    final ScannerTheme theme = ScannerTheme.of(context);
+    final ScannerLocalizations texts = ScannerLocalizations.of(context);
+    final String value = ZoomButtons._format(state.zoom);
+    return Semantics(
+      container: true,
+      slider: true,
+      label: texts.zoom,
+      value: value,
+      child: ExcludeSemantics(
+        child: SizedBox(
+          height: 48,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topCenter,
+            children: <Widget>[
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _DialPainter(
+                    zoom: state.zoom,
+                    minZoom: state.minZoom,
+                    maxZoom: state.maxZoom,
+                    centre: theme.lockColor,
+                    labels: theme.labelStyle.copyWith(
+                      fontSize: 11,
+                      height: 14 / 11,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              // The value, above the scale where the lenses' row has room.
+              Positioned(
+                top: -62,
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: const ShapeDecoration(
+                    shape: StadiumBorder(
+                      side: BorderSide(color: Color(0x2EFFFFFF)),
+                    ),
+                    color: Color(0x8C0C0F14),
+                  ),
+                  child: Text(
+                    value,
+                    style: theme.labelStyle.copyWith(
+                      fontSize: 15,
+                      height: 1,
+                      color: theme.lockColor,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DialPainter extends CustomPainter {
+  _DialPainter({
+    required this.zoom,
+    required this.minZoom,
+    required this.maxZoom,
+    required this.centre,
+    required this.labels,
+  });
+
+  final double zoom;
+  final double minZoom;
+  final double maxZoom;
+  final Color centre;
+  final TextStyle labels;
+
+  /// Zooms named on the scale, where the camera reaches them.
+  static const List<double> _named = <double>[
+    0.5, 1, 2, 3, 5, 10, 15, 20, 30, 50, 100, //
+  ];
+
+  static double _log2(double v) => math.log(v) / math.ln2;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double mid = size.width / 2;
+    double x(double z) => mid + (_log2(z) - _log2(zoom)) * ZoomDial.stopWidth;
+    // Fades out towards both ends.
+    double fade(double at) {
+      final double edge = size.width * 0.18;
+      return (math.min(at, size.width - at) / edge).clamp(0, 1).toDouble();
+    }
+
+    final double from = x(minZoom);
+    final double to = x(math.max(minZoom, maxZoom));
+    final Paint tick = Paint()..strokeWidth = 1;
+    for (double at = from; at <= to + 0.5; at += 8) {
+      if (at < 0 || at > size.width) {
+        continue;
+      }
+      tick.color = const Color(0x8CFFFFFF).withValues(alpha: 0.55 * fade(at));
+      canvas.drawLine(Offset(at, 4), Offset(at, 22), tick);
+    }
+    for (final double z in _named) {
+      if (z < minZoom - 0.01 || z > maxZoom + 0.01) {
+        continue;
+      }
+      final double at = x(z);
+      if (at < 0 || at > size.width) {
+        continue;
+      }
+      final bool near = (z - zoom).abs() < 0.05;
+      final TextPainter label = TextPainter(
+        text: TextSpan(
+          text: z < 1 ? z.toString().replaceFirst('0.', '.') : '${z.round()}',
+          style: labels.copyWith(
+            color: const Color(
+              0xFFFFFFFF,
+            ).withValues(alpha: (near ? 0.95 : 0.6) * fade(at)),
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      label.paint(canvas, Offset(at - label.width / 2, 30));
+      label.dispose();
+    }
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(mid - 1, 0, 2, 26),
+        const Radius.circular(2),
+      ),
+      Paint()..color = centre,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_DialPainter old) =>
+      old.zoom != zoom ||
+      old.minZoom != minZoom ||
+      old.maxZoom != maxZoom ||
+      old.centre != centre ||
+      old.labels != labels;
 }

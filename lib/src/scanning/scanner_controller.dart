@@ -9,7 +9,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show compute, listEquals, setEquals;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, compute, listEquals, setEquals;
 import 'package:flutter/gestures.dart'
     show LongPressDownDetails, kLongPressTimeout;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
@@ -433,6 +434,26 @@ class ScannerController extends ValueNotifier<ScannerState> {
   CameraSource? _source;
   CameraCapabilities _capabilities = const CameraCapabilities();
 
+  /// Whether a pinch on the preview is zooming now, and for a moment after
+  /// it ended: zoom controls show a dial meanwhile (`ZoomControl`).
+  ValueListenable<bool> get zoomGesture => _zoomGesture;
+  final ValueNotifier<bool> _zoomGesture = ValueNotifier<bool>(false);
+  Timer? _zoomGestureEnd;
+
+  /// A pinch began ([active]) or ended: the dial stays a moment longer, so
+  /// that it can be read.
+  void _pinching(bool active) {
+    _zoomGestureEnd?.cancel();
+    if (active) {
+      _zoomGesture.value = true;
+    } else {
+      _zoomGestureEnd = Timer(
+        const Duration(milliseconds: 1200),
+        () => _zoomGesture.value = false,
+      );
+    }
+  }
+
   // Identifies the current camera session: bumped by every start and stop,
   // so that a decode loop or an open that outlived its session stops.
   int _session = 0;
@@ -754,6 +775,8 @@ class ScannerController extends ValueNotifier<ScannerState> {
         lensZooms: _capabilities.lensZooms.isNotEmpty
             ? _capabilities.lensZooms
             : <double>[?_ultraWide, 1, ?_telephoto],
+        minExposureOffset: _capabilities.minExposureOffset,
+        maxExposureOffset: _capabilities.maxExposureOffset,
         facing: _facing,
         canSwitchCamera: _otherFacing ?? false,
         previewSize: source.previewTransform.value?.displaySize,
@@ -1036,6 +1059,31 @@ class ScannerController extends ValueNotifier<ScannerState> {
     }
   }
 
+  /// Makes the picture brighter (above 0) or darker by [offset] EV,
+  /// clamped to [ScannerState.minExposureOffset] …
+  /// [ScannerState.maxExposureOffset]; [ScannerState.exposureOffset] tells
+  /// it. `BarcodeScanner` sets it when the sun beside a tap's focus square
+  /// is dragged, and back to 0 on the next tap.
+  ///
+  /// Does nothing where the camera cannot
+  /// ([ScannerState.canAdjustExposure]).
+  Future<void> setExposureOffset(double offset) async {
+    final CameraSource? source = _source;
+    if (source == null ||
+        !value.status.hasCamera ||
+        !value.canAdjustExposure ||
+        !offset.isFinite) {
+      return;
+    }
+    final double clamped = offset.clamp(
+      value.minExposureOffset,
+      value.maxExposureOffset,
+    );
+    // Shown at once: a drag sends many offsets.
+    _set(value.copyWith(exposureOffset: clamped));
+    await source.setExposureOffset(clamped);
+  }
+
   /// Lets the camera focus and meter on its own again, also from a lock
   /// ([setFocusPoint] with `lock`).
   Future<void> resetFocus() async {
@@ -1105,6 +1153,8 @@ class ScannerController extends ValueNotifier<ScannerState> {
     unawaited(_samples.close());
     _visible.dispose();
     _imagesWithoutCodes.dispose();
+    _zoomGestureEnd?.cancel();
+    _zoomGesture.dispose();
     super.dispose();
   }
 

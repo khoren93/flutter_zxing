@@ -66,6 +66,8 @@ final class CameraCapabilities {
     this.previewMirrored = false,
     this.lensZooms = const <double>[],
     this.canLockFocus = false,
+    this.minExposureOffset = 0,
+    this.maxExposureOffset = 0,
   });
 
   /// Whether the camera has a torch that can be switched.
@@ -106,6 +108,13 @@ final class CameraCapabilities {
   /// Whether focus and exposure can be held ([CameraSource.setFocusPoint]
   /// with `lock`).
   final bool canLockFocus;
+
+  /// The darkest exposure compensation, in EV; 0 with [maxExposureOffset]
+  /// where the picture cannot be made darker or brighter.
+  final double minExposureOffset;
+
+  /// The brightest exposure compensation, in EV.
+  final double maxExposureOffset;
 }
 
 /// Where a camera's lens is focused (iPhones: AVCaptureDevice).
@@ -220,6 +229,11 @@ abstract class CameraSource {
 
   /// Back to focusing and metering on its own, also from a lock.
   Future<void> resetFocus() async {}
+
+  /// Makes the picture brighter or darker by [offset] EV, within
+  /// [CameraCapabilities.minExposureOffset] …
+  /// [CameraCapabilities.maxExposureOffset].
+  Future<void> setExposureOffset(double offset) async {}
 
   /// Whether focus and exposure are held now.
   bool get focusLocked => false;

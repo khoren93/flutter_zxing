@@ -270,6 +270,16 @@ final class NativeCameraSource extends CameraSource {
     } on Object {
       // Not supported (desktop): no zoom.
     }
+    double minExposure = 0;
+    double maxExposure = 0;
+    if (_android || _ios) {
+      try {
+        minExposure = await camera.getMinExposureOffset();
+        maxExposure = await camera.getMaxExposureOffset();
+      } on Object {
+        // Not supported: no exposure compensation.
+      }
+    }
     return CameraCapabilities(
       hasTorch:
           (_android || _ios) &&
@@ -295,6 +305,8 @@ final class NativeCameraSource extends CameraSource {
       previewMirrored:
           !(_android || _ios) ||
           description.lensDirection == CameraLensDirection.front,
+      minExposureOffset: minExposure,
+      maxExposureOffset: maxExposure < minExposure ? minExposure : maxExposure,
     );
   }
 
@@ -580,6 +592,15 @@ final class NativeCameraSource extends CameraSource {
     } on Object {
       // The camera rejected the value, or cannot zoom: keep the current
       // zoom.
+    }
+  }
+
+  @override
+  Future<void> setExposureOffset(double offset) async {
+    try {
+      await _camera?.setExposureOffset(offset);
+    } on Object {
+      // Not supported, or closed meanwhile.
     }
   }
 

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+* While zooming, the templates show a dial in place of the zoom buttons:
+  during a pinch, and when the buttons are dragged sideways for a smooth
+  zoom. `ZoomControl` and `ZoomDial` bring it to your own overlays.
+* After a tap to focus, sliding one finger up or down makes the picture
+  brighter or darker; a sun beside the focus square shows how much.
+  `ScannerController.setExposureOffset` and `ScannerState.exposureOffset`
+  do it from code.
 * Requires `image` 4.3.0 or later: older versions do not build with
   today's Dart.
 * The 3.x API stays in 5.0, still deprecated, together with the `camera`

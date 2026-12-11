@@ -13,6 +13,9 @@ final class ScannerState {
     this.maxZoom = 1,
     this.lensZooms = const <double>[1],
     this.focusLocked = false,
+    this.exposureOffset = 0,
+    this.minExposureOffset = 0,
+    this.maxExposureOffset = 0,
     this.facing = CameraFacing.back,
     this.canSwitchCamera = false,
     this.previewSize,
@@ -50,6 +53,18 @@ final class ScannerState {
   /// [ScannerController.resetFocus] or another camera.
   final bool focusLocked;
 
+  /// How much brighter (above 0) or darker the picture is made, in EV:
+  /// [ScannerController.setExposureOffset].
+  final double exposureOffset;
+
+  /// The darkest [exposureOffset] the camera allows.
+  final double minExposureOffset;
+
+  /// The brightest [exposureOffset] the camera allows; 0 with
+  /// [minExposureOffset] where the picture cannot be made brighter or
+  /// darker ([canAdjustExposure]).
+  final double maxExposureOffset;
+
   /// The camera in use.
   final CameraFacing facing;
 
@@ -72,6 +87,10 @@ final class ScannerState {
   /// Whether frames are being decoded.
   bool get isScanning => status == ScannerStatus.running;
 
+  /// Whether the picture can be made brighter or darker
+  /// ([ScannerController.setExposureOffset]).
+  bool get canAdjustExposure => maxExposureOffset > minExposureOffset;
+
   /// Creates a copy with the given fields replaced.
   ScannerState copyWith({
     ScannerStatus? status,
@@ -82,6 +101,9 @@ final class ScannerState {
     double? maxZoom,
     List<double>? lensZooms,
     bool? focusLocked,
+    double? exposureOffset,
+    double? minExposureOffset,
+    double? maxExposureOffset,
     CameraFacing? facing,
     bool? canSwitchCamera,
     Size? previewSize,
@@ -96,6 +118,9 @@ final class ScannerState {
     maxZoom: maxZoom ?? this.maxZoom,
     lensZooms: lensZooms ?? this.lensZooms,
     focusLocked: focusLocked ?? this.focusLocked,
+    exposureOffset: exposureOffset ?? this.exposureOffset,
+    minExposureOffset: minExposureOffset ?? this.minExposureOffset,
+    maxExposureOffset: maxExposureOffset ?? this.maxExposureOffset,
     facing: facing ?? this.facing,
     canSwitchCamera: canSwitchCamera ?? this.canSwitchCamera,
     previewSize: previewSize ?? this.previewSize,
@@ -114,6 +139,9 @@ final class ScannerState {
       other.maxZoom == maxZoom &&
       listEquals(other.lensZooms, lensZooms) &&
       other.focusLocked == focusLocked &&
+      other.exposureOffset == exposureOffset &&
+      other.minExposureOffset == minExposureOffset &&
+      other.maxExposureOffset == maxExposureOffset &&
       other.facing == facing &&
       other.canSwitchCamera == canSwitchCamera &&
       other.previewSize == previewSize &&
@@ -130,6 +158,9 @@ final class ScannerState {
     maxZoom,
     Object.hashAll(lensZooms),
     focusLocked,
+    exposureOffset,
+    minExposureOffset,
+    maxExposureOffset,
     facing,
     canSwitchCamera,
     previewSize,

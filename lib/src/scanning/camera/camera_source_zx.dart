@@ -179,6 +179,8 @@ final class ZxCameraSource extends CameraSource {
           camera.value.geometry?.mirrored ?? side == ZxCameraFacing.front,
       lensZooms: device?.lensZooms ?? const <double>[],
       canLockFocus: device?.canLockFocus ?? false,
+      minExposureOffset: device?.minExposureOffset ?? 0,
+      maxExposureOffset: device?.maxExposureOffset ?? 0,
     );
   }
 
@@ -479,6 +481,15 @@ final class ZxCameraSource extends CameraSource {
   Future<void> resetFocus() async {
     try {
       await _camera?.resetFocus();
+    } on ZxCameraException {
+      // Closed meanwhile.
+    }
+  }
+
+  @override
+  Future<void> setExposureOffset(double offset) async {
+    try {
+      await _camera?.setExposureOffset(offset);
     } on ZxCameraException {
       // Closed meanwhile.
     }

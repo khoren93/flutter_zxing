@@ -1845,12 +1845,7 @@ class _TemplateOverlayState extends State<TemplateOverlay>
           if (sides > 0) slot(start, MainAxisAlignment.start),
           Expanded(
             child: template.zoomButtons
-                ? Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: ZoomButtons(controller),
-                    ),
-                  )
+                ? ZoomControl(controller)
                 : const SizedBox.shrink(),
           ),
           if (sides > 0) slot(end, MainAxisAlignment.end),

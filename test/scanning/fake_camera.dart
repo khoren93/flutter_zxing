@@ -230,6 +230,8 @@ final class FakeCamera extends CameraSource {
         previewMirrored: c.previewMirrored,
         lensZooms: c.lensZooms,
         canLockFocus: c.canLockFocus,
+        minExposureOffset: c.minExposureOffset,
+        maxExposureOffset: c.maxExposureOffset,
       );
     });
   }
@@ -349,6 +351,12 @@ final class FakeCamera extends CameraSource {
 
   @override
   Future<void> resetFocus() async => _locked.value = false;
+
+  /// The last exposure offset asked for.
+  double? exposure;
+
+  @override
+  Future<void> setExposureOffset(double offset) async => exposure = offset;
 
   /// Focus held by [setFocusPoint] with `lock`, where
   /// [CameraCapabilities.canLockFocus].

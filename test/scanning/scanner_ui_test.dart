@@ -2343,6 +2343,91 @@ void main() {
       expect(marks(), findsNothing);
     });
 
+    testWidgets('one finger after a tap brightens; the next tap resets it', (
+      WidgetTester tester,
+    ) async {
+      camera.capabilities = const CameraCapabilities(
+        canLockFocus: true,
+        minExposureOffset: -2,
+        maxExposureOffset: 2,
+      );
+      final ScannerController c = await open(tester);
+      expect(c.value.canAdjustExposure, isTrue);
+      // Without a square to adjust, a drag does nothing.
+      await tester.dragFrom(const Offset(195, 420), const Offset(0, -150));
+      await tester.pump();
+      expect(c.value.exposureOffset, 0);
+      expect(camera.exposure, isNull);
+
+      await tester.tapAt(const Offset(195, 420));
+      await tester.pump();
+      await tester.dragFrom(const Offset(195, 420), const Offset(0, -150));
+      await tester.pump();
+      expect(c.value.exposureOffset, 2);
+      expect(camera.exposure, 2);
+      // The square stays while the sun is dragged, then fades.
+      expect(marks(), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 2100));
+      await tester.pump();
+      expect(marks(), findsNothing);
+
+      await tester.tapAt(const Offset(120, 300));
+      await tester.pump();
+      expect(c.value.exposureOffset, 0);
+      expect(camera.exposure, 0);
+      await tester.pump(const Duration(milliseconds: 2100));
+    });
+
+    testWidgets('a pinch shows the zoom dial, which goes a moment after', (
+      WidgetTester tester,
+    ) async {
+      camera.capabilities = const CameraCapabilities(
+        canLockFocus: true,
+        maxZoom: 4,
+      );
+      final ScannerController c = await open(tester);
+      expect(find.byType(ZoomDial), findsNothing);
+      final TestGesture one = await tester.startGesture(const Offset(150, 420));
+      final TestGesture two = await tester.startGesture(
+        const Offset(240, 420),
+        pointer: 7,
+      );
+      await two.moveTo(const Offset(300, 420));
+      await tester.pump();
+      await two.moveTo(const Offset(330, 420));
+      await tester.pump();
+      expect(c.zoomGesture.value, isTrue);
+      expect(c.value.zoom, greaterThan(1));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byType(ZoomDial), findsOneWidget);
+      expect(find.byType(ZoomButtons), findsNothing);
+      await one.up();
+      await two.up();
+      await tester.pump(const Duration(milliseconds: 1300));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(c.zoomGesture.value, isFalse);
+      expect(find.byType(ZoomDial), findsNothing);
+      expect(find.byType(ZoomButtons), findsOneWidget);
+    });
+
+    testWidgets('dragging the zoom buttons zooms on the dial', (
+      WidgetTester tester,
+    ) async {
+      camera.capabilities = const CameraCapabilities(maxZoom: 4);
+      final ScannerController c = await open(tester);
+      await tester.drag(find.byType(ZoomButtons), const Offset(-160, 0));
+      await tester.pump();
+      // Two doublings past the drag's start: as far as the camera zooms.
+      expect(c.value.zoom, greaterThan(2));
+      expect(camera.zoom, c.value.zoom);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byType(ZoomDial), findsOneWidget);
+      expect(find.textContaining('×'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1300));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byType(ZoomDial), findsNothing);
+    });
+
     testWidgets('a camera that cannot hold focus: a long press is a tap', (
       WidgetTester tester,
     ) async {

@@ -157,6 +157,20 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
   ScannerController? _own;
   StreamSubscription<BarcodeCapture>? _detections;
   double _zoomAtPinchStart = 1;
+  bool _pinching = false;
+
+  /// A one-finger drag that makes the picture brighter or darker, beside a
+  /// tap's square or a lock: where it began and the offset then; `null`
+  /// for other drags.
+  Offset? _exposureDragFrom;
+  double _exposureAtDragStart = 0;
+
+  /// The mark a press replaced while it might become a long one; back if
+  /// it does not.
+  _FocusMark? _beforeHold;
+
+  /// Whether the exposure is being dragged: the focus mark stays meanwhile.
+  final ValueNotifier<bool> _adjustingExposure = ValueNotifier<bool>(false);
   final BackdropKey _backdrop = BackdropKey();
 
   /// Where a tap focused, a long press that is locking focus, or the lock,
@@ -360,6 +374,7 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
     _disconnect(_controller);
     _own?.dispose();
     _focusMark.dispose();
+    _adjustingExposure.dispose();
     super.dispose();
   }
 
@@ -612,6 +627,9 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
 
     final bool focus = ready && widget.tapToFocus;
     final bool zoom = ready && widget.pinchToZoom;
+    // After a tap or a lock, one finger up or down makes the picture
+    // brighter or darker, as in the system's camera.
+    final bool exposure = focus && state.canAdjustExposure;
     // A long press locks focus and exposure where the camera can hold them;
     // elsewhere it is a tap.
     final bool lockable = focus && controller._capabilities.canLockFocus;
@@ -641,20 +659,30 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
                     final Offset at = toPreview(details.localPosition);
                     _focusMark.value = _FocusMark(_FocusKind.tap, at);
                     unawaited(controller.setFocusPoint(at));
+                    // A new place is metered as it is.
+                    if (state.exposureOffset != 0) {
+                      unawaited(controller.setExposureOffset(0));
+                    }
                   }
                 : null,
             onLongPressDown: lockable
-                ? (LongPressDownDetails details) =>
-                      _focusMark.value = _FocusMark(
-                        _FocusKind.hold,
-                        toPreview(details.localPosition),
-                      )
+                ? (LongPressDownDetails details) {
+                    _beforeHold = _focusMark.value;
+                    _focusMark.value = _FocusMark(
+                      _FocusKind.hold,
+                      toPreview(details.localPosition),
+                    );
+                  }
                 : null,
             onLongPressCancel: lockable
                 ? () {
                     if (_focusMark.value?.kind == _FocusKind.hold) {
-                      _focusMark.value = null;
+                      // Not a long press after all: a drag of the sun beside
+                      // the mark before it, a pinch, or a tap that places a
+                      // new one.
+                      _focusMark.value = _beforeHold;
                     }
+                    _beforeHold = null;
                   }
                 : null,
             onLongPressStart: lockable
@@ -662,15 +690,60 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
                     _lockFocus(controller, toPreview(details.localPosition)),
                   )
                 : null,
-            onScaleStart: zoom
-                ? (ScaleStartDetails _) => _zoomAtPinchStart = state.zoom
+            onScaleStart: zoom || exposure
+                ? (ScaleStartDetails details) {
+                    _zoomAtPinchStart = state.zoom;
+                    final _FocusKind? kind =
+                        (_focusMark.value?.kind == _FocusKind.hold
+                                ? _beforeHold
+                                : _focusMark.value)
+                            ?.kind;
+                    _exposureDragFrom =
+                        exposure &&
+                            details.pointerCount == 1 &&
+                            (kind == _FocusKind.tap ||
+                                kind == _FocusKind.locked)
+                        ? details.localFocalPoint
+                        : null;
+                    _exposureAtDragStart = state.exposureOffset;
+                  }
                 : null,
-            onScaleUpdate: zoom
+            onScaleUpdate: zoom || exposure
                 ? (ScaleUpdateDetails details) {
                     if (details.pointerCount > 1) {
+                      if (!zoom) {
+                        return;
+                      }
+                      _exposureDragFrom = null;
+                      _adjustingExposure.value = false;
+                      if (!_pinching) {
+                        _pinching = true;
+                        controller._pinching(true);
+                      }
                       unawaited(
                         controller.setZoom(_zoomAtPinchStart * details.scale),
                       );
+                    } else if (_exposureDragFrom case final Offset from) {
+                      _adjustingExposure.value = true;
+                      // The whole range over 200 pixels; up is brighter.
+                      final double range =
+                          state.maxExposureOffset - state.minExposureOffset;
+                      final double dy = details.localFocalPoint.dy - from.dy;
+                      unawaited(
+                        controller.setExposureOffset(
+                          _exposureAtDragStart - dy * range / 200,
+                        ),
+                      );
+                    }
+                  }
+                : null,
+            onScaleEnd: zoom || exposure
+                ? (ScaleEndDetails _) {
+                    _exposureDragFrom = null;
+                    _adjustingExposure.value = false;
+                    if (_pinching) {
+                      _pinching = false;
+                      controller._pinching(false);
                     }
                   }
                 : null,
@@ -712,6 +785,7 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
             key: const ValueKey<String>('focus'),
             child: _FocusMarks(
               mark: _focusMark,
+              adjusting: _adjustingExposure,
               controller: controller,
               toView: toView,
             ),
@@ -1170,11 +1244,15 @@ final class _FocusMark {
 class _FocusMarks extends StatefulWidget {
   const _FocusMarks({
     required this.mark,
+    required this.adjusting,
     required this.controller,
     required this.toView,
   });
 
   final ValueNotifier<_FocusMark?> mark;
+
+  /// Whether the exposure is being dragged: the mark holds still.
+  final ValueListenable<bool> adjusting;
   final ScannerController controller;
 
   /// A place in fractions of the preview, in the widget.
@@ -1188,6 +1266,7 @@ class _FocusMarksState extends State<_FocusMarks>
     with SingleTickerProviderStateMixin {
   late final AnimationController _time = AnimationController(vsync: this);
   bool _wasLocked = false;
+  double _exposure = 0;
 
   static const Map<_FocusKind, Duration> _durations = <_FocusKind, Duration>{
     _FocusKind.tap: Duration(milliseconds: 1000),
@@ -1200,8 +1279,10 @@ class _FocusMarksState extends State<_FocusMarks>
   void initState() {
     super.initState();
     widget.mark.addListener(_onMark);
+    widget.adjusting.addListener(_onAdjusting);
     widget.controller.addListener(_onState);
     _wasLocked = widget.controller.value.focusLocked;
+    _exposure = widget.controller.value.exposureOffset;
     _time.addStatusListener(_onTime);
   }
 
@@ -1211,6 +1292,10 @@ class _FocusMarksState extends State<_FocusMarks>
     if (old.mark != widget.mark) {
       old.mark.removeListener(_onMark);
       widget.mark.addListener(_onMark);
+    }
+    if (old.adjusting != widget.adjusting) {
+      old.adjusting.removeListener(_onAdjusting);
+      widget.adjusting.addListener(_onAdjusting);
     }
     if (old.controller != widget.controller) {
       old.controller.removeListener(_onState);
@@ -1222,6 +1307,7 @@ class _FocusMarksState extends State<_FocusMarks>
   @override
   void dispose() {
     widget.mark.removeListener(_onMark);
+    widget.adjusting.removeListener(_onAdjusting);
     widget.controller.removeListener(_onState);
     _time.dispose();
     super.dispose();
@@ -1232,7 +1318,12 @@ class _FocusMarksState extends State<_FocusMarks>
     if (mark == null) {
       _time.stop();
     } else {
-      _time.duration = _durations[mark.kind];
+      // With a sun beside it, long enough to reach for the sun.
+      _time.duration =
+          mark.kind == _FocusKind.tap &&
+              widget.controller.value.canAdjustExposure
+          ? const Duration(milliseconds: 2000)
+          : _durations[mark.kind];
       unawaited(_time.forward(from: 0));
     }
     setState(() {});
@@ -1246,13 +1337,35 @@ class _FocusMarksState extends State<_FocusMarks>
     }
   }
 
-  /// The lock ended (a tap, the pill, another camera): its mark goes.
+  /// A tap's square stays while its sun is dragged, and fades after.
+  void _onAdjusting() {
+    if (widget.mark.value?.kind != _FocusKind.tap) {
+      return;
+    }
+    if (widget.adjusting.value) {
+      _time
+        ..stop()
+        ..value = math.min(_time.value, 0.2);
+    } else {
+      unawaited(_time.forward());
+    }
+  }
+
+  /// The lock ended (a tap, the pill, another camera): its mark goes. The
+  /// sun follows the exposure.
   void _onState() {
-    final bool locked = widget.controller.value.focusLocked;
+    final ScannerState state = widget.controller.value;
+    final bool locked = state.focusLocked;
     if (_wasLocked && !locked && widget.mark.value?.kind == _FocusKind.locked) {
       widget.mark.value = null;
     }
     _wasLocked = locked;
+    if (state.exposureOffset != _exposure) {
+      _exposure = state.exposureOffset;
+      if (widget.mark.value != null) {
+        setState(() {});
+      }
+    }
   }
 
   @override
@@ -1264,6 +1377,16 @@ class _FocusMarksState extends State<_FocusMarks>
     final ScannerTheme theme = ScannerTheme.of(context);
     final Offset at = widget.toView(mark.at);
     final bool still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final ScannerState state = widget.controller.value;
+    // The sun's place beside the square: -1 (darkest) … 1 (brightest).
+    final double reach = math.max(
+      state.maxExposureOffset.abs(),
+      state.minExposureOffset.abs(),
+    );
+    final double? sun =
+        state.canAdjustExposure && mark.kind != _FocusKind.hold && reach > 0
+        ? (state.exposureOffset / reach).clamp(-1, 1).toDouble()
+        : null;
     return IgnorePointer(
       child: AnimatedBuilder(
         animation: _time,
@@ -1281,6 +1404,7 @@ class _FocusMarksState extends State<_FocusMarks>
                   t: t,
                   window: theme.windowColor,
                   signal: theme.signalColor,
+                  sun: sun,
                 ),
               ),
               if (mark.kind == _FocusKind.locked)
@@ -1322,6 +1446,7 @@ class _FocusMarkPainter extends CustomPainter {
     required this.t,
     required this.window,
     required this.signal,
+    this.sun,
   });
 
   /// The square's side, and that of a long press, which is a little
@@ -1334,6 +1459,9 @@ class _FocusMarkPainter extends CustomPainter {
   final double t;
   final Color window;
   final Color signal;
+
+  /// The exposure beside the square, -1 … 1; `null` without one.
+  final double? sun;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1403,6 +1531,49 @@ class _FocusMarkPainter extends CustomPainter {
               ..color = signal,
           );
     }
+    if (sun case final double level) {
+      final double alpha = switch (kind) {
+        _FocusKind.tap => t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4,
+        _ => t,
+      };
+      _paintSun(canvas, level, alpha);
+    }
+  }
+
+  /// The exposure beside the square: a sun on a line, higher when brighter.
+  void _paintSun(Canvas canvas, double level, double alpha) {
+    if (alpha <= 0) {
+      return;
+    }
+    final double x = at.dx + side / 2 + 14;
+    final double top = at.dy - 42;
+    final double bottom = at.dy + 42;
+    final double y = at.dy - level * 30;
+    final Paint line = Paint()
+      ..strokeWidth = 1.5
+      ..color = signal.withValues(alpha: alpha);
+    if (y - 12 > top) {
+      canvas.drawLine(Offset(x, top), Offset(x, y - 12), line);
+    }
+    if (y + 12 < bottom) {
+      canvas.drawLine(
+        Offset(x, y + 12),
+        Offset(x, bottom),
+        line..color = signal.withValues(alpha: alpha * 0.5),
+      );
+    }
+    final Paint rays = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round
+      ..color = signal.withValues(alpha: alpha);
+    final Offset centre = Offset(x, y);
+    canvas.drawCircle(centre, 4, rays);
+    for (int i = 0; i < 8; i++) {
+      final double a = i * math.pi / 4;
+      final Offset d = Offset(math.cos(a), math.sin(a));
+      canvas.drawLine(centre + d * 7, centre + d * 9.5, rays);
+    }
   }
 
   RRect _square(double side, double radius) => RRect.fromRectAndRadius(
@@ -1416,5 +1587,6 @@ class _FocusMarkPainter extends CustomPainter {
       old.at != at ||
       old.t != t ||
       old.window != window ||
-      old.signal != signal;
+      old.signal != signal ||
+      old.sun != sun;
 }
