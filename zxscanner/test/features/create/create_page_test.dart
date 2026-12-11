@@ -197,7 +197,7 @@ void main() {
     await open(tester, c, createFormPath('wifi'));
     await type(tester, field('wifi', 'ssid'), 'Studio 5G');
     await type(tester, field('wifi', 'password'), 'lagoon-guest-24');
-    final Offset code = tester.getCenter(find.byType(BarcodeView));
+    final Offset code = tester.getCenter(find.byType(BarcodeView).first);
     final Offset form = tester.getCenter(field('wifi', 'ssid'));
     expect(code.dx, greaterThan(form.dx));
   });

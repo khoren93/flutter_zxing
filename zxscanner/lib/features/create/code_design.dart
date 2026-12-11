@@ -296,8 +296,15 @@ final class CodeDesign {
       FrameTextSize.l => 0.11,
       _ => 0.09,
     };
-    BarcodeCaption? caption(String t) =>
-        t.trim().isEmpty ? null : BarcodeCaption(t.trim(), size: text);
+    // The text is drawn on the card, or on the background without one:
+    // white where that is dark, else the code's colour.
+    final Color under = f != null && f.card ? f.cardColor : ground;
+    final TextStyle? ink = under.computeLuminance() < 0.25
+        ? const TextStyle(color: Color(0xFFFFFFFF))
+        : null;
+    BarcodeCaption? caption(String t) => t.trim().isEmpty
+        ? null
+        : BarcodeCaption(t.trim(), size: text, style: ink);
     return BarcodeStyle(
       color: color,
       backgroundColor: background,

@@ -948,4 +948,198 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get createFieldFile => 'Ֆայլ';
+
+  @override
+  String get createStyle => 'Ոճ';
+
+  @override
+  String get createClose => 'Փակել';
+
+  @override
+  String get createReset => 'Վերակայել';
+
+  @override
+  String get createDone => 'Պատրաստ է';
+
+  @override
+  String get createCancel => 'Չեղարկել';
+
+  @override
+  String get createSaveStyleShort => 'Պահել';
+
+  @override
+  String get createStyleShape => 'Ձև';
+
+  @override
+  String get createStyleColour => 'Գույն';
+
+  @override
+  String get createStyleLogo => 'Լոգո';
+
+  @override
+  String get createStyleFrame => 'Շրջանակ';
+
+  @override
+  String get createModules => 'Մոդուլներ';
+
+  @override
+  String get createEyes => 'Աչքեր';
+
+  @override
+  String get createShapeSquare => 'Քառակուսի';
+
+  @override
+  String get createShapeRounded => 'Կլորացված';
+
+  @override
+  String get createShapeDots => 'Կետեր';
+
+  @override
+  String get createShapeCircle => 'Շրջան';
+
+  @override
+  String get createQuietZone => 'Լուսանցք';
+
+  @override
+  String get createQuietZoneDetail =>
+      'Դատարկ եզր, որով տեսախցիկը գտնում է կոդը';
+
+  @override
+  String get createCodeColour => 'Կոդի գույնը';
+
+  @override
+  String get createSolid => 'Միագույն';
+
+  @override
+  String get createGradient => 'Գրադիենտ';
+
+  @override
+  String createColourLabel(String colour) {
+    return 'Գույն $colour';
+  }
+
+  @override
+  String get createDirection => 'Ուղղություն';
+
+  @override
+  String get createDiagonal => 'Անկյունագծով';
+
+  @override
+  String get createAcross => 'Հորիզոնական';
+
+  @override
+  String get createDown => 'Ուղղահայաց';
+
+  @override
+  String get createBackground => 'Ֆոն';
+
+  @override
+  String get createTransparent => 'Թափանցիկ';
+
+  @override
+  String createContrastOne(String ratio) {
+    return 'Կոնտրաստ $ratio:1։';
+  }
+
+  @override
+  String createContrastTwo(String light, String dark) {
+    return 'Կոնտրաստ՝ $light:1 բաց ծայրում, $dark:1 մուգ ծայրում։';
+  }
+
+  @override
+  String get createContrastAdvice =>
+      'Կոդը պետք է ֆոնից մուգ լինի՝ 4:1 և ավելի, որ ցանկացած տեսախցիկ կարդա այն։';
+
+  @override
+  String get createBuiltIn => 'Պատրաստի';
+
+  @override
+  String get createNoLogo => 'Առանց լոգոյի';
+
+  @override
+  String get createYourImage => 'Ձեր նկարը';
+
+  @override
+  String get createLogoSize => 'Չափ';
+
+  @override
+  String get createClearBehind => 'Մաքուր տեղ լոգոյի տակ';
+
+  @override
+  String get createClearBehindDetail => 'Լոգոն ֆոնի վրա է, ոչ թե մոդուլների';
+
+  @override
+  String createLogoNote(String level) {
+    return 'Լոգոն ծածկում է կոդի մի մասը, ուստի սխալների ուղղումը բարձրանում է մինչև $level։';
+  }
+
+  @override
+  String get createAbove => 'Վերևում';
+
+  @override
+  String get createBelow => 'Ներքևում';
+
+  @override
+  String get createScanMe => 'Սկանավորիր ինձ';
+
+  @override
+  String get createTextSize => 'Տեքստի չափը';
+
+  @override
+  String get createCard => 'Քարտ';
+
+  @override
+  String get createCardDetail => 'Կլորացված քարտ կոդի և տեքստի տակ';
+
+  @override
+  String get createCardColour => 'Քարտի գույնը';
+
+  @override
+  String get createCorners => 'Անկյուններ';
+
+  @override
+  String get createSmall => 'Փոքր';
+
+  @override
+  String get createLarge => 'Մեծ';
+
+  @override
+  String get createSaveStyle => 'Պահել որպես ոճ';
+
+  @override
+  String get createKeepLogo => 'Լոգոյով';
+
+  @override
+  String get createKeepText => 'Շրջանակի տեքստով';
+
+  @override
+  String get createKeepTextDetail => 'Սովորաբար տեքստը վերաբերում է մեկ կոդի';
+
+  @override
+  String get createUseForNew => 'Բոլոր նոր կոդերի համար';
+
+  @override
+  String get createUseForNewDetail => 'Նոր կոդերը սկսվում են այս ոճով';
+
+  @override
+  String get createSaveStyleButton => 'Պահել ոճը';
+
+  @override
+  String get createStyleSaved => 'Ոճը պահված է';
+
+  @override
+  String createDeleteStyleTitle(String name) {
+    return 'Ջնջե՞լ «$name» ոճը';
+  }
+
+  @override
+  String get createDeleteStyle => 'Ջնջել';
+
+  @override
+  String get createStyleClassic => 'Դասական';
+
+  @override
+  String createDeleteStyleNamed(String name) {
+    return 'Ջնջել «$name»';
+  }
 }

@@ -962,4 +962,199 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get createFieldFile => 'Файл';
+
+  @override
+  String get createStyle => 'Стиль';
+
+  @override
+  String get createClose => 'Закрыть';
+
+  @override
+  String get createReset => 'Сбросить';
+
+  @override
+  String get createDone => 'Готово';
+
+  @override
+  String get createCancel => 'Отмена';
+
+  @override
+  String get createSaveStyleShort => 'Сохранить';
+
+  @override
+  String get createStyleShape => 'Форма';
+
+  @override
+  String get createStyleColour => 'Цвет';
+
+  @override
+  String get createStyleLogo => 'Логотип';
+
+  @override
+  String get createStyleFrame => 'Рамка';
+
+  @override
+  String get createModules => 'Модули';
+
+  @override
+  String get createEyes => 'Глазки';
+
+  @override
+  String get createShapeSquare => 'Квадрат';
+
+  @override
+  String get createShapeRounded => 'Скруглённые';
+
+  @override
+  String get createShapeDots => 'Точки';
+
+  @override
+  String get createShapeCircle => 'Круг';
+
+  @override
+  String get createQuietZone => 'Поле вокруг';
+
+  @override
+  String get createQuietZoneDetail =>
+      'Пустое поле, по которому камера находит код';
+
+  @override
+  String get createCodeColour => 'Цвет кода';
+
+  @override
+  String get createSolid => 'Сплошной';
+
+  @override
+  String get createGradient => 'Градиент';
+
+  @override
+  String createColourLabel(String colour) {
+    return 'Цвет $colour';
+  }
+
+  @override
+  String get createDirection => 'Направление';
+
+  @override
+  String get createDiagonal => 'По диагонали';
+
+  @override
+  String get createAcross => 'Поперёк';
+
+  @override
+  String get createDown => 'Вниз';
+
+  @override
+  String get createBackground => 'Фон';
+
+  @override
+  String get createTransparent => 'Прозрачный';
+
+  @override
+  String createContrastOne(String ratio) {
+    return 'Контраст $ratio:1.';
+  }
+
+  @override
+  String createContrastTwo(String light, String dark) {
+    return 'Контраст $light:1 у светлого края и $dark:1 у тёмного.';
+  }
+
+  @override
+  String get createContrastAdvice =>
+      'Код должен быть темнее фона, от 4:1, чтобы его читала любая камера.';
+
+  @override
+  String get createBuiltIn => 'Готовые';
+
+  @override
+  String get createNoLogo => 'Без логотипа';
+
+  @override
+  String get createYourImage => 'Своя картинка';
+
+  @override
+  String get createLogoSize => 'Размер';
+
+  @override
+  String get createClearBehind => 'Чистое место под логотипом';
+
+  @override
+  String get createClearBehindDetail =>
+      'Логотип лежит на фоне, а не на модулях';
+
+  @override
+  String createLogoNote(String level) {
+    return 'Логотип закрывает часть кода, поэтому коррекция ошибок поднимается до $level.';
+  }
+
+  @override
+  String get createAbove => 'Сверху';
+
+  @override
+  String get createBelow => 'Снизу';
+
+  @override
+  String get createScanMe => 'Сканируй меня';
+
+  @override
+  String get createTextSize => 'Размер текста';
+
+  @override
+  String get createCard => 'Карточка';
+
+  @override
+  String get createCardDetail => 'Скруглённая карточка под кодом и текстом';
+
+  @override
+  String get createCardColour => 'Цвет карточки';
+
+  @override
+  String get createCorners => 'Углы';
+
+  @override
+  String get createSmall => 'Малые';
+
+  @override
+  String get createLarge => 'Большие';
+
+  @override
+  String get createSaveStyle => 'Сохранить как стиль';
+
+  @override
+  String get createKeepLogo => 'С логотипом';
+
+  @override
+  String get createKeepText => 'С текстом рамки';
+
+  @override
+  String get createKeepTextDetail => 'Обычно текст относится к одному коду';
+
+  @override
+  String get createUseForNew => 'Для всех новых кодов';
+
+  @override
+  String get createUseForNewDetail => 'Новые коды начинаются в этом стиле';
+
+  @override
+  String get createSaveStyleButton => 'Сохранить стиль';
+
+  @override
+  String get createStyleSaved => 'Стиль сохранён';
+
+  @override
+  String createDeleteStyleTitle(String name) {
+    return 'Удалить стиль «$name»?';
+  }
+
+  @override
+  String get createDeleteStyle => 'Удалить';
+
+  @override
+  String get createStyleClassic => 'Классика';
+
+  @override
+  String createDeleteStyleNamed(String name) {
+    return 'Удалить «$name»';
+  }
 }

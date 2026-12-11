@@ -1716,6 +1716,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'File'**
   String get createFieldFile;
+
+  /// Title of the style editor; button in the preview that opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get createStyle;
+
+  /// Button that closes a page without keeping changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get createClose;
+
+  /// Button of the style editor: back to the classic style.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get createReset;
+
+  /// Button of the style editor that keeps the style.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get createDone;
+
+  /// Button that closes a dialog without doing anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get createCancel;
+
+  /// Last tile of the row of styles: saves the current one.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get createSaveStyleShort;
+
+  /// Part of the style editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get createStyleShape;
+
+  /// Part of the style editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get createStyleColour;
+
+  /// Part of the style editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo'**
+  String get createStyleLogo;
+
+  /// Part of the style editor: text and card around the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame'**
+  String get createStyleFrame;
+
+  /// Label of the shape of the small squares of a code.
+  ///
+  /// In en, this message translates to:
+  /// **'Modules'**
+  String get createModules;
+
+  /// Label of the shape of the three big corner squares of a QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'Eyes'**
+  String get createEyes;
+
+  /// Shape choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get createShapeSquare;
+
+  /// Shape choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded'**
+  String get createShapeRounded;
+
+  /// Shape choice of the modules.
+  ///
+  /// In en, this message translates to:
+  /// **'Dots'**
+  String get createShapeDots;
+
+  /// Shape choice of the eyes.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get createShapeCircle;
+
+  /// Toggle: empty margin around the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet zone'**
+  String get createQuietZone;
+
+  /// Detail of the quiet zone toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'An empty margin that helps cameras find the code'**
+  String get createQuietZoneDetail;
+
+  /// Label of the colour choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Code colour'**
+  String get createCodeColour;
+
+  /// Colour choice: one colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get createSolid;
+
+  /// Colour choice: two colours.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradient'**
+  String get createGradient;
+
+  /// Screen reader label of a colour swatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour {colour}'**
+  String createColourLabel(String colour);
+
+  /// Label of the gradient direction.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get createDirection;
+
+  /// Gradient direction.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagonal'**
+  String get createDiagonal;
+
+  /// Gradient direction: left to right.
+  ///
+  /// In en, this message translates to:
+  /// **'Across'**
+  String get createAcross;
+
+  /// Gradient direction: top to bottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get createDown;
+
+  /// Label of the background colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get createBackground;
+
+  /// Background choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Transparent'**
+  String get createTransparent;
+
+  /// Contrast of the code colour with the background.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast {ratio}:1.'**
+  String createContrastOne(String ratio);
+
+  /// Contrast of the two gradient colours with the background.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast {light}:1 at the light end, {dark}:1 at the dark end.'**
+  String createContrastTwo(String light, String dark);
+
+  /// Advice under the contrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the code darker than the background, 4:1 or more, so every camera reads it.'**
+  String get createContrastAdvice;
+
+  /// Label of the built-in logos.
+  ///
+  /// In en, this message translates to:
+  /// **'Built in'**
+  String get createBuiltIn;
+
+  /// Logo choice: no logo.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get createNoLogo;
+
+  /// Logo choice: picks an image.
+  ///
+  /// In en, this message translates to:
+  /// **'Your image'**
+  String get createYourImage;
+
+  /// Label of the logo size, in percent of the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get createLogoSize;
+
+  /// Toggle: no modules behind the logo.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear behind the logo'**
+  String get createClearBehind;
+
+  /// Detail of the clear behind toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'The logo sits on the background, not on the modules'**
+  String get createClearBehindDetail;
+
+  /// Note under the logo controls. level is a QR error correction level letter.
+  ///
+  /// In en, this message translates to:
+  /// **'The logo hides part of the code: error correction rises to {level} so it still reads.'**
+  String createLogoNote(String level);
+
+  /// Field: text above the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Above'**
+  String get createAbove;
+
+  /// Field: text below the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Below'**
+  String get createBelow;
+
+  /// Hint of the text above the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan me'**
+  String get createScanMe;
+
+  /// Label of the frame text size.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get createTextSize;
+
+  /// Toggle: a rounded card behind the code and text.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get createCard;
+
+  /// Detail of the card toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'A rounded card behind the code and its text'**
+  String get createCardDetail;
+
+  /// Label of the card colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Card colour'**
+  String get createCardColour;
+
+  /// Label of the card corners.
+  ///
+  /// In en, this message translates to:
+  /// **'Corners'**
+  String get createCorners;
+
+  /// Corner choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get createSmall;
+
+  /// Corner choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get createLarge;
+
+  /// Title of the sheet that saves a style.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a style'**
+  String get createSaveStyle;
+
+  /// Toggle of the save style sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the logo'**
+  String get createKeepLogo;
+
+  /// Toggle of the save style sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the text'**
+  String get createKeepText;
+
+  /// Detail of the keep text toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually the text belongs to one code'**
+  String get createKeepTextDetail;
+
+  /// Toggle of the save style sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Use for every new code'**
+  String get createUseForNew;
+
+  /// Detail of the use for new toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'New codes start in this style'**
+  String get createUseForNewDetail;
+
+  /// Main button of the save style sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Save style'**
+  String get createSaveStyleButton;
+
+  /// Notice after a style is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Style saved'**
+  String get createStyleSaved;
+
+  /// Dialog before a saved style is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the style “{name}”?'**
+  String createDeleteStyleTitle(String name);
+
+  /// Button that deletes a saved style.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get createDeleteStyle;
+
+  /// Name of the plain style in the preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get createStyleClassic;
+
+  /// Button under the row of styles that deletes the saved style picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”'**
+  String createDeleteStyleNamed(String name);
 }
 
 class _AppLocalizationsDelegate

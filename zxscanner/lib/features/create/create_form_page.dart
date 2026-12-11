@@ -27,6 +27,7 @@ import 'create_draft.dart';
 import 'create_fields.dart';
 import 'create_kinds.dart';
 import 'create_widgets.dart';
+import 'style_editor.dart';
 
 /// A kind's form (boards ZxsCreateForm and ZxsCreateDesktop): the live code
 /// on top, the fields under it, checked as they are typed. While a field is
@@ -47,6 +48,10 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   late CreateDraft _draft;
   late DraftBuild _build;
   CodeDesign _design = const CodeDesign();
+
+  /// Whether the user picked a style: a default style loaded late does not
+  /// replace it then.
+  bool _designPicked = false;
 
   /// Fields the user has changed: only their problems are shown.
   final Set<String> _touched = <String>{};
@@ -70,6 +75,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   @override
   void initState() {
     super.initState();
+    _design = _defaultOf(ref.read(savedStylesProvider).value) ?? _design;
     _start(widget.kind);
     if (widget.service case final LinkService service) {
       _draft = _draft
@@ -121,7 +127,46 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   });
 
   /// Updates the style; the style editor calls it.
-  void setDesign(CodeDesign design) => setState(() => _design = design);
+  void setDesign(CodeDesign design) => setState(() {
+    _design = design;
+    _designPicked = true;
+  });
+
+  static CodeDesign? _defaultOf(List<SavedStyle>? styles) {
+    for (final SavedStyle s in styles ?? const <SavedStyle>[]) {
+      if (s.isDefault) {
+        return s.design;
+      }
+    }
+    return null;
+  }
+
+  /// The name of the style the code has, if it is a known one.
+  String? _styleName(BuildContext context) {
+    for (final SavedStyle s
+        in ref.watch(savedStylesProvider).value ?? const <SavedStyle>[]) {
+      if (s.design == _design) {
+        return s.row.name;
+      }
+    }
+    for (final MapEntry<String, CodeDesign> e in builtInDesigns.entries) {
+      if (e.value == _design) {
+        return e.key == 'Classic' ? context.l10n.createStyleClassic : e.key;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _openStyle() async {
+    final CodeDesign? design = await editStyle(
+      context,
+      design: _design,
+      spec: _spec,
+    );
+    if (design != null && mounted) {
+      setDesign(design);
+    }
+  }
 
   CodeSpec? get _spec => _build.ok
       ? CodeSpec(
@@ -205,7 +250,21 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   Widget build(BuildContext context) {
     final AppLocalizations l = context.l10n;
     final bool wide = isWideLayout(context);
+    ref.listen<AsyncValue<List<SavedStyle>>>(savedStylesProvider, (
+      AsyncValue<List<SavedStyle>>? before,
+      AsyncValue<List<SavedStyle>> now,
+    ) {
+      // New codes start in the default style, once it has loaded.
+      if (!_designPicked && before?.value == null) {
+        if (_defaultOf(now.value) case final CodeDesign d) {
+          setState(() => _design = d);
+        }
+      }
+    });
+    final bool swiss = _draft.kind == CreateKind.swiss;
     final Widget preview = _Preview(
+      styleName: swiss ? null : _styleName(context),
+      onStyle: swiss || wide ? null : () => unawaited(_openStyle()),
       spec: _spec,
       style: _style,
       draft: _draft,
@@ -256,7 +315,17 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
                       ),
                       child: ListView(
                         padding: const EdgeInsets.all(24),
-                        children: _spaced(<Widget>[preview, footer]),
+                        children: _spaced(<Widget>[
+                          preview,
+                          footer,
+                          if (!swiss) ...<Widget>[
+                            ZxSectionLabel(l.createStyle),
+                            StyleControls(
+                              design: _design,
+                              onChanged: setDesign,
+                            ),
+                          ],
+                        ]),
                       ),
                     ),
                   ],
@@ -561,6 +630,8 @@ class _Labelled extends StatelessWidget {
 /// The live code with its format, or why there is none yet.
 class _Preview extends StatelessWidget {
   const _Preview({
+    required this.styleName,
+    required this.onStyle,
     required this.spec,
     required this.style,
     required this.draft,
@@ -571,6 +642,11 @@ class _Preview extends StatelessWidget {
     required this.onEncoded,
   });
 
+  /// The name of the style, `null` when it has none.
+  final String? styleName;
+
+  /// Opens the style; `null` where the style cannot change or is beside.
+  final VoidCallback? onStyle;
   final CodeSpec? spec;
   final BarcodeStyle style;
   final CreateDraft draft;
@@ -660,6 +736,7 @@ class _Preview extends StatelessWidget {
           code,
           const SizedBox(height: space2),
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               if (formats.length > 1)
                 Flexible(
@@ -687,7 +764,21 @@ class _Preview extends StatelessWidget {
                     ),
                   ),
                 ),
-              const Spacer(),
+              if (onStyle != null) ...<Widget>[
+                const SizedBox(width: space2),
+                Flexible(
+                  child: ZxButton(
+                    key: const ValueKey<String>('create-style'),
+                    label: switch (styleName) {
+                      final String name => '${l.createStyle} · $name',
+                      null => l.createStyle,
+                    },
+                    icon: ZxIcons.palette,
+                    kind: ZxButtonKind.text,
+                    onPressed: onStyle,
+                  ),
+                ),
+              ],
             ],
           ),
         ],

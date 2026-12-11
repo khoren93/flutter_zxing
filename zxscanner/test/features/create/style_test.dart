@@ -1,0 +1,262 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_zxing/rendering.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zxscanner/app/routes.dart';
+import 'package:zxscanner/data/db/database.dart';
+import 'package:zxscanner/data/library.dart';
+import 'package:zxscanner/data/providers.dart';
+import 'package:zxscanner/features/create/code_design.dart';
+import 'package:zxscanner/features/create/style_editor.dart';
+
+import '../../data/support.dart';
+import '../../support/app.dart';
+import '../../support/fake_code_maker.dart';
+import 'create_page_test.dart' show field, open, rows, type;
+
+Map<String, Object?> savedStyle(CodeRow row) =>
+    (jsonDecode(row.design!) as Map<String, Object?>)['style']!
+        as Map<String, Object?>;
+
+Future<void> fillWifi(WidgetTester tester) async {
+  await type(tester, field('wifi', 'ssid'), 'Studio 5G');
+  await type(tester, field('wifi', 'password'), 'lagoon-guest-24');
+}
+
+Future<void> openStyle(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey<String>('create-style')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> pickPart(WidgetTester tester, String part) async {
+  await tester.tap(find.bySemanticsLabel(part).last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapVisible(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+/// Taps a tile of the row of styles, scrolled into view.
+Future<void> preset(WidgetTester tester, String name) async {
+  final Finder tile = find.descendant(
+    of: find.byKey(const ValueKey<String>('create-presets')),
+    matching: find.bySemanticsLabel(name),
+  );
+  await tester.scrollUntilVisible(
+    tile,
+    120,
+    scrollable: find.descendant(
+      of: find.byKey(const ValueKey<String>('create-presets')),
+      matching: find.byType(Scrollable),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(tile);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('saved styles', () {
+    test('a style keeps its design and whether it is the default', () {
+      const CodeDesign design = CodeDesign(
+        color: Color(0xFF6D28D9),
+        modules: ModuleShape.circle,
+        frame: FrameDesign(above: 'Scan me'),
+      );
+      final String text = SavedStyle.encode(design, isDefault: true);
+      final SavedStyle back = SavedStyle.of(
+        StylePresetRow(
+          id: 'a',
+          name: 'Shop',
+          style: text,
+          position: 0,
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+      expect(back.design, design);
+      expect(back.isDefault, isTrue);
+      expect(CodeDesign.decode(text), design);
+    });
+
+    test('a new default style takes the place of the one before', () async {
+      final AppDatabase db = testDatabase();
+      addTearDown(db.close);
+      final LibraryRepository library = LibraryRepository(db);
+      Future<List<SavedStyle>> all() async => <SavedStyle>[
+        for (final StylePresetRow r in await library.watchPresets().first)
+          SavedStyle.of(r),
+      ];
+
+      await saveStyle(
+        library,
+        await all(),
+        name: 'Shop',
+        design: builtInDesigns['Dots']!,
+        isDefault: true,
+      );
+      await saveStyle(
+        library,
+        await all(),
+        name: 'Menu',
+        design: builtInDesigns['Violet']!,
+        isDefault: true,
+      );
+      final List<SavedStyle> styles = await all();
+      expect(
+        <String>[for (final SavedStyle s in styles) s.row.name],
+        <String>['Shop', 'Menu'],
+      );
+      expect(
+        <bool>[for (final SavedStyle s in styles) s.isDefault],
+        <bool>[false, true],
+      );
+      expect(styles.first.design, builtInDesigns['Dots']);
+    });
+  });
+
+  testWidgets('the style page changes shape, colour and frame of the code', (
+    WidgetTester tester,
+  ) async {
+    final FakeCodeMaker maker = FakeCodeMaker();
+    final ProviderContainer c = await pumpApp(tester, maker: maker);
+    await open(tester, c, createFormPath('wifi'));
+    await fillWifi(tester);
+    expect(find.text('Style · Classic'), findsOneWidget);
+
+    await openStyle(tester);
+    expect(find.byType(StylePage), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Dots').first);
+    await tester.pumpAndSettle();
+    await pickPart(tester, 'Colour');
+    await tapVisible(tester, find.bySemanticsLabel('Colour b91c1c'));
+    await pickPart(tester, 'Frame');
+    await type(
+      tester,
+      find.byKey(const ValueKey<String>('create-frame-above')),
+      'Scan me',
+    );
+    await tester.tap(find.bySemanticsLabel('Done'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StylePage), findsNothing);
+    // Not a named style any more: red is not in Dots.
+    expect(find.text('Style'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Save'));
+    await tester.pumpAndSettle();
+    final Map<String, Object?> style = savedStyle((await rows(c)).single);
+    expect(style['modules'], 'circle');
+    expect(style['eyes'], 'circle');
+    expect(style['color'], '#ffb91c1c');
+    expect((style['frame']! as Map<String, Object?>)['above'], 'Scan me');
+  });
+
+  testWidgets('Close leaves the style as it was', (WidgetTester tester) async {
+    final ProviderContainer c = await pumpApp(tester);
+    await open(tester, c, createFormPath('text'));
+    await openStyle(tester);
+    await preset(tester, 'Violet');
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Style · Classic'), findsOneWidget);
+  });
+
+  testWidgets('a saved default style starts every new code and can go', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester);
+    await open(tester, c, createFormPath('wifi'));
+    await openStyle(tester);
+    await preset(tester, 'Lagoon');
+    await preset(tester, 'Save');
+
+    expect(find.text('Save as a style'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Save style'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fill this in'), findsOneWidget);
+    await type(
+      tester,
+      find.byKey(const ValueKey<String>('create-style-name')),
+      'Shop',
+    );
+    await tester.tap(find.bySemanticsLabel('Use for every new code'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Save style'));
+    await tester.pumpAndSettle();
+    expect(find.text('Style saved'), findsOneWidget);
+    final AppDatabase db = c.read(databaseProvider);
+    final List<StylePresetRow> presets = await db.select(db.stylePresets).get();
+    expect(presets.single.name, 'Shop');
+    expect(SavedStyle.of(presets.single).isDefault, isTrue);
+    expect(SavedStyle.of(presets.single).design, builtInDesigns['Lagoon']);
+
+    await tester.tap(find.bySemanticsLabel('Done'));
+    await tester.pumpAndSettle();
+    await open(tester, c, createFormPath('text'));
+    expect(find.text('Style · Shop'), findsOneWidget);
+
+    await openStyle(tester);
+    await tester.tap(find.bySemanticsLabel('Delete “Shop”'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Delete'));
+    await tester.pumpAndSettle();
+    final List<StylePresetRow> left = await (db.select(
+      db.stylePresets,
+    )..where(($StylePresetsTable p) => p.deletedAt.isNull())).get();
+    expect(left, isEmpty);
+  });
+
+  testWidgets('a logo raises error correction and can be removed', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester);
+    await open(tester, c, createFormPath('wifi'));
+    await fillWifi(tester);
+    await openStyle(tester);
+    await pickPart(tester, 'Logo');
+    await tester.tap(find.bySemanticsLabel('Wi‑Fi').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('rises to H'), findsOneWidget);
+    await tapVisible(tester, find.bySemanticsLabel('12 %'));
+    expect(find.textContaining('rises to M'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Save'));
+    await tester.pumpAndSettle();
+    final Map<String, Object?> style = savedStyle((await rows(c)).single);
+    expect(style['logo'], <String, Object?>{
+      'sign': 'wifi',
+      'size': 0.12,
+      'clear': true,
+    });
+  });
+
+  testWidgets('a Swiss QR-bill keeps its own style', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester);
+    await open(tester, c, createFormPath('swiss'));
+    expect(find.byKey(const ValueKey<String>('create-style')), findsNothing);
+  });
+
+  testWidgets('a wide window has the style beside the code', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester, size: desktopSize);
+    await open(tester, c, createFormPath('wifi'));
+    await fillWifi(tester);
+    expect(find.byType(StyleControls), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('create-style')), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Soft'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Save').first);
+    await tester.pumpAndSettle();
+    expect(savedStyle((await rows(c)).single)['modules'], 'rounded');
+  });
+}

@@ -1268,5 +1268,285 @@
   "createFieldFile": "File",
   "@createFieldFile": {
     "description": "Field of a code from a file."
+  },
+  "createStyle": "Style",
+  "@createStyle": {
+    "description": "Title of the style editor; button in the preview that opens it."
+  },
+  "createClose": "Close",
+  "@createClose": {
+    "description": "Button that closes a page without keeping changes."
+  },
+  "createReset": "Reset",
+  "@createReset": {
+    "description": "Button of the style editor: back to the classic style."
+  },
+  "createDone": "Done",
+  "@createDone": {
+    "description": "Button of the style editor that keeps the style."
+  },
+  "createCancel": "Cancel",
+  "@createCancel": {
+    "description": "Button that closes a dialog without doing anything."
+  },
+  "createSaveStyleShort": "Save",
+  "@createSaveStyleShort": {
+    "description": "Last tile of the row of styles: saves the current one."
+  },
+  "createStyleShape": "Shape",
+  "@createStyleShape": {
+    "description": "Part of the style editor."
+  },
+  "createStyleColour": "Colour",
+  "@createStyleColour": {
+    "description": "Part of the style editor."
+  },
+  "createStyleLogo": "Logo",
+  "@createStyleLogo": {
+    "description": "Part of the style editor."
+  },
+  "createStyleFrame": "Frame",
+  "@createStyleFrame": {
+    "description": "Part of the style editor: text and card around the code."
+  },
+  "createModules": "Modules",
+  "@createModules": {
+    "description": "Label of the shape of the small squares of a code."
+  },
+  "createEyes": "Eyes",
+  "@createEyes": {
+    "description": "Label of the shape of the three big corner squares of a QR code."
+  },
+  "createShapeSquare": "Square",
+  "@createShapeSquare": {
+    "description": "Shape choice."
+  },
+  "createShapeRounded": "Rounded",
+  "@createShapeRounded": {
+    "description": "Shape choice."
+  },
+  "createShapeDots": "Dots",
+  "@createShapeDots": {
+    "description": "Shape choice of the modules."
+  },
+  "createShapeCircle": "Circle",
+  "@createShapeCircle": {
+    "description": "Shape choice of the eyes."
+  },
+  "createQuietZone": "Quiet zone",
+  "@createQuietZone": {
+    "description": "Toggle: empty margin around the code."
+  },
+  "createQuietZoneDetail": "An empty margin that helps cameras find the code",
+  "@createQuietZoneDetail": {
+    "description": "Detail of the quiet zone toggle."
+  },
+  "createCodeColour": "Code colour",
+  "@createCodeColour": {
+    "description": "Label of the colour choice."
+  },
+  "createSolid": "Solid",
+  "@createSolid": {
+    "description": "Colour choice: one colour."
+  },
+  "createGradient": "Gradient",
+  "@createGradient": {
+    "description": "Colour choice: two colours."
+  },
+  "createColourLabel": "Colour {colour}",
+  "@createColourLabel": {
+    "description": "Screen reader label of a colour swatch.",
+    "placeholders": {
+      "colour": {
+        "type": "String",
+        "example": "1F3A5F"
+      }
+    }
+  },
+  "createDirection": "Direction",
+  "@createDirection": {
+    "description": "Label of the gradient direction."
+  },
+  "createDiagonal": "Diagonal",
+  "@createDiagonal": {
+    "description": "Gradient direction."
+  },
+  "createAcross": "Across",
+  "@createAcross": {
+    "description": "Gradient direction: left to right."
+  },
+  "createDown": "Down",
+  "@createDown": {
+    "description": "Gradient direction: top to bottom."
+  },
+  "createBackground": "Background",
+  "@createBackground": {
+    "description": "Label of the background colour."
+  },
+  "createTransparent": "Transparent",
+  "@createTransparent": {
+    "description": "Background choice."
+  },
+  "createContrastOne": "Contrast {ratio}:1.",
+  "@createContrastOne": {
+    "description": "Contrast of the code colour with the background.",
+    "placeholders": {
+      "ratio": {
+        "type": "String",
+        "example": "12.4"
+      }
+    }
+  },
+  "createContrastTwo": "Contrast {light}:1 at the light end, {dark}:1 at the dark end.",
+  "@createContrastTwo": {
+    "description": "Contrast of the two gradient colours with the background.",
+    "placeholders": {
+      "light": {
+        "type": "String",
+        "example": "3.9"
+      },
+      "dark": {
+        "type": "String",
+        "example": "8.1"
+      }
+    }
+  },
+  "createContrastAdvice": "Keep the code darker than the background, 4:1 or more, so every camera reads it.",
+  "@createContrastAdvice": {
+    "description": "Advice under the contrast."
+  },
+  "createBuiltIn": "Built in",
+  "@createBuiltIn": {
+    "description": "Label of the built-in logos."
+  },
+  "createNoLogo": "None",
+  "@createNoLogo": {
+    "description": "Logo choice: no logo."
+  },
+  "createYourImage": "Your image",
+  "@createYourImage": {
+    "description": "Logo choice: picks an image."
+  },
+  "createLogoSize": "Size",
+  "@createLogoSize": {
+    "description": "Label of the logo size, in percent of the code."
+  },
+  "createClearBehind": "Clear behind the logo",
+  "@createClearBehind": {
+    "description": "Toggle: no modules behind the logo."
+  },
+  "createClearBehindDetail": "The logo sits on the background, not on the modules",
+  "@createClearBehindDetail": {
+    "description": "Detail of the clear behind toggle."
+  },
+  "createLogoNote": "The logo hides part of the code: error correction rises to {level} so it still reads.",
+  "@createLogoNote": {
+    "description": "Note under the logo controls. level is a QR error correction level letter.",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "H"
+      }
+    }
+  },
+  "createAbove": "Above",
+  "@createAbove": {
+    "description": "Field: text above the code."
+  },
+  "createBelow": "Below",
+  "@createBelow": {
+    "description": "Field: text below the code."
+  },
+  "createScanMe": "Scan me",
+  "@createScanMe": {
+    "description": "Hint of the text above the code."
+  },
+  "createTextSize": "Text size",
+  "@createTextSize": {
+    "description": "Label of the frame text size."
+  },
+  "createCard": "Card",
+  "@createCard": {
+    "description": "Toggle: a rounded card behind the code and text."
+  },
+  "createCardDetail": "A rounded card behind the code and its text",
+  "@createCardDetail": {
+    "description": "Detail of the card toggle."
+  },
+  "createCardColour": "Card colour",
+  "@createCardColour": {
+    "description": "Label of the card colour."
+  },
+  "createCorners": "Corners",
+  "@createCorners": {
+    "description": "Label of the card corners."
+  },
+  "createSmall": "Small",
+  "@createSmall": {
+    "description": "Corner choice."
+  },
+  "createLarge": "Large",
+  "@createLarge": {
+    "description": "Corner choice."
+  },
+  "createSaveStyle": "Save as a style",
+  "@createSaveStyle": {
+    "description": "Title of the sheet that saves a style."
+  },
+  "createKeepLogo": "Keep the logo",
+  "@createKeepLogo": {
+    "description": "Toggle of the save style sheet."
+  },
+  "createKeepText": "Keep the text",
+  "@createKeepText": {
+    "description": "Toggle of the save style sheet."
+  },
+  "createKeepTextDetail": "Usually the text belongs to one code",
+  "@createKeepTextDetail": {
+    "description": "Detail of the keep text toggle."
+  },
+  "createUseForNew": "Use for every new code",
+  "@createUseForNew": {
+    "description": "Toggle of the save style sheet."
+  },
+  "createUseForNewDetail": "New codes start in this style",
+  "@createUseForNewDetail": {
+    "description": "Detail of the use for new toggle."
+  },
+  "createSaveStyleButton": "Save style",
+  "@createSaveStyleButton": {
+    "description": "Main button of the save style sheet."
+  },
+  "createStyleSaved": "Style saved",
+  "@createStyleSaved": {
+    "description": "Notice after a style is saved."
+  },
+  "createDeleteStyleTitle": "Delete the style “{name}”?",
+  "@createDeleteStyleTitle": {
+    "description": "Dialog before a saved style is deleted.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Shop"
+      }
+    }
+  },
+  "createDeleteStyle": "Delete",
+  "@createDeleteStyle": {
+    "description": "Button that deletes a saved style."
+  },
+  "createStyleClassic": "Classic",
+  "@createStyleClassic": {
+    "description": "Name of the plain style in the preview."
+  },
+  "createDeleteStyleNamed": "Delete “{name}”",
+  "@createDeleteStyleNamed": {
+    "description": "Button under the row of styles that deletes the saved style picked.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Shop"
+      }
+    }
   }
 }

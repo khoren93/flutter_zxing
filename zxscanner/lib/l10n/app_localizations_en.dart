@@ -947,4 +947,199 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createFieldFile => 'File';
+
+  @override
+  String get createStyle => 'Style';
+
+  @override
+  String get createClose => 'Close';
+
+  @override
+  String get createReset => 'Reset';
+
+  @override
+  String get createDone => 'Done';
+
+  @override
+  String get createCancel => 'Cancel';
+
+  @override
+  String get createSaveStyleShort => 'Save';
+
+  @override
+  String get createStyleShape => 'Shape';
+
+  @override
+  String get createStyleColour => 'Colour';
+
+  @override
+  String get createStyleLogo => 'Logo';
+
+  @override
+  String get createStyleFrame => 'Frame';
+
+  @override
+  String get createModules => 'Modules';
+
+  @override
+  String get createEyes => 'Eyes';
+
+  @override
+  String get createShapeSquare => 'Square';
+
+  @override
+  String get createShapeRounded => 'Rounded';
+
+  @override
+  String get createShapeDots => 'Dots';
+
+  @override
+  String get createShapeCircle => 'Circle';
+
+  @override
+  String get createQuietZone => 'Quiet zone';
+
+  @override
+  String get createQuietZoneDetail =>
+      'An empty margin that helps cameras find the code';
+
+  @override
+  String get createCodeColour => 'Code colour';
+
+  @override
+  String get createSolid => 'Solid';
+
+  @override
+  String get createGradient => 'Gradient';
+
+  @override
+  String createColourLabel(String colour) {
+    return 'Colour $colour';
+  }
+
+  @override
+  String get createDirection => 'Direction';
+
+  @override
+  String get createDiagonal => 'Diagonal';
+
+  @override
+  String get createAcross => 'Across';
+
+  @override
+  String get createDown => 'Down';
+
+  @override
+  String get createBackground => 'Background';
+
+  @override
+  String get createTransparent => 'Transparent';
+
+  @override
+  String createContrastOne(String ratio) {
+    return 'Contrast $ratio:1.';
+  }
+
+  @override
+  String createContrastTwo(String light, String dark) {
+    return 'Contrast $light:1 at the light end, $dark:1 at the dark end.';
+  }
+
+  @override
+  String get createContrastAdvice =>
+      'Keep the code darker than the background, 4:1 or more, so every camera reads it.';
+
+  @override
+  String get createBuiltIn => 'Built in';
+
+  @override
+  String get createNoLogo => 'None';
+
+  @override
+  String get createYourImage => 'Your image';
+
+  @override
+  String get createLogoSize => 'Size';
+
+  @override
+  String get createClearBehind => 'Clear behind the logo';
+
+  @override
+  String get createClearBehindDetail =>
+      'The logo sits on the background, not on the modules';
+
+  @override
+  String createLogoNote(String level) {
+    return 'The logo hides part of the code: error correction rises to $level so it still reads.';
+  }
+
+  @override
+  String get createAbove => 'Above';
+
+  @override
+  String get createBelow => 'Below';
+
+  @override
+  String get createScanMe => 'Scan me';
+
+  @override
+  String get createTextSize => 'Text size';
+
+  @override
+  String get createCard => 'Card';
+
+  @override
+  String get createCardDetail => 'A rounded card behind the code and its text';
+
+  @override
+  String get createCardColour => 'Card colour';
+
+  @override
+  String get createCorners => 'Corners';
+
+  @override
+  String get createSmall => 'Small';
+
+  @override
+  String get createLarge => 'Large';
+
+  @override
+  String get createSaveStyle => 'Save as a style';
+
+  @override
+  String get createKeepLogo => 'Keep the logo';
+
+  @override
+  String get createKeepText => 'Keep the text';
+
+  @override
+  String get createKeepTextDetail => 'Usually the text belongs to one code';
+
+  @override
+  String get createUseForNew => 'Use for every new code';
+
+  @override
+  String get createUseForNewDetail => 'New codes start in this style';
+
+  @override
+  String get createSaveStyleButton => 'Save style';
+
+  @override
+  String get createStyleSaved => 'Style saved';
+
+  @override
+  String createDeleteStyleTitle(String name) {
+    return 'Delete the style “$name”?';
+  }
+
+  @override
+  String get createDeleteStyle => 'Delete';
+
+  @override
+  String get createStyleClassic => 'Classic';
+
+  @override
+  String createDeleteStyleNamed(String name) {
+    return 'Delete “$name”';
+  }
 }

@@ -259,3 +259,158 @@ class CreateNote extends StatelessWidget {
 }
 
 enum CreateNoteTone { info, ok, warn, bad }
+
+/// A small label over a control.
+class CreateLabelled extends StatelessWidget {
+  const CreateLabelled({required this.label, required this.child, super.key});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(label, style: zx.text.label.copyWith(color: zx.colors.inkMuted)),
+        const SizedBox(height: space2),
+        child,
+      ],
+    );
+  }
+}
+
+/// A sheet from the bottom: a handle, a title and its content.
+class CreateSheet extends StatelessWidget {
+  const CreateSheet({required this.title, required this.children, super.key});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final MediaQueryData media = MediaQuery.of(context);
+    return Padding(
+      // The keyboard pushes the sheet up.
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Container(
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(radiusSheet),
+              ),
+            ),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              12,
+              20,
+              20 + media.viewPadding.bottom,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 5,
+                      decoration: ShapeDecoration(
+                        color: c.line,
+                        shape: const StadiumBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: space4),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: zx.text.title.copyWith(color: c.ink),
+                    ),
+                  ),
+                  for (final Widget child in children) ...<Widget>[
+                    const SizedBox(height: space4),
+                    child,
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Asks before something is removed; pops `true` on [action].
+class CreateConfirm extends StatelessWidget {
+  const CreateConfirm({required this.title, required this.action, super.key});
+
+  final String title;
+  final String action;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    return Dialog(
+      backgroundColor: c.raised,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radiusLg),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(space5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: zx.text.heading.copyWith(color: c.ink),
+                ),
+              ),
+              const SizedBox(height: space5),
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: space2,
+                runSpacing: space2,
+                children: <Widget>[
+                  ZxButton(
+                    label: context.l10n.createCancel,
+                    onPressed: () => Navigator.of(context).pop(false),
+                  ),
+                  ZxButton(
+                    label: action,
+                    kind: ZxButtonKind.danger,
+                    onPressed: () => Navigator.of(context).pop(true),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A short message at the bottom of the window.
+void showCreateNotice(BuildContext context, String text) {
+  ScaffoldMessenger.maybeOf(context)
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(content: Text(text), behavior: SnackBarBehavior.floating),
+    );
+}
