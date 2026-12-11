@@ -5,6 +5,7 @@ import 'db/connection.dart';
 import 'db/database.dart';
 import 'history.dart';
 import 'library.dart';
+import 'transfer.dart';
 
 /// The app's one database; tests override it with one in memory.
 final Provider<AppDatabase> databaseProvider = Provider<AppDatabase>((Ref ref) {
@@ -27,4 +28,10 @@ final Provider<LibraryRepository> libraryProvider = Provider<LibraryRepository>(
 final Provider<CheckInRepository> checkInsProvider =
     Provider<CheckInRepository>(
       (Ref ref) => CheckInRepository(ref.watch(databaseProvider)),
+    );
+
+/// Export and import of History.
+final Provider<TransferRepository> transferProvider =
+    Provider<TransferRepository>(
+      (Ref ref) => TransferRepository(ref.watch(databaseProvider)),
     );

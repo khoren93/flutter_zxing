@@ -19,6 +19,7 @@ import '../../ui/icons.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../transfer/transfer_page.dart' show ExportScope;
 import 'filters_sheet.dart';
 import 'history_empty.dart';
 import 'history_feed.dart';
@@ -258,7 +259,17 @@ class HistoryPageState extends ConsumerState<HistoryPage> {
     }
   }
 
-  void _export() => showHistorySnack(context, context.l10n.historyExportSoon);
+  /// Opens Export with the selected codes chosen.
+  void _export() {
+    final List<String> ids = selected.toList();
+    endSelection();
+    unawaited(
+      context.push(
+        historyTransferPath(scope: ExportScope.selected.name),
+        extra: ids,
+      ),
+    );
+  }
 
   /// The actions on the selected codes: export, move, tag, delete.
   List<MenuAction> selectionActions(AppLocalizations l10n) => <MenuAction>[

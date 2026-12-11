@@ -1238,10 +1238,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyExport => 'Экспорт';
 
   @override
-  String get historyExportSoon =>
-      'Экспорт появится в одной из следующих версий.';
-
-  @override
   String get historyMove => 'Переместить';
 
   @override
@@ -2700,4 +2696,232 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get checkInUseList => 'Сделать списком для входа';
+
+  @override
+  String get transferTitle => 'Экспорт и импорт';
+
+  @override
+  String get transferExport => 'Экспорт';
+
+  @override
+  String get transferImport => 'Импорт';
+
+  @override
+  String get transferMode => 'Экспорт или импорт';
+
+  @override
+  String get transferWhich => 'Какие коды';
+
+  @override
+  String get transferAll => 'Вся история';
+
+  @override
+  String get transferShown => 'То, что показано сейчас';
+
+  @override
+  String get transferSelected => 'Выбранные';
+
+  @override
+  String transferCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count кода',
+      many: '$count кодов',
+      few: '$count кода',
+      one: '$count код',
+      zero: 'нет кодов',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferNoFilter => 'Фильтры не выбраны';
+
+  @override
+  String transferSearched(String text) {
+    return '«$text»';
+  }
+
+  @override
+  String get transferFormat => 'Формат';
+
+  @override
+  String get transferCsvDetail => 'Для любой таблицы';
+
+  @override
+  String get transferExcelDetail => 'Таблица для Excel и Numbers';
+
+  @override
+  String get transferJsonDetail => 'Для разработчиков';
+
+  @override
+  String get transferBackup => 'Резервная копия';
+
+  @override
+  String get transferBackupDetail => 'Всё, для другого устройства';
+
+  @override
+  String get transferPdfDetail => 'Список для печати, с кодами';
+
+  @override
+  String get transferInclude => 'Включить';
+
+  @override
+  String get transferPictures => 'Изображения кодов';
+
+  @override
+  String get transferPicturesNone => 'История пока не хранит изображения';
+
+  @override
+  String get transferNotes => 'Заметки, папки и теги';
+
+  @override
+  String get transferPlaces => 'Места';
+
+  @override
+  String get transferPlacesDetail => 'Только у кодов, сохранённых с местом';
+
+  @override
+  String get transferBackupHolds =>
+      'В резервной копии всё: коды, заметки, папки, теги, места, «Мои коды» и стили.';
+
+  @override
+  String transferExportButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Экспортировать $count кода',
+      many: 'Экспортировать $count кодов',
+      few: 'Экспортировать $count кода',
+      one: 'Экспортировать $count код',
+      zero: 'Нечего экспортировать',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferExportFoot =>
+      'Файл создаётся на этом устройстве, а куда его отправить, выбираете вы.';
+
+  @override
+  String get transferMaking => 'Создаём файл…';
+
+  @override
+  String get transferSaved => 'Файл сохранён';
+
+  @override
+  String get transferFailed => 'Не удалось создать файл';
+
+  @override
+  String get transferChoose => 'Выбрать файл';
+
+  @override
+  String get transferDrop =>
+      'Или перетащите его сюда на планшете или компьютере';
+
+  @override
+  String get transferReads => 'Читает';
+
+  @override
+  String get transferReadsBackup => 'Резервную копию ZXScanner';
+
+  @override
+  String get transferReadsBackupDetail =>
+      'Всё: коды, заметки, папки, теги, «Мои коды» и стили';
+
+  @override
+  String get transferReadsOwn => 'CSV, Excel или JSON из ZXScanner';
+
+  @override
+  String get transferReadsOwnDetail => 'Коды, заметки и теги';
+
+  @override
+  String get transferReadsOther => 'CSV или Excel из другого сканера';
+
+  @override
+  String get transferReadsOtherDetail => 'Столбцы сопоставляются один раз';
+
+  @override
+  String get transferSkipNote =>
+      'Коды, которые уже есть в истории, пропускаются, поэтому повторный импорт того же файла безопасен.';
+
+  @override
+  String get transferReading => 'Читаем файл…';
+
+  @override
+  String get transferUnreadable =>
+      'Этот файл не читается. Выберите экспорт ZXScanner или таблицу CSV либо Excel.';
+
+  @override
+  String transferAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено $count кода',
+      many: 'Добавлено $count кодов',
+      few: 'Добавлено $count кода',
+      one: 'Добавлен $count код',
+      zero: 'Новых кодов нет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count уже были в истории',
+      many: '$count уже были в истории',
+      few: '$count уже были в истории',
+      one: '$count уже был в истории',
+      zero: 'ничего не пропущено',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferOpenHistory => 'Открыть историю';
+
+  @override
+  String get transferColumnsTitle => 'Сопоставьте столбцы';
+
+  @override
+  String get transferColumnsBody =>
+      'Укажите, что в каком столбце. Файлы с такими же столбцами дальше будут читаться так же.';
+
+  @override
+  String get transferColumnText => 'Текст кода';
+
+  @override
+  String get transferColumnDate => 'Дата';
+
+  @override
+  String get transferColumnNote => 'Заметка';
+
+  @override
+  String get transferColumnNone => 'Нет';
+
+  @override
+  String transferColumn(String name) {
+    return 'Столбец $name';
+  }
+
+  @override
+  String get transferHeaderRow => 'В первой строке названия столбцов';
+
+  @override
+  String transferImportButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Импортировать $count кода',
+      many: 'Импортировать $count кодов',
+      few: 'Импортировать $count кода',
+      one: 'Импортировать $count код',
+      zero: 'Нечего импортировать',
+    );
+    return '$_temp0';
+  }
 }

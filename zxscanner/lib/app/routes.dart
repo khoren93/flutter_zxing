@@ -22,6 +22,20 @@ const String sharedPath = '/scan/shared';
 /// The folders and tags of History.
 const String historyFoldersPath = '/history/folders';
 
+/// Export and import of History: [import] opens on Import, [scope] picks
+/// the codes to export (`shown` or `selected`; the selected ids go along
+/// as the route's extra).
+String historyTransferPath({bool import = false, String? scope}) {
+  final Map<String, String> query = <String, String>{
+    if (import) 'mode': 'import',
+    'scope': ?scope,
+  };
+  return Uri(
+    path: '/history/export',
+    queryParameters: query.isEmpty ? null : query,
+  ).toString();
+}
+
 /// Settings, opened from every section.
 const String settingsPath = '/settings';
 

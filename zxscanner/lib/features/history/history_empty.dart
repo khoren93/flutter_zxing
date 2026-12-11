@@ -28,7 +28,7 @@ class HistoryEmpty extends ConsumerWidget {
     final ZxColors c = zx.colors;
     final AppLocalizations l10n = context.l10n;
     final bool nothing = !query.narrowed;
-    final List<String> filters = _filterNames(context, ref);
+    final List<String> filters = historyFilterNames(context, ref, query);
     final List<Widget> children = nothing
         ? <Widget>[
             const _Cards(),
@@ -104,44 +104,48 @@ class HistoryEmpty extends ConsumerWidget {
           ),
     );
   }
+}
 
-  /// The filters that are on, in words: "Links", "Last 7 days".
-  List<String> _filterNames(BuildContext context, WidgetRef ref) {
-    final AppLocalizations l10n = context.l10n;
-    final List<FolderCount> folders =
-        ref.watch(folderCountsProvider).value ?? const <FolderCount>[];
-    final List<TagCount> tags =
-        ref.watch(tagCountsProvider).value ?? const <TagCount>[];
-    return <String>[
-      for (final String k in query.kinds) kindLabel(context, k),
-      if (query.source != HistorySource.any)
-        switch (query.source) {
-          HistorySource.camera => l10n.historySourceCamera,
-          HistorySource.file => l10n.historySourceFile,
-          _ => l10n.historyCreated,
-        },
-      if (query.when != HistoryWhen.any)
-        switch (query.when) {
-          HistoryWhen.today => l10n.historyToday,
-          HistoryWhen.week => l10n.historyLast7Days,
-          _ => l10n.historyLast30Days,
-        },
-      if (query.folderId != null)
-        folders
-                .where((FolderCount f) => f.folder.id == query.folderId)
-                .map((FolderCount f) => f.folder.name)
-                .firstOrNull ??
-            l10n.historyFolder,
-      if (query.tagId != null)
-        tags
-                .where((TagCount t) => t.tag.id == query.tagId)
-                .map((TagCount t) => '#${t.tag.name}')
-                .firstOrNull ??
-            l10n.historyTag,
-      if (query.favouritesOnly) l10n.historyFavouritesOnly,
-      if (query.withNote) l10n.historyWithNote,
-    ];
-  }
+/// The filters of [query] that are on, in words: "Links", "Last 7 days".
+List<String> historyFilterNames(
+  BuildContext context,
+  WidgetRef ref,
+  HistoryQuery query,
+) {
+  final AppLocalizations l10n = context.l10n;
+  final List<FolderCount> folders =
+      ref.watch(folderCountsProvider).value ?? const <FolderCount>[];
+  final List<TagCount> tags =
+      ref.watch(tagCountsProvider).value ?? const <TagCount>[];
+  return <String>[
+    for (final String k in query.kinds) kindLabel(context, k),
+    if (query.source != HistorySource.any)
+      switch (query.source) {
+        HistorySource.camera => l10n.historySourceCamera,
+        HistorySource.file => l10n.historySourceFile,
+        _ => l10n.historyCreated,
+      },
+    if (query.when != HistoryWhen.any)
+      switch (query.when) {
+        HistoryWhen.today => l10n.historyToday,
+        HistoryWhen.week => l10n.historyLast7Days,
+        _ => l10n.historyLast30Days,
+      },
+    if (query.folderId != null)
+      folders
+              .where((FolderCount f) => f.folder.id == query.folderId)
+              .map((FolderCount f) => f.folder.name)
+              .firstOrNull ??
+          l10n.historyFolder,
+    if (query.tagId != null)
+      tags
+              .where((TagCount t) => t.tag.id == query.tagId)
+              .map((TagCount t) => '#${t.tag.name}')
+              .firstOrNull ??
+          l10n.historyTag,
+    if (query.favouritesOnly) l10n.historyFavouritesOnly,
+    if (query.withNote) l10n.historyWithNote,
+  ];
 }
 
 class _Title extends StatelessWidget {

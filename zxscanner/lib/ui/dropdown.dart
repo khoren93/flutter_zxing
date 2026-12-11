@@ -503,11 +503,16 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
                   ),
                 ),
                 if (item.detail != null)
-                  Text(
-                    item.detail!,
-                    style: zx.text.rowDetail.copyWith(
-                      fontSize: 12,
-                      color: c.inkMuted,
+                  // A long detail gives way to the label.
+                  Flexible(
+                    child: Text(
+                      item.detail!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: zx.text.rowDetail.copyWith(
+                        fontSize: 12,
+                        color: c.inkMuted,
+                      ),
                     ),
                   ),
                 if (chosen) ...<Widget>[

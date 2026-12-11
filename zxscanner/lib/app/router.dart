@@ -21,6 +21,7 @@ import '../features/settings/formats_page.dart';
 import '../features/settings/online_page.dart';
 import '../features/settings/privacy_page.dart';
 import '../features/settings/settings_page.dart';
+import '../features/transfer/transfer_page.dart';
 import 'preferences.dart';
 import 'routes.dart';
 import 'shell.dart';
@@ -105,6 +106,20 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                 ResultDetailsPage(id: state.pathParameters['id']!),
           ),
         ],
+      ),
+      // Over the sections, so the sections' drop target does not take the
+      // files dropped to import.
+      GoRoute(
+        path: Uri.parse(historyTransferPath()).path,
+        builder: (BuildContext context, GoRouterState state) => TransferPage(
+          import: state.uri.queryParameters['mode'] == 'import',
+          scope: ExportScope.values
+              .asNameMap()[state.uri.queryParameters['scope']],
+          selected: switch (state.extra) {
+            final List<String> ids => ids,
+            _ => const <String>[],
+          },
+        ),
       ),
       GoRoute(
         path: batchPath(':id'),

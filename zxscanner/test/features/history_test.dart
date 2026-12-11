@@ -294,15 +294,20 @@ void main() {
       await _end(tester);
     });
 
-    testWidgets('Export says it comes later', (WidgetTester tester) async {
-      await _history(tester, seed: _sample);
+    testWidgets('Export opens with the selected codes chosen', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer container = await _history(tester, seed: _sample);
       await tester.longPress(find.text('pub.dev'));
       await _settle(tester);
       await tester.tap(find.text('Select').last);
       await _settle(tester);
       await tester.tap(find.text('Export'));
-      await tester.pump();
-      expect(find.text('Export comes in a later version.'), findsOneWidget);
+      await _settle(tester);
+      expect(_path(container), '/history/export');
+      expect(find.text('The selected ones'), findsOneWidget);
+      expect(find.text('1 code'), findsOneWidget);
+      expect(find.text('6 codes'), findsOneWidget);
       await _end(tester);
     });
   });

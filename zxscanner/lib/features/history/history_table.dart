@@ -5,9 +5,11 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/scanner.dart' show ScannerIcon;
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
+import '../../app/routes.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
 import '../../ui/buttons.dart';
@@ -96,6 +98,14 @@ class HistoryTable extends ConsumerWidget {
                       icon: ZxIcons.filter,
                       onPressed: () =>
                           unawaited(showHistoryFilters(context, ref)),
+                    ),
+                    const SizedBox(width: 10),
+                    ZxButton(
+                      label: l10n.transferImport,
+                      icon: ZxIcons.upload,
+                      onPressed: () => unawaited(
+                        context.push(historyTransferPath(import: true)),
+                      ),
                     ),
                   ],
                 ),

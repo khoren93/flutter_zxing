@@ -91,8 +91,15 @@ class _ImportDropTargetState extends ConsumerState<ImportDropTarget> {
     }
   }
 
+  /// Whether the sections are on top: a page over them, such as Import,
+  /// takes its own drops.
+  bool get _onTop => mounted && (ModalRoute.of(context)?.isCurrent ?? true);
+
   Future<void> _onDrop(DropDoneDetails details) async {
     _setOver(false);
+    if (!_onTop) {
+      return;
+    }
     final List<ImportFile> files = <ImportFile>[
       for (final DropItem item in details.files)
         if (importKindOf(item.name) case final ImportKind kind)
@@ -120,7 +127,7 @@ class _ImportDropTargetState extends ConsumerState<ImportDropTarget> {
     }
     final ZxTheme zx = ZxTheme.of(context);
     return DropTarget(
-      onDragEntered: (DropEventDetails _) => _setOver(true),
+      onDragEntered: (DropEventDetails _) => _setOver(_onTop),
       onDragExited: (DropEventDetails _) => _setOver(false),
       onDragDone: (DropDoneDetails details) => unawaited(_onDrop(details)),
       child: Stack(
