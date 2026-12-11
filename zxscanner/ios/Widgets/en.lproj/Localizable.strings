@@ -1,0 +1,18 @@
+/* The texts of the widgets and the Scan control. */
+
+"Scan a code" = "Scan a code";
+"Opens ZXScanner on the camera." = "Opens ZXScanner on the camera.";
+"Scan" = "Scan";
+"Opens the camera" = "Opens the camera";
+"Opens the camera to scan a code." = "Opens the camera to scan a code.";
+"Photos" = "Photos";
+"Paste" = "Paste";
+"History" = "History";
+"Create" = "Create";
+"My code" = "My code";
+"My codes" = "My codes";
+"The first of My codes, ready to be scanned." = "The first of My codes, ready to be scanned.";
+"Two of My codes, ready to be scanned." = "Two of My codes, ready to be scanned.";
+"Tap to show the code" = "Tap to show the code";
+"Opens the code full screen" = "Opens the code full screen";
+"Open My codes" = "Open My codes";

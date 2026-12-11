@@ -1,0 +1,32 @@
+/* The texts of the app's intents (EntryIntents.swift, ScanIntent.swift, AppShortcuts.swift). */
+
+"Scan a code" = "Սկանավորել կոդ";
+"Opens ZXScanner on the camera." = "Բացում է ZXScanner-ը տեսախցիկով։";
+"Scan from photos" = "Սկանավորել լուսանկարներից";
+"Opens ZXScanner and picks photos to read codes in." = "Բացում է ZXScanner-ը և լուսանկարների ընտրությունը՝ դրանցում կոդեր կարդալու համար։";
+"Read the clipboard" = "Կարդալ սեղմատախտակը";
+"Opens ZXScanner and reads the code in the copied picture or text." = "Բացում է ZXScanner-ը և կարդում պատճենված նկարի կամ տեքստի կոդը։";
+"Open History" = "Բացել պատմությունը";
+"Opens the codes you scanned and made, searching for words if you give them." = "Բացում է սկանավորված և ստեղծված կոդերը և որոնում բառերը, եթե դրանք տրված են։";
+"Search for" = "Որոնել";
+"Open History searching for ${search}" = "Բացել պատմությունը՝ որոնելով ${search}";
+"Create a code" = "Ստեղծել կոդ";
+"Opens the form of a kind of code, or every kind when none is given." = "Բացում է կոդի ընտրված տեսակի ձևը կամ բոլոր տեսակները, եթե տեսակը տրված չէ։";
+"Kind" = "Տեսակ";
+"Create a ${kind} code" = "Ստեղծել կոդ՝ ${kind}";
+"Open My codes" = "Բացել իմ կոդերը";
+"Opens your own codes, such as your Wi‑Fi or your card, to show them." = "Բացում է ձեր կոդերը, օրինակ՝ Wi‑Fi-ը կամ այցեքարտը, որպեսզի ցույց տաք դրանք։";
+"Kind of code" = "Կոդի տեսակ";
+"Link" = "Հղում";
+"Text" = "Տեքստ";
+"Wi‑Fi" = "Wi‑Fi";
+"Contact" = "Կոնտակտ";
+"Email" = "Էլ. փոստ";
+"Phone call" = "Զանգ";
+"Message" = "Հաղորդագրություն";
+"Location" = "Վայր";
+"Event" = "Իրադարձություն";
+"Product" = "Ապրանք";
+"Scan" = "Սկան";
+"History" = "Պատմություն";
+"My codes" = "Իմ կոդերը";

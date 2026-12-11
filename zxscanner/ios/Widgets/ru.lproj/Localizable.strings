@@ -1,0 +1,18 @@
+/* The texts of the widgets and the Scan control. */
+
+"Scan a code" = "Сканировать код";
+"Opens ZXScanner on the camera." = "Открывает ZXScanner с камерой.";
+"Scan" = "Скан";
+"Opens the camera" = "Открывает камеру";
+"Opens the camera to scan a code." = "Открывает камеру, чтобы отсканировать код.";
+"Photos" = "Фото";
+"Paste" = "Вставить";
+"History" = "История";
+"Create" = "Создать";
+"My code" = "Мой код";
+"My codes" = "Мои коды";
+"The first of My codes, ready to be scanned." = "Первый из моих кодов, готовый к сканированию.";
+"Two of My codes, ready to be scanned." = "Два моих кода, готовые к сканированию.";
+"Tap to show the code" = "Нажмите, чтобы показать код";
+"Opens the code full screen" = "Открывает код на весь экран";
+"Open My codes" = "Открыть мои коды";

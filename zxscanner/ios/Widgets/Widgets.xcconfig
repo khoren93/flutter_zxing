@@ -1,0 +1,8 @@
+// The widgets and the Scan control: the app's version, and the App Group
+// once the Apple team has it (../Flutter/AppGroup.xcconfig), for My code
+// and My codes. Without it they show a way into My codes instead.
+#include? "../Flutter/Generated.xcconfig"
+#include "../Flutter/AppGroup.xcconfig"
+ZXS_WIDGETS_ENTITLEMENTS_YES = Widgets/Widgets.entitlements
+ZXS_WIDGETS_ENTITLEMENTS_NO =
+CODE_SIGN_ENTITLEMENTS = $(ZXS_WIDGETS_ENTITLEMENTS_$(ZXS_APP_GROUP))

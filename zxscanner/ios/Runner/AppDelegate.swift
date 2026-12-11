@@ -12,6 +12,10 @@ import UIKit
   /// The system's screens for the app's actions; kept as long as the app.
   private var system: SystemChannel?
 
+  /// The widgets' data and History in Spotlight; kept as long as the app.
+  private var widgets: WidgetsChannel?
+  private var spotlight: SpotlightChannel?
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -23,6 +27,15 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ZxsSystemChannel") {
       system = SystemChannel(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ZxsWidgetsChannel") {
+      widgets = WidgetsChannel(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ZxsSpotlightChannel") {
+      let channel = SpotlightChannel(messenger: registrar.messenger())
+      // Told of the Spotlight results the user taps.
+      registrar.addSceneDelegate(channel)
+      spotlight = channel
     }
   }
 }
