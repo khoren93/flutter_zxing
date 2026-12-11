@@ -39,12 +39,27 @@ class AppDatabase extends _$AppDatabase {
 
   final DateTime Function() _clock;
   final String Function() _newId;
+  int _floor = 0;
 
-  /// Now, in UTC with millisecond precision, as rows store it.
-  DateTime now() => DateTime.fromMillisecondsSinceEpoch(
-    _clock().toUtc().millisecondsSinceEpoch,
-    isUtc: true,
-  );
+  /// Now, in UTC with millisecond precision, as rows store it; never before
+  /// the moment [keepClockPast] was given.
+  DateTime now() {
+    final int wall = _clock().toUtc().millisecondsSinceEpoch;
+    return DateTime.fromMillisecondsSinceEpoch(
+      wall < _floor ? _floor : wall,
+      isUtc: true,
+    );
+  }
+
+  /// Keeps [now] at or after [moment]. Sync merges rows by `updatedAt`:
+  /// after it has seen a change stamped by another device whose clock runs
+  /// ahead, an edit made here must still be the later one.
+  void keepClockPast(DateTime moment) {
+    final int ms = moment.toUtc().millisecondsSinceEpoch;
+    if (ms > _floor) {
+      _floor = ms;
+    }
+  }
 
   /// A new row id.
   String newId() => _newId();

@@ -57,6 +57,11 @@ dependencies:
   pasteboard: ^0.6.2
   # Online facts (off by default): Open Food Facts, Open Library, NHTSA.
   http: ^1.6.0
+  # Sync (off by default) through the user's own Google Drive: sign-in on
+  # Android, iOS and the web; desktops use a loopback flow with PKCE, whose
+  # challenge needs SHA-256.
+  google_sign_in: ^7.2.0
+  crypto: ^3.0.6
 
 dev_dependencies:
   flutter_test:

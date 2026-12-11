@@ -3223,4 +3223,138 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get linkOnlineHarmful => 'վնասակար հավելվածներ';
+
+  @override
+  String get settingsSync => 'Համաժամեցում';
+
+  @override
+  String get settingsSyncOff => 'Անջատված է';
+
+  @override
+  String get syncHeadline => 'Պատմությունը՝ ձեր բոլոր սարքերում';
+
+  @override
+  String get syncIntro =>
+      'Կոդերը, նշումները, թղթապանակներն ու պիտակները պահվում են ձեր սեփական ամպում։ Դրանք մեր սերվերներով չեն անցնում։';
+
+  @override
+  String get syncWhere => 'Որտեղ';
+
+  @override
+  String get syncICloud => 'iCloud';
+
+  @override
+  String get syncICloudDetail => 'iPhone, iPad և Mac';
+
+  @override
+  String get syncDrive => 'Google Drive';
+
+  @override
+  String get syncDriveDetail => 'Ցանկացած սարք, նաև վեբը';
+
+  @override
+  String get syncNotSetUp => 'Այս տարբերակում կարգավորված չէ';
+
+  @override
+  String get syncWhatDrive =>
+      'Կոդերը՝ իրենց նշումներով, թղթապանակներով և պիտակներով, ձեր ոճերը, Իմ կոդերը և մուտքի նշումները պահվում են ձեր Google Drive-ի թաքնված թղթապանակում, որը կարող է բացել միայն ZXScanner-ը։ Կարգավորումները մնում են այս սարքում։';
+
+  @override
+  String get syncWhatICloud =>
+      'Կոդերը՝ իրենց նշումներով, թղթապանակներով և պիտակներով, ձեր ոճերը, Իմ կոդերը և մուտքի նշումները պահվում են ձեր iCloud-ում՝ ZXScanner-ի առանձին տարածքում։ Կարգավորումները մնում են այս սարքում։';
+
+  @override
+  String get syncTurnOn => 'Միացնել համաժամեցումը';
+
+  @override
+  String get syncTurnOff => 'Անջատել համաժամեցումը';
+
+  @override
+  String syncLast(String when) {
+    return 'Վերջին համաժամեցումը՝ $when';
+  }
+
+  @override
+  String get syncNever => 'Դեռ համաժամեցված չէ';
+
+  @override
+  String get syncRunning => 'Համաժամեցում…';
+
+  @override
+  String get syncNow => 'Համաժամեցնել հիմա';
+
+  @override
+  String syncCodesIn(int count, String place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count կոդ',
+      one: '$count կոդ',
+    );
+    return '$_temp0 · $place';
+  }
+
+  @override
+  String get syncJustNow => 'հենց հիմա';
+
+  @override
+  String syncMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count րոպե առաջ',
+      one: '$count րոպե առաջ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncAccount => 'Հաշիվ';
+
+  @override
+  String get syncGoogleAccount => 'Google հաշիվ';
+
+  @override
+  String get syncSignIn => 'Մուտք գործել';
+
+  @override
+  String get syncSignOut => 'Դուրս գալ';
+
+  @override
+  String get syncTryAgain => 'Կրկին փորձել';
+
+  @override
+  String get syncDevices => 'Սարքեր';
+
+  @override
+  String syncThisDevice(String name) {
+    return '$name · այս սարքը';
+  }
+
+  @override
+  String get syncDeviceWeb => 'Վեբ դիտարկիչ';
+
+  @override
+  String get syncProblemSignedOut => 'Կրկին մուտք գործեք՝ համաժամեցնելու համար';
+
+  @override
+  String syncProblemOffline(String place) {
+    return '$place-ի հետ կապ չկա';
+  }
+
+  @override
+  String syncProblemFull(String place) {
+    return '$place-ը լցված է';
+  }
+
+  @override
+  String get syncProblemTooNew =>
+      'Մեկ այլ սարքում ZXScanner-ի ավելի նոր տարբերակ է․ թարմացրեք հավելվածը՝ համաժամեցնելու համար';
+
+  @override
+  String get syncProblemIncomplete =>
+      'Որոշ փոփոխություններ դեռ չեն հասել․ համաժամեցրեք ավելի ուշ';
+
+  @override
+  String get syncProblemFailed => 'Համաժամեցումը չավարտվեց';
 }

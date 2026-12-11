@@ -5454,6 +5454,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'harmful apps'**
   String get linkOnlineHarmful;
+
+  /// The page and row of syncing History between the user's devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get settingsSync;
+
+  /// The value of settingsSync while sync is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsSyncOff;
+
+  /// The headline of the Sync page while sync is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep History on all your devices'**
+  String get syncHeadline;
+
+  /// Under syncHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes, notes, folders and tags go to your own cloud storage. They pass through no server of ours.'**
+  String get syncIntro;
+
+  /// Section label: where History syncs to.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get syncWhere;
+
+  /// Apple's cloud storage, a place to sync to.
+  ///
+  /// In en, this message translates to:
+  /// **'iCloud'**
+  String get syncICloud;
+
+  /// Under syncICloud: the devices iCloud syncs between.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone, iPad and Mac'**
+  String get syncICloudDetail;
+
+  /// Google's cloud storage, a place to sync to.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive'**
+  String get syncDrive;
+
+  /// Under syncDrive: the devices Google Drive syncs between.
+  ///
+  /// In en, this message translates to:
+  /// **'Any device, the web too'**
+  String get syncDriveDetail;
+
+  /// A place to sync to that this build of the app cannot use yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up in this build'**
+  String get syncNotSetUp;
+
+  /// What sync sends to Google Drive and where it keeps it; shown before sync is turned on.
+  ///
+  /// In en, this message translates to:
+  /// **'Your codes with their notes, folders and tags, your styles, My codes and check-ins go to a hidden folder of your Google Drive that only ZXScanner can open. Settings stay on this device.'**
+  String get syncWhatDrive;
+
+  /// What sync sends to iCloud and where it keeps it; shown before sync is turned on.
+  ///
+  /// In en, this message translates to:
+  /// **'Your codes with their notes, folders and tags, your styles, My codes and check-ins go to ZXScanner\'s own space in your iCloud. Settings stay on this device.'**
+  String get syncWhatICloud;
+
+  /// Button: signs in when needed and turns sync on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on sync'**
+  String get syncTurnOn;
+
+  /// Button: stops syncing; what was synced stays.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off sync'**
+  String get syncTurnOff;
+
+  /// When History last synced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync: {when}'**
+  String syncLast(String when);
+
+  /// Sync is on but has not finished once.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get syncNever;
+
+  /// A sync is going on.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncRunning;
+
+  /// Button: syncs at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// How many codes History holds, and where they sync.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 code} other{{count} codes}} in {place}'**
+  String syncCodesIn(int count, String place);
+
+  /// A sync that finished less than a minute ago.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get syncJustNow;
+
+  /// A sync that finished minutes ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute ago} other{{count} minutes ago}}'**
+  String syncMinutesAgo(int count);
+
+  /// Section label: the Google account sync uses.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get syncAccount;
+
+  /// The account row when its address is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Google account'**
+  String get syncGoogleAccount;
+
+  /// Button: signs in to the account again.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get syncSignIn;
+
+  /// Button: signs out of the account and stops syncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get syncSignOut;
+
+  /// Button: syncs again after a problem.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get syncTryAgain;
+
+  /// Section label: the devices that sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get syncDevices;
+
+  /// The device the app runs on, in the list of devices.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · this device'**
+  String syncThisDevice(String name);
+
+  /// A device that syncs from the web app.
+  ///
+  /// In en, this message translates to:
+  /// **'Web browser'**
+  String get syncDeviceWeb;
+
+  /// Sync stopped: the account must sign in again.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to sync'**
+  String get syncProblemSignedOut;
+
+  /// Sync stopped: no connection to the place.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} could not be reached'**
+  String syncProblemOffline(String place);
+
+  /// Sync stopped: the user's storage is full.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} is full'**
+  String syncProblemFull(String place);
+
+  /// Sync stopped: another device writes a newer format.
+  ///
+  /// In en, this message translates to:
+  /// **'Another device has a newer ZXScanner: update the app to sync'**
+  String get syncProblemTooNew;
+
+  /// Sync stopped: other devices' changes are not all there yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes have not arrived yet: sync again later'**
+  String get syncProblemIncomplete;
+
+  /// Sync stopped for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync did not finish'**
+  String get syncProblemFailed;
 }
 
 class _AppLocalizationsDelegate

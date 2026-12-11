@@ -10,6 +10,7 @@ import 'app/app.dart';
 import 'app/routes.dart';
 import 'data/settings.dart';
 import 'features/settings/privacy.dart';
+import 'features/settings/sync.dart';
 import 'platform/entry_links.dart';
 import 'platform/system_actions.dart';
 
@@ -54,6 +55,8 @@ Future<void> main(List<String> arguments) async {
     unawaited(
       container.read(privacyProvider.notifier).sweep().catchError((_) => 0),
     );
+    // Sync, when the user turned it on, without asking to sign in.
+    unawaited(container.read(syncProvider.notifier).syncOnLaunch());
   }
 }
 

@@ -3271,4 +3271,142 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get linkOnlineHarmful => 'вредные приложения';
+
+  @override
+  String get settingsSync => 'Синхронизация';
+
+  @override
+  String get settingsSyncOff => 'Выключена';
+
+  @override
+  String get syncHeadline => 'История на всех ваших устройствах';
+
+  @override
+  String get syncIntro =>
+      'Коды, заметки, папки и теги хранятся в вашем собственном облаке. Через наши серверы они не проходят.';
+
+  @override
+  String get syncWhere => 'Где';
+
+  @override
+  String get syncICloud => 'iCloud';
+
+  @override
+  String get syncICloudDetail => 'iPhone, iPad и Mac';
+
+  @override
+  String get syncDrive => 'Google Диск';
+
+  @override
+  String get syncDriveDetail => 'Любое устройство, и браузер тоже';
+
+  @override
+  String get syncNotSetUp => 'Не настроено в этой сборке';
+
+  @override
+  String get syncWhatDrive =>
+      'Коды с заметками, папками и тегами, ваши стили, Мои коды и отметки входа попадают в скрытую папку вашего Google Диска, которую может открыть только ZXScanner. Настройки остаются на этом устройстве.';
+
+  @override
+  String get syncWhatICloud =>
+      'Коды с заметками, папками и тегами, ваши стили, Мои коды и отметки входа попадают в собственное пространство ZXScanner в вашем iCloud. Настройки остаются на этом устройстве.';
+
+  @override
+  String get syncTurnOn => 'Включить синхронизацию';
+
+  @override
+  String get syncTurnOff => 'Выключить синхронизацию';
+
+  @override
+  String syncLast(String when) {
+    return 'Последняя синхронизация: $when';
+  }
+
+  @override
+  String get syncNever => 'Ещё не синхронизировано';
+
+  @override
+  String get syncRunning => 'Синхронизация…';
+
+  @override
+  String get syncNow => 'Синхронизировать';
+
+  @override
+  String syncCodesIn(int count, String place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count кода',
+      many: '$count кодов',
+      few: '$count кода',
+      one: '$count код',
+    );
+    return '$_temp0 · $place';
+  }
+
+  @override
+  String get syncJustNow => 'только что';
+
+  @override
+  String syncMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count минуты назад',
+      many: '$count минут назад',
+      few: '$count минуты назад',
+      one: '$count минуту назад',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncAccount => 'Аккаунт';
+
+  @override
+  String get syncGoogleAccount => 'Аккаунт Google';
+
+  @override
+  String get syncSignIn => 'Войти';
+
+  @override
+  String get syncSignOut => 'Выйти';
+
+  @override
+  String get syncTryAgain => 'Повторить';
+
+  @override
+  String get syncDevices => 'Устройства';
+
+  @override
+  String syncThisDevice(String name) {
+    return '$name · это устройство';
+  }
+
+  @override
+  String get syncDeviceWeb => 'Браузер';
+
+  @override
+  String get syncProblemSignedOut => 'Войдите снова, чтобы синхронизировать';
+
+  @override
+  String syncProblemOffline(String place) {
+    return '$place недоступен';
+  }
+
+  @override
+  String syncProblemFull(String place) {
+    return '$place: нет свободного места';
+  }
+
+  @override
+  String get syncProblemTooNew =>
+      'На другом устройстве более новый ZXScanner: обновите приложение, чтобы синхронизировать';
+
+  @override
+  String get syncProblemIncomplete =>
+      'Часть изменений ещё не пришла: синхронизируйте позже';
+
+  @override
+  String get syncProblemFailed => 'Синхронизация не завершилась';
 }
