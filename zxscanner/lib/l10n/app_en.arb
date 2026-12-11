@@ -1355,6 +1355,10 @@
   "@resultTags": {
     "description": "The tags of a code in History."
   },
+  "resultPlace": "Where it was scanned",
+  "@resultPlace": {
+    "description": "Under the place of a code on its result page; a tap opens it in a map."
+  },
   "resultDetails": "Technical details",
   "@resultDetails": {
     "description": "Opens the technical details of a code."
@@ -2285,6 +2289,30 @@
   "settingsPlaceDetail": "Asks for your location only when on",
   "@settingsPlaceDetail": {
     "description": "Under settingsPlace."
+  },
+  "placeDeniedTitle": "Location is not allowed",
+  "@placeDeniedTitle": {
+    "description": "Title: the user refused location access while turning on Save the place."
+  },
+  "placeDeniedBody": "ZXScanner may not use your location, so Save the place stays off. You can allow it in Settings, only while the app is in use.",
+  "@placeDeniedBody": {
+    "description": "Under placeDeniedTitle."
+  },
+  "placeServiceOffTitle": "Location services are off",
+  "@placeServiceOffTitle": {
+    "description": "Title: location is off on the whole device."
+  },
+  "placeServiceOffBody": "Turn on location services in Settings to save the place of each scan.",
+  "@placeServiceOffBody": {
+    "description": "Under placeServiceOffTitle."
+  },
+  "placeUnavailable": "This device cannot tell where it is",
+  "@placeUnavailable": {
+    "description": "Notice: there is no location service on this device."
+  },
+  "placeTurnedOff": "Save the place is off: ZXScanner may no longer use your location",
+  "@placeTurnedOff": {
+    "description": "Notice after a scan: location access was withdrawn in the system settings."
   },
   "settingsClear": "Clear History",
   "@settingsClear": {

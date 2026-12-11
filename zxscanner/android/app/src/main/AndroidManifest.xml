@@ -7,6 +7,14 @@
     <!-- The History lock: the fingerprint or face prompt. Normal, never
          asked. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Save the place (off by default): the place of each scan, asked
+         for only when the user turns it on, while the app is in use. Fine
+         as well as coarse: a scan's place should tell the shop or the
+         building, which an approximate location (about 3 km) cannot; the
+         system lets the user give the approximate one instead. No
+         background location. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Online features and sync, each off until the user turns it on. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- The camera plugin asks for the microphone for videos; the scanner

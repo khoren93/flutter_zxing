@@ -17,12 +17,14 @@ import 'package:zxscanner/features/settings/about_page.dart';
 import 'package:zxscanner/features/settings/online.dart';
 import 'package:zxscanner/features/settings/privacy.dart';
 import 'package:zxscanner/features/settings/settings_page.dart';
+import 'package:zxscanner/platform/location.dart';
 import 'package:zxscanner/ui/controls.dart';
 import 'package:zxscanner/ui/dropdown.dart';
 import 'package:zxscanner/ui/theme.dart';
 import 'package:zxscanner/ui/tokens.dart';
 
 import '../support/app.dart';
+import '../support/fake_location.dart';
 import '../support/fake_pdf_font.dart';
 import '../support/fake_scanners.dart';
 import '../support/fake_system_actions.dart';
@@ -199,6 +201,90 @@ void main() {
     // Online features count only the switches.
     await _open(tester, container, settingsPath);
     expect(find.text('All off'), findsOneWidget);
+  });
+
+  testWidgets('Save the place asks for the location; refused, it stays off', (
+    WidgetTester tester,
+  ) async {
+    final FakeLocation location = FakeLocation()
+      ..allowed = LocationAccess.denied
+      ..answer = LocationAccess.deniedForever;
+    final ProviderContainer container = await pumpApp(
+      tester,
+      location: location,
+    );
+    await _open(tester, container, settingsPrivacyPath);
+    expect(location.questions, 0, reason: 'asked only when turned on');
+
+    await tester.tap(_switch('Save the place'));
+    await tester.pumpAndSettle();
+    expect(location.questions, 1);
+    expect(container.read(privacyProvider).place, isFalse);
+    expect(tester.widget<ZxSwitch>(_switch('Save the place')).value, isFalse);
+    expect(find.text('Location is not allowed'), findsOneWidget);
+    await tester.tap(find.text('Open Settings'));
+    await tester.pumpAndSettle();
+    expect(location.settingsOpened, <LocationAccess>[
+      LocationAccess.deniedForever,
+    ]);
+
+    // Allowed in the system's settings meanwhile: on at once.
+    location.answer = LocationAccess.allowed;
+    await tester.tap(_switch('Save the place'));
+    await tester.pumpAndSettle();
+    expect(container.read(privacyProvider).place, isTrue);
+    expect(find.text('Location is not allowed'), findsNothing);
+
+    // Off asks nothing.
+    await tester.tap(_switch('Save the place'));
+    await tester.pumpAndSettle();
+    expect(container.read(privacyProvider).place, isFalse);
+    expect(location.questions, 2);
+  });
+
+  testWidgets('Save the place says when location services are off', (
+    WidgetTester tester,
+  ) async {
+    final FakeLocation location = FakeLocation()
+      ..answer = LocationAccess.serviceOff;
+    final ProviderContainer container = await pumpApp(
+      tester,
+      location: location,
+    );
+    await _open(tester, container, settingsPrivacyPath);
+    await tester.tap(_switch('Save the place'));
+    await tester.pumpAndSettle();
+    expect(find.text('Location services are off'), findsOneWidget);
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+    expect(location.settingsOpened, isEmpty);
+    expect(container.read(privacyProvider).place, isFalse);
+  });
+
+  testWidgets('Save the place stays off where the place cannot be known', (
+    WidgetTester tester,
+  ) async {
+    final FakeLocation location = FakeLocation()
+      ..answer = LocationAccess.unavailable;
+    final ProviderContainer container = await pumpApp(
+      tester,
+      location: location,
+    );
+    await _open(tester, container, settingsPrivacyPath);
+    await tester.tap(_switch('Save the place'));
+    await tester.pumpAndSettle();
+    expect(find.text('This device cannot tell where it is'), findsOneWidget);
+    expect(container.read(privacyProvider).place, isFalse);
+
+    // Without a settings page to open, a refusal is a notice.
+    location
+      ..answer = LocationAccess.deniedForever
+      ..canOpenSettings = false;
+    await tester.tap(_switch('Save the place'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Save the place stays off'), findsOneWidget);
+    expect(find.text('Open Settings'), findsNothing);
+    await tester.pump(const Duration(seconds: 6));
   });
 
   testWidgets('Privacy keeps the place off and clears History after asking', (

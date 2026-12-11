@@ -172,8 +172,13 @@ class _ResultViewState extends ConsumerState<ResultView> {
 
   @override
   Widget build(BuildContext context) {
-    final ResultCard card = _cards(context)
-        .of(widget.code, joined: _joined, saved: _saved, revealed: _revealed);
+    final ResultCards cards = _cards(context);
+    final ResultCard card = cards.of(
+      widget.code,
+      joined: _joined,
+      saved: _saved,
+      revealed: _revealed,
+    );
     final bool apple =
         defaultTargetPlatform == TargetPlatform.macOS ||
         defaultTargetPlatform == TargetPlatform.iOS;
@@ -198,7 +203,7 @@ class _ResultViewState extends ConsumerState<ResultView> {
     final List<Widget> side = <Widget>[
       if (card.asRead case final String text)
         _AsRead(text, label: card.asReadLabel),
-      _HistoryPart(widget.code),
+      _HistoryPart(widget.code, where: cards.where, onRun: _run),
     ];
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
@@ -1309,9 +1314,13 @@ String resultOrigin(AppLocalizations l10n, CodeRow row) {
 }
 
 class _HistoryPart extends StatelessWidget {
-  const _HistoryPart(this.code);
+  const _HistoryPart(this.code, {required this.where, required this.onRun});
 
   final ResultCode code;
+
+  /// The system, for the map the place opens in.
+  final ResultPlatform where;
+  final ValueChanged<ResultIntent?> onRun;
 
   @override
   Widget build(BuildContext context) {
@@ -1328,6 +1337,24 @@ class _HistoryPart extends StatelessWidget {
             title: resultWhen(context, row.createdAt),
             detail: resultOrigin(l10n, row),
           ),
+          // Where it was scanned, when Save the place was on; a tap opens
+          // the map of the system, as a geo: code does.
+          if ((row.latitude, row.longitude) case (
+            final double lat,
+            final double lon,
+          ))
+            ZxRow(
+              leading: icon(ZxIcons.pin),
+              title: coordinates(lat, lon),
+              detail: l10n.resultPlace,
+              chevron: true,
+              onTap: () => onRun(
+                OpenIntent(
+                  mapsUri(GeoContent(latitude: lat, longitude: lon), where),
+                  orCopy: '$lat, $lon',
+                ),
+              ),
+            ),
           if (row.note case final String note when note.trim().isNotEmpty)
             ZxRow(
               leading: icon(ZxIcons.note),

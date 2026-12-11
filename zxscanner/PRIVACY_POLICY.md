@@ -1,6 +1,6 @@
 # ZXScanner privacy policy
 
-Last updated: 11 December 2026
+Last updated: 12 December 2026
 
 ZXScanner is a free, open-source barcode and QR code scanner and generator. It runs on iPhone, iPad, Android, macOS, Windows, Linux and in web browsers. Its source code is public at <https://github.com/khoren93/flutter_zxing/tree/main/zxscanner>, so anyone can check what this policy says.
 
@@ -31,7 +31,7 @@ By default History keeps codes until you delete them. In Settings › Privacy an
 
 ### The place of a scan
 
-Settings › Privacy and lock › Save the place is off by default. ZXScanner asks for your location only if you turn it on. This version reads no location: the setting is there, but no place is saved with a code.
+Settings › Privacy and lock › Save the place is off by default. ZXScanner asks for your location only when you turn it on, and only while the app is in use, never in the background. While it is on, each code you scan with the camera keeps the latitude and longitude of where you scanned it, from your system's location service (Core Location, Google Play services on Android, Windows, GeoClue on Linux, or the browser). The place stays in History on your device and leaves it only with History (sync, backups and exports you choose); the developer never receives it. Turning the setting off stops saving places; places already saved stay with their codes until you delete them.
 
 ### The History lock
 
@@ -97,7 +97,7 @@ ZXScanner asks for a permission only when you use the feature that needs it. You
 | Photos (iOS: add only) | To save a code you made to your photos, when you ask. |
 | Contacts and Calendars (iOS) | To add a scanned contact or event, when you tap Add. |
 | Face ID, fingerprint, Windows Hello | The History lock, when you turn it on. |
-| Location | Only for Save the place, when you turn it on (not used in this version). |
+| Location (while in use) | Only for Save the place, when you turn it on: the place of each scan, kept in History. |
 | Wi-Fi state (Android) | To join a Wi-Fi network from its code, when you tap Join. |
 | Internet | The online features and sync, when you turn them on. |
 

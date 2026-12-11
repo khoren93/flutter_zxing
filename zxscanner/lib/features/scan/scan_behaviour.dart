@@ -17,6 +17,7 @@ import '../../data/settings.dart';
 import '../../platform/capabilities.dart';
 import '../../platform/location.dart';
 import '../../platform/system_actions.dart';
+import '../settings/privacy.dart';
 
 /// What happens after a code is taken, besides saving it.
 enum AfterScan {
@@ -154,10 +155,14 @@ class ScanActions {
 
   /// Handles [barcode], read from [origin]. [cutOut] gives the camera's
   /// cut-out of the code, kept as its picture where it is needed.
+  ///
+  /// [onPlaceOff] hears that Save the place went off because the location
+  /// is no longer allowed, to say so.
   Future<void> taken(
     Barcode barcode,
     CodeOrigin origin, {
     Future<ui.Image?> Function()? cutOut,
+    PlaceOff? onPlaceOff,
   }) async {
     final ScanBehaviour behaviour = _ref.read(scanBehaviourProvider);
     final SystemActions system = _ref.read(systemActionsProvider);
@@ -166,7 +171,7 @@ class ScanActions {
     // either: it may hold a secret.
     if (entry == null || entry.payload.isEmpty) {
       if (entry != null) {
-        await _save(entry);
+        await _save(entry, onPlaceOff);
       }
       return;
     }
@@ -182,27 +187,55 @@ class ScanActions {
     final Uint8List? picture = _ref.read(picturesProvider)
         ? await pictureOf(barcode, cutOut: cutOut)
         : null;
-    await _save(scannedCode(barcode, origin, picture: picture) ?? entry);
+    await _save(
+      scannedCode(barcode, origin, picture: picture) ?? entry,
+      onPlaceOff,
+    );
   }
 
-  /// Puts [entry] into History, and its place once known when Place is on:
-  /// the code is not held back while the place is found.
-  Future<void> _save(NewCode entry) async {
-    final HistoryRepository history = _ref.read(historyProvider);
-    final CodeRow row = await history.add(entry);
-    if (!_ref.read(placeProvider)) {
+  /// Puts [entry] into History, and its place once known when Save the
+  /// place is on: the code is not held back while the place is found.
+  Future<void> _save(NewCode entry, PlaceOff? onPlaceOff) async {
+    final CodeRow row = await _ref.read(historyProvider).add(entry);
+    await place(<String>[row.id], onPlaceOff: onPlaceOff);
+  }
+
+  /// Gives the codes [ids], just saved, the place of the device when Save
+  /// the place is on; codes the place does not come for in time keep none.
+  /// The location is never asked for here: when it is no longer allowed,
+  /// Save the place goes off and [onPlaceOff] hears why.
+  Future<void> place(List<String> ids, {PlaceOff? onPlaceOff}) async {
+    if (ids.isEmpty || !_ref.read(placeProvider)) {
       return;
     }
-    final Place? place = await _ref.read(locationProvider).current();
-    if (place != null) {
+    final Location location = _ref.read(locationProvider);
+    final LocationAccess access = await location.access();
+    if (access == LocationAccess.denied ||
+        access == LocationAccess.deniedForever) {
+      _ref.read(privacyProvider.notifier).setPlace(false);
+      onPlaceOff?.call(access);
+      return;
+    }
+    if (access != LocationAccess.allowed) {
+      return;
+    }
+    final Place? place = await location.current();
+    if (place == null) {
+      return;
+    }
+    final HistoryRepository history = _ref.read(historyProvider);
+    for (final String id in ids) {
       await history.edit(
-        row.id,
+        id,
         latitude: Value<double?>(place.latitude),
         longitude: Value<double?>(place.longitude),
       );
     }
   }
 }
+
+/// Hears that Save the place went off after a scan, and why.
+typedef PlaceOff = void Function(LocationAccess why);
 
 /// The app's [ScanActions].
 final Provider<ScanActions> scanActionsProvider = Provider<ScanActions>(

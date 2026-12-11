@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
@@ -109,6 +110,53 @@ void main() {
     expect(find.text('Groceries', skipOffstage: false), findsOneWidget);
     expect(find.text('food', skipOffstage: false), findsOneWidget);
     expect(find.text('Camera', skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets('the place of a scan opens in the maps', (
+    WidgetTester tester,
+  ) async {
+    final FakeSystemActions system = FakeSystemActions();
+    final ProviderContainer container = await pumpApp(tester, system: system);
+    final CodeRow row = await _keep(tester, container, code('LOT-42'));
+    await _db(
+      tester,
+      () => container
+          .read(historyProvider)
+          .edit(
+            row.id,
+            latitude: const Value<double?>(40.1772),
+            longitude: const Value<double?>(44.5035),
+          ),
+    );
+    final Finder place = find.text(
+      '40.1772° N, 44.5035° E',
+      skipOffstage: false,
+    );
+    await _open(tester, container, resultPath(row.id), place);
+
+    expect(find.text('Where it was scanned', skipOffstage: false), findsOne);
+    await tester.ensureVisible(place);
+    await tester.pumpAndSettle();
+    await tester.tap(place);
+    await tester.pumpAndSettle();
+    // Android hands a geo: link to the map app; Apple Maps and
+    // OpenStreetMap elsewhere (result_card_test).
+    expect(system.opened.single.toString(), 'geo:40.1772,44.5035');
+  });
+
+  testWidgets('a code without a place shows none', (WidgetTester tester) async {
+    final ProviderContainer container = await pumpApp(tester);
+    final CodeRow row = await _keep(tester, container, code('LOT-42'));
+    await _open(
+      tester,
+      container,
+      resultPath(row.id),
+      find.text('Camera', skipOffstage: false),
+    );
+    expect(
+      find.text('Where it was scanned', skipOffstage: false),
+      findsNothing,
+    );
   });
 
   testWidgets('the star keeps the code as a favourite', (

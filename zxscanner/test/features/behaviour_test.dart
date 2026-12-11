@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zxscanner/app/shell.dart';
 import 'package:zxscanner/data/code_picture.dart';
 import 'package:zxscanner/data/db/database.dart';
+import 'package:zxscanner/data/history.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/scan/scan_behaviour.dart';
 import 'package:zxscanner/features/scan/scan_mode.dart';
@@ -120,6 +121,72 @@ void main() {
         rows.map((CodeRow c) => (c.latitude, c.longitude)),
         <(double?, double?)>[(null, null), (40.18, 44.51)],
       );
+    });
+
+    test('is in History before its place comes', () async {
+      container.read(privacyProvider.notifier).setPlace(true);
+      location.delay = const Duration(milliseconds: 300);
+      final Future<void> taking = take('slow');
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      final CodeRow before = (await db.select(db.codes).get()).single;
+      expect((before.latitude, before.longitude), (null, null));
+      await taking;
+      final CodeRow after = (await db.select(db.codes).get()).single;
+      expect((after.latitude, after.longitude), (40.18, 44.51));
+    });
+
+    test('never asks for the location; once refused, Place goes off', () async {
+      container.read(privacyProvider.notifier).setPlace(true);
+      location.allowed = LocationAccess.deniedForever;
+      final List<LocationAccess> heard = <LocationAccess>[];
+      await container
+          .read(scanActionsProvider)
+          .taken(qr('refused'), CodeOrigin.camera, onPlaceOff: heard.add);
+      expect(heard, <LocationAccess>[LocationAccess.deniedForever]);
+      expect(container.read(privacyProvider).place, isFalse);
+      expect(location.questions, 0);
+      expect(location.asked, 0);
+      final CodeRow row = (await db.select(db.codes).get()).single;
+      expect(row.latitude, isNull);
+    });
+
+    test('with location services off keeps no place and Place on', () async {
+      container.read(privacyProvider.notifier).setPlace(true);
+      location.allowed = LocationAccess.serviceOff;
+      final List<LocationAccess> heard = <LocationAccess>[];
+      await container
+          .read(scanActionsProvider)
+          .taken(qr('indoors'), CodeOrigin.camera, onPlaceOff: heard.add);
+      expect(heard, isEmpty);
+      expect(container.read(privacyProvider).place, isTrue);
+      expect(location.asked, 0);
+      expect((await db.select(db.codes).get()).single.latitude, isNull);
+    });
+
+    test('a place that does not come leaves the code without one', () async {
+      container.read(privacyProvider.notifier).setPlace(true);
+      location.place = null;
+      await take('nowhere');
+      expect(location.asked, 1);
+      expect((await db.select(db.codes).get()).single.latitude, isNull);
+    });
+
+    test('a batch gets one place for all its codes', () async {
+      container.read(privacyProvider.notifier).setPlace(true);
+      final List<CodeRow> rows = await container.read(historyProvider).addAll(
+        <NewCode>[
+          for (final String p in <String>['a', 'b', 'c'])
+            NewCode(origin: CodeOrigin.camera, format: 'qrCode', payload: p),
+        ],
+      );
+      await container.read(scanActionsProvider).place(<String>[
+        for (final CodeRow r in rows) r.id,
+      ]);
+      expect(location.asked, 1);
+      expect(<(double?, double?)>[
+        for (final CodeRow c in await db.select(db.codes).get())
+          (c.latitude, c.longitude),
+      ], List<(double?, double?)>.filled(3, (40.18, 44.51)));
     });
   });
 

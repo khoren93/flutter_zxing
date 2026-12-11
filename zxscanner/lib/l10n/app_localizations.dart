@@ -1663,6 +1663,12 @@ abstract class AppLocalizations {
   /// **'Tags'**
   String get resultTags;
 
+  /// Under the place of a code on its result page; a tap opens it in a map.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it was scanned'**
+  String get resultPlace;
+
   /// Opens the technical details of a code.
   ///
   /// In en, this message translates to:
@@ -2796,6 +2802,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Asks for your location only when on'**
   String get settingsPlaceDetail;
+
+  /// Title: the user refused location access while turning on Save the place.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is not allowed'**
+  String get placeDeniedTitle;
+
+  /// Under placeDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ZXScanner may not use your location, so Save the place stays off. You can allow it in Settings, only while the app is in use.'**
+  String get placeDeniedBody;
+
+  /// Title: location is off on the whole device.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are off'**
+  String get placeServiceOffTitle;
+
+  /// Under placeServiceOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location services in Settings to save the place of each scan.'**
+  String get placeServiceOffBody;
+
+  /// Notice: there is no location service on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot tell where it is'**
+  String get placeUnavailable;
+
+  /// Notice after a scan: location access was withdrawn in the system settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the place is off: ZXScanner may no longer use your location'**
+  String get placeTurnedOff;
 
   /// Deletes every code in History.
   ///

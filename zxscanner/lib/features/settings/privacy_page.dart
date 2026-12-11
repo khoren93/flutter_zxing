@@ -17,6 +17,7 @@ import '../../ui/tokens.dart';
 import '../history/history_lock.dart';
 import '../import/import_start.dart';
 import 'lock.dart';
+import 'place.dart';
 import 'privacy.dart';
 import 'settings_page.dart';
 import 'settings_scaffold.dart';
@@ -31,7 +32,6 @@ class PrivacyPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
     final PrivacySettings privacy = ref.watch(privacyProvider);
-    final PrivacyNotifier notifier = ref.read(privacyProvider.notifier);
     final bool synced = ref.watch(
       syncProvider.select((SyncSettings s) => s.on),
     );
@@ -75,7 +75,7 @@ class PrivacyPage extends ConsumerWidget {
               title: l10n.settingsPlace,
               detail: l10n.settingsPlaceDetail,
               value: privacy.place,
-              onChanged: notifier.setPlace,
+              onChanged: (bool on) => unawaited(turnPlace(context, ref, on)),
             ),
           ],
         ),

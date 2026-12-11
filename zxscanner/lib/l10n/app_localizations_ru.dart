@@ -978,6 +978,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resultTags => 'Теги';
 
   @override
+  String get resultPlace => 'Где отсканирован';
+
+  @override
   String get resultDetails => 'Технические детали';
 
   @override
@@ -1688,6 +1691,28 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsPlaceDetail =>
       'Запрашивает местоположение, только когда включено';
+
+  @override
+  String get placeDeniedTitle => 'Доступ к местоположению не разрешён';
+
+  @override
+  String get placeDeniedBody =>
+      'ZXScanner не может узнать ваше местоположение, поэтому «Сохранять место» остаётся выключенным. Разрешить доступ можно в Настройках — только пока приложение используется.';
+
+  @override
+  String get placeServiceOffTitle => 'Службы геолокации выключены';
+
+  @override
+  String get placeServiceOffBody =>
+      'Включите службы геолокации в Настройках, чтобы сохранять место каждого сканирования.';
+
+  @override
+  String get placeUnavailable =>
+      'Это устройство не может определить своё местоположение';
+
+  @override
+  String get placeTurnedOff =>
+      '«Сохранять место» выключено: ZXScanner больше не может узнать ваше местоположение';
 
   @override
   String get settingsClear => 'Очистить историю';
