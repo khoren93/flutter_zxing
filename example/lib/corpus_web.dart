@@ -68,6 +68,23 @@ Future<List<String>> _errorChecks() async {
   if (text != 'alpha') {
     failed.add('a code on a transparent background: $text');
   }
+  // A styled code as a PDF: a whole file. The runner can save it
+  // (FZX_PDF_OUT) to read the code back from the rendered page.
+  try {
+    final Uint8List pdf = await BarcodeStyle.soft.encodePdf(
+      'https://pub.dev/packages/flutter_zxing',
+      width: 40,
+    );
+    final String head = ascii.decode(pdf.sublist(0, 5));
+    final String tail = latin1.decode(pdf.sublist(pdf.length - 8)).trim();
+    if (head != '%PDF-' || !tail.endsWith('%%EOF')) {
+      failed.add('a PDF of one code: not a whole PDF file');
+    }
+    // ignore: avoid_print
+    print('FZX_PDF ${base64Encode(pdf)}');
+  } on Object catch (e) {
+    failed.add('a PDF of one code: $e');
+  }
   return failed;
 }
 

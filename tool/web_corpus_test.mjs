@@ -4,6 +4,8 @@
 //   cd example && flutter build web -t lib/web_checks.dart [--wasm]
 //   node tool/web_corpus_test.mjs example/build/web [label]
 //
+// With FZX_PDF_OUT=<file> it also saves the PDF of one code the page makes.
+//
 // Chrome: $CHROME_PATH, or the usual install locations. Needs puppeteer-core
 // (`npm ci` in tool/).
 import fs from 'node:fs';
@@ -57,6 +59,10 @@ try {
     page.on('console', (m) => {
       const text = m.text();
       if (text.startsWith('FZX_CORPUS ')) resolve(JSON.parse(text.slice('FZX_CORPUS '.length)));
+      else if (text.startsWith('FZX_PDF ')) {
+        // The PDF the page made, to read its code back elsewhere.
+        if (process.env.FZX_PDF_OUT) fs.writeFileSync(process.env.FZX_PDF_OUT, Buffer.from(text.slice('FZX_PDF '.length), 'base64'));
+      }
       else if (/error|exception/i.test(text)) console.log(`  console: ${text}`);
     });
   });
