@@ -441,4 +441,510 @@ class AppLocalizationsEn extends AppLocalizations {
   String importPart(String file) {
     return '$file · part';
   }
+
+  @override
+  String get createMyCodes => 'My codes';
+
+  @override
+  String get createMyCodesFirstTitle => 'Your Wi‑Fi or card, one tap away';
+
+  @override
+  String get createMyCodesFirstDetail =>
+      'Show it full screen for guests, or from a widget on the Home Screen.';
+
+  @override
+  String get createAddCode => 'Add a code';
+
+  @override
+  String get createNewCode => 'New code';
+
+  @override
+  String get createAllKinds => 'All kinds';
+
+  @override
+  String get createMadeLately => 'Made lately';
+
+  @override
+  String get createInHistory => 'In History';
+
+  @override
+  String get createSearchKinds => 'Search kinds and services';
+
+  @override
+  String get createClearSearch => 'Clear the search';
+
+  @override
+  String get createNoKind => 'No kind matches the search';
+
+  @override
+  String createMore(int count) {
+    return '$count more';
+  }
+
+  @override
+  String get createReadOnlyKinds =>
+      'Boarding passes, driver’s licences and smart home setup codes are read, not made: airlines, states and device makers issue them.';
+
+  @override
+  String get createGroupEveryday => 'Everyday';
+
+  @override
+  String get createGroupServices => 'Apps and services';
+
+  @override
+  String get createGroupPayments => 'Payments';
+
+  @override
+  String get createGroupAccounts => 'Accounts and devices';
+
+  @override
+  String get createGroupProducts => 'Products';
+
+  @override
+  String get createGroupAnyData => 'Any data';
+
+  @override
+  String get createKindLink => 'Link';
+
+  @override
+  String get createKindText => 'Text';
+
+  @override
+  String get createKindWifi => 'Wi‑Fi';
+
+  @override
+  String get createKindContact => 'Contact';
+
+  @override
+  String get createKindEmail => 'Email';
+
+  @override
+  String get createKindPhone => 'Phone';
+
+  @override
+  String get createKindSms => 'SMS';
+
+  @override
+  String get createKindGeo => 'Location';
+
+  @override
+  String get createKindEvent => 'Event';
+
+  @override
+  String get createKindPayment => 'Payment';
+
+  @override
+  String get createKindSepa => 'SEPA transfer';
+
+  @override
+  String get createKindSwiss => 'Swiss QR-bill';
+
+  @override
+  String get createKindUpi => 'UPI';
+
+  @override
+  String get createKindPix => 'PIX and EMV';
+
+  @override
+  String get createKindSpayd => 'SPAYD';
+
+  @override
+  String get createKindGost => 'GOST';
+
+  @override
+  String get createKindOtp => '2FA account';
+
+  @override
+  String get createKindEsim => 'eSIM';
+
+  @override
+  String get createKindCrypto => 'Crypto address';
+
+  @override
+  String get createKindWifiDpp => 'Wi‑Fi Easy Connect';
+
+  @override
+  String get createKindProduct => 'Product';
+
+  @override
+  String get createKindGs1 => 'GS1 with data';
+
+  @override
+  String get createKindVin => 'VIN';
+
+  @override
+  String get createKindAnyFormat => 'Text in any format';
+
+  @override
+  String get createKindFile => 'From a file';
+
+  @override
+  String get createPreview => 'Preview';
+
+  @override
+  String get createPreviewLabel => 'The code';
+
+  @override
+  String get createFormat => 'Format';
+
+  @override
+  String get createFillIn => 'Fill in the form';
+
+  @override
+  String createFieldsToFix(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fields to fix',
+      one: '1 field to fix',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get createCodeAppears => 'The code appears when every field is right.';
+
+  @override
+  String get createCannotHold => 'This format cannot hold it';
+
+  @override
+  String get createCannotHoldDetail =>
+      'Shorten the text or pick another format.';
+
+  @override
+  String get createSave => 'Save';
+
+  @override
+  String get createSaveToMine => 'Save to My codes';
+
+  @override
+  String get createSaved => 'Saved to History';
+
+  @override
+  String get createAddedToMine => 'Added to My codes';
+
+  @override
+  String createOptional(String label) {
+    return '$label (optional)';
+  }
+
+  @override
+  String get createShowPassword => 'Show the password';
+
+  @override
+  String get createHidePassword => 'Hide the password';
+
+  @override
+  String get createMakePassword => 'Make a strong password';
+
+  @override
+  String get createChooseFile => 'Choose a file';
+
+  @override
+  String get createFileDetail => 'Its bytes go into the code: a few KB at most';
+
+  @override
+  String createFileBytes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bytes',
+      one: '1 byte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get createChoose => 'Choose';
+
+  @override
+  String get createReplace => 'Replace';
+
+  @override
+  String get createFieldScheme => 'Scheme';
+
+  @override
+  String get createProblemEmpty => 'Fill this in';
+
+  @override
+  String createProblemTooLong(int limit) {
+    return 'At most $limit characters';
+  }
+
+  @override
+  String get createProblemInvalid => 'Check this value';
+
+  @override
+  String get createProblemChecksum =>
+      'The check digits do not match. Look at the digits again.';
+
+  @override
+  String get createProblemOutOfRange => 'Out of range';
+
+  @override
+  String get createProblemConflict => 'Does not go with another field';
+
+  @override
+  String get createProblemUnsupported => 'Not supported';
+
+  @override
+  String get createProblemNumber => 'Enter a number';
+
+  @override
+  String get createProblemDate => 'Write it as 2027-03-14 18:30';
+
+  @override
+  String get createFieldLinkTo => 'Link to';
+
+  @override
+  String get createLinkWebsite => 'Website';
+
+  @override
+  String get createLinkService => 'App or service';
+
+  @override
+  String get createFieldUrl => 'Address';
+
+  @override
+  String get createFieldService => 'Service';
+
+  @override
+  String get createFieldServiceValue => 'Phone, user name or ID';
+
+  @override
+  String get createFieldUsername => 'User name';
+
+  @override
+  String get createFieldServiceId => 'ID or link';
+
+  @override
+  String get createFieldPlace => 'Place or address';
+
+  @override
+  String get createHelpWhatsAppMessage =>
+      'The chat opens with this text typed in.';
+
+  @override
+  String get createFieldText => 'Text';
+
+  @override
+  String get createFieldNetwork => 'Network name';
+
+  @override
+  String get createFieldPassword => 'Password';
+
+  @override
+  String get createFieldSecurity => 'Security';
+
+  @override
+  String get createSecurityNone => 'None';
+
+  @override
+  String get createFieldHidden => 'Hidden network';
+
+  @override
+  String get createFieldHiddenDetail => 'The name is not broadcast';
+
+  @override
+  String get createFieldName => 'Name';
+
+  @override
+  String get createFieldOrganization => 'Organization';
+
+  @override
+  String get createFieldJobTitle => 'Job title';
+
+  @override
+  String get createFieldPhone => 'Phone number';
+
+  @override
+  String get createFieldEmail => 'Email';
+
+  @override
+  String get createFieldWebsite => 'Website';
+
+  @override
+  String get createFieldAddress => 'Address';
+
+  @override
+  String get createFieldNote => 'Note';
+
+  @override
+  String get createFieldCardFormat => 'Card format';
+
+  @override
+  String get createFieldEmailTo => 'To';
+
+  @override
+  String get createFieldSubject => 'Subject';
+
+  @override
+  String get createFieldMessage => 'Message';
+
+  @override
+  String get createFieldCallType => 'Call';
+
+  @override
+  String get createCallVoice => 'Phone';
+
+  @override
+  String get createCallFaceTimeAudio => 'FaceTime audio';
+
+  @override
+  String get createFieldLatitude => 'Latitude';
+
+  @override
+  String get createFieldLongitude => 'Longitude';
+
+  @override
+  String get createFieldPlaceName => 'Place name';
+
+  @override
+  String get createFieldEventTitle => 'Title';
+
+  @override
+  String get createFieldAllDay => 'All day';
+
+  @override
+  String get createFieldStart => 'Starts';
+
+  @override
+  String get createFieldEnd => 'Ends';
+
+  @override
+  String get createHelpDateTime => 'Year-month-day and time, or the day only';
+
+  @override
+  String get createFieldLocation => 'Place';
+
+  @override
+  String get createFieldDescription => 'Description';
+
+  @override
+  String get createFieldPayee => 'Payee';
+
+  @override
+  String get createFieldAmount => 'Amount';
+
+  @override
+  String get createFieldCreditorReference => 'Structured reference';
+
+  @override
+  String get createHelpReferenceOrText =>
+      'An RF reference, or leave it empty and write a reference below.';
+
+  @override
+  String get createFieldReference => 'Reference';
+
+  @override
+  String get createFieldStreet => 'Street';
+
+  @override
+  String get createFieldBuilding => 'Building';
+
+  @override
+  String get createFieldPostalCode => 'Postal code';
+
+  @override
+  String get createFieldTown => 'Town';
+
+  @override
+  String get createFieldCountry => 'Country code';
+
+  @override
+  String get createFieldCurrency => 'Currency';
+
+  @override
+  String get createFieldUpiId => 'UPI ID';
+
+  @override
+  String get createFieldPixKey => 'PIX key';
+
+  @override
+  String get createFieldVariableSymbol => 'Variable symbol';
+
+  @override
+  String get createFieldAccount => 'Account';
+
+  @override
+  String get createFieldBank => 'Bank';
+
+  @override
+  String get createFieldCorrespondentAccount => 'Correspondent account';
+
+  @override
+  String get createFieldIssuer => 'Service';
+
+  @override
+  String get createFieldAccountName => 'Account';
+
+  @override
+  String get createFieldSecret => 'Secret key';
+
+  @override
+  String get createHelpSecret => 'Base32: letters A–Z and digits 2–7';
+
+  @override
+  String get createFieldOtpType => 'Type';
+
+  @override
+  String get createOtpTime => 'Time-based';
+
+  @override
+  String get createOtpCounter => 'Counter-based';
+
+  @override
+  String get createFieldDigits => 'Digits';
+
+  @override
+  String get createFieldPeriod => 'New code every';
+
+  @override
+  String get createFieldCounter => 'Counter';
+
+  @override
+  String get createFieldSmdp => 'SM-DP+ address';
+
+  @override
+  String get createFieldMatchingId => 'Activation code';
+
+  @override
+  String get createFieldConfirmationCode => 'Asks for a confirmation code';
+
+  @override
+  String get createFieldPublicKey => 'Public key';
+
+  @override
+  String get createFieldChannels => 'Channels';
+
+  @override
+  String get createFieldDeviceInfo => 'Device information';
+
+  @override
+  String get createFieldNumber => 'Number';
+
+  @override
+  String get createHelpCheckDigit =>
+      'Without the last digit, it is worked out for you.';
+
+  @override
+  String get createFieldExpiry => 'Expiry date (17)';
+
+  @override
+  String get createHelpExpiry => 'Year, month and day: YYMMDD';
+
+  @override
+  String get createFieldBatch => 'Batch (10)';
+
+  @override
+  String get createFieldSerial => 'Serial (21)';
+
+  @override
+  String get createHelpVin => '17 letters and digits, no I, O or Q';
+
+  @override
+  String get createFieldData => 'Data';
+
+  @override
+  String get createFieldFile => 'File';
 }

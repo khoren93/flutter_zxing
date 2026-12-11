@@ -452,4 +452,514 @@ class AppLocalizationsRu extends AppLocalizations {
   String importPart(String file) {
     return '$file · часть';
   }
+
+  @override
+  String get createMyCodes => 'Мои коды';
+
+  @override
+  String get createMyCodesFirstTitle => 'Ваш Wi‑Fi или визитка в одно касание';
+
+  @override
+  String get createMyCodesFirstDetail =>
+      'Покажите гостям на весь экран или с виджета на экране «Домой».';
+
+  @override
+  String get createAddCode => 'Добавить код';
+
+  @override
+  String get createNewCode => 'Новый код';
+
+  @override
+  String get createAllKinds => 'Все виды';
+
+  @override
+  String get createMadeLately => 'Недавно созданные';
+
+  @override
+  String get createInHistory => 'В Истории';
+
+  @override
+  String get createSearchKinds => 'Поиск видов и сервисов';
+
+  @override
+  String get createClearSearch => 'Очистить поиск';
+
+  @override
+  String get createNoKind => 'Ничего не нашлось';
+
+  @override
+  String createMore(int count) {
+    return 'Ещё $count';
+  }
+
+  @override
+  String get createReadOnlyKinds =>
+      'Посадочные, права и коды умного дома только читаются: их выдают авиакомпании, государство и производители устройств.';
+
+  @override
+  String get createGroupEveryday => 'Повседневные';
+
+  @override
+  String get createGroupServices => 'Приложения и сервисы';
+
+  @override
+  String get createGroupPayments => 'Платежи';
+
+  @override
+  String get createGroupAccounts => 'Аккаунты и устройства';
+
+  @override
+  String get createGroupProducts => 'Товары';
+
+  @override
+  String get createGroupAnyData => 'Любые данные';
+
+  @override
+  String get createKindLink => 'Ссылка';
+
+  @override
+  String get createKindText => 'Текст';
+
+  @override
+  String get createKindWifi => 'Wi‑Fi';
+
+  @override
+  String get createKindContact => 'Контакт';
+
+  @override
+  String get createKindEmail => 'Почта';
+
+  @override
+  String get createKindPhone => 'Телефон';
+
+  @override
+  String get createKindSms => 'SMS';
+
+  @override
+  String get createKindGeo => 'Место';
+
+  @override
+  String get createKindEvent => 'Событие';
+
+  @override
+  String get createKindPayment => 'Платёж';
+
+  @override
+  String get createKindSepa => 'Перевод SEPA';
+
+  @override
+  String get createKindSwiss => 'Швейцарский QR-счёт';
+
+  @override
+  String get createKindUpi => 'UPI';
+
+  @override
+  String get createKindPix => 'PIX и EMV';
+
+  @override
+  String get createKindSpayd => 'SPAYD';
+
+  @override
+  String get createKindGost => 'ГОСТ';
+
+  @override
+  String get createKindOtp => 'Аккаунт 2FA';
+
+  @override
+  String get createKindEsim => 'eSIM';
+
+  @override
+  String get createKindCrypto => 'Криптоадрес';
+
+  @override
+  String get createKindWifiDpp => 'Wi‑Fi Easy Connect';
+
+  @override
+  String get createKindProduct => 'Товар';
+
+  @override
+  String get createKindGs1 => 'GS1 с данными';
+
+  @override
+  String get createKindVin => 'VIN';
+
+  @override
+  String get createKindAnyFormat => 'Текст в любом формате';
+
+  @override
+  String get createKindFile => 'Из файла';
+
+  @override
+  String get createPreview => 'Предпросмотр';
+
+  @override
+  String get createPreviewLabel => 'Код';
+
+  @override
+  String get createFormat => 'Формат';
+
+  @override
+  String get createFillIn => 'Заполните форму';
+
+  @override
+  String createFieldsToFix(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count поля нужно исправить',
+      many: '$count полей нужно исправить',
+      few: '$count поля нужно исправить',
+      one: '$count поле нужно исправить',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get createCodeAppears => 'Код появится, когда все поля будут верны.';
+
+  @override
+  String get createCannotHold => 'Этот формат не вмещает данные';
+
+  @override
+  String get createCannotHoldDetail =>
+      'Сократите текст или выберите другой формат.';
+
+  @override
+  String get createSave => 'Сохранить';
+
+  @override
+  String get createSaveToMine => 'В Мои коды';
+
+  @override
+  String get createSaved => 'Сохранено в Историю';
+
+  @override
+  String get createAddedToMine => 'Добавлено в Мои коды';
+
+  @override
+  String createOptional(String label) {
+    return '$label (необязательно)';
+  }
+
+  @override
+  String get createShowPassword => 'Показать пароль';
+
+  @override
+  String get createHidePassword => 'Скрыть пароль';
+
+  @override
+  String get createMakePassword => 'Придумать надёжный пароль';
+
+  @override
+  String get createChooseFile => 'Выберите файл';
+
+  @override
+  String get createFileDetail =>
+      'Его байты попадут в код: не больше нескольких КБ';
+
+  @override
+  String createFileBytes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count байта',
+      many: '$count байт',
+      few: '$count байта',
+      one: '$count байт',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get createChoose => 'Выбрать';
+
+  @override
+  String get createReplace => 'Заменить';
+
+  @override
+  String get createFieldScheme => 'Система';
+
+  @override
+  String get createProblemEmpty => 'Заполните поле';
+
+  @override
+  String createProblemTooLong(int limit) {
+    return 'Не больше $limit символов';
+  }
+
+  @override
+  String get createProblemInvalid => 'Проверьте значение';
+
+  @override
+  String get createProblemChecksum =>
+      'Контрольные цифры не сходятся. Проверьте цифры ещё раз.';
+
+  @override
+  String get createProblemOutOfRange => 'Вне допустимых пределов';
+
+  @override
+  String get createProblemConflict => 'Не сочетается с другим полем';
+
+  @override
+  String get createProblemUnsupported => 'Не поддерживается';
+
+  @override
+  String get createProblemNumber => 'Введите число';
+
+  @override
+  String get createProblemDate => 'Запишите как 2027-03-14 18:30';
+
+  @override
+  String get createFieldLinkTo => 'Ссылка на';
+
+  @override
+  String get createLinkWebsite => 'Сайт';
+
+  @override
+  String get createLinkService => 'Приложение или сервис';
+
+  @override
+  String get createFieldUrl => 'Адрес';
+
+  @override
+  String get createFieldService => 'Сервис';
+
+  @override
+  String get createFieldServiceValue => 'Телефон, имя или ID';
+
+  @override
+  String get createFieldUsername => 'Имя пользователя';
+
+  @override
+  String get createFieldServiceId => 'ID или ссылка';
+
+  @override
+  String get createFieldPlace => 'Место или адрес';
+
+  @override
+  String get createHelpWhatsAppMessage => 'Чат откроется с этим текстом.';
+
+  @override
+  String get createFieldText => 'Текст';
+
+  @override
+  String get createFieldNetwork => 'Имя сети';
+
+  @override
+  String get createFieldPassword => 'Пароль';
+
+  @override
+  String get createFieldSecurity => 'Защита';
+
+  @override
+  String get createSecurityNone => 'Нет';
+
+  @override
+  String get createFieldHidden => 'Скрытая сеть';
+
+  @override
+  String get createFieldHiddenDetail => 'Имя сети не транслируется';
+
+  @override
+  String get createFieldName => 'Имя';
+
+  @override
+  String get createFieldOrganization => 'Организация';
+
+  @override
+  String get createFieldJobTitle => 'Должность';
+
+  @override
+  String get createFieldPhone => 'Номер телефона';
+
+  @override
+  String get createFieldEmail => 'Почта';
+
+  @override
+  String get createFieldWebsite => 'Сайт';
+
+  @override
+  String get createFieldAddress => 'Адрес';
+
+  @override
+  String get createFieldNote => 'Заметка';
+
+  @override
+  String get createFieldCardFormat => 'Формат визитки';
+
+  @override
+  String get createFieldEmailTo => 'Кому';
+
+  @override
+  String get createFieldSubject => 'Тема';
+
+  @override
+  String get createFieldMessage => 'Сообщение';
+
+  @override
+  String get createFieldCallType => 'Звонок';
+
+  @override
+  String get createCallVoice => 'Телефон';
+
+  @override
+  String get createCallFaceTimeAudio => 'FaceTime аудио';
+
+  @override
+  String get createFieldLatitude => 'Широта';
+
+  @override
+  String get createFieldLongitude => 'Долгота';
+
+  @override
+  String get createFieldPlaceName => 'Название места';
+
+  @override
+  String get createFieldEventTitle => 'Название';
+
+  @override
+  String get createFieldAllDay => 'Весь день';
+
+  @override
+  String get createFieldStart => 'Начало';
+
+  @override
+  String get createFieldEnd => 'Конец';
+
+  @override
+  String get createHelpDateTime => 'Год-месяц-день и время или только день';
+
+  @override
+  String get createFieldLocation => 'Место';
+
+  @override
+  String get createFieldDescription => 'Описание';
+
+  @override
+  String get createFieldPayee => 'Получатель';
+
+  @override
+  String get createFieldAmount => 'Сумма';
+
+  @override
+  String get createFieldCreditorReference => 'Структурированная ссылка';
+
+  @override
+  String get createHelpReferenceOrText =>
+      'Ссылка RF или оставьте пустым и напишите назначение ниже.';
+
+  @override
+  String get createFieldReference => 'Назначение';
+
+  @override
+  String get createFieldStreet => 'Улица';
+
+  @override
+  String get createFieldBuilding => 'Дом';
+
+  @override
+  String get createFieldPostalCode => 'Индекс';
+
+  @override
+  String get createFieldTown => 'Город';
+
+  @override
+  String get createFieldCountry => 'Код страны';
+
+  @override
+  String get createFieldCurrency => 'Валюта';
+
+  @override
+  String get createFieldUpiId => 'UPI ID';
+
+  @override
+  String get createFieldPixKey => 'Ключ PIX';
+
+  @override
+  String get createFieldVariableSymbol => 'Переменный символ';
+
+  @override
+  String get createFieldAccount => 'Счёт';
+
+  @override
+  String get createFieldBank => 'Банк';
+
+  @override
+  String get createFieldCorrespondentAccount => 'Корр. счёт';
+
+  @override
+  String get createFieldIssuer => 'Сервис';
+
+  @override
+  String get createFieldAccountName => 'Аккаунт';
+
+  @override
+  String get createFieldSecret => 'Секретный ключ';
+
+  @override
+  String get createHelpSecret => 'Base32: буквы A–Z и цифры 2–7';
+
+  @override
+  String get createFieldOtpType => 'Тип';
+
+  @override
+  String get createOtpTime => 'По времени';
+
+  @override
+  String get createOtpCounter => 'По счётчику';
+
+  @override
+  String get createFieldDigits => 'Цифр';
+
+  @override
+  String get createFieldPeriod => 'Новый код каждые';
+
+  @override
+  String get createFieldCounter => 'Счётчик';
+
+  @override
+  String get createFieldSmdp => 'Адрес SM-DP+';
+
+  @override
+  String get createFieldMatchingId => 'Код активации';
+
+  @override
+  String get createFieldConfirmationCode => 'Нужен код подтверждения';
+
+  @override
+  String get createFieldPublicKey => 'Открытый ключ';
+
+  @override
+  String get createFieldChannels => 'Каналы';
+
+  @override
+  String get createFieldDeviceInfo => 'Сведения об устройстве';
+
+  @override
+  String get createFieldNumber => 'Номер';
+
+  @override
+  String get createHelpCheckDigit =>
+      'Без последней цифры она посчитается сама.';
+
+  @override
+  String get createFieldExpiry => 'Срок годности (17)';
+
+  @override
+  String get createHelpExpiry => 'Год, месяц и день: ГГММДД';
+
+  @override
+  String get createFieldBatch => 'Партия (10)';
+
+  @override
+  String get createFieldSerial => 'Серийный номер (21)';
+
+  @override
+  String get createHelpVin => '17 букв и цифр, без I, O и Q';
+
+  @override
+  String get createFieldData => 'Данные';
+
+  @override
+  String get createFieldFile => 'Файл';
 }

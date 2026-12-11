@@ -762,6 +762,960 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{file} · part'**
   String importPart(String file);
+
+  /// Section of the Create tab: the user's own codes shown full screen in one tap.
+  ///
+  /// In en, this message translates to:
+  /// **'My codes'**
+  String get createMyCodes;
+
+  /// First-run card of My codes: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Wi‑Fi or card, one tap away'**
+  String get createMyCodesFirstTitle;
+
+  /// First-run card of My codes: detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Show it full screen for guests, or from a widget on the Home Screen.'**
+  String get createMyCodesFirstDetail;
+
+  /// Button of the first-run card of My codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a code'**
+  String get createAddCode;
+
+  /// Section of the Create tab with the frequent kinds.
+  ///
+  /// In en, this message translates to:
+  /// **'New code'**
+  String get createNewCode;
+
+  /// Link to and title of the page with every kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'All kinds'**
+  String get createAllKinds;
+
+  /// Section of the Create tab with the codes made lately.
+  ///
+  /// In en, this message translates to:
+  /// **'Made lately'**
+  String get createMadeLately;
+
+  /// Link from "Made lately" to History.
+  ///
+  /// In en, this message translates to:
+  /// **'In History'**
+  String get createInHistory;
+
+  /// Hint of the search field on the page of all kinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Search kinds and services'**
+  String get createSearchKinds;
+
+  /// Button that clears the search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the search'**
+  String get createClearSearch;
+
+  /// The search of kinds found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No kind matches the search'**
+  String get createNoKind;
+
+  /// Chip that shows the rest of the services.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more'**
+  String createMore(int count);
+
+  /// Note under the list of kinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Boarding passes, driver’s licences and smart home setup codes are read, not made: airlines, states and device makers issue them.'**
+  String get createReadOnlyKinds;
+
+  /// Group of kinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday'**
+  String get createGroupEveryday;
+
+  /// Group of kinds: links to apps and services.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps and services'**
+  String get createGroupServices;
+
+  /// Group of kinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get createGroupPayments;
+
+  /// Group of kinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts and devices'**
+  String get createGroupAccounts;
+
+  /// Group of kinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get createGroupProducts;
+
+  /// Group of kinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Any data'**
+  String get createGroupAnyData;
+
+  /// Kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get createKindLink;
+
+  /// Kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get createKindText;
+
+  /// Kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi‑Fi'**
+  String get createKindWifi;
+
+  /// Kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get createKindContact;
+
+  /// Kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get createKindEmail;
+
+  /// Kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get createKindPhone;
+
+  /// Kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get createKindSms;
+
+  /// Kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get createKindGeo;
+
+  /// Kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get createKindEvent;
+
+  /// Tile of the payment kinds and title of their form.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get createKindPayment;
+
+  /// Kind of code: an EPC payment.
+  ///
+  /// In en, this message translates to:
+  /// **'SEPA transfer'**
+  String get createKindSepa;
+
+  /// Kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Swiss QR-bill'**
+  String get createKindSwiss;
+
+  /// Kind of code: Indian payment.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI'**
+  String get createKindUpi;
+
+  /// Kind of code: Brazilian payment.
+  ///
+  /// In en, this message translates to:
+  /// **'PIX and EMV'**
+  String get createKindPix;
+
+  /// Kind of code: Czech payment.
+  ///
+  /// In en, this message translates to:
+  /// **'SPAYD'**
+  String get createKindSpayd;
+
+  /// Kind of code: Russian payment, GOST R 56042.
+  ///
+  /// In en, this message translates to:
+  /// **'GOST'**
+  String get createKindGost;
+
+  /// Kind of code: a one-time password account.
+  ///
+  /// In en, this message translates to:
+  /// **'2FA account'**
+  String get createKindOtp;
+
+  /// Kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'eSIM'**
+  String get createKindEsim;
+
+  /// Kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Crypto address'**
+  String get createKindCrypto;
+
+  /// Kind of code: a device to join Wi-Fi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi‑Fi Easy Connect'**
+  String get createKindWifiDpp;
+
+  /// Kind of code: EAN, UPC, ISBN.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get createKindProduct;
+
+  /// Kind of code: GS1 element strings.
+  ///
+  /// In en, this message translates to:
+  /// **'GS1 with data'**
+  String get createKindGs1;
+
+  /// Kind of code: vehicle identification number.
+  ///
+  /// In en, this message translates to:
+  /// **'VIN'**
+  String get createKindVin;
+
+  /// Kind of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Text in any format'**
+  String get createKindAnyFormat;
+
+  /// Kind of code: the bytes of a file.
+  ///
+  /// In en, this message translates to:
+  /// **'From a file'**
+  String get createKindFile;
+
+  /// Screen reader label of the live code on the form.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get createPreview;
+
+  /// Screen reader label of the picture of the code.
+  ///
+  /// In en, this message translates to:
+  /// **'The code'**
+  String get createPreviewLabel;
+
+  /// Label of the format picker of the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get createFormat;
+
+  /// Preview while the form is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the form'**
+  String get createFillIn;
+
+  /// Preview while fields have problems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 field to fix} other{{count} fields to fix}}'**
+  String createFieldsToFix(int count);
+
+  /// Under createFillIn and createFieldsToFix.
+  ///
+  /// In en, this message translates to:
+  /// **'The code appears when every field is right.'**
+  String get createCodeAppears;
+
+  /// Preview when the format cannot encode the value.
+  ///
+  /// In en, this message translates to:
+  /// **'This format cannot hold it'**
+  String get createCannotHold;
+
+  /// Under createCannotHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorten the text or pick another format.'**
+  String get createCannotHoldDetail;
+
+  /// Saves the made code into History.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get createSave;
+
+  /// Saves the made code into History and My codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to My codes'**
+  String get createSaveToMine;
+
+  /// Notice after saving a made code.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to History'**
+  String get createSaved;
+
+  /// Notice after saving to My codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to My codes'**
+  String get createAddedToMine;
+
+  /// Label of a field that may stay empty.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} (optional)'**
+  String createOptional(String label);
+
+  /// Button in a password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the password'**
+  String get createShowPassword;
+
+  /// Button in a password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the password'**
+  String get createHidePassword;
+
+  /// Button in the Wi-Fi password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a strong password'**
+  String get createMakePassword;
+
+  /// File field without a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get createChooseFile;
+
+  /// Under createChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Its bytes go into the code: a few KB at most'**
+  String get createFileDetail;
+
+  /// Size of the chosen file.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 byte} other{{count} bytes}}'**
+  String createFileBytes(int count);
+
+  /// Button of the file field.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get createChoose;
+
+  /// Button that replaces a file or a logo.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get createReplace;
+
+  /// Label of the payment scheme picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheme'**
+  String get createFieldScheme;
+
+  /// A required field is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill this in'**
+  String get createProblemEmpty;
+
+  /// A field is too long.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {limit} characters'**
+  String createProblemTooLong(int limit);
+
+  /// A field has a value of the wrong form.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this value'**
+  String get createProblemInvalid;
+
+  /// An IBAN, a reference or a product number has wrong check digits.
+  ///
+  /// In en, this message translates to:
+  /// **'The check digits do not match. Look at the digits again.'**
+  String get createProblemChecksum;
+
+  /// A number is outside what the field allows.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of range'**
+  String get createProblemOutOfRange;
+
+  /// Two fields do not go together.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not go with another field'**
+  String get createProblemConflict;
+
+  /// A value that cannot be built.
+  ///
+  /// In en, this message translates to:
+  /// **'Not supported'**
+  String get createProblemUnsupported;
+
+  /// A field needs a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get createProblemNumber;
+
+  /// A date field has another form.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it as 2027-03-14 18:30'**
+  String get createProblemDate;
+
+  /// Choice of a link form: a website or an app.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to'**
+  String get createFieldLinkTo;
+
+  /// Choice of createFieldLinkTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get createLinkWebsite;
+
+  /// Choice of createFieldLinkTo.
+  ///
+  /// In en, this message translates to:
+  /// **'App or service'**
+  String get createLinkService;
+
+  /// Field: web address.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get createFieldUrl;
+
+  /// Field: which app or service a link opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get createFieldService;
+
+  /// Field: what a service link takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone, user name or ID'**
+  String get createFieldServiceValue;
+
+  /// Field of a service link.
+  ///
+  /// In en, this message translates to:
+  /// **'User name'**
+  String get createFieldUsername;
+
+  /// Field of a service link: an app id, an invite code.
+  ///
+  /// In en, this message translates to:
+  /// **'ID or link'**
+  String get createFieldServiceId;
+
+  /// Field of a maps link.
+  ///
+  /// In en, this message translates to:
+  /// **'Place or address'**
+  String get createFieldPlace;
+
+  /// Help under the WhatsApp message field.
+  ///
+  /// In en, this message translates to:
+  /// **'The chat opens with this text typed in.'**
+  String get createHelpWhatsAppMessage;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get createFieldText;
+
+  /// Field: Wi-Fi SSID.
+  ///
+  /// In en, this message translates to:
+  /// **'Network name'**
+  String get createFieldNetwork;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get createFieldPassword;
+
+  /// Field: Wi-Fi security.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get createFieldSecurity;
+
+  /// Wi-Fi without a password.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get createSecurityNone;
+
+  /// Toggle of the Wi-Fi form.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden network'**
+  String get createFieldHidden;
+
+  /// Under createFieldHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'The name is not broadcast'**
+  String get createFieldHiddenDetail;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get createFieldName;
+
+  /// Field of a contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization'**
+  String get createFieldOrganization;
+
+  /// Field of a contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Job title'**
+  String get createFieldJobTitle;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get createFieldPhone;
+
+  /// Field of a contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get createFieldEmail;
+
+  /// Field of a contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get createFieldWebsite;
+
+  /// Field: postal or wallet address.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get createFieldAddress;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get createFieldNote;
+
+  /// Choice of vCard or MECARD.
+  ///
+  /// In en, this message translates to:
+  /// **'Card format'**
+  String get createFieldCardFormat;
+
+  /// Field: email address.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get createFieldEmailTo;
+
+  /// Field of an email.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get createFieldSubject;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get createFieldMessage;
+
+  /// Choice of the call type.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get createFieldCallType;
+
+  /// Call type: a plain phone call.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get createCallVoice;
+
+  /// Call type.
+  ///
+  /// In en, this message translates to:
+  /// **'FaceTime audio'**
+  String get createCallFaceTimeAudio;
+
+  /// Field of a location.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude'**
+  String get createFieldLatitude;
+
+  /// Field of a location.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude'**
+  String get createFieldLongitude;
+
+  /// Field of a location.
+  ///
+  /// In en, this message translates to:
+  /// **'Place name'**
+  String get createFieldPlaceName;
+
+  /// Field of an event.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get createFieldEventTitle;
+
+  /// Toggle of an event.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get createFieldAllDay;
+
+  /// Field of an event.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get createFieldStart;
+
+  /// Field of an event.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get createFieldEnd;
+
+  /// Help under the start of an event.
+  ///
+  /// In en, this message translates to:
+  /// **'Year-month-day and time, or the day only'**
+  String get createHelpDateTime;
+
+  /// Field of an event.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get createFieldLocation;
+
+  /// Field of an event.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get createFieldDescription;
+
+  /// Field of a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payee'**
+  String get createFieldPayee;
+
+  /// Field of a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get createFieldAmount;
+
+  /// Field of a payment: RF or QR reference.
+  ///
+  /// In en, this message translates to:
+  /// **'Structured reference'**
+  String get createFieldCreditorReference;
+
+  /// Help under the structured reference of a SEPA payment.
+  ///
+  /// In en, this message translates to:
+  /// **'An RF reference, or leave it empty and write a reference below.'**
+  String get createHelpReferenceOrText;
+
+  /// Field of a payment: free text.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get createFieldReference;
+
+  /// Field of an address.
+  ///
+  /// In en, this message translates to:
+  /// **'Street'**
+  String get createFieldStreet;
+
+  /// Field of an address.
+  ///
+  /// In en, this message translates to:
+  /// **'Building'**
+  String get createFieldBuilding;
+
+  /// Field of an address.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal code'**
+  String get createFieldPostalCode;
+
+  /// Field of an address.
+  ///
+  /// In en, this message translates to:
+  /// **'Town'**
+  String get createFieldTown;
+
+  /// Field of an address: two letters.
+  ///
+  /// In en, this message translates to:
+  /// **'Country code'**
+  String get createFieldCountry;
+
+  /// Field of a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get createFieldCurrency;
+
+  /// Field of a UPI payment.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI ID'**
+  String get createFieldUpiId;
+
+  /// Field of a PIX payment.
+  ///
+  /// In en, this message translates to:
+  /// **'PIX key'**
+  String get createFieldPixKey;
+
+  /// Field of a Czech payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable symbol'**
+  String get createFieldVariableSymbol;
+
+  /// Field of a GOST payment: account number.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get createFieldAccount;
+
+  /// Field of a GOST payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get createFieldBank;
+
+  /// Field of a GOST payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Correspondent account'**
+  String get createFieldCorrespondentAccount;
+
+  /// Field of a 2FA account: who issues it.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get createFieldIssuer;
+
+  /// Field of a 2FA account: the user name.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get createFieldAccountName;
+
+  /// Field of a 2FA account.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret key'**
+  String get createFieldSecret;
+
+  /// Help under the secret of a 2FA account.
+  ///
+  /// In en, this message translates to:
+  /// **'Base32: letters A–Z and digits 2–7'**
+  String get createHelpSecret;
+
+  /// Choice of a 2FA account.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get createFieldOtpType;
+
+  /// Type of one-time password.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-based'**
+  String get createOtpTime;
+
+  /// Type of one-time password.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter-based'**
+  String get createOtpCounter;
+
+  /// Choice of a 2FA account.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits'**
+  String get createFieldDigits;
+
+  /// Field of a 2FA account, in seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'New code every'**
+  String get createFieldPeriod;
+
+  /// Field of a 2FA account.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter'**
+  String get createFieldCounter;
+
+  /// Field of an eSIM.
+  ///
+  /// In en, this message translates to:
+  /// **'SM-DP+ address'**
+  String get createFieldSmdp;
+
+  /// Field of an eSIM: matching ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation code'**
+  String get createFieldMatchingId;
+
+  /// Toggle of an eSIM.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks for a confirmation code'**
+  String get createFieldConfirmationCode;
+
+  /// Field of Wi-Fi Easy Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Public key'**
+  String get createFieldPublicKey;
+
+  /// Field of Wi-Fi Easy Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Channels'**
+  String get createFieldChannels;
+
+  /// Field of Wi-Fi Easy Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Device information'**
+  String get createFieldDeviceInfo;
+
+  /// Field of a product code.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get createFieldNumber;
+
+  /// Help under the product number.
+  ///
+  /// In en, this message translates to:
+  /// **'Without the last digit, it is worked out for you.'**
+  String get createHelpCheckDigit;
+
+  /// Field of GS1 data.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date (17)'**
+  String get createFieldExpiry;
+
+  /// Help under the GS1 expiry date.
+  ///
+  /// In en, this message translates to:
+  /// **'Year, month and day: YYMMDD'**
+  String get createHelpExpiry;
+
+  /// Field of GS1 data.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch (10)'**
+  String get createFieldBatch;
+
+  /// Field of GS1 data.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial (21)'**
+  String get createFieldSerial;
+
+  /// Help under the VIN.
+  ///
+  /// In en, this message translates to:
+  /// **'17 letters and digits, no I, O or Q'**
+  String get createHelpVin;
+
+  /// Field of a code in any format.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get createFieldData;
+
+  /// Field of a code from a file.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get createFieldFile;
 }
 
 class _AppLocalizationsDelegate

@@ -442,4 +442,510 @@ class AppLocalizationsHy extends AppLocalizations {
   String importPart(String file) {
     return '$file · հատված';
   }
+
+  @override
+  String get createMyCodes => 'Իմ կոդերը';
+
+  @override
+  String get createMyCodesFirstTitle => 'Ձեր Wi‑Fi-ն կամ քարտը՝ մեկ հպումով';
+
+  @override
+  String get createMyCodesFirstDetail =>
+      'Ցույց տվեք հյուրերին ամբողջ էկրանով կամ գլխավոր էկրանի վիջեթից։';
+
+  @override
+  String get createAddCode => 'Ավելացնել կոդ';
+
+  @override
+  String get createNewCode => 'Նոր կոդ';
+
+  @override
+  String get createAllKinds => 'Բոլոր տեսակները';
+
+  @override
+  String get createMadeLately => 'Վերջերս ստեղծված';
+
+  @override
+  String get createInHistory => 'Պատմության մեջ';
+
+  @override
+  String get createSearchKinds => 'Որոնել տեսակներ և ծառայություններ';
+
+  @override
+  String get createClearSearch => 'Մաքրել որոնումը';
+
+  @override
+  String get createNoKind => 'Որոնմանը համապատասխան տեսակ չկա';
+
+  @override
+  String createMore(int count) {
+    return 'ԵՒս $count';
+  }
+
+  @override
+  String get createReadOnlyKinds =>
+      'Նստեցման տալոնները, վարորդական իրավունքները և խելացի տան կոդերը միայն կարդացվում են․ դրանք տրամադրում են ավիաընկերությունները, պետությունը և սարքերի արտադրողները։';
+
+  @override
+  String get createGroupEveryday => 'Ամենօրյա';
+
+  @override
+  String get createGroupServices => 'Հավելվածներ և ծառայություններ';
+
+  @override
+  String get createGroupPayments => 'Վճարումներ';
+
+  @override
+  String get createGroupAccounts => 'Հաշիվներ և սարքեր';
+
+  @override
+  String get createGroupProducts => 'Ապրանքներ';
+
+  @override
+  String get createGroupAnyData => 'Ցանկացած տվյալ';
+
+  @override
+  String get createKindLink => 'Հղում';
+
+  @override
+  String get createKindText => 'Տեքստ';
+
+  @override
+  String get createKindWifi => 'Wi‑Fi';
+
+  @override
+  String get createKindContact => 'Կոնտակտ';
+
+  @override
+  String get createKindEmail => 'Էլ. փոստ';
+
+  @override
+  String get createKindPhone => 'Հեռախոս';
+
+  @override
+  String get createKindSms => 'SMS';
+
+  @override
+  String get createKindGeo => 'Վայր';
+
+  @override
+  String get createKindEvent => 'Իրադարձություն';
+
+  @override
+  String get createKindPayment => 'Վճարում';
+
+  @override
+  String get createKindSepa => 'SEPA փոխանցում';
+
+  @override
+  String get createKindSwiss => 'Շվեյցարական QR հաշիվ';
+
+  @override
+  String get createKindUpi => 'UPI';
+
+  @override
+  String get createKindPix => 'PIX և EMV';
+
+  @override
+  String get createKindSpayd => 'SPAYD';
+
+  @override
+  String get createKindGost => 'ԳՕՍՏ';
+
+  @override
+  String get createKindOtp => '2FA հաշիվ';
+
+  @override
+  String get createKindEsim => 'eSIM';
+
+  @override
+  String get createKindCrypto => 'Կրիպտո հասցե';
+
+  @override
+  String get createKindWifiDpp => 'Wi‑Fi Easy Connect';
+
+  @override
+  String get createKindProduct => 'Ապրանք';
+
+  @override
+  String get createKindGs1 => 'GS1 տվյալներով';
+
+  @override
+  String get createKindVin => 'VIN';
+
+  @override
+  String get createKindAnyFormat => 'Տեքստ ցանկացած ձևաչափով';
+
+  @override
+  String get createKindFile => 'Ֆայլից';
+
+  @override
+  String get createPreview => 'Նախադիտում';
+
+  @override
+  String get createPreviewLabel => 'Կոդը';
+
+  @override
+  String get createFormat => 'Ձևաչափ';
+
+  @override
+  String get createFillIn => 'Լրացրեք ձևը';
+
+  @override
+  String createFieldsToFix(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count դաշտ պետք է ուղղել',
+      one: '$count դաշտ պետք է ուղղել',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get createCodeAppears =>
+      'Կոդը կհայտնվի, երբ բոլոր դաշտերը ճիշտ լինեն։';
+
+  @override
+  String get createCannotHold => 'Այս ձևաչափը չի տեղավորում տվյալները';
+
+  @override
+  String get createCannotHoldDetail => 'Կրճատեք տեքստը կամ ընտրեք այլ ձևաչափ։';
+
+  @override
+  String get createSave => 'Պահել';
+
+  @override
+  String get createSaveToMine => 'Պահել Իմ կոդերում';
+
+  @override
+  String get createSaved => 'Պահված է Պատմության մեջ';
+
+  @override
+  String get createAddedToMine => 'Ավելացված է Իմ կոդերում';
+
+  @override
+  String createOptional(String label) {
+    return '$label (ըստ ցանկության)';
+  }
+
+  @override
+  String get createShowPassword => 'Ցույց տալ գաղտնաբառը';
+
+  @override
+  String get createHidePassword => 'Թաքցնել գաղտնաբառը';
+
+  @override
+  String get createMakePassword => 'Ստեղծել ուժեղ գաղտնաբառ';
+
+  @override
+  String get createChooseFile => 'Ընտրեք ֆայլ';
+
+  @override
+  String get createFileDetail =>
+      'Դրա բայթերը կմտնեն կոդի մեջ․ առավելագույնը մի քանի ԿԲ';
+
+  @override
+  String createFileBytes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count բայթ',
+      one: '$count բայթ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get createChoose => 'Ընտրել';
+
+  @override
+  String get createReplace => 'Փոխարինել';
+
+  @override
+  String get createFieldScheme => 'Համակարգ';
+
+  @override
+  String get createProblemEmpty => 'Լրացրեք այս դաշտը';
+
+  @override
+  String createProblemTooLong(int limit) {
+    return 'Առավելագույնը $limit նիշ';
+  }
+
+  @override
+  String get createProblemInvalid => 'Ստուգեք արժեքը';
+
+  @override
+  String get createProblemChecksum =>
+      'Ստուգիչ թվանշանները չեն համընկնում։ Կրկին ստուգեք թվանշանները։';
+
+  @override
+  String get createProblemOutOfRange => 'Թույլատրելի սահմաններից դուրս';
+
+  @override
+  String get createProblemConflict => 'Չի համատեղվում մեկ այլ դաշտի հետ';
+
+  @override
+  String get createProblemUnsupported => 'Չի աջակցվում';
+
+  @override
+  String get createProblemNumber => 'Մուտքագրեք թիվ';
+
+  @override
+  String get createProblemDate => 'Գրեք այսպես՝ 2027-03-14 18:30';
+
+  @override
+  String get createFieldLinkTo => 'Հղում դեպի';
+
+  @override
+  String get createLinkWebsite => 'Կայք';
+
+  @override
+  String get createLinkService => 'Հավելված կամ ծառայություն';
+
+  @override
+  String get createFieldUrl => 'Հասցե';
+
+  @override
+  String get createFieldService => 'Ծառայություն';
+
+  @override
+  String get createFieldServiceValue => 'Հեռախոս, անուն կամ ID';
+
+  @override
+  String get createFieldUsername => 'Օգտանուն';
+
+  @override
+  String get createFieldServiceId => 'ID կամ հղում';
+
+  @override
+  String get createFieldPlace => 'Վայր կամ հասցե';
+
+  @override
+  String get createHelpWhatsAppMessage => 'Զրույցը կբացվի այս տեքստով։';
+
+  @override
+  String get createFieldText => 'Տեքստ';
+
+  @override
+  String get createFieldNetwork => 'Ցանցի անունը';
+
+  @override
+  String get createFieldPassword => 'Գաղտնաբառ';
+
+  @override
+  String get createFieldSecurity => 'Պաշտպանություն';
+
+  @override
+  String get createSecurityNone => 'Չկա';
+
+  @override
+  String get createFieldHidden => 'Թաքնված ցանց';
+
+  @override
+  String get createFieldHiddenDetail => 'Անունը չի հեռարձակվում';
+
+  @override
+  String get createFieldName => 'Անուն';
+
+  @override
+  String get createFieldOrganization => 'Կազմակերպություն';
+
+  @override
+  String get createFieldJobTitle => 'Պաշտոն';
+
+  @override
+  String get createFieldPhone => 'Հեռախոսահամար';
+
+  @override
+  String get createFieldEmail => 'Էլ. փոստ';
+
+  @override
+  String get createFieldWebsite => 'Կայք';
+
+  @override
+  String get createFieldAddress => 'Հասցե';
+
+  @override
+  String get createFieldNote => 'Նշում';
+
+  @override
+  String get createFieldCardFormat => 'Քարտի ձևաչափ';
+
+  @override
+  String get createFieldEmailTo => 'Ում';
+
+  @override
+  String get createFieldSubject => 'Թեմա';
+
+  @override
+  String get createFieldMessage => 'Հաղորդագրություն';
+
+  @override
+  String get createFieldCallType => 'Զանգ';
+
+  @override
+  String get createCallVoice => 'Հեռախոս';
+
+  @override
+  String get createCallFaceTimeAudio => 'FaceTime աուդիո';
+
+  @override
+  String get createFieldLatitude => 'Լայնություն';
+
+  @override
+  String get createFieldLongitude => 'Երկայնություն';
+
+  @override
+  String get createFieldPlaceName => 'Վայրի անունը';
+
+  @override
+  String get createFieldEventTitle => 'Անվանում';
+
+  @override
+  String get createFieldAllDay => 'Ամբողջ օրը';
+
+  @override
+  String get createFieldStart => 'Սկիզբ';
+
+  @override
+  String get createFieldEnd => 'Ավարտ';
+
+  @override
+  String get createHelpDateTime => 'Տարի-ամիս-օր և ժամ կամ միայն օրը';
+
+  @override
+  String get createFieldLocation => 'Վայր';
+
+  @override
+  String get createFieldDescription => 'Նկարագրություն';
+
+  @override
+  String get createFieldPayee => 'Ստացող';
+
+  @override
+  String get createFieldAmount => 'Գումար';
+
+  @override
+  String get createFieldCreditorReference => 'Կառուցվածքային հղում';
+
+  @override
+  String get createHelpReferenceOrText =>
+      'RF հղում, կամ թողեք դատարկ և գրեք նպատակը ստորև։';
+
+  @override
+  String get createFieldReference => 'Նպատակ';
+
+  @override
+  String get createFieldStreet => 'Փողոց';
+
+  @override
+  String get createFieldBuilding => 'Շենք';
+
+  @override
+  String get createFieldPostalCode => 'Փոստային ինդեքս';
+
+  @override
+  String get createFieldTown => 'Քաղաք';
+
+  @override
+  String get createFieldCountry => 'Երկրի կոդ';
+
+  @override
+  String get createFieldCurrency => 'Արժույթ';
+
+  @override
+  String get createFieldUpiId => 'UPI ID';
+
+  @override
+  String get createFieldPixKey => 'PIX բանալի';
+
+  @override
+  String get createFieldVariableSymbol => 'Փոփոխական նշան';
+
+  @override
+  String get createFieldAccount => 'Հաշիվ';
+
+  @override
+  String get createFieldBank => 'Բանկ';
+
+  @override
+  String get createFieldCorrespondentAccount => 'Թղթակցային հաշիվ';
+
+  @override
+  String get createFieldIssuer => 'Ծառայություն';
+
+  @override
+  String get createFieldAccountName => 'Հաշիվ';
+
+  @override
+  String get createFieldSecret => 'Գաղտնի բանալի';
+
+  @override
+  String get createHelpSecret => 'Base32․ A–Z տառեր և 2–7 թվեր';
+
+  @override
+  String get createFieldOtpType => 'Տեսակ';
+
+  @override
+  String get createOtpTime => 'Ըստ ժամանակի';
+
+  @override
+  String get createOtpCounter => 'Ըստ հաշվիչի';
+
+  @override
+  String get createFieldDigits => 'Թվանշաններ';
+
+  @override
+  String get createFieldPeriod => 'Նոր կոդ ամեն';
+
+  @override
+  String get createFieldCounter => 'Հաշվիչ';
+
+  @override
+  String get createFieldSmdp => 'SM-DP+ հասցե';
+
+  @override
+  String get createFieldMatchingId => 'Ակտիվացման կոդ';
+
+  @override
+  String get createFieldConfirmationCode => 'Պահանջում է հաստատման կոդ';
+
+  @override
+  String get createFieldPublicKey => 'Բաց բանալի';
+
+  @override
+  String get createFieldChannels => 'Կապուղիներ';
+
+  @override
+  String get createFieldDeviceInfo => 'Սարքի տվյալներ';
+
+  @override
+  String get createFieldNumber => 'Համար';
+
+  @override
+  String get createHelpCheckDigit =>
+      'Առանց վերջին թվանշանի՝ այն կհաշվարկվի ինքնաշխատ։';
+
+  @override
+  String get createFieldExpiry => 'Պիտանելիության ժամկետ (17)';
+
+  @override
+  String get createHelpExpiry => 'Տարի, ամիս և օր․ ՏՏԱԱՕՕ';
+
+  @override
+  String get createFieldBatch => 'Խմբաքանակ (10)';
+
+  @override
+  String get createFieldSerial => 'Սերիական համար (21)';
+
+  @override
+  String get createHelpVin => '17 տառ և թվանշան՝ առանց I, O և Q';
+
+  @override
+  String get createFieldData => 'Տվյալներ';
+
+  @override
+  String get createFieldFile => 'Ֆայլ';
 }

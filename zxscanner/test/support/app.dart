@@ -6,6 +6,8 @@ import 'package:zxscanner/app/app.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/platform/capabilities.dart';
+import 'package:zxscanner/platform/code_files.dart';
+import 'package:zxscanner/platform/code_maker.dart';
 import 'package:zxscanner/platform/code_readers.dart';
 import 'package:zxscanner/platform/import_sources.dart';
 import 'package:zxscanner/platform/scanners.dart';
@@ -13,6 +15,8 @@ import 'package:zxscanner/platform/system_actions.dart';
 
 import '../data/support.dart';
 import 'fake_capabilities.dart';
+import 'fake_code_files.dart';
+import 'fake_code_maker.dart';
 import 'fake_import.dart';
 import 'fake_scanners.dart';
 import 'fake_system_actions.dart';
@@ -33,6 +37,8 @@ Future<ProviderContainer> pumpApp(
   SystemActions? system,
   CodeReaders? readers,
   ImportSources? sources,
+  CodeMaker? maker,
+  CodeFiles? files,
 }) async {
   tester.view
     ..physicalSize = size
@@ -50,6 +56,8 @@ Future<ProviderContainer> pumpApp(
       systemActionsProvider.overrideWithValue(system ?? FakeSystemActions()),
       codeReadersProvider.overrideWithValue(readers ?? FakeCodeReaders()),
       importSourcesProvider.overrideWithValue(sources ?? FakeImportSources()),
+      codeMakerProvider.overrideWithValue(maker ?? FakeCodeMaker()),
+      codeFilesProvider.overrideWithValue(files ?? FakeCodeFiles()),
     ],
   );
   await tester.pumpWidget(

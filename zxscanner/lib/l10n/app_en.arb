@@ -602,5 +602,671 @@
         "example": "IMG_2041.jpg"
       }
     }
+  },
+  "createMyCodes": "My codes",
+  "@createMyCodes": {
+    "description": "Section of the Create tab: the user's own codes shown full screen in one tap."
+  },
+  "createMyCodesFirstTitle": "Your Wi‑Fi or card, one tap away",
+  "@createMyCodesFirstTitle": {
+    "description": "First-run card of My codes: title."
+  },
+  "createMyCodesFirstDetail": "Show it full screen for guests, or from a widget on the Home Screen.",
+  "@createMyCodesFirstDetail": {
+    "description": "First-run card of My codes: detail."
+  },
+  "createAddCode": "Add a code",
+  "@createAddCode": {
+    "description": "Button of the first-run card of My codes."
+  },
+  "createNewCode": "New code",
+  "@createNewCode": {
+    "description": "Section of the Create tab with the frequent kinds."
+  },
+  "createAllKinds": "All kinds",
+  "@createAllKinds": {
+    "description": "Link to and title of the page with every kind of code."
+  },
+  "createMadeLately": "Made lately",
+  "@createMadeLately": {
+    "description": "Section of the Create tab with the codes made lately."
+  },
+  "createInHistory": "In History",
+  "@createInHistory": {
+    "description": "Link from \"Made lately\" to History."
+  },
+  "createSearchKinds": "Search kinds and services",
+  "@createSearchKinds": {
+    "description": "Hint of the search field on the page of all kinds."
+  },
+  "createClearSearch": "Clear the search",
+  "@createClearSearch": {
+    "description": "Button that clears the search field."
+  },
+  "createNoKind": "No kind matches the search",
+  "@createNoKind": {
+    "description": "The search of kinds found nothing."
+  },
+  "createMore": "{count} more",
+  "@createMore": {
+    "description": "Chip that shows the rest of the services.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "18"
+      }
+    }
+  },
+  "createReadOnlyKinds": "Boarding passes, driver’s licences and smart home setup codes are read, not made: airlines, states and device makers issue them.",
+  "@createReadOnlyKinds": {
+    "description": "Note under the list of kinds."
+  },
+  "createGroupEveryday": "Everyday",
+  "@createGroupEveryday": {
+    "description": "Group of kinds."
+  },
+  "createGroupServices": "Apps and services",
+  "@createGroupServices": {
+    "description": "Group of kinds: links to apps and services."
+  },
+  "createGroupPayments": "Payments",
+  "@createGroupPayments": {
+    "description": "Group of kinds."
+  },
+  "createGroupAccounts": "Accounts and devices",
+  "@createGroupAccounts": {
+    "description": "Group of kinds."
+  },
+  "createGroupProducts": "Products",
+  "@createGroupProducts": {
+    "description": "Group of kinds."
+  },
+  "createGroupAnyData": "Any data",
+  "@createGroupAnyData": {
+    "description": "Group of kinds."
+  },
+  "createKindLink": "Link",
+  "@createKindLink": {
+    "description": "Kind of code."
+  },
+  "createKindText": "Text",
+  "@createKindText": {
+    "description": "Kind of code."
+  },
+  "createKindWifi": "Wi‑Fi",
+  "@createKindWifi": {
+    "description": "Kind of code."
+  },
+  "createKindContact": "Contact",
+  "@createKindContact": {
+    "description": "Kind of code."
+  },
+  "createKindEmail": "Email",
+  "@createKindEmail": {
+    "description": "Kind of code."
+  },
+  "createKindPhone": "Phone",
+  "@createKindPhone": {
+    "description": "Kind of code."
+  },
+  "createKindSms": "SMS",
+  "@createKindSms": {
+    "description": "Kind of code."
+  },
+  "createKindGeo": "Location",
+  "@createKindGeo": {
+    "description": "Kind of code."
+  },
+  "createKindEvent": "Event",
+  "@createKindEvent": {
+    "description": "Kind of code."
+  },
+  "createKindPayment": "Payment",
+  "@createKindPayment": {
+    "description": "Tile of the payment kinds and title of their form."
+  },
+  "createKindSepa": "SEPA transfer",
+  "@createKindSepa": {
+    "description": "Kind of code: an EPC payment."
+  },
+  "createKindSwiss": "Swiss QR-bill",
+  "@createKindSwiss": {
+    "description": "Kind of code."
+  },
+  "createKindUpi": "UPI",
+  "@createKindUpi": {
+    "description": "Kind of code: Indian payment."
+  },
+  "createKindPix": "PIX and EMV",
+  "@createKindPix": {
+    "description": "Kind of code: Brazilian payment."
+  },
+  "createKindSpayd": "SPAYD",
+  "@createKindSpayd": {
+    "description": "Kind of code: Czech payment."
+  },
+  "createKindGost": "GOST",
+  "@createKindGost": {
+    "description": "Kind of code: Russian payment, GOST R 56042."
+  },
+  "createKindOtp": "2FA account",
+  "@createKindOtp": {
+    "description": "Kind of code: a one-time password account."
+  },
+  "createKindEsim": "eSIM",
+  "@createKindEsim": {
+    "description": "Kind of code."
+  },
+  "createKindCrypto": "Crypto address",
+  "@createKindCrypto": {
+    "description": "Kind of code."
+  },
+  "createKindWifiDpp": "Wi‑Fi Easy Connect",
+  "@createKindWifiDpp": {
+    "description": "Kind of code: a device to join Wi-Fi."
+  },
+  "createKindProduct": "Product",
+  "@createKindProduct": {
+    "description": "Kind of code: EAN, UPC, ISBN."
+  },
+  "createKindGs1": "GS1 with data",
+  "@createKindGs1": {
+    "description": "Kind of code: GS1 element strings."
+  },
+  "createKindVin": "VIN",
+  "@createKindVin": {
+    "description": "Kind of code: vehicle identification number."
+  },
+  "createKindAnyFormat": "Text in any format",
+  "@createKindAnyFormat": {
+    "description": "Kind of code."
+  },
+  "createKindFile": "From a file",
+  "@createKindFile": {
+    "description": "Kind of code: the bytes of a file."
+  },
+  "createPreview": "Preview",
+  "@createPreview": {
+    "description": "Screen reader label of the live code on the form."
+  },
+  "createPreviewLabel": "The code",
+  "@createPreviewLabel": {
+    "description": "Screen reader label of the picture of the code."
+  },
+  "createFormat": "Format",
+  "@createFormat": {
+    "description": "Label of the format picker of the code."
+  },
+  "createFillIn": "Fill in the form",
+  "@createFillIn": {
+    "description": "Preview while the form is empty."
+  },
+  "createFieldsToFix": "{count, plural, =1{1 field to fix} other{{count} fields to fix}}",
+  "@createFieldsToFix": {
+    "description": "Preview while fields have problems.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "createCodeAppears": "The code appears when every field is right.",
+  "@createCodeAppears": {
+    "description": "Under createFillIn and createFieldsToFix."
+  },
+  "createCannotHold": "This format cannot hold it",
+  "@createCannotHold": {
+    "description": "Preview when the format cannot encode the value."
+  },
+  "createCannotHoldDetail": "Shorten the text or pick another format.",
+  "@createCannotHoldDetail": {
+    "description": "Under createCannotHold."
+  },
+  "createSave": "Save",
+  "@createSave": {
+    "description": "Saves the made code into History."
+  },
+  "createSaveToMine": "Save to My codes",
+  "@createSaveToMine": {
+    "description": "Saves the made code into History and My codes."
+  },
+  "createSaved": "Saved to History",
+  "@createSaved": {
+    "description": "Notice after saving a made code."
+  },
+  "createAddedToMine": "Added to My codes",
+  "@createAddedToMine": {
+    "description": "Notice after saving to My codes."
+  },
+  "createOptional": "{label} (optional)",
+  "@createOptional": {
+    "description": "Label of a field that may stay empty.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Organization"
+      }
+    }
+  },
+  "createShowPassword": "Show the password",
+  "@createShowPassword": {
+    "description": "Button in a password field."
+  },
+  "createHidePassword": "Hide the password",
+  "@createHidePassword": {
+    "description": "Button in a password field."
+  },
+  "createMakePassword": "Make a strong password",
+  "@createMakePassword": {
+    "description": "Button in the Wi-Fi password field."
+  },
+  "createChooseFile": "Choose a file",
+  "@createChooseFile": {
+    "description": "File field without a file."
+  },
+  "createFileDetail": "Its bytes go into the code: a few KB at most",
+  "@createFileDetail": {
+    "description": "Under createChooseFile."
+  },
+  "createFileBytes": "{count, plural, =1{1 byte} other{{count} bytes}}",
+  "@createFileBytes": {
+    "description": "Size of the chosen file.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "512"
+      }
+    }
+  },
+  "createChoose": "Choose",
+  "@createChoose": {
+    "description": "Button of the file field."
+  },
+  "createReplace": "Replace",
+  "@createReplace": {
+    "description": "Button that replaces a file or a logo."
+  },
+  "createFieldScheme": "Scheme",
+  "@createFieldScheme": {
+    "description": "Label of the payment scheme picker."
+  },
+  "createProblemEmpty": "Fill this in",
+  "@createProblemEmpty": {
+    "description": "A required field is empty."
+  },
+  "createProblemTooLong": "At most {limit} characters",
+  "@createProblemTooLong": {
+    "description": "A field is too long.",
+    "placeholders": {
+      "limit": {
+        "type": "int",
+        "example": "70"
+      }
+    }
+  },
+  "createProblemInvalid": "Check this value",
+  "@createProblemInvalid": {
+    "description": "A field has a value of the wrong form."
+  },
+  "createProblemChecksum": "The check digits do not match. Look at the digits again.",
+  "@createProblemChecksum": {
+    "description": "An IBAN, a reference or a product number has wrong check digits."
+  },
+  "createProblemOutOfRange": "Out of range",
+  "@createProblemOutOfRange": {
+    "description": "A number is outside what the field allows."
+  },
+  "createProblemConflict": "Does not go with another field",
+  "@createProblemConflict": {
+    "description": "Two fields do not go together."
+  },
+  "createProblemUnsupported": "Not supported",
+  "@createProblemUnsupported": {
+    "description": "A value that cannot be built."
+  },
+  "createProblemNumber": "Enter a number",
+  "@createProblemNumber": {
+    "description": "A field needs a number."
+  },
+  "createProblemDate": "Write it as 2027-03-14 18:30",
+  "@createProblemDate": {
+    "description": "A date field has another form."
+  },
+  "createFieldLinkTo": "Link to",
+  "@createFieldLinkTo": {
+    "description": "Choice of a link form: a website or an app."
+  },
+  "createLinkWebsite": "Website",
+  "@createLinkWebsite": {
+    "description": "Choice of createFieldLinkTo."
+  },
+  "createLinkService": "App or service",
+  "@createLinkService": {
+    "description": "Choice of createFieldLinkTo."
+  },
+  "createFieldUrl": "Address",
+  "@createFieldUrl": {
+    "description": "Field: web address."
+  },
+  "createFieldService": "Service",
+  "@createFieldService": {
+    "description": "Field: which app or service a link opens."
+  },
+  "createFieldServiceValue": "Phone, user name or ID",
+  "@createFieldServiceValue": {
+    "description": "Field: what a service link takes."
+  },
+  "createFieldUsername": "User name",
+  "@createFieldUsername": {
+    "description": "Field of a service link."
+  },
+  "createFieldServiceId": "ID or link",
+  "@createFieldServiceId": {
+    "description": "Field of a service link: an app id, an invite code."
+  },
+  "createFieldPlace": "Place or address",
+  "@createFieldPlace": {
+    "description": "Field of a maps link."
+  },
+  "createHelpWhatsAppMessage": "The chat opens with this text typed in.",
+  "@createHelpWhatsAppMessage": {
+    "description": "Help under the WhatsApp message field."
+  },
+  "createFieldText": "Text",
+  "@createFieldText": {
+    "description": "Field."
+  },
+  "createFieldNetwork": "Network name",
+  "@createFieldNetwork": {
+    "description": "Field: Wi-Fi SSID."
+  },
+  "createFieldPassword": "Password",
+  "@createFieldPassword": {
+    "description": "Field."
+  },
+  "createFieldSecurity": "Security",
+  "@createFieldSecurity": {
+    "description": "Field: Wi-Fi security."
+  },
+  "createSecurityNone": "None",
+  "@createSecurityNone": {
+    "description": "Wi-Fi without a password."
+  },
+  "createFieldHidden": "Hidden network",
+  "@createFieldHidden": {
+    "description": "Toggle of the Wi-Fi form."
+  },
+  "createFieldHiddenDetail": "The name is not broadcast",
+  "@createFieldHiddenDetail": {
+    "description": "Under createFieldHidden."
+  },
+  "createFieldName": "Name",
+  "@createFieldName": {
+    "description": "Field."
+  },
+  "createFieldOrganization": "Organization",
+  "@createFieldOrganization": {
+    "description": "Field of a contact."
+  },
+  "createFieldJobTitle": "Job title",
+  "@createFieldJobTitle": {
+    "description": "Field of a contact."
+  },
+  "createFieldPhone": "Phone number",
+  "@createFieldPhone": {
+    "description": "Field."
+  },
+  "createFieldEmail": "Email",
+  "@createFieldEmail": {
+    "description": "Field of a contact."
+  },
+  "createFieldWebsite": "Website",
+  "@createFieldWebsite": {
+    "description": "Field of a contact."
+  },
+  "createFieldAddress": "Address",
+  "@createFieldAddress": {
+    "description": "Field: postal or wallet address."
+  },
+  "createFieldNote": "Note",
+  "@createFieldNote": {
+    "description": "Field."
+  },
+  "createFieldCardFormat": "Card format",
+  "@createFieldCardFormat": {
+    "description": "Choice of vCard or MECARD."
+  },
+  "createFieldEmailTo": "To",
+  "@createFieldEmailTo": {
+    "description": "Field: email address."
+  },
+  "createFieldSubject": "Subject",
+  "@createFieldSubject": {
+    "description": "Field of an email."
+  },
+  "createFieldMessage": "Message",
+  "@createFieldMessage": {
+    "description": "Field."
+  },
+  "createFieldCallType": "Call",
+  "@createFieldCallType": {
+    "description": "Choice of the call type."
+  },
+  "createCallVoice": "Phone",
+  "@createCallVoice": {
+    "description": "Call type: a plain phone call."
+  },
+  "createCallFaceTimeAudio": "FaceTime audio",
+  "@createCallFaceTimeAudio": {
+    "description": "Call type."
+  },
+  "createFieldLatitude": "Latitude",
+  "@createFieldLatitude": {
+    "description": "Field of a location."
+  },
+  "createFieldLongitude": "Longitude",
+  "@createFieldLongitude": {
+    "description": "Field of a location."
+  },
+  "createFieldPlaceName": "Place name",
+  "@createFieldPlaceName": {
+    "description": "Field of a location."
+  },
+  "createFieldEventTitle": "Title",
+  "@createFieldEventTitle": {
+    "description": "Field of an event."
+  },
+  "createFieldAllDay": "All day",
+  "@createFieldAllDay": {
+    "description": "Toggle of an event."
+  },
+  "createFieldStart": "Starts",
+  "@createFieldStart": {
+    "description": "Field of an event."
+  },
+  "createFieldEnd": "Ends",
+  "@createFieldEnd": {
+    "description": "Field of an event."
+  },
+  "createHelpDateTime": "Year-month-day and time, or the day only",
+  "@createHelpDateTime": {
+    "description": "Help under the start of an event."
+  },
+  "createFieldLocation": "Place",
+  "@createFieldLocation": {
+    "description": "Field of an event."
+  },
+  "createFieldDescription": "Description",
+  "@createFieldDescription": {
+    "description": "Field of an event."
+  },
+  "createFieldPayee": "Payee",
+  "@createFieldPayee": {
+    "description": "Field of a payment."
+  },
+  "createFieldAmount": "Amount",
+  "@createFieldAmount": {
+    "description": "Field of a payment."
+  },
+  "createFieldCreditorReference": "Structured reference",
+  "@createFieldCreditorReference": {
+    "description": "Field of a payment: RF or QR reference."
+  },
+  "createHelpReferenceOrText": "An RF reference, or leave it empty and write a reference below.",
+  "@createHelpReferenceOrText": {
+    "description": "Help under the structured reference of a SEPA payment."
+  },
+  "createFieldReference": "Reference",
+  "@createFieldReference": {
+    "description": "Field of a payment: free text."
+  },
+  "createFieldStreet": "Street",
+  "@createFieldStreet": {
+    "description": "Field of an address."
+  },
+  "createFieldBuilding": "Building",
+  "@createFieldBuilding": {
+    "description": "Field of an address."
+  },
+  "createFieldPostalCode": "Postal code",
+  "@createFieldPostalCode": {
+    "description": "Field of an address."
+  },
+  "createFieldTown": "Town",
+  "@createFieldTown": {
+    "description": "Field of an address."
+  },
+  "createFieldCountry": "Country code",
+  "@createFieldCountry": {
+    "description": "Field of an address: two letters."
+  },
+  "createFieldCurrency": "Currency",
+  "@createFieldCurrency": {
+    "description": "Field of a payment."
+  },
+  "createFieldUpiId": "UPI ID",
+  "@createFieldUpiId": {
+    "description": "Field of a UPI payment."
+  },
+  "createFieldPixKey": "PIX key",
+  "@createFieldPixKey": {
+    "description": "Field of a PIX payment."
+  },
+  "createFieldVariableSymbol": "Variable symbol",
+  "@createFieldVariableSymbol": {
+    "description": "Field of a Czech payment."
+  },
+  "createFieldAccount": "Account",
+  "@createFieldAccount": {
+    "description": "Field of a GOST payment: account number."
+  },
+  "createFieldBank": "Bank",
+  "@createFieldBank": {
+    "description": "Field of a GOST payment."
+  },
+  "createFieldCorrespondentAccount": "Correspondent account",
+  "@createFieldCorrespondentAccount": {
+    "description": "Field of a GOST payment."
+  },
+  "createFieldIssuer": "Service",
+  "@createFieldIssuer": {
+    "description": "Field of a 2FA account: who issues it."
+  },
+  "createFieldAccountName": "Account",
+  "@createFieldAccountName": {
+    "description": "Field of a 2FA account: the user name."
+  },
+  "createFieldSecret": "Secret key",
+  "@createFieldSecret": {
+    "description": "Field of a 2FA account."
+  },
+  "createHelpSecret": "Base32: letters A–Z and digits 2–7",
+  "@createHelpSecret": {
+    "description": "Help under the secret of a 2FA account."
+  },
+  "createFieldOtpType": "Type",
+  "@createFieldOtpType": {
+    "description": "Choice of a 2FA account."
+  },
+  "createOtpTime": "Time-based",
+  "@createOtpTime": {
+    "description": "Type of one-time password."
+  },
+  "createOtpCounter": "Counter-based",
+  "@createOtpCounter": {
+    "description": "Type of one-time password."
+  },
+  "createFieldDigits": "Digits",
+  "@createFieldDigits": {
+    "description": "Choice of a 2FA account."
+  },
+  "createFieldPeriod": "New code every",
+  "@createFieldPeriod": {
+    "description": "Field of a 2FA account, in seconds."
+  },
+  "createFieldCounter": "Counter",
+  "@createFieldCounter": {
+    "description": "Field of a 2FA account."
+  },
+  "createFieldSmdp": "SM-DP+ address",
+  "@createFieldSmdp": {
+    "description": "Field of an eSIM."
+  },
+  "createFieldMatchingId": "Activation code",
+  "@createFieldMatchingId": {
+    "description": "Field of an eSIM: matching ID."
+  },
+  "createFieldConfirmationCode": "Asks for a confirmation code",
+  "@createFieldConfirmationCode": {
+    "description": "Toggle of an eSIM."
+  },
+  "createFieldPublicKey": "Public key",
+  "@createFieldPublicKey": {
+    "description": "Field of Wi-Fi Easy Connect."
+  },
+  "createFieldChannels": "Channels",
+  "@createFieldChannels": {
+    "description": "Field of Wi-Fi Easy Connect."
+  },
+  "createFieldDeviceInfo": "Device information",
+  "@createFieldDeviceInfo": {
+    "description": "Field of Wi-Fi Easy Connect."
+  },
+  "createFieldNumber": "Number",
+  "@createFieldNumber": {
+    "description": "Field of a product code."
+  },
+  "createHelpCheckDigit": "Without the last digit, it is worked out for you.",
+  "@createHelpCheckDigit": {
+    "description": "Help under the product number."
+  },
+  "createFieldExpiry": "Expiry date (17)",
+  "@createFieldExpiry": {
+    "description": "Field of GS1 data."
+  },
+  "createHelpExpiry": "Year, month and day: YYMMDD",
+  "@createHelpExpiry": {
+    "description": "Help under the GS1 expiry date."
+  },
+  "createFieldBatch": "Batch (10)",
+  "@createFieldBatch": {
+    "description": "Field of GS1 data."
+  },
+  "createFieldSerial": "Serial (21)",
+  "@createFieldSerial": {
+    "description": "Field of GS1 data."
+  },
+  "createHelpVin": "17 letters and digits, no I, O or Q",
+  "@createHelpVin": {
+    "description": "Help under the VIN."
+  },
+  "createFieldData": "Data",
+  "@createFieldData": {
+    "description": "Field of a code in any format."
+  },
+  "createFieldFile": "File",
+  "@createFieldFile": {
+    "description": "Field of a code from a file."
   }
 }

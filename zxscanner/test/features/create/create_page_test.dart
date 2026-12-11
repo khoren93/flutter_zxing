@@ -1,0 +1,204 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_zxing/rendering.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zxscanner/app/router.dart';
+import 'package:zxscanner/app/routes.dart';
+import 'package:zxscanner/data/db/database.dart';
+import 'package:zxscanner/data/providers.dart';
+import 'package:zxscanner/platform/code_files.dart';
+
+import '../../support/app.dart';
+import '../../support/fake_code_files.dart';
+import '../../support/fake_code_maker.dart';
+
+String path(ProviderContainer container) =>
+    container.read(routerProvider).state.uri.path;
+
+Future<void> open(WidgetTester tester, ProviderContainer c, String to) async {
+  c.read(routerProvider).go(to);
+  await tester.pumpAndSettle();
+}
+
+Finder field(String kind, String id) =>
+    find.byKey(ValueKey<String>('create-$kind-$id'));
+
+Future<void> type(WidgetTester tester, Finder f, String text) async {
+  await tester.enterText(
+    find.descendant(of: f, matching: find.byType(EditableText)),
+    text,
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<List<CodeRow>> rows(ProviderContainer c) {
+  final AppDatabase db = c.read(databaseProvider);
+  return db.select(db.codes).get();
+}
+
+void main() {
+  testWidgets('the tab offers the frequent kinds and opens a form', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester);
+    await open(tester, c, AppSection.create.path);
+
+    expect(find.text('My codes'.toUpperCase()), findsOneWidget);
+    expect(find.text('Your Wi‑Fi or card, one tap away'), findsOneWidget);
+    for (final String kind in <String>['Link', 'Wi‑Fi', 'Payment', 'Event']) {
+      expect(find.bySemanticsLabel(kind), findsOneWidget, reason: kind);
+    }
+    await tester.tap(find.bySemanticsLabel('Wi‑Fi'));
+    await tester.pumpAndSettle();
+    expect(path(c), '/create/new/wifi');
+    expect(find.text('Fill in the form'), findsOneWidget);
+  });
+
+  testWidgets('a Wi-Fi form shows its code and saves it to History', (
+    WidgetTester tester,
+  ) async {
+    final FakeCodeMaker maker = FakeCodeMaker();
+    final ProviderContainer c = await pumpApp(tester, maker: maker);
+    await open(tester, c, createFormPath('wifi'));
+
+    await type(tester, field('wifi', 'ssid'), 'Studio 5G');
+    await type(tester, field('wifi', 'password'), 'lagoon-guest-24');
+    expect(find.byType(BarcodeView), findsOneWidget);
+    expect(
+      maker.encoded.last.payload,
+      'WIFI:T:WPA;S:Studio 5G;P:lagoon-guest-24;;',
+    );
+
+    await tester.tap(find.bySemanticsLabel('Save'));
+    await tester.pumpAndSettle();
+    final List<CodeRow> saved = await rows(c);
+    expect(saved, hasLength(1));
+    expect(saved.single.origin, CodeOrigin.created);
+    expect(saved.single.kind, 'wifi');
+    expect(saved.single.title, 'Studio 5G');
+    expect(saved.single.format, 'qrCode');
+    final Map<String, Object?> design =
+        jsonDecode(saved.single.design!) as Map<String, Object?>;
+    expect(design['kind'], 'wifi');
+    expect(design['style'], isA<Map<String, Object?>>());
+    expect(find.text('Saved to History'), findsOneWidget);
+  });
+
+  testWidgets('Save to My codes puts it in My codes too', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester);
+    await open(tester, c, createFormPath('text'));
+    await type(tester, field('text', 'text'), 'Hello');
+    await tester.tap(find.bySemanticsLabel('Save to My codes'));
+    await tester.pumpAndSettle();
+    final AppDatabase db = c.read(databaseProvider);
+    expect(await db.select(db.myCodes).get(), hasLength(1));
+
+    await open(tester, c, AppSection.create.path);
+    expect(find.text('Your Wi‑Fi or card, one tap away'), findsNothing);
+    expect(find.text('Hello'), findsWidgets);
+  });
+
+  testWidgets('a wrong IBAN is marked and nothing can be saved', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester);
+    await open(tester, c, createFormPath('sepa'));
+
+    await type(tester, field('sepa', 'name'), 'Radio Lumen e.V.');
+    await type(tester, field('sepa', 'iban'), 'DE89 3704 0044 0532 0130 01');
+    expect(
+      find.text('The check digits do not match. Look at the digits again.'),
+      findsOneWidget,
+    );
+    expect(find.text('1 field to fix'), findsOneWidget);
+    expect(find.byType(BarcodeView), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Save'));
+    await tester.pumpAndSettle();
+    expect(await rows(c), isEmpty);
+
+    await type(tester, field('sepa', 'iban'), 'DE89 3704 0044 0532 0130 00');
+    expect(find.byType(BarcodeView), findsOneWidget);
+  });
+
+  testWidgets('a value the format cannot hold is said on its field', (
+    WidgetTester tester,
+  ) async {
+    final FakeCodeMaker maker = FakeCodeMaker()..refused.add('too long');
+    final ProviderContainer c = await pumpApp(tester, maker: maker);
+    await open(tester, c, createFormPath('text'));
+    await type(tester, field('text', 'text'), 'too long');
+    expect(find.text('This format cannot hold it'), findsOneWidget);
+    expect(find.text('Data too long'), findsOneWidget);
+  });
+
+  testWidgets('a service link starts from the list of kinds', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester);
+    await open(tester, c, createKindsPath);
+    expect(find.text('APPS AND SERVICES'), findsOneWidget);
+    await tester.ensureVisible(find.bySemanticsLabel('WhatsApp'));
+    await tester.tap(find.bySemanticsLabel('WhatsApp'));
+    await tester.pumpAndSettle();
+    expect(path(c), '/create/new/link');
+    await type(tester, field('link', 'value'), '+374 91 234567');
+    await tester.scrollUntilVisible(
+      find.text('https://wa.me/37491234567'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('https://wa.me/37491234567'), findsOneWidget);
+  });
+
+  testWidgets('the search of kinds finds services and kinds', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester);
+    await open(tester, c, createKindsPath);
+    await tester.enterText(find.byType(EditableText).first, 'spot');
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Spotify'), findsOneWidget);
+    expect(find.bySemanticsLabel('Wi‑Fi'), findsNothing);
+    await tester.enterText(find.byType(EditableText).first, 'zzzz');
+    await tester.pumpAndSettle();
+    expect(find.text('No kind matches the search'), findsOneWidget);
+  });
+
+  testWidgets('a file becomes a binary code', (WidgetTester tester) async {
+    final FakeCodeFiles files = FakeCodeFiles()
+      ..file = PickedFile('key.bin', Uint8List.fromList(<int>[1, 2, 3]));
+    final ProviderContainer c = await pumpApp(tester, files: files);
+    await open(tester, c, createFormPath('file'));
+    await tester.tap(find.bySemanticsLabel('Choose'));
+    await tester.pumpAndSettle();
+    expect(find.text('key.bin'), findsOneWidget);
+    expect(find.text('3 bytes'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Save'));
+    await tester.pumpAndSettle();
+    final CodeRow row = (await rows(c)).single;
+    expect(row.kind, 'binary');
+    expect(row.bytes, <int>[1, 2, 3]);
+  });
+
+  testWidgets('a wide window puts the code beside the form', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester, size: desktopSize);
+    await open(tester, c, createFormPath('wifi'));
+    await type(tester, field('wifi', 'ssid'), 'Studio 5G');
+    await type(tester, field('wifi', 'password'), 'lagoon-guest-24');
+    final Offset code = tester.getCenter(find.byType(BarcodeView));
+    final Offset form = tester.getCenter(field('wifi', 'ssid'));
+    expect(code.dx, greaterThan(form.dx));
+  });
+}

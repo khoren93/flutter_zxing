@@ -1,0 +1,740 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_zxing/rendering.dart';
+import 'package:flutter_zxing/scanner.dart' show LinkService, ScannerIcon;
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/l10n.dart';
+import '../../app/layout.dart';
+import '../../data/providers.dart';
+import '../../platform/code_files.dart';
+import '../../platform/code_maker.dart';
+import '../../ui/buttons.dart';
+import '../../ui/controls.dart';
+import '../../ui/dropdown.dart';
+import '../../ui/fields.dart';
+import '../../ui/icons.dart';
+import '../../ui/surfaces.dart';
+import '../../ui/theme.dart';
+import '../../ui/tokens.dart';
+import '../import/import_start.dart' show showNotice;
+import 'code_design.dart';
+import 'code_image.dart';
+import 'create_data.dart';
+import 'create_draft.dart';
+import 'create_fields.dart';
+import 'create_kinds.dart';
+import 'create_widgets.dart';
+
+/// A kind's form (boards ZxsCreateForm and ZxsCreateDesktop): the live code
+/// on top, the fields under it, checked as they are typed. While a field is
+/// wrong there is no code and nothing can be saved.
+class CreateFormPage extends ConsumerStatefulWidget {
+  const CreateFormPage({required this.kind, this.service, super.key});
+
+  final CreateKind kind;
+
+  /// For a link: the service it opens, picked in the list of kinds.
+  final LinkService? service;
+
+  @override
+  ConsumerState<CreateFormPage> createState() => CreateFormPageState();
+}
+
+class CreateFormPageState extends ConsumerState<CreateFormPage> {
+  late CreateDraft _draft;
+  late DraftBuild _build;
+  CodeDesign _design = const CodeDesign();
+
+  /// Fields the user has changed: only their problems are shown.
+  final Set<String> _touched = <String>{};
+  final Map<String, TextEditingController> _controllers =
+      <String, TextEditingController>{};
+
+  /// Secrets shown in clear.
+  final Set<String> _revealed = <String>{};
+
+  /// The writer could not make the code: the format cannot hold it.
+  Object? _encodeError;
+  BarcodeSymbol? _symbol;
+
+  /// Set once a save was tried: every problem is shown then.
+  bool _showAll = false;
+  bool _saving = false;
+
+  CreateDraft get draft => _draft;
+  CodeDesign get design => _design;
+
+  @override
+  void initState() {
+    super.initState();
+    _start(widget.kind);
+    if (widget.service case final LinkService service) {
+      _draft = _draft
+          .withValue('linkTo', 'service')
+          .withValue('service', service.name);
+      _build = buildDraft(_draft);
+    }
+  }
+
+  void _start(CreateKind kind) {
+    for (final TextEditingController c in _controllers.values) {
+      c.dispose();
+    }
+    _controllers.clear();
+    _touched.clear();
+    _showAll = false;
+    _encodeError = null;
+    _symbol = null;
+    _draft = CreateDraft.start(kind);
+    _build = buildDraft(_draft);
+  }
+
+  @override
+  void dispose() {
+    for (final TextEditingController c in _controllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  TextEditingController _controller(String id) => _controllers.putIfAbsent(
+    id,
+    () => TextEditingController(text: _draft.value(id)),
+  );
+
+  void _set(String id, String value) {
+    setState(() {
+      _touched.add(id);
+      _draft = _draft.withValue(id, value);
+      _build = buildDraft(_draft);
+      _encodeError = null;
+    });
+  }
+
+  void _setFormat(BarcodeFormat format) => setState(() {
+    _draft = _draft.withFormat(format);
+    _build = buildDraft(_draft);
+    _encodeError = null;
+  });
+
+  /// Updates the style; the style editor calls it.
+  void setDesign(CodeDesign design) => setState(() => _design = design);
+
+  CodeSpec? get _spec => _build.ok
+      ? CodeSpec(
+          format: _draft.format,
+          payload: _build.payload,
+          bytes: _build.bytes,
+          gs1: _build.gs1,
+          errorCorrection: _build.errorCorrection,
+        )
+      : null;
+
+  /// The style the code is drawn with: a Swiss QR-bill always shows its
+  /// cross and nothing else.
+  BarcodeStyle get _style => _draft.kind == CreateKind.swiss
+      ? BarcodeStyle.swissQrBill
+      : _design.toStyle();
+
+  Map<String, FieldProblem> get _shownProblems => <String, FieldProblem>{
+    for (final MapEntry<String, FieldProblem> e in _build.problems.entries)
+      if (_showAll || _touched.contains(e.key) || e.key == generalField)
+        e.key: e.value,
+  };
+
+  /// The field the writer's problems are shown on.
+  String get _mainField => switch (_draft.kind) {
+    CreateKind.text => 'text',
+    CreateKind.anyFormat => 'data',
+    CreateKind.product => 'number',
+    CreateKind.vin => 'vin',
+    CreateKind.file => 'file',
+    _ => generalField,
+  };
+
+  bool get _ready => _build.ok && _encodeError == null && _symbol != null;
+
+  Future<void> _save({required bool mine}) async {
+    if (!_build.ok || _encodeError != null) {
+      setState(() => _showAll = true);
+      return;
+    }
+    if (_saving) {
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await saveMadeCode(
+        ref.read(historyProvider),
+        ref.read(libraryProvider),
+        draft: _draft,
+        build: _build,
+        design: _design,
+        mine: mine,
+      );
+      if (mounted) {
+        showNotice(
+          context,
+          mine ? context.l10n.createAddedToMine : context.l10n.createSaved,
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
+  }
+
+  Future<void> _pickFile() async {
+    final PickedFile? file = await ref.read(codeFilesProvider).pickFile();
+    if (file == null || !mounted) {
+      return;
+    }
+    setState(() {
+      _touched.add('file');
+      _draft = _draft.withFile(file.name, file.bytes);
+      _build = buildDraft(_draft);
+      _encodeError = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l = context.l10n;
+    final bool wide = isWideLayout(context);
+    final Widget preview = _Preview(
+      spec: _spec,
+      style: _style,
+      draft: _draft,
+      problems: _build.problems.length,
+      shownProblems: _shownProblems.length,
+      encodeError: _encodeError,
+      onFormat: _setFormat,
+      onEncoded: (BarcodeSymbol? symbol, Object? error) => setState(() {
+        _symbol = symbol;
+        _encodeError = error;
+      }),
+    );
+    final List<Widget> fields = _fields(context);
+    final Widget footer = _Footer(
+      ready: _ready,
+      saving: _saving,
+      onSave: () => unawaited(_save(mine: false)),
+      onMine: () => unawaited(_save(mine: true)),
+    );
+    final String title = tileName(l, _draft.kind);
+    final double bottom = MediaQuery.paddingOf(context).bottom;
+    if (wide) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              CreateHeader(title: title),
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(40, 8, 28, 40),
+                        children: _spaced(fields),
+                      ),
+                    ),
+                    Container(
+                      width: 440,
+                      decoration: BoxDecoration(
+                        border: Border(
+                          left: BorderSide(
+                            color: ZxTheme.of(context).colors.line,
+                            width: ZxTheme.of(context).edgeWidth,
+                          ),
+                        ),
+                      ),
+                      child: ListView(
+                        padding: const EdgeInsets.all(24),
+                        children: _spaced(<Widget>[preview, footer]),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            CreateHeader(title: title),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                children: _spaced(<Widget>[preview, ...fields]),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, 8, 20, math.max(bottom, 16)),
+              child: footer,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _spaced(List<Widget> children) => <Widget>[
+    for (int i = 0; i < children.length; i++) ...<Widget>[
+      if (i > 0) const SizedBox(height: space4),
+      children[i],
+    ],
+  ];
+
+  List<Widget> _fields(BuildContext context) {
+    final AppLocalizations l = context.l10n;
+    final Map<String, FieldProblem> problems = _shownProblems;
+    final List<Widget> out = <Widget>[];
+    if (_draft.kind.isPayment) {
+      out.add(
+        _Labelled(
+          label: l.createFieldScheme,
+          child: ZxDropdown<CreateKind>(
+            semanticLabel: l.createFieldScheme,
+            value: _draft.kind,
+            items: <ZxDropdownItem<CreateKind>>[
+              for (final CreateKind k in CreateKind.values)
+                if (k.isPayment)
+                  ZxDropdownItem<CreateKind>(
+                    k,
+                    kindName(l, k),
+                    detail: _schemeDetail(k),
+                    icon: k.icon,
+                  ),
+            ],
+            onChanged: (CreateKind k) => setState(() => _start(k)),
+          ),
+        ),
+      );
+    }
+    for (final FieldSpec spec in fieldsOf(_draft.kind)) {
+      if (!spec.visible(_draft.values)) {
+        continue;
+      }
+      final FieldProblem? problem =
+          problems[spec.id] ??
+          (spec.id == _mainField && _encodeError != null
+              ? _writeProblem(_encodeError!)
+              : null);
+      out.add(switch (spec) {
+        TextSpec() => _text(context, spec, problem),
+        ChoiceSpec() => _choice(context, spec),
+        ToggleSpec() => ZxGroup(
+          children: <Widget>[
+            ZxRow(
+              title: spec.label(l),
+              detail: spec.detail?.call(l),
+              trailing: ZxSwitch(
+                value: _draft.value(spec.id) == 'true',
+                semanticLabel: spec.label(l),
+                onChanged: (bool on) => _set(spec.id, on ? 'true' : ''),
+              ),
+            ),
+          ],
+        ),
+        FileSpec() => _file(context, spec, problem),
+      });
+    }
+    final FieldProblem? general =
+        problems[generalField] ??
+        (_mainField == generalField && _encodeError != null
+            ? _writeProblem(_encodeError!)
+            : null);
+    if (general != null) {
+      out.add(
+        CreateNote(
+          text: problemText(context, general),
+          icon: ZxIcons.warn,
+          tone: CreateNoteTone.bad,
+        ),
+      );
+    }
+    // A link to a service shows the address it makes.
+    if (_draft.kind == CreateKind.link &&
+        _draft.value('linkTo') == 'service' &&
+        _build.payload != null) {
+      out.add(
+        Text(
+          _build.payload!,
+          style: ZxTheme.of(context).text.payload
+              .copyWith(color: ZxTheme.of(context).colors.inkMuted),
+        ),
+      );
+    }
+    return out;
+  }
+
+  FieldProblem _writeProblem(Object error) => FieldProblem(
+    ProblemKind.format,
+    error is BarcodeWriteException ? error.message : '$error',
+  );
+
+  String? _schemeDetail(CreateKind k) => switch (k) {
+    CreateKind.sepa => 'EPC · EUR',
+    CreateKind.swiss => 'QR-bill · CHF, EUR',
+    CreateKind.upi => 'UPI · INR',
+    CreateKind.pix => 'PIX · BRL',
+    CreateKind.spayd => 'SPAYD · CZK',
+    CreateKind.gost => 'ГОСТ Р 56042 · RUB',
+    _ => null,
+  };
+
+  Widget _text(BuildContext context, TextSpec spec, FieldProblem? problem) {
+    final AppLocalizations l = context.l10n;
+    final bool secret = spec.input == FieldInput.secret;
+    final bool shown = _revealed.contains(spec.id);
+    String label = spec.label(l);
+    if (_draft.kind == CreateKind.link && spec.id == 'value') {
+      label = serviceValueLabel(l, serviceOf(_draft.values));
+    }
+    return ZxTextField(
+      key: ValueKey<String>('create-${_draft.kind.name}-${spec.id}'),
+      label: spec.optional ? l.createOptional(label) : label,
+      controller: _controller(spec.id),
+      hint: spec.hint?.call(l),
+      help: spec.help?.call(l),
+      unit: spec.unit,
+      mono: spec.mono,
+      obscure: secret && !shown,
+      maxLines: spec.input == FieldInput.multiline ? 6 : 1,
+      keyboardType: switch (spec.input) {
+        FieldInput.number => TextInputType.number,
+        FieldInput.decimal => const TextInputType.numberWithOptions(
+          decimal: true,
+          signed: true,
+        ),
+        FieldInput.phone => TextInputType.phone,
+        FieldInput.email => TextInputType.emailAddress,
+        FieldInput.url => TextInputType.url,
+        FieldInput.secret => TextInputType.visiblePassword,
+        _ => TextInputType.text,
+      },
+      textInputAction: TextInputAction.next,
+      error: problem == null ? null : problemText(context, problem),
+      onChanged: (String v) => _set(spec.id, v),
+      trailing: <Widget>[
+        if (secret)
+          ZxIconButton(
+            icon: shown ? ZxIcons.eyeOff : ZxIcons.eye,
+            tooltip: shown ? l.createHidePassword : l.createShowPassword,
+            flat: true,
+            onPressed: () => setState(() {
+              shown ? _revealed.remove(spec.id) : _revealed.add(spec.id);
+            }),
+          ),
+        if (_draft.kind == CreateKind.wifi && spec.id == 'password')
+          ZxIconButton(
+            icon: ZxIcons.refresh,
+            tooltip: l.createMakePassword,
+            flat: true,
+            onPressed: () {
+              final String password = strongPassword(math.Random.secure());
+              _controller(spec.id).text = password;
+              _revealed.add(spec.id);
+              _set(spec.id, password);
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _choice(BuildContext context, ChoiceSpec spec) {
+    final AppLocalizations l = context.l10n;
+    final String label = spec.label(l);
+    final Widget picker = spec.choices.length <= 3
+        ? ZxSegmented<String>(
+            segments: <ZxSegment<String>>[
+              for (final Choice c in spec.choices)
+                ZxSegment<String>(c.value, c.label(l)),
+            ],
+            value: _draft.value(spec.id),
+            onChanged: (String v) => _set(spec.id, v),
+          )
+        : ZxDropdown<String>(
+            semanticLabel: label,
+            value: _draft.value(spec.id),
+            items: <ZxDropdownItem<String>>[
+              for (final Choice c in spec.choices)
+                ZxDropdownItem<String>(c.value, c.label(l)),
+            ],
+            onChanged: (String v) => _set(spec.id, v),
+          );
+    return _Labelled(label: label, child: picker);
+  }
+
+  Widget _file(BuildContext context, FileSpec spec, FieldProblem? problem) {
+    final AppLocalizations l = context.l10n;
+    final ZxTheme zx = ZxTheme.of(context);
+    final String? name = _draft.fileName;
+    return _Labelled(
+      label: spec.label(l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          ZxGroup(
+            children: <Widget>[
+              ZxRow(
+                leading: const ZxIconTile(ZxIcons.file, tone: ZxTileTone.brand),
+                title: name ?? l.createChooseFile,
+                detail: name == null
+                    ? l.createFileDetail
+                    : l.createFileBytes(_draft.bytes?.length ?? 0),
+                trailing: ZxButton(
+                  label: name == null ? l.createChoose : l.createReplace,
+                  onPressed: () => unawaited(_pickFile()),
+                ),
+              ),
+            ],
+          ),
+          if (problem != null && (_touched.contains(spec.id) || _showAll))
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                problemText(context, problem),
+                style: zx.text.rowDetail.copyWith(color: zx.colors.danger),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A strong Wi-Fi password: four groups of letters and digits, easy to
+/// type from a card.
+String strongPassword(math.Random random) {
+  const String chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  return List<String>.generate(
+    4,
+    (int _) => List<String>.generate(
+      4,
+      (int _) => chars[random.nextInt(chars.length)],
+    ).join(),
+  ).join('-');
+}
+
+class _Labelled extends StatelessWidget {
+  const _Labelled({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+            label,
+            style: zx.text.label.copyWith(
+              letterSpacing: 0,
+              color: zx.colors.inkMuted,
+            ),
+          ),
+        ),
+        Align(alignment: AlignmentDirectional.centerStart, child: child),
+      ],
+    );
+  }
+}
+
+/// The live code with its format, or why there is none yet.
+class _Preview extends StatelessWidget {
+  const _Preview({
+    required this.spec,
+    required this.style,
+    required this.draft,
+    required this.problems,
+    required this.shownProblems,
+    required this.encodeError,
+    required this.onFormat,
+    required this.onEncoded,
+  });
+
+  final CodeSpec? spec;
+  final BarcodeStyle style;
+  final CreateDraft draft;
+  final int problems;
+  final int shownProblems;
+  final Object? encodeError;
+  final ValueChanged<BarcodeFormat> onFormat;
+  final void Function(BarcodeSymbol? symbol, Object? error) onEncoded;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l = context.l10n;
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final CodeSpec? spec = this.spec;
+    final List<BarcodeFormat> formats = draft.kind.formats;
+    Widget blocked(String title, String detail) => Container(
+      height: 200,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(space4),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(radiusLg),
+        border: Border.all(color: c.line, width: zx.edgeWidth),
+      ),
+      child: Semantics(
+        liveRegion: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            ScannerIcon(
+              shownProblems > 0 || encodeError != null
+                  ? ZxIcons.warn
+                  : ZxIcons.qr,
+              size: 28,
+              color: shownProblems > 0 || encodeError != null
+                  ? c.danger
+                  : c.inkMuted,
+            ),
+            const SizedBox(height: space2),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: zx.text.bodyStrong.copyWith(color: c.ink),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              detail,
+              textAlign: TextAlign.center,
+              style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+            ),
+          ],
+        ),
+      ),
+    );
+    final Widget code = spec == null
+        ? blocked(
+            shownProblems > 0
+                ? l.createFieldsToFix(shownProblems)
+                : l.createFillIn,
+            l.createCodeAppears,
+          )
+        : Container(
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(vertical: space4),
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: BorderRadius.circular(radiusLg),
+            ),
+            child: CodeImage(
+              spec: spec,
+              style: style,
+              size: draft.format.isLinear ? 260 : 196,
+              semanticLabel: l.createPreviewLabel,
+              onEncoded: onEncoded,
+              placeholder: encodeError == null
+                  ? const SizedBox(height: 196)
+                  : blocked(l.createCannotHold, l.createCannotHoldDetail),
+            ),
+          );
+    return Semantics(
+      container: true,
+      label: l.createPreview,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          code,
+          const SizedBox(height: space2),
+          Row(
+            children: <Widget>[
+              if (formats.length > 1)
+                Flexible(
+                  child: ZxDropdown<BarcodeFormat>(
+                    inline: true,
+                    semanticLabel: l.createFormat,
+                    value: draft.format,
+                    items: <ZxDropdownItem<BarcodeFormat>>[
+                      for (final BarcodeFormat f in formats)
+                        ZxDropdownItem<BarcodeFormat>(f, f.displayName),
+                    ],
+                    onChanged: onFormat,
+                  ),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(
+                    draft.kind == CreateKind.sepa
+                        ? '${draft.format.displayName} · ECC M'
+                        : draft.format.displayName,
+                    style: zx.text.row.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: c.inkMuted,
+                    ),
+                  ),
+                ),
+              const Spacer(),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Save to My codes and Save, or the problems first.
+class _Footer extends StatelessWidget {
+  const _Footer({
+    required this.ready,
+    required this.saving,
+    required this.onSave,
+    required this.onMine,
+  });
+
+  final bool ready;
+  final bool saving;
+  final VoidCallback onSave;
+  final VoidCallback onMine;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l = context.l10n;
+    final bool on = ready && !saving;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: ZxButton(
+            label: l.createSaveToMine,
+            icon: ZxIcons.star,
+            expand: true,
+            onPressed: on ? onMine : null,
+          ),
+        ),
+        const SizedBox(width: space2),
+        Expanded(
+          child: ZxButton(
+            label: l.createSave,
+            kind: ZxButtonKind.primary,
+            icon: ZxIcons.check,
+            expand: true,
+            onPressed: on ? onSave : null,
+          ),
+        ),
+      ],
+    );
+  }
+}

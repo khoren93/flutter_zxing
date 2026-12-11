@@ -24,3 +24,11 @@ String resultPath(String id) => '/result/$id';
 
 /// Every component on one page; debug builds only.
 const String componentsPath = '/debug/components';
+
+/// Every kind a code can be made of.
+const String createKindsPath = '/create/kinds';
+
+/// The form of a kind of code, by the name of its `CreateKind`; a link may
+/// name the service it opens.
+String createFormPath(String kind, {String? service}) =>
+    '/create/new/$kind${service == null ? '' : '?service=$service'}';
