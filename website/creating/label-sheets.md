@@ -151,6 +151,22 @@ the built-in Courier font for the text, so it needs no fonts and opens
 everywhere. Its text is Latin-1 (English and Western European letters);
 any other character is printed as `?`.
 
+For captions in Cyrillic, Armenian, Greek and other scripts give `pdf` a
+TrueType font (a `.ttf` file) as a `PdfFont`. The captions are then
+written in it, as large as fits across each label, and the file embeds
+only the letters they use: a few kilobytes, and the text can be copied
+and searched. `PdfFont.builtInCanShow(text)` tells whether a text needs
+a font at all. The letters are drawn one after another, without the
+shaping that scripts such as Arabic or Devanagari need.
+
+```dart
+Future<Uint8List> labelsInAnyScript(List<String> items, File ttf) async {
+  const sheet = BarcodeLabelSheet(columns: 3, rows: 8);
+  final PdfFont font = PdfFont(await ttf.readAsBytes());
+  return sheet.pdf(items, font: font);
+}
+```
+
 `svgPages` gives one SVG document a page, each in millimetres
 (`width="210mm"` for A4). SVG holds text in any script; the program that
 shows the file picks a monospace font.

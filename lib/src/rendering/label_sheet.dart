@@ -12,6 +12,7 @@ import 'barcode_view.dart';
 import 'label_sheet_output.dart';
 import 'label_sheet_png.dart';
 import 'logo_symbol.dart';
+import 'pdf_font.dart';
 import 'symbol_shapes.dart';
 
 /// A sheet of paper, in millimetres.
@@ -445,9 +446,13 @@ final class BarcodeLabelSheet {
   /// of [paper]. Print it at 100 % (actual size).
   ///
   /// [captionText] gives the text under the code of an item (the item
-  /// itself by default); see [caption]. The PDF shows Latin-1 text
+  /// itself by default); see [caption]. Courier shows Latin-1 text
   /// (English and Western European letters); any other character is
-  /// printed as `?`: use [svgPages] for other scripts.
+  /// printed as `?`. For Cyrillic, Armenian, Greek and other scripts pass
+  /// a TrueType [font]: the captions are then written in it, as large as
+  /// fits across the label, and the file embeds the glyphs they use
+  /// ([PdfFont.builtInCanShow] tells whether a text needs one). The
+  /// digits under EAN and UPC codes stay in Courier.
   ///
   /// [onProgress] is called after each page with the labels done and the
   /// number of [items]; with it, [items] is counted first. The strip
@@ -468,10 +473,11 @@ final class BarcodeLabelSheet {
     Iterable<String> items, {
     String Function(String item)? captionText,
     void Function(int done, int total)? onProgress,
+    PdfFont? font,
   }) async {
     _check();
     final int total = onProgress == null ? 0 : items.length;
-    final PdfWriter pdf = PdfWriter();
+    final PdfWriter pdf = PdfWriter(font: font);
     final PdfStyleResources shared = PdfStyleResources(
       pdf,
       await loadSheetLogo(this, png: false),
@@ -485,6 +491,7 @@ final class BarcodeLabelSheet {
         page.captions,
         slots: page.slots,
         resources: resources,
+        captionFont: pdf.captionFont,
       );
       pdf.addPage(
         paper.width,

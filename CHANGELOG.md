@@ -69,6 +69,11 @@
   to read them with `readImage`. The template still shows the codes of a
   photo, or says there is none. `PickImageButton` takes `onPressed`; the
   3.x `ReaderWidget` has no gallery button.
+* Label sheet PDFs can print captions in Cyrillic, Armenian and other
+  scripts: give `BarcodeLabelSheet.pdf(font:)` a TrueType font
+  (`PdfFont`), and the file embeds just the letters it uses, which can be
+  copied and searched. Without a font the captions stay in Courier, with
+  `?` for letters outside Latin-1.
 
 ## 4.2.0
 

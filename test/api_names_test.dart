@@ -50,6 +50,7 @@ const List<Type> _types = <Type>[
   BarcodeStyle, ModuleShape, FinderShape, BarcodeLogo, BarcodeCaption,
   BarcodeCard, BarcodeLabelSheet, BarcodeLabelSheetView, PaperSize,
   SerialItems, BarcodeItems, BarcodeItemIssue, CheckDigit, LabelOrder,
+  PdfFont,
   // Scanning
   BarcodeScanner, ScannerController, ScannerState, ScannerStatus, TorchState,
   CameraFacing, CameraResolution, DetectionMode, BarcodeCapture, ScanWindow,
