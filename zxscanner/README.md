@@ -62,7 +62,7 @@ What a result does goes through `SystemActions` (`lib/platform/system_actions.da
 
 - **Links** open in the app they belong to, else in a browser tab inside the app on phones (Safari View Controller, Custom Tabs) and in the browser elsewhere. Phone, SMS, e-mail, maps, wallets, `upi://` and `otpauth://` open their apps; where none takes the link, what it holds is copied instead.
 - **Contacts and events** open in the system's new-contact and new-event screens on phones, for a last look before saving. Computers get a `.vcf` or `.ics` file opened with its default app; browsers download it.
-- **Wi-Fi** is joined on Android (the system's "Save network" dialog from Android 11, a suggestion on Android 10, added at once before), Windows (WLAN API), Linux (NetworkManager's `nmcli`) and iOS once the Apple team has the Hotspot Configuration capability: set `ZXS_HOTSPOT_CONFIGURATION = YES` in `ios/Flutter/Hotspot.xcconfig`, which signs with `ios/Runner/Runner.entitlements`. macOS and browsers show the password to copy.
+- **Wi-Fi** is joined on Android (the system's "Save network" dialog from Android 11, a suggestion on Android 10, added at once before), Windows (WLAN API), Linux (NetworkManager's `nmcli`) and iOS once the Apple team has the Hotspot Configuration capability: set `ZXS_HOTSPOT_CONFIGURATION = YES` in `ios/Flutter/Hotspot.xcconfig` (see [Apple capabilities](#apple-capabilities)). macOS and browsers show the password to copy.
 - **eSIM** opens Apple's eSIM setup on iPhones with iOS 17.4 or later; Android opens its eSIM settings with the code copied. Elsewhere the code is shown to copy.
 - **Made codes:** the photo library on phones (Android 9 and older through the share sheet), the system's print dialog on phones and Macs, the PDF opened in its default app on Windows and Linux and in a new tab in browsers. The screen is at full brightness on phones while My codes is open.
 
@@ -130,6 +130,43 @@ They are plain `RemoteViews` in `android/app/src/main/kotlin/.../widgets/`, colo
 On computers the app has an item in the menu bar (macOS) or the tray (Windows, Linux): scan an area of the screen, read the clipboard, open the webcam, copy one of the last three codes. The system-wide keys are ⌥⌘S and ⌥⌘V on macOS, Ctrl+Alt+S and Ctrl+Alt+V on Windows and Linux. A notification tells what a scan found; a click opens the code. `DesktopMenu` (`lib/platform/desktop_menu.dart`) talks to the runners over the channel `zxscanner/desktop`: `macos/Runner/MainFlutterWindow.swift`, `windows/runner/desktop_menu.cpp`, `linux/runner/desktop_menu.cc`.
 
 On Linux the tray icon needs AppIndicator when the app is built (`libayatana-appindicator3-dev`, or the older `libappindicator3-dev`); without it the app builds and runs with no tray icon. The keys work only in an X11 session: Wayland lets no app take keys over other apps, and the menu says so. Notifications go over D-Bus to the desktop's notification service.
+
+## Sync through iCloud (iOS, macOS)
+
+History syncs through the user's iCloud on iPhone, iPad and Mac, beside Google Drive. The engine (`lib/data/sync/`) is the same for both places; `ICloudSyncStore` (`lib/platform/sync/icloud_store.dart`) talks over `zxscanner/icloud_sync` to `ios/Runner/ICloudSync.swift`, one file built into the iOS and the macOS app. Its files are in the `Documents` folder of the app's iCloud container, hidden from iCloud Drive (Info.plist has no `NSUbiquitousContainers`). It lists them with `NSMetadataQuery`, starts downloading those not on the device yet, reads and writes them through `NSFileCoordinator` off the main thread, and takes "signed in" from the iCloud account (`ubiquityIdentityToken`) and the container being reachable.
+
+The container is `iCloud.com.markosyan.zxscanner`. It is off until the Apple team has it, and Settings › Sync then says "Not set up in this build". To turn it on:
+
+1. In the Apple Developer account of the team that signs the app, create the iCloud container `iCloud.com.markosyan.zxscanner`, and on the App ID `com.markosyan.zxscanner` turn on iCloud with iCloud Documents (CloudKit is not used) and assign that container to it. Xcode's automatic signing then makes profiles with it.
+2. iOS: set `ZXS_ICLOUD = YES` in `ios/Flutter/ICloud.xcconfig`.
+3. macOS: the app must be signed by the same team: set `DEVELOPMENT_TEAM` of the Runner target and an Apple Development signing identity (a build signed to run locally cannot carry iCloud entitlements). Then set `ZXS_ICLOUD = YES` in `macos/Runner/Configs/ICloud.xcconfig`.
+
+The switch signs the app with `com.apple.developer.icloud-container-identifiers`, `com.apple.developer.icloud-services` (CloudDocuments) and `com.apple.developer.ubiquity-container-identifiers`, and puts the container into Info.plist (`ZXSICloudContainer`), where the Dart side reads it at launch.
+
+## Apple capabilities
+
+Capabilities the Apple team must first turn on are build switches, off by default, so the app builds and signs without them. Each switch picks the entitlements file and tells the app through Info.plist:
+
+| Switch | File | Needs | Off |
+|---|---|---|---|
+| `ZXS_HOTSPOT_CONFIGURATION` (iOS) | `ios/Flutter/Hotspot.xcconfig` | Hotspot Configuration | Wi-Fi codes show the password to copy |
+| `ZXS_APP_GROUP` | `ios/Flutter/AppGroup.xcconfig`, `macos/Runner/Configs/AppGroup.xcconfig` | App Groups | see [Pictures and PDFs from other apps](#pictures-and-pdfs-from-other-apps) |
+| `ZXS_ICLOUD` | `ios/Flutter/ICloud.xcconfig`, `macos/Runner/Configs/ICloud.xcconfig` | iCloud Documents and the container | iCloud sync is not set up |
+
+On iOS, `ios/Flutter/Entitlements.xcconfig` picks the Runner's file by the three switches: none with all off, else `ios/Runner/Runner<Hotspot><AppGroup><ICloud>.entitlements` with the parts of the switches that are on, except that Hotspot alone is `Runner.entitlements`:
+
+| Hotspot | App Group | iCloud | Entitlements |
+|---|---|---|---|
+| no | no | no | none |
+| yes | no | no | `Runner.entitlements` |
+| no | yes | no | `RunnerAppGroup.entitlements` |
+| yes | yes | no | `RunnerHotspotAppGroup.entitlements` |
+| no | no | yes | `RunnerICloud.entitlements` |
+| yes | no | yes | `RunnerHotspotICloud.entitlements` |
+| no | yes | yes | `RunnerAppGroupICloud.entitlements` |
+| yes | yes | yes | `RunnerHotspotAppGroupICloud.entitlements` |
+
+On macOS the Runner's file is `macos/Runner/<DebugProfile|Release><AppGroup><ICloud>.entitlements`, so each configuration has four: `DebugProfile`, `DebugProfileAppGroup`, `DebugProfileICloud`, `DebugProfileAppGroupICloud`, and the same four of `Release`. The extensions carry only the App Group (`ShareExtension.xcconfig`, `Widgets.xcconfig`). The files of a configuration differ only by the switches' entitlements, so a change to the rest goes into each of them.
 
 ## App icon
 

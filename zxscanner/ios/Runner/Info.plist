@@ -63,6 +63,8 @@
 	<string>$(ZXS_APP_GROUP_ID)</string>
 	<key>ZXSHotspotConfiguration</key>
 	<string>$(ZXS_HOTSPOT_CONFIGURATION)</string>
+	<key>ZXSICloudContainer</key>
+	<string>$(ZXS_ICLOUD_CONTAINER)</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

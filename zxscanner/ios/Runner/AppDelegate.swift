@@ -16,6 +16,9 @@ import UIKit
   private var widgets: WidgetsChannel?
   private var spotlight: SpotlightChannel?
 
+  /// Sync's files in iCloud; kept as long as the app.
+  private var iCloud: ICloudSyncChannel?
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -36,6 +39,9 @@ import UIKit
       // Told of the Spotlight results the user taps.
       registrar.addSceneDelegate(channel)
       spotlight = channel
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ZxsICloudSyncChannel") {
+      iCloud = ICloudSyncChannel(messenger: registrar.messenger())
     }
   }
 }

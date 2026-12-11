@@ -6,52 +6,56 @@ import '../../data/sync/sync_store.dart';
 /// iCloud on iPhone, iPad and Mac: the app's files in its iCloud
 /// container, through a platform channel.
 ///
-/// The native side is not written yet: it needs the iCloud container,
-/// which the Apple team must create, and the iCloud entitlement. Until
-/// then every call meets [MissingPluginException] and Sync says the place
-/// is not set up. The channel `zxscanner/icloud_sync` takes:
-/// - `available` `{container}` → bool: signed in to iCloud with Drive on;
-/// - `list` `{container}` → `[{name, modified (ms since epoch)}]`;
-/// - `read` `{container, name}` → String; error code `gone` when missing;
-/// - `write` `{container, name, text}`;
-/// - `remove` `{container, name}`.
+/// The container is the build's: `ZXS_ICLOUD` in `ios/Flutter/ICloud.xcconfig`
+/// and `macos/Runner/Configs/ICloud.xcconfig` signs the app with it and
+/// names it in Info.plist. A build without it, or without the native side,
+/// says the place is not set up. The channel `zxscanner/icloud_sync`
+/// (`ios/Runner/ICloudSync.swift`) takes:
+/// - `container` → the container's id, or null when the build has none;
+/// - `available` → bool: signed in to iCloud with iCloud Drive on;
+/// - `list` → `[{name, modified (ms since epoch)}]`;
+/// - `read` `{name}` → String;
+/// - `write` `{name, text}`;
+/// - `remove` `{name}`.
 ///
-/// Errors with code `signedOut` or `full` map to those problems.
+/// Errors carry the code `gone` (the file is missing), `notSetUp`,
+/// `signedOut`, `offline`, `full` or `failed`.
 class ICloudSyncStore implements SyncStore {
-  ICloudSyncStore({String? container, MethodChannel? channel})
-    : container = container ?? _buildContainer,
-      _channel = channel ?? const MethodChannel('zxscanner/icloud_sync');
+  ICloudSyncStore({MethodChannel? channel})
+    : _channel = channel ?? const MethodChannel('zxscanner/icloud_sync');
 
-  /// `--dart-define=ZXS_ICLOUD_CONTAINER=iCloud.…`; empty until the
-  /// container exists.
-  static const String _buildContainer = String.fromEnvironment(
-    'ZXS_ICLOUD_CONTAINER',
-  );
-
-  /// The container's id.
-  final String container;
   final MethodChannel _channel;
+  Future<String?>? _container;
+  String? _known;
 
-  /// Whether this build names a container.
-  bool get configured => container.isNotEmpty;
+  /// The container's id once [load] answered; `null` before or without one.
+  String? get container => _known;
 
-  /// Whether iCloud can be used now; `false` in a build without the
-  /// native side.
-  Future<bool> available() async {
-    if (!configured) {
-      return false;
-    }
+  /// Whether this build names a container; `false` until [load] answered.
+  bool get configured => _known?.isNotEmpty ?? false;
+
+  /// Asks the native side for the build's container, once; answers
+  /// [configured].
+  Future<bool> load() async {
+    _known = await (_container ??= _askContainer());
+    return configured;
+  }
+
+  Future<String?> _askContainer() async {
     try {
-      return await _channel.invokeMethod<bool>('available', <String, Object?>{
-            'container': container,
-          }) ??
-          false;
+      return await _channel.invokeMethod<String>('container');
     } on MissingPluginException {
-      return false;
+      return null;
     } on PlatformException {
-      return false;
+      return null;
     }
   }
+
+  /// Whether iCloud can be used now: signed in with iCloud Drive on.
+  /// Throws [SyncException] with [SyncProblem.notSetUp] in a build without
+  /// a container.
+  Future<bool> available() async =>
+      await _call<bool>('available', const <String, Object?>{}) ?? false;
 
   @override
   Future<List<SyncFile>> list() async {
@@ -93,19 +97,17 @@ class ICloudSyncStore implements SyncStore {
   }
 
   Future<T?> _call<T>(String method, Map<String, Object?> args) async {
-    if (!configured) {
+    if (!await load()) {
       throw const SyncException(SyncProblem.notSetUp);
     }
     try {
-      return await _channel.invokeMethod<T>(method, <String, Object?>{
-        'container': container,
-        ...args,
-      });
+      return await _channel.invokeMethod<T>(method, args);
     } on MissingPluginException {
       throw const SyncException(SyncProblem.notSetUp, 'no native side');
     } on PlatformException catch (e) {
       throw switch (e.code) {
         'gone' => SyncFileGone('${args['name']}'),
+        'notSetUp' => SyncException(SyncProblem.notSetUp, e.message),
         'signedOut' => SyncException(SyncProblem.signedOut, e.message),
         'full' => SyncException(SyncProblem.full, e.message),
         'offline' => SyncException(SyncProblem.offline, e.message),

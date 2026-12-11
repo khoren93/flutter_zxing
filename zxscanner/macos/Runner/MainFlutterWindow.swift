@@ -9,6 +9,8 @@ class MainFlutterWindow: NSWindow {
   private var desktopMenu: DesktopMenu?
   /// The print dialog for the app's PDFs; kept as long as the window.
   private var system: SystemChannel?
+  /// Sync's files in iCloud; kept as long as the window.
+  private var iCloud: ICloudSyncChannel?
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -20,6 +22,7 @@ class MainFlutterWindow: NSWindow {
     desktopMenu = DesktopMenu(
       messenger: flutterViewController.engine.binaryMessenger, window: self)
     system = SystemChannel(messenger: flutterViewController.engine.binaryMessenger, window: self)
+    iCloud = ICloudSyncChannel(messenger: flutterViewController.engine.binaryMessenger)
     EntryLinks.shared.attach(messenger: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()

@@ -6,13 +6,12 @@
 // (Runner/*AppGroup.entitlements,
 // ShareExtension/ShareExtensionAppGroup.entitlements) and tells both its
 // name (Info.plist, ZXSAppGroup). Off, the extension opens the shared files
-// with the app as "Open With" does. Runner/*AppGroup.entitlements are
-// Runner/DebugProfile.entitlements and Release.entitlements with the group:
-// a change to those goes into them too.
+// with the app as "Open With" does. The app's entitlements file is picked
+// by this switch and ZXS_ICLOUD (ICloud.xcconfig): see there.
 ZXS_APP_GROUP = NO
 ZXS_APP_GROUP_ID_YES = $(DEVELOPMENT_TEAM).com.markosyan.zxscanner
 ZXS_APP_GROUP_ID_NO =
 ZXS_APP_GROUP_ID = $(ZXS_APP_GROUP_ID_$(ZXS_APP_GROUP))
-ZXS_ENTITLEMENTS_SUFFIX_YES = AppGroup
-ZXS_ENTITLEMENTS_SUFFIX_NO =
-ZXS_ENTITLEMENTS_SUFFIX = $(ZXS_ENTITLEMENTS_SUFFIX_$(ZXS_APP_GROUP))
+ZXS_APP_GROUP_SUFFIX_YES = AppGroup
+ZXS_APP_GROUP_SUFFIX_NO =
+ZXS_APP_GROUP_SUFFIX = $(ZXS_APP_GROUP_SUFFIX_$(ZXS_APP_GROUP))

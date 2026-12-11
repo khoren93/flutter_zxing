@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -52,12 +54,14 @@ class SystemSyncServices implements SyncServices {
     required this.target,
     required this.isWeb,
     required TokenVault vault,
-  }) : google = _google(target, isWeb, vault);
+    ICloudSyncStore? iCloud,
+  }) : google = _google(target, isWeb, vault),
+       iCloud = iCloud ?? ICloudSyncStore();
 
   final TargetPlatform target;
   final bool isWeb;
   final GoogleAuth google;
-  final ICloudSyncStore iCloud = ICloudSyncStore();
+  final ICloudSyncStore iCloud;
   final http.Client _http = http.Client();
 
   static GoogleAuth _google(TargetPlatform t, bool web, TokenVault vault) {
@@ -85,6 +89,10 @@ class SystemSyncServices implements SyncServices {
     };
   }
 
+  /// Asks the native side what this build has: the iCloud container on
+  /// Apple systems. Answers whether that changed [isSetUp].
+  Future<bool> load() async => _apple && await iCloud.load();
+
   bool get _apple =>
       !isWeb &&
       (target == TargetPlatform.iOS || target == TargetPlatform.macOS);
@@ -105,8 +113,11 @@ class SystemSyncServices implements SyncServices {
   Future<String?> signIn(SyncPlace place) async {
     switch (place) {
       case SyncPlace.iCloud:
-        if (!await iCloud.available()) {
+        if (!_apple || !await iCloud.load()) {
           throw const SyncException(SyncProblem.notSetUp);
+        }
+        if (!await iCloud.available()) {
+          throw const SyncException(SyncProblem.signedOut);
         }
         return null;
       case SyncPlace.drive:
@@ -140,12 +151,13 @@ class SystemSyncServices implements SyncServices {
 }
 
 /// What sync can use here. The desktop refresh token lives in the settings
-/// table under `sync.google`.
+/// table under `sync.google`. Those watching hear again once the native
+/// side has named the build's iCloud container.
 final Provider<SyncServices> syncServicesProvider = Provider<SyncServices>((
   Ref ref,
 ) {
   final SettingsStore store = ref.watch(settingsStoreProvider);
-  return SystemSyncServices(
+  final SystemSyncServices services = SystemSyncServices(
     target: defaultTargetPlatform,
     isWeb: kIsWeb,
     vault: (
@@ -156,4 +168,12 @@ final Provider<SyncServices> syncServicesProvider = Provider<SyncServices>((
       write: (String? token) => store.write('sync.google', token),
     ),
   );
+  unawaited(
+    services.load().then((bool changed) {
+      if (changed && ref.mounted) {
+        ref.notifyListeners();
+      }
+    }),
+  );
+  return services;
 });
