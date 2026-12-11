@@ -1,5 +1,5 @@
 // The 3.x example: the deprecated API (ReaderWidget, WriterWidget), which
-// keeps working until 5.0. Run it with
+// keeps working until a later major version. Run it with
 //   flutter run -t lib/legacy_3x.dart
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/foundation.dart';

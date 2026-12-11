@@ -9,11 +9,13 @@ import '../legacy.dart';
 
 /// Widget to create a code from a text and barcode format
 @Deprecated(
-  'Use BarcodeView and BarcodeWriter instead. Will be removed in 5.0.',
+  'Use BarcodeView and BarcodeWriter instead. Will be removed in a future '
+  'major version.',
 )
 class WriterWidget extends StatefulWidget {
   @Deprecated(
-    'Use BarcodeView and BarcodeWriter instead. Will be removed in 5.0.',
+    'Use BarcodeView and BarcodeWriter instead. Will be removed in a future '
+    'major version.',
   )
   const WriterWidget({
     super.key,

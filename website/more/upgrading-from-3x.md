@@ -3,8 +3,9 @@
 4.0 replaces the engine and adds a new API next to the old one. **Nothing
 has to change on the day you upgrade:** the 3.x API (`zx`, `Code`,
 `DecodeParams`, `ReaderWidget`, `WriterWidget`…) still works, on the new
-engine, and is deprecated until its removal in 5.0. Each deprecated
-declaration names its replacement, so the analyzer's hints are a to-do list.
+engine, and is deprecated; it stays in 5.x and will be removed in a later
+major version. Each deprecated declaration names its replacement, so the
+analyzer's hints are a to-do list.
 
 This page shows the replacements side by side. Coming from an earlier 4.0
 release candidate: see [From 4.0.0-rc.2](#from-4-0-0-rc-2).

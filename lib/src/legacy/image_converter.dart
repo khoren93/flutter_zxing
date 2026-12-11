@@ -55,8 +55,8 @@ Uint8List _tightlyPackedPlane(
 /// [zxing.ImageFormat.none] for frames that cannot be scanned as raw pixels,
 /// such as JPEG.
 @Deprecated(
-  'Use BarcodeScanner, or BarcodeReader.readPixels with '
-  'PixelBuffer.rowStride, instead. Will be removed in 5.0.',
+  'Use BarcodeScanner, or BarcodeReader.readPixels with PixelBuffer.rowStride, '
+  'instead. Will be removed in a future major version.',
 )
 int cameraImageFormat(CameraImage image) {
   switch (image.format.group) {
@@ -80,8 +80,8 @@ int cameraImageFormat(CameraImage image) {
 
 /// Returns the luminance (Y) plane of [image] without its row padding.
 @Deprecated(
-  'Use BarcodeScanner, or BarcodeReader.readPixels with '
-  'PixelBuffer.rowStride, instead. Will be removed in 5.0.',
+  'Use BarcodeScanner, or BarcodeReader.readPixels with PixelBuffer.rowStride, '
+  'instead. Will be removed in a future major version.',
 )
 Uint8List tightlyPackedYPlaneFromCameraImage(CameraImage image) =>
     _tightlyPackedPlane(image.planes.first, image.width, image.height, 1);
@@ -92,8 +92,8 @@ Uint8List tightlyPackedYPlaneFromCameraImage(CameraImage image) =>
 /// both layouts; for BGRA8888 it is the whole interleaved plane. In every case
 /// the row padding is removed so the buffer matches `width x height`.
 @Deprecated(
-  'Use BarcodeScanner, or BarcodeReader.readPixels with '
-  'PixelBuffer.rowStride, instead. Will be removed in 5.0.',
+  'Use BarcodeScanner, or BarcodeReader.readPixels with PixelBuffer.rowStride, '
+  'instead. Will be removed in a future major version.',
 )
 Future<Uint8List> convertImage(CameraImage image) async {
   try {
@@ -114,7 +114,7 @@ Future<Uint8List> convertImage(CameraImage image) async {
 /// positive, or when the image already fits.
 @Deprecated(
   'No replacement: BarcodeReader reads images at full resolution. Will be '
-  'removed in 5.0.',
+  'removed in a future major version.',
 )
 imglib.Image resizeToMaxSize(imglib.Image image, int? maxSize) {
   if (maxSize == null || maxSize <= 0) {
@@ -144,8 +144,8 @@ imglib.Image resizeToMaxSize(imglib.Image image, int? maxSize) {
 /// makes it read far past the end of the allocation. Convert first so the
 /// buffer always matches the dimensions the decoder is given.
 @Deprecated(
-  'No replacement: BarcodeReader decodes images itself. Will be removed in '
-  '5.0.',
+  'No replacement: BarcodeReader decodes images itself. Will be removed in a '
+  'future major version.',
 )
 Uint8List rgbBytes(imglib.Image image) {
   final imglib.Image rgb =
@@ -163,7 +163,9 @@ Uint8List rgbBytes(imglib.Image image) {
 /// returned by `zx.encodeBarcode` and the debug image on a [Code] use this
 /// layout — pass the `width`/`height` reported by the result, not the ones you
 /// requested, since the encoder enlarges symbols that do not fit.
-@Deprecated('Use BarcodeImage.toPng instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use BarcodeImage.toPng instead. Will be removed in a future major version.',
+)
 Uint8List pngFromBytes(Uint8List bytes, int width, int height) {
   if (width <= 0 || height <= 0) {
     throw ArgumentError(

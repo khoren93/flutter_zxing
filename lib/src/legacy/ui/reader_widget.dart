@@ -14,9 +14,13 @@ import '../legacy.dart';
 import 'scan_mode_dropdown.dart';
 
 /// Widget to scan a code from the camera stream
-@Deprecated('Use BarcodeScanner instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use BarcodeScanner instead. Will be removed in a future major version.',
+)
 class ReaderWidget extends StatefulWidget {
-  @Deprecated('Use BarcodeScanner instead. Will be removed in 5.0.')
+  @Deprecated(
+    'Use BarcodeScanner instead. Will be removed in a future major version.',
+  )
   const ReaderWidget({
     super.key,
     this.onScan,

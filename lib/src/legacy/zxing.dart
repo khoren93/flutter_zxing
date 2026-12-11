@@ -11,37 +11,45 @@ import 'zxing_stub.dart'
 
 /// The 3.x API: reads and creates barcodes.
 @Deprecated(
-  'Use BarcodeReader and BarcodeWriter instead. Will be removed in 5.0.',
+  'Use BarcodeReader and BarcodeWriter instead. Will be removed in a future '
+  'major version.',
 )
 final Zxing zx = Zxing();
 
 /// The 3.x API behind [zx].
 @Deprecated(
-  'Use BarcodeReader and BarcodeWriter instead. Will be removed in 5.0.',
+  'Use BarcodeReader and BarcodeWriter instead. Will be removed in a future '
+  'major version.',
 )
 abstract class Zxing {
   /// factory constructor to return the correct implementation.
   @Deprecated(
-    'Use BarcodeReader and BarcodeWriter instead. Will be removed in 5.0.',
+    'Use BarcodeReader and BarcodeWriter instead. Will be removed in a future '
+    'major version.',
   )
   factory Zxing() => getZxing();
 
   /// The zxing-cpp version.
-  @Deprecated('Use zxingCppVersion instead. Will be removed in 5.0.')
+  @Deprecated(
+    'Use zxingCppVersion instead. Will be removed in a future major version.',
+  )
   String version() => '';
 
   /// Turns on [Code.imageBytes] for raw pixel and camera input.
-  @Deprecated('No replacement. Will be removed in 5.0.')
+  @Deprecated('No replacement. Will be removed in a future major version.')
   void setLogEnabled(bool enabled) {}
 
   /// A readable name of a [Format].
-  @Deprecated('Use BarcodeFormat.displayName instead. Will be removed in 5.0.')
+  @Deprecated(
+    'Use BarcodeFormat.displayName instead. Will be removed in a future major '
+    'version.',
+  )
   String barcodeFormatName(int format) => '';
 
   /// Creates barcode from the given contents
   @Deprecated(
-    'Use BarcodeWriter(format).toImage(contents) instead. '
-    'Will be removed in 5.0.',
+    'Use BarcodeWriter(format).toImage(contents) instead. Will be removed in a '
+    'future major version.',
   )
   Encode encodeBarcode({
     required String contents,
@@ -49,80 +57,84 @@ abstract class Zxing {
   });
 
   /// Starts reading barcode from the camera
-  @Deprecated('Use BarcodeScanner instead. Will be removed in 5.0.')
+  @Deprecated(
+    'Use BarcodeScanner instead. Will be removed in a future major version.',
+  )
   Future<void> startCameraProcessing();
 
   /// Stops reading barcode from the camera
-  @Deprecated('Use BarcodeScanner instead. Will be removed in 5.0.')
+  @Deprecated(
+    'Use BarcodeScanner instead. Will be removed in a future major version.',
+  )
   void stopCameraProcessing();
 
   /// Reads barcode from the camera
   @Deprecated(
-    'Use BarcodeScanner or BarcodeReader.readPixels instead. '
-    'Will be removed in 5.0.',
+    'Use BarcodeScanner or BarcodeReader.readPixels instead. Will be removed '
+    'in a future major version.',
   )
   Future<Code> processCameraImage(CameraImage image, DecodeParams params);
 
   /// Reads barcodes from the camera
   @Deprecated(
-    'Use BarcodeScanner or BarcodeReader.readAllPixels instead. '
-    'Will be removed in 5.0.',
+    'Use BarcodeScanner or BarcodeReader.readAllPixels instead. Will be '
+    'removed in a future major version.',
   )
   Future<Codes> processCameraImageMulti(CameraImage image, DecodeParams params);
 
   /// Reads barcode from String image path
   @Deprecated(
-    'Use BarcodeReader().read(await File(path).readAsBytes()) instead. '
-    'Will be removed in 5.0.',
+    'Use BarcodeReader().read(await File(path).readAsBytes()) instead. Will be '
+    'removed in a future major version.',
   )
   Future<Code> readBarcodeImagePathString(String path, DecodeParams params);
 
   /// Reads barcode from XFile image path
   @Deprecated(
-    'Use BarcodeReader().read(await file.readAsBytes()) instead. '
-    'Will be removed in 5.0.',
+    'Use BarcodeReader().read(await file.readAsBytes()) instead. Will be '
+    'removed in a future major version.',
   )
   Future<Code> readBarcodeImagePath(XFile path, DecodeParams params);
 
   /// Reads barcode from image url
   @Deprecated(
-    'Use BarcodeReader().read() with the downloaded bytes instead. '
-    'Will be removed in 5.0.',
+    'Use BarcodeReader().read() with the downloaded bytes instead. Will be '
+    'removed in a future major version.',
   )
   Future<Code> readBarcodeImageUrl(String url, DecodeParams params);
 
   /// Reads barcode from Uint8List image bytes
   @Deprecated(
-    'Use BarcodeReader().readPixels(PixelBuffer(...)) instead. '
-    'Will be removed in 5.0.',
+    'Use BarcodeReader().readPixels(PixelBuffer(...)) instead. Will be removed '
+    'in a future major version.',
   )
   Code readBarcode(Uint8List bytes, DecodeParams params);
 
   /// Reads barcodes from String image path
   @Deprecated(
-    'Use BarcodeReader().readAll(await File(path).readAsBytes()) instead. '
-    'Will be removed in 5.0.',
+    'Use BarcodeReader().readAll(await File(path).readAsBytes()) instead. Will '
+    'be removed in a future major version.',
   )
   Future<Codes> readBarcodesImagePathString(String path, DecodeParams params);
 
   /// Reads barcodes from XFile image path
   @Deprecated(
-    'Use BarcodeReader().readAll(await file.readAsBytes()) instead. '
-    'Will be removed in 5.0.',
+    'Use BarcodeReader().readAll(await file.readAsBytes()) instead. Will be '
+    'removed in a future major version.',
   )
   Future<Codes> readBarcodesImagePath(XFile path, DecodeParams params);
 
   /// Reads barcodes from image url
   @Deprecated(
-    'Use BarcodeReader().readAll() with the downloaded bytes instead. '
-    'Will be removed in 5.0.',
+    'Use BarcodeReader().readAll() with the downloaded bytes instead. Will be '
+    'removed in a future major version.',
   )
   Future<Codes> readBarcodesImageUrl(String url, DecodeParams params);
 
   /// Reads barcodes from Uint8List image bytes
   @Deprecated(
-    'Use BarcodeReader().readAllPixels(PixelBuffer(...)) instead. '
-    'Will be removed in 5.0.',
+    'Use BarcodeReader().readAllPixels(PixelBuffer(...)) instead. Will be '
+    'removed in a future major version.',
   )
   Codes readBarcodes(Uint8List bytes, DecodeParams params);
 }

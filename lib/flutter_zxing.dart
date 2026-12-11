@@ -3,7 +3,7 @@
 ///
 /// The 4.0 API: [BarcodeReader], [BarcodeWriter], [BarcodeScanner]. The 3.x
 /// API (`zx`, `ReaderWidget`, `WriterWidget`) is deprecated and keeps
-/// working, on the same engine, until 5.0.
+/// working, on the same engine, until a future major version.
 library;
 
 import 'scanner.dart';

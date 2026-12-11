@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* The 3.x API stays in 5.0, still deprecated, together with the `camera`
+  plugin its `ReaderWidget` uses; it will be removed in a later major
+  version, not in 5.0 as announced.
 * The scanner's camera is zx_camera: each frame is read where the camera
   puts it, in native code or in WebAssembly on the web, and only what was
   found comes to Dart.

@@ -1,12 +1,12 @@
 // Contains the messages used in the app
 @Deprecated(
-  'Only used by WriterWidget: use BarcodeView and BarcodeWriter instead. '
-  'Will be removed in 5.0.',
+  'Only used by WriterWidget: use BarcodeView and BarcodeWriter instead. Will '
+  'be removed in a future major version.',
 )
 class Messages {
   @Deprecated(
     'Only used by WriterWidget: use BarcodeView and BarcodeWriter instead. '
-    'Will be removed in 5.0.',
+    'Will be removed in a future major version.',
   )
   const Messages({
     this.createButton = 'Create',

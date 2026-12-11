@@ -2,7 +2,9 @@
 ///
 /// The value encodes the pixel stride in the high byte and the byte offset of
 /// the red, green and blue channels in the remaining three.
-@Deprecated('Use PixelLayout instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use PixelLayout instead. Will be removed in a future major version.',
+)
 abstract class ImageFormat {
   static const int none = 0;
 

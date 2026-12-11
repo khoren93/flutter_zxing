@@ -2,13 +2,13 @@ import 'dart:typed_data';
 
 // Encapsulates the result of encoding a barcode.
 @Deprecated(
-  'Use BarcodeWriter.encode and BarcodeSymbol instead. Will be removed in '
-  '5.0.',
+  'Use BarcodeWriter.encode and BarcodeSymbol instead. Will be removed in a '
+  'future major version.',
 )
 class Encode {
   @Deprecated(
-    'Use BarcodeWriter.encode and BarcodeSymbol instead. Will be removed in '
-    '5.0.',
+    'Use BarcodeWriter.encode and BarcodeSymbol instead. Will be removed in a '
+    'future major version.',
   )
   Encode(
     this.isValid,

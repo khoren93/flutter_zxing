@@ -6,9 +6,13 @@ import 'package:flutter/material.dart';
 /// Universal border for a scanner overlay with a transparent cut-out.
 /// [cutOutSize] > 1 — size in pixels, <= 1 — percentage of the smaller side.
 /// Offsets: -1.0..1.0 (left/right, up/down).
-@Deprecated('Use ScanWindowOverlay instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use ScanWindowOverlay instead. Will be removed in a future major version.',
+)
 class ScannerOverlayBorder extends ShapeBorder {
-  @Deprecated('Use ScanWindowOverlay instead. Will be removed in 5.0.')
+  @Deprecated(
+    'Use ScanWindowOverlay instead. Will be removed in a future major version.',
+  )
   const ScannerOverlayBorder({
     this.cutOutSize = 250,
     this.horizontalOffset = 0,

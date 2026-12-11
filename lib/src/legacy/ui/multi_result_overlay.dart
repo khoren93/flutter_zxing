@@ -12,9 +12,13 @@ import '../legacy.dart';
 
 /// A detected code together with the on-screen rect it occupies.
 @immutable
-@Deprecated('Use BarcodeOutlines instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use BarcodeOutlines instead. Will be removed in a future major version.',
+)
 class CodeHitRegion {
-  @Deprecated('Use BarcodeOutlines instead. Will be removed in 5.0.')
+  @Deprecated(
+    'Use BarcodeOutlines instead. Will be removed in a future major version.',
+  )
   const CodeHitRegion(this.code, this.rect);
 
   final Code code;
@@ -25,7 +29,9 @@ class CodeHitRegion {
 ///
 /// Codes without a position, or whose position reports a zero-sized image, are
 /// skipped: they carry no usable geometry and would scale to infinity.
-@Deprecated('Use BarcodeOutlines instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use BarcodeOutlines instead. Will be removed in a future major version.',
+)
 List<CodeHitRegion> codeHitRegions(
   List<Code> codes,
   Size size, {
@@ -59,9 +65,13 @@ List<Offset> _positionToPoints(Position pos) => <Offset>[
   Offset(pos.topLeftX.toDouble(), pos.topLeftY.toDouble()),
 ];
 
-@Deprecated('Use BarcodeOutlines instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use BarcodeOutlines instead. Will be removed in a future major version.',
+)
 class MultiResultOverlay extends StatelessWidget {
-  @Deprecated('Use BarcodeOutlines instead. Will be removed in 5.0.')
+  @Deprecated(
+    'Use BarcodeOutlines instead. Will be removed in a future major version.',
+  )
   const MultiResultOverlay({
     super.key,
     this.results = const <Code>[],
@@ -132,9 +142,13 @@ class MultiResultOverlay extends StatelessWidget {
   }
 }
 
-@Deprecated('Use BarcodeOutlines instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use BarcodeOutlines instead. Will be removed in a future major version.',
+)
 class MultiScanPainter extends CustomPainter {
-  @Deprecated('Use BarcodeOutlines instead. Will be removed in 5.0.')
+  @Deprecated(
+    'Use BarcodeOutlines instead. Will be removed in a future major version.',
+  )
   MultiScanPainter({
     required this.codes,
     this.offset = Offset.zero,

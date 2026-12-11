@@ -5,13 +5,13 @@ import 'image_format.dart';
 
 // Represents the parameters for decoding a barcode
 @Deprecated(
-  'Use ReaderOptions and BarcodeReader.formats instead. Will be removed in '
-  '5.0.',
+  'Use ReaderOptions and BarcodeReader.formats instead. Will be removed in a '
+  'future major version.',
 )
 class DecodeParams {
   @Deprecated(
-    'Use ReaderOptions and BarcodeReader.formats instead. Will be removed in '
-    '5.0.',
+    'Use ReaderOptions and BarcodeReader.formats instead. Will be removed in a '
+    'future major version.',
   )
   DecodeParams({
     this.imageFormat = ImageFormat.lum,
@@ -96,11 +96,13 @@ class DecodeParams {
 
 // Represents the parameters for encoding a barcode
 @Deprecated(
-  'Use the parameters of BarcodeWriter instead. Will be removed in 5.0.',
+  'Use the parameters of BarcodeWriter instead. Will be removed in a future '
+  'major version.',
 )
 class EncodeParams {
   @Deprecated(
-    'Use the parameters of BarcodeWriter instead. Will be removed in 5.0.',
+    'Use the parameters of BarcodeWriter instead. Will be removed in a future '
+    'major version.',
   )
   EncodeParams({
     this.format = Format.qrCode,
@@ -119,7 +121,9 @@ class EncodeParams {
   eccLevel; // The error correction level determines how much damage the QR code can withstand while still being readable. Used for Aztec, PDF417, and QRCode only
 }
 
-@Deprecated('Use ErrorCorrection instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use ErrorCorrection instead. Will be removed in a future major version.',
+)
 enum EccLevel {
   low, // Low error correction level. Can withstand up to 7% damage.
   medium, // Medium error correction level. Can withstand up to 15% damage.
@@ -127,7 +131,9 @@ enum EccLevel {
   high, // High error correction level. Can withstand up to 30% damage.
 }
 
-@Deprecated('Use ErrorCorrection instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use ErrorCorrection instead. Will be removed in a future major version.',
+)
 extension EccLevelExtension on EccLevel {
   static const Map<EccLevel, int> _valuesMap = <EccLevel, int>{
     EccLevel.low: 2,

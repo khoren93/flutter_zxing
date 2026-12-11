@@ -1,5 +1,7 @@
 // Format Enumerates barcode formats known to this package.
-@Deprecated('Use BarcodeFormat instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use BarcodeFormat instead. Will be removed in a future major version.',
+)
 abstract class Format {
   // Used as a return value if no valid barcode has been detected
   static const int none = 0;
@@ -60,7 +62,7 @@ abstract class Format {
 
 @Deprecated(
   'Use BarcodeFormat (displayName, canWrite, isLinear) instead. Will be '
-  'removed in 5.0.',
+  'removed in a future major version.',
 )
 extension CodeFormat on int {
   String get name => barcodeNames[this] ?? 'Unknown';
@@ -95,7 +97,10 @@ extension CodeFormat on int {
   ];
 }
 
-@Deprecated('Use BarcodeFormat.displayName instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use BarcodeFormat.displayName instead. Will be removed in a future major '
+  'version.',
+)
 final Map<int, String> barcodeNames = <int, String>{
   Format.none: 'None',
   Format.aztec: 'Aztec',
@@ -125,7 +130,7 @@ final Map<int, String> barcodeNames = <int, String>{
   Format.any: 'Any',
 };
 
-@Deprecated('No replacement. Will be removed in 5.0.')
+@Deprecated('No replacement. Will be removed in a future major version.')
 final Map<int, double> barcodeRatios = <int, double>{
   Format.aztec: 3.0 / 3.0, // recommended ratio: 3:3 (square)
   Format.codabar: 3.0 / 1.0, // recommended ratio: 3:1
@@ -151,7 +156,7 @@ final Map<int, double> barcodeRatios = <int, double>{
   Format.microPdf417: 3.0 / 1.0, // recommended ratio: 3:1
 };
 
-@Deprecated('No replacement. Will be removed in 5.0.')
+@Deprecated('No replacement. Will be removed in a future major version.')
 final Map<int, String> barcodeDemoText = <int, String>{
   Format.aztec: 'This is an Aztec Code',
   Format.codabar: 'A123456789B',
@@ -173,7 +178,7 @@ final Map<int, String> barcodeDemoText = <int, String>{
   Format.rmqrCode: 'This is a Rectangular Micro QR Code',
 };
 
-@Deprecated('No replacement. Will be removed in 5.0.')
+@Deprecated('No replacement. Will be removed in a future major version.')
 final Map<int, int> barcodeMaxTextLengths = <int, int>{
   Format.aztec: 3832,
   Format.codabar: 20,

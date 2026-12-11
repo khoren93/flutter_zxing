@@ -147,8 +147,9 @@ covers both sides and maps its API to ours.
 
 ## Upgrading from 3.x
 
-The 3.x API keeps working in 4.x on the new engine, deprecated until 5.0;
-each deprecated name points to its replacement. See
+The 3.x API keeps working in 4.x and 5.x on the new engine, deprecated, and
+will be removed in a later major version; each deprecated name points to its
+replacement. See
 [Upgrading from 3.x](https://khoren.dev/flutter_zxing/more/upgrading-from-3x)
 and the [CHANGELOG](https://github.com/khoren93/flutter_zxing/blob/main/CHANGELOG.md).
 

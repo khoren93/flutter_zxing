@@ -1,7 +1,11 @@
 /// Represents the position of a barcode in an image.
-@Deprecated('Use BarcodePosition instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use BarcodePosition instead. Will be removed in a future major version.',
+)
 class Position {
-  @Deprecated('Use BarcodePosition instead. Will be removed in 5.0.')
+  @Deprecated(
+    'Use BarcodePosition instead. Will be removed in a future major version.',
+  )
   Position(
     this.imageWidth,
     this.imageHeight,

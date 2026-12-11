@@ -4,9 +4,9 @@ import 'format.dart';
 import 'position.dart';
 
 // Represents a barcode code
-@Deprecated('Use Barcode instead. Will be removed in 5.0.')
+@Deprecated('Use Barcode instead. Will be removed in a future major version.')
 class Code {
-  @Deprecated('Use Barcode instead. Will be removed in 5.0.')
+  @Deprecated('Use Barcode instead. Will be removed in a future major version.')
   Code({
     this.text,
     this.isValid = false,
@@ -58,9 +58,13 @@ class Code {
 }
 
 // Represents a list of barcode codes
-@Deprecated('Use List<Barcode> instead. Will be removed in 5.0.')
+@Deprecated(
+  'Use List<Barcode> instead. Will be removed in a future major version.',
+)
 class Codes {
-  @Deprecated('Use List<Barcode> instead. Will be removed in 5.0.')
+  @Deprecated(
+    'Use List<Barcode> instead. Will be removed in a future major version.',
+  )
   Codes({this.codes = const <Code>[], this.duration = 0, String? error})
     : _error = error;
 
@@ -92,6 +96,6 @@ class Codes {
 
 @Deprecated(
   'No replacement: BarcodeReader and BarcodeScanner tell the source by the '
-  'call. Will be removed in 5.0.',
+  'call. Will be removed in a future major version.',
 )
 enum CodeSource { camera, localImageFile, remoteImageFile, byteStream }
