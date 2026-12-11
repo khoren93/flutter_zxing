@@ -7,6 +7,7 @@ import 'barcode_content.dart';
 import 'content_util.dart';
 import 'gs1.dart';
 import 'industry_content.dart';
+import 'pay_by_square.dart';
 import 'payment_content.dart';
 
 /// [bytes] as text if they are printable ASCII, line breaks, tabs and the
@@ -152,7 +153,11 @@ BarcodeContent parseTextContent(String text) {
   } else if (has('GEO:')) {
     content = _geo(t.substring(4));
   } else {
-    content = _webAddress(t) ?? parseBoardingPass(text) ?? parseVin(text);
+    content =
+        _webAddress(t) ??
+        parseBoardingPass(text) ??
+        parsePayBySquare(t) ??
+        parseVin(text);
   }
   return content ?? TextContent(text);
 }

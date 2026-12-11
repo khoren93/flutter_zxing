@@ -37,8 +37,7 @@ parses as `TextContent`.
 | `UpiPaymentContent` | NPCI UPI | `upi://pay?pa=…` | UPI address, amount, INR |
 | `EmvPaymentContent` | EMVCo merchant-presented QR: PIX, PayNow, PromptPay, QRIS, VietQR, DuitNow and others | `000201…6304XXXX` | CRC16; built with `EmvPaymentContent.pix(...)` |
 | `SpaydPaymentContent` | Short Payment Descriptor (Czech Republic) | `SPD*1.0*ACC:…` | IBAN, BIC, symbols, `CRC32` when present |
-
-PAY by square (Slovakia) is not supported yet: it is LZMA-compressed.
+| `PayBySquareContent` | PAY by square 1.2 (Slovakia): payments, standing orders, direct debits | LZMA-compressed base32hex, `0804…` | `CRC32`, IBAN, BIC, symbols, 550 characters; read from 1.0, written as 1.2 |
 
 ## Create a payment code
 

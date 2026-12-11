@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* PAY by square, the Slovak payment code, is read and created:
+  `PayBySquareContent`, with standing orders and direct debits.
 * The scanner speaks Portuguese and Japanese.
 * While zooming, the templates show a dial in place of the zoom buttons:
   during a pinch, and when the buttons are dragged sideways for a smooth
