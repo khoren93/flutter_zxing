@@ -28,8 +28,9 @@ class MainFlutterWindow: NSWindow {
 
 /// The Mac's part of the channel `zxscanner/system`
 /// (lib/platform/system_actions.dart): the print dialog for a PDF, as a
-/// sheet on the window. Contacts and events go to their apps as files from
-/// the Dart side; the Mac joins no Wi‑Fi and adds no eSIM for the app.
+/// sheet on the window, and the files shared to the app ([SharedInbox]).
+/// Contacts and events go to their apps as files from the Dart side; the
+/// Mac joins no Wi‑Fi and adds no eSIM for the app.
 final class SystemChannel: NSObject {
   private let channel: FlutterMethodChannel
   private weak var window: NSWindow?
@@ -50,6 +51,8 @@ final class SystemChannel: NSObject {
       result(["wifi": false, "esim": false])
     case "printPdf":
       printPdf(args, result)
+    case "takeShared":
+      result(SharedInbox.shared.take())
     default:
       result(FlutterMethodNotImplemented)
     }

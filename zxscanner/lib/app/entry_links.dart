@@ -12,6 +12,10 @@ const String linkScheme = 'zxscanner';
 /// The same links in a browser, where a page can only own `web+` schemes.
 const String webLinkScheme = 'web+zxscanner';
 
+/// What a runner opens once files were shared to the app or opened with it:
+/// the shared page takes them from the runner and reads them.
+const String sharedLink = '$linkScheme://shared';
+
 /// The web app's way in for a link: `/open?link=<link>` (the protocol
 /// handler of the manifest) or `/open/<link without the scheme>` (its
 /// shortcuts), such as `/open/scan/photo`.
@@ -91,6 +95,7 @@ bool isEntryLink(Uri uri) =>
 /// | `zxscanner://scan/paste`              | Scan, reading the clipboard    |
 /// | `zxscanner://scan/area`               | Scan, selecting a screen area  |
 /// | `zxscanner://scan/webcam`             | the webcam                     |
+/// | `zxscanner://shared`                  | reads what was shared, if any  |
 /// | `zxscanner://history[?q=words]`       | History, searching for words   |
 /// | `zxscanner://history/folders`         | the folders of History         |
 /// | `zxscanner://create`                  | Create                         |
@@ -139,6 +144,7 @@ EntryTarget entryTarget(Uri uri) {
       action: EntryAction.screenArea,
     ),
     ['scan', 'webcam'] => const EntryTarget(scanLocation, push: webcamPath),
+    ['shared'] => const EntryTarget(sharedPath),
     ['history'] => EntryTarget(
       AppSection.history.path,
       search: _search(query['q']),

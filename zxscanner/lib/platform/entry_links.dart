@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/entry_links.dart';
+import 'shared_files.dart';
 
 /// The app's links (`zxscanner://…`) the system hands over where Flutter
 /// does not route them itself. Android and iOS pass them to the router
@@ -75,7 +76,8 @@ class ChannelEntryLinks implements EntryLinks {
 }
 
 /// Windows and Linux: the system starts the app with the link as an
-/// argument (`zxscanner.exe "zxscanner://scan"`).
+/// argument (`zxscanner.exe "zxscanner://scan"`), or with the pictures and
+/// PDFs opened with it, which lead to [sharedLink].
 class ArgumentEntryLinks implements EntryLinks {
   const ArgumentEntryLinks(this.arguments);
 
@@ -88,6 +90,9 @@ class ArgumentEntryLinks implements EntryLinks {
       if (_parse(argument) case final Uri uri) {
         return uri;
       }
+    }
+    if (sharedArgumentPaths(arguments).isNotEmpty) {
+      return Uri.parse(sharedLink);
     }
     return null;
   }

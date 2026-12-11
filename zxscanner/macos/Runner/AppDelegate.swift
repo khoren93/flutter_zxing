@@ -13,8 +13,15 @@ class AppDelegate: FlutterAppDelegate {
 
   /// The app's links (zxscanner://scan, zxscanner://history?q=…) from other
   /// apps, the browser or the Dock: the window comes forward on its page.
+  /// Pictures and PDFs opened with the app ("Open With", a drop on the Dock
+  /// icon) are read on the shared page.
   override func application(_ application: NSApplication, open urls: [URL]) {
-    EntryLinks.shared.open(urls)
+    let files = urls.filter(\.isFileURL)
+    if !files.isEmpty {
+      SharedInbox.shared.open(files)
+    }
+    EntryLinks.shared.open(
+      urls.filter { !$0.isFileURL } + (files.isEmpty ? [] : [SharedInbox.link]))
     NSApp.activate(ignoringOtherApps: true)
     mainFlutterWindow?.makeKeyAndOrderFront(nil)
   }

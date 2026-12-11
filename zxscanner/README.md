@@ -65,6 +65,7 @@ Every way into the app from outside opens a link of one scheme, `zxscanner://`: 
 | `zxscanner://scan` | Scan |
 | `zxscanner://scan/photo`, `/files`, `/paste`, `/area` | Scan, then the photo picker, the file picker, the clipboard or a screen area |
 | `zxscanner://scan/webcam` | the webcam |
+| `zxscanner://shared` | reads the pictures and PDFs shared to the app, if any |
 | `zxscanner://history?q=<words>` | History, searching for the words (`q` is optional) |
 | `zxscanner://history/folders` | the folders of History |
 | `zxscanner://create`, `zxscanner://mine` | Create, with My codes |
@@ -87,6 +88,15 @@ How each system hands the link over:
 
   Each link starts a new window there, because the app is not yet a single instance.
 - **Web:** the address is the route (`#/history`). The installed app also owns `web+zxscanner://` links through the manifest's `protocol_handlers`, which open `#/open?link=<link>`; `#/open/<link without the scheme>`, such as `#/open/history?q=tea`, works too.
+
+### Pictures and PDFs from other apps
+
+Pictures and PDFs shared to the app, or opened with it, are read on `/scan/shared` like any import. The runner keeps them until that page asks over `zxscanner/system` (`takeShared`, `lib/platform/shared_files.dart`), and opens `zxscanner://shared` to get there.
+
+- **Android:** `MainActivity` takes `ACTION_SEND` and `ACTION_SEND_MULTIPLE` of `image/*` and `application/pdf`, and `ACTION_VIEW` of those types ("Open with"). `SharedFiles.kt` copies each file into the cache when the page asks; the copy is deleted once read.
+- **iOS:** the share extension (`ios/ShareExtension`) copies the files into a folder of an App Group and opens `zxscanner://shared`; the app moves them out of it. The group needs the App Groups capability on the App IDs `com.markosyan.zxscanner` and `com.markosyan.zxscanner.ShareExtension` in the Apple team that signs them, with the group `group.com.markosyan.zxscanner`. Then set `ZXS_APP_GROUP = YES` in `ios/Flutter/AppGroup.xcconfig`. Until then the extension is in the share sheet but hands nothing over.
+- **macOS:** "Open With" and a drop on the Dock icon reach `AppDelegate.swift`, which keeps the files (they are the user's own and stay). The share extension (`macos/ShareExtension`) does the same as on iOS with the group `<team>.com.markosyan.zxscanner`: set `ZXS_APP_GROUP = YES` in `macos/Runner/Configs/AppGroup.xcconfig` once the app is signed by a team (`DEVELOPMENT_TEAM`). Until then it opens its copies with the app, as "Open With" does.
+- **Windows, Linux:** "Open with" starts the app with the files as arguments, and `main` reads them. File associations come with the installers.
 
 ### Scanning for another app (Android)
 

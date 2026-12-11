@@ -1,0 +1,13 @@
+// Sharing pictures and PDFs from other apps goes through a share extension,
+// which leaves them in a folder of an App Group for the app. The group
+// needs the App Groups capability on the App IDs of the app and of
+// com.markosyan.zxscanner.ShareExtension, in the Apple team that signs
+// them. Off until that team has it: then set ZXS_APP_GROUP to YES, which
+// signs both with the group (Runner/*AppGroup.entitlements,
+// ShareExtension/ShareExtension.entitlements) and tells both its name
+// (Info.plist, ZXSAppGroup). Off, the extension shows in the share sheet
+// but hands nothing over.
+ZXS_APP_GROUP = NO
+ZXS_APP_GROUP_ID_YES = group.com.markosyan.zxscanner
+ZXS_APP_GROUP_ID_NO =
+ZXS_APP_GROUP_ID = $(ZXS_APP_GROUP_ID_$(ZXS_APP_GROUP))

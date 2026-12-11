@@ -1,0 +1,6 @@
+// The share extension; the App Group once the Apple team has it
+// (../Runner/Configs/AppGroup.xcconfig).
+#include "../Runner/Configs/AppGroup.xcconfig"
+ZXS_EXTENSION_ENTITLEMENTS_YES = ShareExtension/ShareExtensionAppGroup.entitlements
+ZXS_EXTENSION_ENTITLEMENTS_NO = ShareExtension/ShareExtension.entitlements
+CODE_SIGN_ENTITLEMENTS = $(ZXS_EXTENSION_ENTITLEMENTS_$(ZXS_APP_GROUP))

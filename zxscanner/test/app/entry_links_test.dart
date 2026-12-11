@@ -51,6 +51,7 @@ void main() {
           action: EntryAction.screenArea,
         ),
         'zxscanner://scan/webcam': const EntryTarget('/scan', push: webcamPath),
+        'zxscanner://shared': const EntryTarget(sharedPath),
         'zxscanner://history': const EntryTarget('/history'),
         'zxscanner://history?q=wi-fi%20home': const EntryTarget(
           '/history',
@@ -178,8 +179,13 @@ void main() {
         Uri.parse('zxscanner://history'),
       );
       expect(
-        await const ArgumentEntryLinks(<String>['file.png']).initial(),
+        await const ArgumentEntryLinks(<String>['notes.txt']).initial(),
         isNull,
+      );
+      expect(
+        await const ArgumentEntryLinks(<String>['/tmp/file.png']).initial(),
+        Uri.parse(sharedLink),
+        reason: 'Open with: the files are read on the shared page',
       );
     });
   });

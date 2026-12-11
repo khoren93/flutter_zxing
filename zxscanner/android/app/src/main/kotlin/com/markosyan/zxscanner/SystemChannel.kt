@@ -37,11 +37,15 @@ import java.util.concurrent.Executors
  * The system's own screens for what the app does with a code, over the
  * channel `zxscanner/system`: the new-contact and new-event screens, joining
  * Wi‑Fi, the eSIM settings, the print dialog, the photo library, the
- * window's brightness, and the phone's biometric sensors. Answers are
- * "done", "cancelled" or "failed" (Wi‑Fi: "joined", "saved", "cancelled",
- * "failed").
+ * window's brightness, and the phone's biometric sensors; and the files
+ * shared to the app ([SharedFiles]). Answers are "done", "cancelled" or
+ * "failed" (Wi‑Fi: "joined", "saved", "cancelled", "failed").
  */
-class SystemChannel(private val activity: Activity, messenger: BinaryMessenger) {
+class SystemChannel(
+  private val activity: Activity,
+  messenger: BinaryMessenger,
+  private val shared: SharedFiles? = null,
+) {
   private val channel = MethodChannel(messenger, "zxscanner/system")
   private val main = Handler(Looper.getMainLooper())
   private val background = Executors.newSingleThreadExecutor()
@@ -73,6 +77,7 @@ class SystemChannel(private val activity: Activity, messenger: BinaryMessenger) 
       "printPdf" -> result.success(
         printPdf(call.argument<ByteArray>("bytes") ?: ByteArray(0), call.argument<String>("name") ?: "code.pdf"),
       )
+      "takeShared" -> if (shared != null) shared.take(result) else result.success(emptyList<Any>())
       else -> result.notImplemented()
     }
   }

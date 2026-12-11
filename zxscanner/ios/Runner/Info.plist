@@ -59,6 +59,8 @@
 	<string>ZXScanner saves the codes you make to your photos when you ask.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>ZXScanner reads codes in the photos you choose, on this device.</string>
+	<key>ZXSAppGroup</key>
+	<string>$(ZXS_APP_GROUP_ID)</string>
 	<key>ZXSHotspotConfiguration</key>
 	<string>$(ZXS_HOTSPOT_CONFIGURATION)</string>
 	<key>UIApplicationSceneManifest</key>
