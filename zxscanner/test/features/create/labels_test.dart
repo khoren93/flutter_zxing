@@ -15,6 +15,7 @@ import 'package:zxscanner/platform/code_files.dart';
 import '../../support/app.dart';
 import '../../support/fake_code_files.dart';
 import '../../support/fake_code_maker.dart';
+import '../../support/fake_pdf_font.dart';
 import 'create_page_test.dart' show open, path, type;
 
 Future<void> _tap(WidgetTester tester, Finder f) async {
@@ -191,6 +192,60 @@ void main() {
     expect(items, <String>['SHELF-A-01', 'SHELF-A-02']);
     expect(sheet.caption, isFalse);
     expect(sheet.order, LabelOrder.columns);
+    await _end(tester);
+  });
+
+  testWidgets('Cyrillic captions ask for the PDF font, then use it', (
+    WidgetTester tester,
+  ) async {
+    final FakeCodeMaker maker = FakeCodeMaker();
+    final FakeCodeFiles files = FakeCodeFiles();
+    final FakePdfFontSource source = FakePdfFontSource(font: testPdfFont());
+    final ProviderContainer c = await pumpApp(
+      tester,
+      maker: maker,
+      files: files,
+      pdfFont: source,
+    );
+    c
+        .read(labelBatchProvider.notifier)
+        .set(const LabelBatch(items: <String>['Склад-1', 'Склад-2']));
+    await open(tester, c, labelSheetPath);
+
+    // Not now: the PDF is made as before, with ? for those letters.
+    await _tapText(tester, 'PDF · 1 page');
+    expect(find.text('Download a font for PDFs?'), findsOneWidget);
+    await _tapText(tester, 'Not now');
+    expect(source.downloads, 0);
+    expect(maker.sheetFonts.last, isNull);
+    expect(files.sent.last, ('share', 'labels-l7160.pdf'));
+
+    await _tapText(tester, 'PDF · 1 page');
+    await _tapText(tester, 'Download');
+    expect(source.downloads, 1);
+    expect(maker.sheetFonts.last, isNotNull);
+
+    // Downloaded once: no question next time.
+    await _tapLabel(tester, 'Print');
+    expect(find.text('Download a font for PDFs?'), findsNothing);
+    expect(source.downloads, 1);
+    expect(maker.sheetFonts, hasLength(3));
+    expect(maker.sheetFonts.last, isNotNull);
+    await _end(tester);
+  });
+
+  testWidgets('Latin captions never ask for the PDF font', (
+    WidgetTester tester,
+  ) async {
+    final FakeCodeMaker maker = FakeCodeMaker();
+    final ProviderContainer c = await pumpApp(tester, maker: maker);
+    c
+        .read(labelBatchProvider.notifier)
+        .set(const LabelBatch(items: <String>['Café-1', 'Øre-2']));
+    await open(tester, c, labelSheetPath);
+    await _tapText(tester, 'PDF · 1 page');
+    expect(find.text('Download a font for PDFs?'), findsNothing);
+    expect(maker.sheetFonts.single, isNull);
     await _end(tester);
   });
 

@@ -2659,6 +2659,66 @@ abstract class AppLocalizations {
   /// **'Scanning, History and Create never need the internet.'**
   String get settingsOnlineFoot;
 
+  /// Label of the online download of the PDF font.
+  ///
+  /// In en, this message translates to:
+  /// **'PDFs'**
+  String get settingsOnlinePdf;
+
+  /// A font downloaded for the Cyrillic and Armenian letters of PDFs.
+  ///
+  /// In en, this message translates to:
+  /// **'Font for PDFs'**
+  String get pdfFontTitle;
+
+  /// Under pdfFontTitle before the download: what it is for, its size in kilobytes and where it comes from.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyrillic and Armenian letters in PDFs. About {kb} KB from khoren.dev'**
+  String pdfFontMissing(int kb);
+
+  /// Under pdfFontTitle once the font is on the device; kb is its size in kilobytes.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded, {kb} KB: PDFs show Cyrillic and Armenian letters'**
+  String pdfFontSaved(int kb);
+
+  /// Under pdfFontTitle while the font downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get pdfFontDownloading;
+
+  /// Downloads the PDF font.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get pdfFontDownload;
+
+  /// Deletes the downloaded PDF font.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get pdfFontDelete;
+
+  /// Asks before the PDF font is downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Download a font for PDFs?'**
+  String get pdfFontAskTitle;
+
+  /// Explains what the PDF font download asks for; kb is its size in kilobytes.
+  ///
+  /// In en, this message translates to:
+  /// **'The fonts built into PDFs have no Cyrillic or Armenian letters, so they print as ?. ZXScanner can download a font for them ({kb} KB) from khoren.dev, the site of its library, and keep it on this device. Only the font is requested: nothing about you or your codes is sent.'**
+  String pdfFontAskBody(int kb);
+
+  /// The PDF font download failed; a PDF is made without it.
+  ///
+  /// In en, this message translates to:
+  /// **'The font could not be downloaded'**
+  String get pdfFontFailed;
+
   /// Label of what History keeps.
   ///
   /// In en, this message translates to:

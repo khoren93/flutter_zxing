@@ -1611,6 +1611,42 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сканированию, Истории и Созданию интернет не нужен.';
 
   @override
+  String get settingsOnlinePdf => 'PDF';
+
+  @override
+  String get pdfFontTitle => 'Шрифт для PDF';
+
+  @override
+  String pdfFontMissing(int kb) {
+    return 'Кириллица и армянские буквы в PDF. Около $kb КБ с khoren.dev';
+  }
+
+  @override
+  String pdfFontSaved(int kb) {
+    return 'Загружен, $kb КБ: в PDF видны кириллица и армянские буквы';
+  }
+
+  @override
+  String get pdfFontDownloading => 'Загрузка…';
+
+  @override
+  String get pdfFontDownload => 'Загрузить';
+
+  @override
+  String get pdfFontDelete => 'Удалить';
+
+  @override
+  String get pdfFontAskTitle => 'Загрузить шрифт для PDF?';
+
+  @override
+  String pdfFontAskBody(int kb) {
+    return 'Во встроенных шрифтах PDF нет кириллицы и армянских букв, поэтому они печатаются как ?. ZXScanner может загрузить для них шрифт ($kb КБ) с khoren.dev, сайта своей библиотеки, и хранить его на устройстве. Запрашивается только шрифт: ничего о вас и ваших кодах не отправляется.';
+  }
+
+  @override
+  String get pdfFontFailed => 'Не удалось загрузить шрифт';
+
+  @override
   String get settingsPrivacyKeeps => 'Что хранит История';
 
   @override

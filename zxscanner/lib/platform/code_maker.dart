@@ -74,13 +74,15 @@ abstract interface class CodeMaker {
     List<String> items,
   );
 
-  /// [items] on a sheet of labels as one PDF; [onProgress] after each
-  /// page. Throws `BarcodeWriteException` for an item that cannot be
-  /// encoded and `ArgumentError` when the labels leave no room.
+  /// [items] on a sheet of labels as one PDF, the captions in [font] when
+  /// given; [onProgress] after each page. Throws `BarcodeWriteException`
+  /// for an item that cannot be encoded and `ArgumentError` when the
+  /// labels leave no room.
   Future<Uint8List> labelSheetPdf(
     BarcodeLabelSheet sheet,
     List<String> items, {
     void Function(int done, int total)? onProgress,
+    PdfFont? font,
   });
 }
 
@@ -126,7 +128,8 @@ class LibraryCodeMaker implements CodeMaker {
     BarcodeLabelSheet sheet,
     List<String> items, {
     void Function(int done, int total)? onProgress,
-  }) => sheet.pdf(items, onProgress: onProgress);
+    PdfFont? font,
+  }) => sheet.pdf(items, onProgress: onProgress, font: font);
 }
 
 /// The app's [CodeMaker]; tests override it.

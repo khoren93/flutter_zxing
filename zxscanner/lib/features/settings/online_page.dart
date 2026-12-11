@@ -8,10 +8,12 @@ import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import 'online.dart';
+import 'pdf_font.dart';
 import 'settings_scaffold.dart';
 
 /// Settings › Online features (board ZxsSettingsOnline): each off until
-/// turned on, with what goes where under it.
+/// turned on, with what goes where under it; at the end the font for
+/// Cyrillic and Armenian in PDFs, downloaded only when asked for.
 class OnlinePage extends ConsumerWidget {
   const OnlinePage({super.key});
 
@@ -105,6 +107,8 @@ class OnlinePage extends ConsumerWidget {
             ),
           ],
         ),
+        ZxSectionLabel(l10n.settingsOnlinePdf),
+        const ZxGroup(children: <Widget>[PdfFontRow()]),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: space3),
           child: Text(

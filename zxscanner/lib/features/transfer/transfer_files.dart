@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_zxing/rendering.dart' show PdfFont;
 import 'package:intl/intl.dart';
 
 import '../../data/transfer.dart';
@@ -32,7 +33,8 @@ typedef ExportFile = ({String name, Uint8List bytes, String mimeType});
 
 /// The file of [codes] in [format]: without [notes], no notes, folders or
 /// tags; without [places], no places. A backup takes [backup] and holds
-/// everything.
+/// everything. A PDF writes the letters its built-in fonts lack in
+/// [pdfFont] (see `codesPdf`).
 Future<ExportFile> makeExport(
   ExportFormat format, {
   required DateTime now,
@@ -41,6 +43,7 @@ Future<ExportFile> makeExport(
   bool notes = true,
   bool places = true,
   CodeMaker? maker,
+  PdfFont? pdfFont,
 }) async {
   final List<TransferCode> chosen = <TransferCode>[
     for (final TransferCode c in codes)
@@ -66,6 +69,7 @@ Future<ExportFile> makeExport(
       maker ?? const LibraryCodeMaker(),
       now: now,
       notes: notes,
+      font: pdfFont,
     ),
   };
   return (name: name, bytes: bytes, mimeType: format.mimeType);

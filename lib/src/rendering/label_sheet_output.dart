@@ -15,6 +15,7 @@ import 'barcode_style.dart';
 import 'frame_layout.dart';
 import 'label_sheet.dart';
 import 'pdf_deflate.dart' if (dart.library.io) 'pdf_deflate_io.dart';
+import 'pdf_font.dart';
 import 'styled_export.dart';
 import 'symbol_shapes.dart';
 
@@ -284,6 +285,10 @@ String svgPage(
 /// (black rectangles for the classic style), Courier for the text.
 /// [symbols] go on the labels [slots] name, as for [svgPage].
 ///
+/// With [captionFont] (see [PdfWriter.captionFont]) the captions are in
+/// that font, as large as fits across the label; the digits under EAN and
+/// UPC codes stay in Courier.
+///
 /// A style with a gradient or a logo needs [resources], which adds the
 /// shadings and the logo image to the document and lists those the page
 /// uses; throws [ArgumentError] without it.
@@ -293,6 +298,7 @@ String pdfPageContent(
   List<String?> captions, {
   List<int>? slots,
   PdfPageResources? resources,
+  PdfCaptionFont? captionFont,
 }) {
   final BarcodeStyle style = codeStyleOf(sheet);
   final StringBuffer out = StringBuffer()
@@ -310,14 +316,22 @@ String pdfPageContent(
       caption,
     );
     pdfCode(out, shown, layout, style, at.code, sheet.paper.height, resources);
-    if (at.captionBox != null && caption != null && caption.isNotEmpty) {
-      _pdfText(
-        out,
-        caption,
-        at.captionBox!.center.dx,
-        at.baseline,
-        at.captionFontSize,
-      );
+    final Rect? box = at.captionBox;
+    if (box != null && caption != null && caption.isNotEmpty) {
+      if (captionFont != null) {
+        captionFont.write(
+          out,
+          caption,
+          box.center.dx,
+          at.baseline,
+          math.min(
+            box.height,
+            box.width / math.max(captionFont.font.widthOf(caption, 1), 1e-9),
+          ),
+        );
+      } else {
+        _pdfText(out, caption, box.center.dx, at.baseline, at.captionFontSize);
+      }
     }
   }
   out.write('Q\n');
@@ -1026,11 +1040,40 @@ String pdfString(String text) {
   return s.toString();
 }
 
-/// Writes a PDF of pages that draw with the built-in Courier font: the
-/// pages as they come, then the page tree and the cross-reference table.
+/// A font embedded in a PDF for its captions, as `/F2`: the characters
+/// written in it are kept for [PdfFont.pdfObjects].
+final class PdfCaptionFont {
+  /// Captions in [font].
+  PdfCaptionFont(this.font);
+
+  /// The font.
+  final PdfFont font;
+
+  /// The characters written so far.
+  final Set<int> runes = <int>{};
+
+  /// [text] at [size], centered on [x], its baseline at [y], in a space
+  /// with y down.
+  void write(StringBuffer out, String text, double x, double y, double size) {
+    runes.addAll(text.runes);
+    final double width = font.widthOf(text, size);
+    out
+      ..write('BT /F2 ${_n(size)} Tf 1 0 0 -1 ')
+      ..write('${_n(x - width / 2)} ${_n(y)} Tm ')
+      ..write(font.pdfText(text))
+      ..write(' Tj ET\n');
+  }
+}
+
+/// Writes a PDF of pages that draw with the built-in Courier font, and
+/// [captionFont] when given one: the pages as they come, then the page
+/// tree and the cross-reference table.
 final class PdfWriter {
-  /// Starts a document.
-  PdfWriter() {
+  /// Starts a document; [font] is embedded for the captions (see
+  /// [captionFont]).
+  PdfWriter({PdfFont? font})
+    : captionFont = font == null ? null : PdfCaptionFont(font),
+      _next = font == null ? 4 : 5 {
     _write('%PDF-1.4\n');
     // A comment of high bytes: tells tools the file is binary.
     _bytes.add(const <int>[0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]);
@@ -1042,12 +1085,16 @@ final class PdfWriter {
     );
   }
 
+  /// The embedded font of the captions, `/F2`, object 4: written when the
+  /// document is closed, with the glyphs the pages used.
+  final PdfCaptionFont? captionFont;
+
   final BytesBuilder _bytes = BytesBuilder(copy: false);
 
   /// The byte offset of each object, by number.
   final Map<int, int> _offsets = <int, int>{};
   final List<int> _pages = <int>[];
-  int _next = 4;
+  int _next;
 
   void _write(String s) => _bytes.add(latin1.encode(s));
 
@@ -1073,7 +1120,8 @@ final class PdfWriter {
     _object(
       page,
       '<</Type/Page/Parent 2 0 R/MediaBox[$box]'
-      ' /Resources<</Font<</F1 3 0 R>>$resources>> /Contents $stream 0 R>>',
+      ' /Resources<</Font<</F1 3 0 R${captionFont == null ? '' : '/F2 4 0 R'}>>'
+      '$resources>> /Contents $stream 0 R>>',
     );
     _stream(stream, '', latin1.encode(content));
   }
@@ -1108,6 +1156,21 @@ final class PdfWriter {
 
   /// The finished document.
   Uint8List close() {
+    final PdfCaptionFont? font = captionFont;
+    if (font != null) {
+      final Map<int, Uint8List> objects = font.font.pdfObjects(
+        <String>[String.fromCharCodes(font.runes)],
+        font: 4,
+        next: _next,
+      );
+      for (final MapEntry<int, Uint8List> o in objects.entries) {
+        _offsets[o.key] = _bytes.length;
+        _write('${o.key} 0 obj\n');
+        _bytes.add(o.value);
+        _write('\nendobj\n');
+      }
+      _next += objects.length - 1;
+    }
     _object(
       2,
       '<</Type/Pages/Kids[${_pages.map((int p) => '$p 0 R').join(' ')}]'

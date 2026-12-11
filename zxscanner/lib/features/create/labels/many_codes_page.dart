@@ -20,6 +20,7 @@ import '../../../ui/icons.dart';
 import '../../../ui/surfaces.dart';
 import '../../../ui/theme.dart';
 import '../../../ui/tokens.dart';
+import '../../settings/pdf_font.dart';
 import '../code_design.dart';
 import '../code_image.dart';
 import '../create_kinds.dart';
@@ -244,9 +245,15 @@ class ManyCodesPageState extends ConsumerState<ManyCodesPage> {
         writer: _writer,
         style: _design.copyWith(frame: () => null).toStyle(),
       );
+      final PdfFont? font = _caption
+          ? await pdfFontFor(context, ref, items, labelSheetShows)
+          : null;
+      if (!mounted) {
+        return;
+      }
       final Uint8List pdf = await ref
           .read(codeMakerProvider)
-          .labelSheetPdf(sheet, items);
+          .labelSheetPdf(sheet, items, font: font);
       final bool saved = await ref
           .read(codeFilesProvider)
           .save(pdf, 'codes.pdf', 'application/pdf');

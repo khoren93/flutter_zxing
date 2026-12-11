@@ -26,24 +26,27 @@ const double _textWidth = _pageWidth - _margin - _textLeft;
 /// library's encoder, with its title, text, format, date and, with
 /// [notes], its note, folder and tags.
 ///
-/// The PDF's built-in fonts hold Latin-1 only: other letters print as `?`
-/// (the library's label sheets have the same limit). A code the encoder
-/// cannot draw (a format it only reads, a one-time password kept without
-/// its secret) gets an empty box.
+/// The PDF's built-in fonts hold Windows-1252 only (Western European
+/// letters): a line with other letters is written in [font], the
+/// downloaded PDF font, embedded with the letters the file uses; without
+/// it those letters print as `?` (see [codesPdfTexts]). A code the
+/// encoder cannot draw (a format it only reads, a one-time password kept
+/// without its secret) gets an empty box.
 Future<Uint8List> codesPdf(
   List<TransferCode> codes,
   CodeMaker maker, {
   required DateTime now,
   bool notes = true,
+  PdfFont? font,
 }) async {
-  final _Pdf pdf = _Pdf();
+  final _Pdf pdf = _Pdf(font);
   final int pages = codes.isEmpty ? 1 : (codes.length / _rowsPerPage).ceil();
   final DateFormat when = DateFormat('yyyy-MM-dd HH:mm', 'en_US');
   for (int p = 0; p < pages; p++) {
     final StringBuffer page = StringBuffer();
     // The head: the app, how many codes, the day; the page number below.
-    _text(page, 'F2', 13, _margin, _pageHeight - _margin, 'ZXScanner');
-    _text(
+    pdf.text(page, 'F2', 13, _margin, _pageHeight - _margin, 'ZXScanner');
+    pdf.text(
       page,
       'F1',
       9,
@@ -52,7 +55,7 @@ Future<Uint8List> codesPdf(
       '${codes.length} · ${DateFormat('yyyy-MM-dd', 'en_US').format(now.toLocal())}',
       grey: true,
     );
-    _text(
+    pdf.text(
       page,
       'F1',
       8,
@@ -75,7 +78,7 @@ Future<Uint8List> codesPdf(
       await _symbol(page, code, maker, y - 8);
       double line = y - 18;
       if (code.title.isNotEmpty && code.title != code.payload) {
-        _text(
+        pdf.text(
           page,
           'F2',
           11,
@@ -86,7 +89,7 @@ Future<Uint8List> codesPdf(
         line -= 14;
       }
       for (final String l in _wrap(code.payload, _textWidth, 9, 3)) {
-        _text(page, 'F3', 9, _textLeft, line, l);
+        pdf.text(page, 'F3', 9, _textLeft, line, l);
         line -= 11;
       }
       final List<String> meta = <String>[
@@ -95,7 +98,7 @@ Future<Uint8List> codesPdf(
         if (notes) ?code.folder,
         if (notes) ...code.tags.map((String t) => '#$t'),
       ];
-      _text(
+      pdf.text(
         page,
         'F1',
         8.5,
@@ -106,7 +109,7 @@ Future<Uint8List> codesPdf(
       );
       line -= 14;
       if (notes && (code.note?.trim().isNotEmpty ?? false)) {
-        _text(
+        pdf.text(
           page,
           'F4',
           9,
@@ -194,20 +197,22 @@ Future<void> _symbol(
 
 String _n(double v) => v.toStringAsFixed(2);
 
-void _text(
-  StringBuffer out,
-  String font,
-  double size,
-  double x,
-  double y,
-  String text, {
-  bool grey = false,
-}) {
-  out.write(
-    'BT ${grey ? '0.4' : '0'} g /$font ${_n(size)} Tf '
-    '${_n(x)} ${_n(y)} Td (${_escape(text)}) Tj ET\n',
-  );
-}
+/// The texts [codesPdf] writes for [codes], to tell beforehand whether
+/// they need the PDF font: titles, texts, folders, tags and, with
+/// [notes], notes.
+List<String> codesPdfTexts(List<TransferCode> codes, {bool notes = true}) =>
+    <String>[
+      for (final TransferCode c in codes) ...<String>[
+        c.title,
+        c.payload,
+        if (notes) ...<String>[?c.folder, ...c.tags, ?c.note],
+      ],
+    ];
+
+/// Whether the PDF's built-in fonts show [rune]: Windows-1252, controls
+/// as spaces.
+bool codesPdfShows(int rune) =>
+    rune < 0x7F || (rune >= 0xA0 && rune <= 0xFF) || _winAnsi.containsKey(rune);
 
 /// [text] cut with "…" to about [width] points of a font whose letters are
 /// [em] of [size] wide on average.
@@ -279,11 +284,56 @@ String _escape(String text) {
   return out.toString();
 }
 
-/// A small PDF writer: pages of drawing operators with four built-in fonts.
+/// A small PDF writer: pages of drawing operators with four built-in fonts,
+/// and [font] as `/F5` for the lines they cannot show.
 class _Pdf {
+  _Pdf(this.font);
+
+  final PdfFont? font;
+
   final List<String> _pages = <String>[];
 
+  /// The lines written in [font].
+  final List<String> _embedded = <String>[];
+
   void page(String content) => _pages.add(content);
+
+  /// [text] at [x], [y] in [font] (`F1` to `F4`), or in the embedded
+  /// font when it has letters [font] lacks: bold drawn with a thin
+  /// outline, oblique slanted.
+  void text(
+    StringBuffer out,
+    String font,
+    double size,
+    double x,
+    double y,
+    String text, {
+    bool grey = false,
+  }) {
+    final String ink = grey ? '0.4' : '0';
+    final PdfFont? embedded = this.font;
+    if (embedded == null || text.runes.every(codesPdfShows)) {
+      out.write(
+        'BT $ink g /$font ${_n(size)} Tf '
+        '${_n(x)} ${_n(y)} Td (${_escape(text)}) Tj ET\n',
+      );
+      return;
+    }
+    final String line = text.replaceAll(RegExp('[\x00-\x1F]'), ' ');
+    _embedded.add(line);
+    final String style = switch (font) {
+      'F2' => '$ink G 2 Tr ${_n(size * 0.03)} w ',
+      _ => '',
+    };
+    final String at = font == 'F4'
+        ? '1 0 0.2 1 ${_n(x)} ${_n(y)} Tm'
+        : '${_n(x)} ${_n(y)} Td';
+    // Inside q … Q: the outline's mode and width end with the line.
+    out.write(
+      'q BT $ink g $style/F5 ${_n(size)} Tf $at '
+      '${embedded.pdfText(line)} Tj ET Q\n',
+    );
+  }
 
   Uint8List close() {
     final BytesBuilder out = BytesBuilder(copy: false);
@@ -297,8 +347,11 @@ class _Pdf {
     }
 
     out.add(latin1.encode('%PDF-1.4\n%âãÏÓ\n'));
-    // 1 catalog, 2 pages, 3–6 fonts, then a page and its content each.
+    // 1 catalog, 2 pages, 3–6 fonts, then a page and its content each,
+    // then the embedded font.
     const int firstPage = 7;
+    final PdfFont? font = _embedded.isEmpty ? null : this.font;
+    final int fontObject = firstPage + _pages.length * 2;
     final List<int> kids = <int>[
       for (int i = 0; i < _pages.length; i++) firstPage + i * 2,
     ];
@@ -332,7 +385,8 @@ class _Pdf {
         latin1.encode(
           '<< /Type /Page /Parent 2 0 R '
           '/MediaBox [0 0 $_pageWidth $_pageHeight] '
-          '/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> '
+          '/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R '
+          '${font == null ? '' : '/F5 $fontObject 0 R '}>> >> '
           '/Contents ${n + 1} 0 R >>',
         ),
       );
@@ -346,6 +400,16 @@ class _Pdf {
         ...data,
         ...latin1.encode('\nendstream'),
       ]);
+    }
+    if (font != null) {
+      final Map<int, Uint8List> objects = font.pdfObjects(
+        _embedded,
+        font: fontObject,
+        next: fontObject + 1,
+      );
+      for (int n = fontObject; n < fontObject + objects.length; n++) {
+        object(n, objects[n]!);
+      }
     }
     final int xref = out.length;
     final StringBuffer table = StringBuffer(

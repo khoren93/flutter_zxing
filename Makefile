@@ -31,7 +31,7 @@ first_device = $(or $(DEVICE),$(shell cd example && flutter devices --machine 2>
 	example-test integration web-test \
 	devices run run-android run-ios run-web run-macos run-windows run-linux \
 	run-desktop web-engine diag perf diag-pull replay accuracy accuracy-causes \
-	site site-build site-shots site-check
+	site site-build site-shots site-check site-fonts
 
 help:
 	@echo "Publishing:"
@@ -110,6 +110,8 @@ help:
 	@echo "  make site-build      Build it into website/.vitepress/dist"
 	@echo "  make site-shots      Render the template screenshots and codes it shows"
 	@echo "  make site-check      Check that every Dart sample on it compiles"
+	@echo "  make site-fonts      Make the font ZXScanner downloads for its PDFs into"
+	@echo "                       website/public/fonts/ (Noto, cut down by fonttools)"
 	@echo ""
 	@echo "Engine:"
 	@echo "  make fixtures        Generate the test corpus from the zxing-cpp samples"
@@ -303,3 +305,11 @@ site-build: website/node_modules site-shots
 
 site-check:
 	cd tool && dart pub get && dart run check_site_snippets.dart
+
+# The PDF font of ZXScanner, as the Pages workflow makes it: fonttools in a
+# virtual environment under build/.
+FONTTOOLS = build/fonttools
+site-fonts:
+	@[ -x $(FONTTOOLS)/bin/python ] || python3 -m venv $(FONTTOOLS)
+	$(FONTTOOLS)/bin/pip install --quiet fonttools==4.69.1
+	PYTHON=$(FONTTOOLS)/bin/python tool/pdf_font.sh

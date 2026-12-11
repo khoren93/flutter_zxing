@@ -10,6 +10,7 @@ import 'package:zxscanner/app/routes.dart';
 import 'package:zxscanner/app/version.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/history.dart';
+import 'package:zxscanner/data/pdf_font.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/scan/code_formats.dart';
 import 'package:zxscanner/features/settings/about_page.dart';
@@ -22,6 +23,7 @@ import 'package:zxscanner/ui/theme.dart';
 import 'package:zxscanner/ui/tokens.dart';
 
 import '../support/app.dart';
+import '../support/fake_pdf_font.dart';
 import '../support/fake_scanners.dart';
 import '../support/fake_system_actions.dart';
 
@@ -140,6 +142,63 @@ void main() {
     );
     await _open(tester, container, settingsPath);
     expect(find.text('1 on'), findsOneWidget);
+  });
+
+  testWidgets('the PDF font downloads after asking, and is deleted', (
+    WidgetTester tester,
+  ) async {
+    final FakePdfFontSource source = FakePdfFontSource();
+    final ProviderContainer container = await pumpApp(
+      tester,
+      size: const Size(390, 1600),
+      pdfFont: source,
+    );
+    await _open(tester, container, settingsOnlinePath);
+    expect(find.text('Font for PDFs'), findsOneWidget);
+    expect(
+      find.text(
+        'Cyrillic and Armenian letters in PDFs. About 62 KB from '
+        'khoren.dev',
+      ),
+      findsOneWidget,
+    );
+
+    // Not now: nothing is requested.
+    await tester.tap(find.text('Download'));
+    await tester.pumpAndSettle();
+    expect(find.text('Download a font for PDFs?'), findsOneWidget);
+    expect(find.textContaining('nothing about you'), findsOneWidget);
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+    expect(source.downloads, 0);
+
+    // Offline: it says so.
+    await tester.tap(find.text('Download'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Download').last);
+    await tester.pumpAndSettle();
+    expect(source.downloads, 1);
+    expect(find.text('The font could not be downloaded'), findsOneWidget);
+
+    source.font = testPdfFont();
+    await tester.tap(find.text('Download'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Download').last);
+    await tester.pumpAndSettle();
+    final int kb = (source.font!.length / 1024).round();
+    expect(
+      find.text('Downloaded, $kb KB: PDFs show Cyrillic and Armenian letters'),
+      findsOneWidget,
+    );
+    expect(container.read(pdfFontProvider).value!.font, isNotNull);
+
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(container.read(pdfFontProvider).value!.font, isNull);
+    expect(find.text('Download'), findsOneWidget);
+    // Online features count only the switches.
+    await _open(tester, container, settingsPath);
+    expect(find.text('All off'), findsOneWidget);
   });
 
   testWidgets('Privacy keeps the place off and clears History after asking', (

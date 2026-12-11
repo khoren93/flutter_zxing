@@ -7,6 +7,8 @@ name: Site and demo
 #   /flutter_zxing/zx_camera/
 #                         the site of packages/zx_camera (its website/), with
 #                         the screenshots of its README, rendered here
+#   /flutter_zxing/fonts/ the font ZXScanner downloads for Cyrillic and
+#                         Armenian in its PDFs (tool/pdf_font.sh), made here
 #
 # The site embeds the demo next to its code samples, and shows screenshots of
 # the scanner templates rendered here by test/tool/scanner_shots_test.dart.
@@ -29,6 +31,7 @@ on:
       - "pubspec.yaml"
       - "packages/zx_camera/website/**"
       - "packages/zx_camera/pubspec.yaml"
+      - "tool/pdf_font.sh"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -112,6 +115,16 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
           make site-shots
+
+      # Noto Sans and Noto Sans Armenian, pinned and checked by SHA-256, cut
+      # down to Latin, Cyrillic and Armenian with fonttools and merged, with
+      # a manifest and the OFL: into website/public/fonts/, so the site
+      # build copies them to /flutter_zxing/fonts/. Not kept in git.
+      - name: Make the PDF font
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fonttools"
+          "$RUNNER_TEMP/fonttools/bin/pip" install --quiet fonttools==4.69.1
+          PYTHON="$RUNNER_TEMP/fonttools/bin/python" tool/pdf_font.sh
 
       - name: Build the site
         run: cd website && npm ci && npm run build

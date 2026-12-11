@@ -23,6 +23,9 @@ class FakeCodeMaker implements CodeMaker {
   final List<(BarcodeLabelSheet, List<String>)> sheets =
       <(BarcodeLabelSheet, List<String>)>[];
 
+  /// The font of each label sheet's captions, `null` for Courier.
+  final List<PdfFont?> sheetFonts = <PdfFont?>[];
+
   @override
   Future<BarcodeSymbol> encode(CodeSpec spec, BarcodeStyle style) async {
     encoded.add(spec);
@@ -105,8 +108,10 @@ class FakeCodeMaker implements CodeMaker {
     BarcodeLabelSheet sheet,
     List<String> items, {
     void Function(int done, int total)? onProgress,
+    PdfFont? font,
   }) async {
     sheets.add((sheet, items));
+    sheetFonts.add(font);
     for (final String item in items) {
       if (refused.contains(item)) {
         throw BarcodeWriteException('Item "$item" cannot be encoded');

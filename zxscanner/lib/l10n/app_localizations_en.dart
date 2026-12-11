@@ -1586,6 +1586,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'Scanning, History and Create never need the internet.';
 
   @override
+  String get settingsOnlinePdf => 'PDFs';
+
+  @override
+  String get pdfFontTitle => 'Font for PDFs';
+
+  @override
+  String pdfFontMissing(int kb) {
+    return 'Cyrillic and Armenian letters in PDFs. About $kb KB from khoren.dev';
+  }
+
+  @override
+  String pdfFontSaved(int kb) {
+    return 'Downloaded, $kb KB: PDFs show Cyrillic and Armenian letters';
+  }
+
+  @override
+  String get pdfFontDownloading => 'Downloading…';
+
+  @override
+  String get pdfFontDownload => 'Download';
+
+  @override
+  String get pdfFontDelete => 'Delete';
+
+  @override
+  String get pdfFontAskTitle => 'Download a font for PDFs?';
+
+  @override
+  String pdfFontAskBody(int kb) {
+    return 'The fonts built into PDFs have no Cyrillic or Armenian letters, so they print as ?. ZXScanner can download a font for them ($kb KB) from khoren.dev, the site of its library, and keep it on this device. Only the font is requested: nothing about you or your codes is sent.';
+  }
+
+  @override
+  String get pdfFontFailed => 'The font could not be downloaded';
+
+  @override
   String get settingsPrivacyKeeps => 'What History keeps';
 
   @override

@@ -6,7 +6,7 @@ Version 2.0 is being rebuilt from scratch.
 
 ## Privacy
 
-ZXScanner has no servers, accounts, ads, analytics or crash reporting. History stays on the device; it leaves only through sync to the user's own Google Drive or iCloud, or an export the user makes. The online features (Safe Browsing, short links, product, book and vehicle facts) are off until turned on, and each sends only the link or number it looks up. The full policy, with every service and permission, is in [PRIVACY_POLICY.md](PRIVACY_POLICY.md); the About page links to it. A change that sends anything new must update the policy first.
+ZXScanner has no servers, accounts, ads, analytics or crash reporting. History stays on the device; it leaves only through sync to the user's own Google Drive or iCloud, or an export the user makes. The online features (Safe Browsing, short links, product, book and vehicle facts) are off until turned on, and each sends only the link or number it looks up. A font for Cyrillic and Armenian in PDFs is downloaded from the library's site only when the user agrees. The full policy, with every service and permission, is in [PRIVACY_POLICY.md](PRIVACY_POLICY.md); the About page links to it. A change that sends anything new must update the policy first.
 
 The store listings (name, subtitle, descriptions, keywords, release notes) are in `store/<language>/`; `tool/check_store_texts.py` checks their length limits and runs in `make check`.
 

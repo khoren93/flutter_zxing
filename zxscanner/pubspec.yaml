@@ -74,6 +74,9 @@ dependencies:
   # The desktop sign-in's refresh token, in the system's secret store:
   # Keychain, Windows data protection, the Secret Service on Linux.
   flutter_secure_storage: ^11.2.0
+  # The font for Cyrillic and Armenian in PDFs, downloaded when the user
+  # agrees, is kept in the app's support folder.
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

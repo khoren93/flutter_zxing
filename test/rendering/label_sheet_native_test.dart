@@ -14,6 +14,7 @@ import 'package:flutter_zxing/src/rendering/label_sheet_output.dart';
 import 'package:flutter_zxing/src/writing/symbol_layout.dart';
 
 import 'label_sheet_files.dart';
+import 'tiny_font.dart';
 
 List<String> _items(int n) => <String>[
   for (int i = 1; i <= n; i++) 'SKU-${i.toString().padLeft(4, '0')}',
@@ -164,6 +165,16 @@ void main() {
     expect(pages.contents, hasLength(2));
     expect(progress, <(int, int)>[(24, 30), (30, 30)]);
     expect(() => qr.pdf(const <String>[]), throwsArgumentError);
+  });
+
+  test('PDF: captions in a font of their own', () async {
+    final PdfPages pages = readPdf(
+      await qr.pdf(<String>['Ж-1', 'Ա-2'], font: PdfFont(tinyFont())),
+    );
+    expect(pages.resources.single, startsWith('/Font<</F1 3 0 R/F2 4 0 R>>'));
+    // `-` and the digits are not in the tiny font: `?`.
+    expect(pages.contents.single, contains('<000400020002> Tj'));
+    expect(pages.objects[4], contains('/Subtype/Type0'));
   });
 
   test('an item that cannot be encoded is named in the error', () async {

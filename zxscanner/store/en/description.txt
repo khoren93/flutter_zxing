@@ -35,7 +35,7 @@ ALWAYS AT HAND
 
 PRIVATE
 - No ads, no account, no analytics, no tracking.
-- Online features are off until you turn them on: Google Safe Browsing for links, where short links lead, and facts about products (Open Food Facts), books (Open Library) and vehicles (NHTSA). Each sends only the link or the number it looks up.
+- Online features are off until you turn them on: Google Safe Browsing for links, where short links lead, and facts about products (Open Food Facts), books (Open Library) and vehicles (NHTSA). Each sends only the link or the number it looks up. A font for Cyrillic and Armenian letters in PDFs is downloaded only when you agree.
 - Privacy policy: https://github.com/khoren93/flutter_zxing/blob/main/zxscanner/PRIVACY_POLICY.md
 
 In English, Russian and Armenian. Light and dark themes, screen readers, larger text and the keyboard are supported.

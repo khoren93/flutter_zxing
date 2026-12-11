@@ -1583,6 +1583,42 @@ class AppLocalizationsHy extends AppLocalizations {
       'Սկանավորմանը, Պատմությանը և Ստեղծմանը ինտերնետ պետք չէ։';
 
   @override
+  String get settingsOnlinePdf => 'PDF';
+
+  @override
+  String get pdfFontTitle => 'Տառատեսակ PDF-ի համար';
+
+  @override
+  String pdfFontMissing(int kb) {
+    return 'Կիրիլիցա և հայերեն տառեր PDF-ում։ Մոտ $kb ԿԲ khoren.dev-ից';
+  }
+
+  @override
+  String pdfFontSaved(int kb) {
+    return 'Ներբեռնված է, $kb ԿԲ․ PDF-ում երևում են կիրիլիցան և հայերեն տառերը';
+  }
+
+  @override
+  String get pdfFontDownloading => 'Ներբեռնվում է…';
+
+  @override
+  String get pdfFontDownload => 'Ներբեռնել';
+
+  @override
+  String get pdfFontDelete => 'Ջնջել';
+
+  @override
+  String get pdfFontAskTitle => 'Ներբեռնե՞լ տառատեսակ PDF-ի համար';
+
+  @override
+  String pdfFontAskBody(int kb) {
+    return 'PDF-ի ներկառուցված տառատեսակներում կիրիլիցա և հայերեն տառեր չկան, ուստի դրանք տպվում են որպես ?։ ZXScanner-ը կարող է դրանց համար ներբեռնել տառատեսակ ($kb ԿԲ) khoren.dev-ից՝ իր գրադարանի կայքից, և պահել այն այս սարքում։ Հարցվում է միայն տառատեսակը․ ձեր և ձեր կոդերի մասին ոչինչ չի ուղարկվում։';
+  }
+
+  @override
+  String get pdfFontFailed => 'Չհաջողվեց ներբեռնել տառատեսակը';
+
+  @override
   String get settingsPrivacyKeeps => 'Ինչ է պահում Պատմությունը';
 
   @override

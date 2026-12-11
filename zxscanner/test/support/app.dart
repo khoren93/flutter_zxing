@@ -19,6 +19,7 @@ import 'package:zxscanner/platform/entry_links.dart';
 import 'package:zxscanner/platform/home_widgets.dart';
 import 'package:zxscanner/platform/import_sources.dart';
 import 'package:zxscanner/platform/location.dart';
+import 'package:zxscanner/platform/pdf_font.dart';
 import 'package:zxscanner/platform/scan_caller.dart';
 import 'package:zxscanner/platform/scanners.dart';
 import 'package:zxscanner/platform/screen_area.dart';
@@ -36,6 +37,7 @@ import 'fake_code_maker.dart';
 import 'fake_device_lock.dart';
 import 'fake_import.dart';
 import 'fake_location.dart';
+import 'fake_pdf_font.dart';
 import 'fake_scanners.dart';
 import 'fake_screen_brightness.dart';
 import 'fake_system_actions.dart';
@@ -72,6 +74,7 @@ Future<ProviderContainer> pumpApp(
   SyncServices? sync,
   HomeWidgets? homeWidgets,
   SystemSearch? search,
+  PdfFontSource? pdfFont,
 }) async {
   tester.view
     ..physicalSize = size
@@ -111,6 +114,8 @@ Future<ProviderContainer> pumpApp(
         homeWidgets ?? const NoHomeWidgets(),
       ),
       systemSearchProvider.overrideWithValue(search ?? const NoSystemSearch()),
+      pdfFontSourceProvider.overrideWithValue(pdfFont ?? FakePdfFontSource()),
+      pdfFontStoreProvider.overrideWithValue(MemoryPdfFontStore()),
     ],
   );
   if (onboarded) {
