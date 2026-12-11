@@ -63,6 +63,7 @@ class ZxTextField extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.error,
+    this.autofocus = false,
     super.key,
   });
 
@@ -80,6 +81,9 @@ class ZxTextField extends StatefulWidget {
 
   /// A problem with the value, shown under the field.
   final String? error;
+
+  /// Whether it takes focus when shown, as in a dialog that asks for it.
+  final bool autofocus;
 
   @override
   State<ZxTextField> createState() => _ZxTextFieldState();
@@ -122,6 +126,7 @@ class _ZxTextFieldState extends State<ZxTextField> {
           child: TextField(
             controller: widget.controller,
             focusNode: _focus,
+            autofocus: widget.autofocus,
             obscureText: widget.obscure,
             keyboardType: widget.keyboardType,
             textInputAction: widget.textInputAction,
@@ -158,6 +163,8 @@ class ZxSearchField extends StatefulWidget {
     required this.clearLabel,
     this.controller,
     this.onChanged,
+    this.focusNode,
+    this.trailing,
     super.key,
   });
 
@@ -168,13 +175,22 @@ class ZxSearchField extends StatefulWidget {
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
 
+  /// The field's focus node, to focus it from a shortcut; one is made when
+  /// `null`.
+  final FocusNode? focusNode;
+
+  /// Shown at the end while the field is empty, such as its shortcut.
+  final Widget? trailing;
+
   @override
   State<ZxSearchField> createState() => _ZxSearchFieldState();
 }
 
 class _ZxSearchFieldState extends State<ZxSearchField> {
-  final FocusNode _focus = FocusNode();
+  FocusNode? _ownFocus;
   TextEditingController? _own;
+
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
 
   TextEditingController get _controller =>
       widget.controller ?? (_own ??= TextEditingController());
@@ -182,7 +198,7 @@ class _ZxSearchFieldState extends State<ZxSearchField> {
   @override
   void initState() {
     super.initState();
-    _focus.addListener(() => setState(() {}));
+    _focus.addListener(_changed);
     _controller.addListener(_changed);
   }
 
@@ -191,8 +207,9 @@ class _ZxSearchFieldState extends State<ZxSearchField> {
   @override
   void dispose() {
     _controller.removeListener(_changed);
+    _focus.removeListener(_changed);
     _own?.dispose();
-    _focus.dispose();
+    _ownFocus?.dispose();
     super.dispose();
   }
 
@@ -234,6 +251,11 @@ class _ZxSearchFieldState extends State<ZxSearchField> {
                 ),
               ),
             ),
+            if (_controller.text.isEmpty && widget.trailing != null)
+              Padding(
+                padding: const EdgeInsets.only(right: space2),
+                child: widget.trailing,
+              ),
             if (_controller.text.isNotEmpty)
               Tappable(
                 onTap: _clear,

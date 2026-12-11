@@ -441,4 +441,354 @@ class AppLocalizationsEn extends AppLocalizations {
   String importPart(String file) {
     return '$file · part';
   }
+
+  @override
+  String get historySearchHint => 'Search codes, notes and tags';
+
+  @override
+  String get historyClearSearch => 'Clear the search';
+
+  @override
+  String get historyCancel => 'Cancel';
+
+  @override
+  String get historySelect => 'Select';
+
+  @override
+  String get historySelectAll => 'Select all';
+
+  @override
+  String get historyDone => 'Done';
+
+  @override
+  String historySelected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get historyClearSelection => 'Clear the selection';
+
+  @override
+  String get historyToday => 'Today';
+
+  @override
+  String get historyYesterday => 'Yesterday';
+
+  @override
+  String get historyFolders => 'Folders';
+
+  @override
+  String get historyFavourites => 'Favourites';
+
+  @override
+  String get historyLinks => 'Links';
+
+  @override
+  String get historyWifi => 'Wi‑Fi';
+
+  @override
+  String get historyProducts => 'Products';
+
+  @override
+  String get historyCreated => 'Created';
+
+  @override
+  String get historyAll => 'All';
+
+  @override
+  String get historyFilters => 'Filters';
+
+  @override
+  String historyFiltersOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count on',
+      one: '1 on',
+      zero: 'none on',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyRepeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Scanned $count times',
+      one: 'Scanned once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyFavourite => 'Favourite';
+
+  @override
+  String get historyKind => 'Kind';
+
+  @override
+  String get historyMoreKinds => 'More kinds';
+
+  @override
+  String get historySource => 'Source';
+
+  @override
+  String get historySourceAny => 'Any';
+
+  @override
+  String get historySourceCamera => 'Camera';
+
+  @override
+  String get historySourceFile => 'File';
+
+  @override
+  String get historyWhen => 'When';
+
+  @override
+  String get historyAnyTime => 'Any time';
+
+  @override
+  String get historyLast7Days => 'Last 7 days';
+
+  @override
+  String get historyLast30Days => 'Last 30 days';
+
+  @override
+  String get historyFolder => 'Folder';
+
+  @override
+  String get historyAnyFolder => 'Any folder';
+
+  @override
+  String get historyNoFolder => 'No folder';
+
+  @override
+  String get historyFavouritesOnly => 'Favourites only';
+
+  @override
+  String get historyWithNote => 'With a note';
+
+  @override
+  String get historyReset => 'Reset';
+
+  @override
+  String historyShowCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count codes',
+      one: 'Show 1 code',
+      zero: 'No codes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyExport => 'Export';
+
+  @override
+  String get historyExportSoon => 'Export comes in a later version.';
+
+  @override
+  String get historyMove => 'Move';
+
+  @override
+  String get historyTag => 'Tag';
+
+  @override
+  String get historyDelete => 'Delete';
+
+  @override
+  String historyDeleted(String title) {
+    return '$title deleted';
+  }
+
+  @override
+  String historyDeletedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count codes deleted',
+      one: '1 code deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyUndo => 'Undo';
+
+  @override
+  String get historyAddFavourite => 'Add to favourites';
+
+  @override
+  String get historyRemoveFavourite => 'Remove from favourites';
+
+  @override
+  String historyMovedTo(String folder) {
+    return 'Moved to “$folder”';
+  }
+
+  @override
+  String get historyMovedOut => 'Taken out of the folder';
+
+  @override
+  String historyTagged(String tag) {
+    return 'Tagged #$tag';
+  }
+
+  @override
+  String get historyEmptyTitle => 'Nothing here yet';
+
+  @override
+  String get historyEmptyBody =>
+      'Codes you scan or create show up here, newest first. They stay on this device.';
+
+  @override
+  String get historyScanCode => 'Scan a code';
+
+  @override
+  String get historyCreateOne => 'Create one';
+
+  @override
+  String historyNoMatch(String query) {
+    return 'No codes match “$query”';
+  }
+
+  @override
+  String get historyNoMatchFilters => 'No codes match the filters';
+
+  @override
+  String get historyNoMatchBody => 'Search looks in codes, notes and tags.';
+
+  @override
+  String historyFiltersAreOn(int count, String filters) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filters are on: $filters.',
+      one: 'One filter is on: $filters.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyClearFilters => 'Clear the filters';
+
+  @override
+  String get historyFoldersAndTags => 'Folders and tags';
+
+  @override
+  String get historyTags => 'Tags';
+
+  @override
+  String get historyNewFolder => 'New folder';
+
+  @override
+  String get historyNewTag => 'New tag';
+
+  @override
+  String get historyName => 'Name';
+
+  @override
+  String get historyCreate => 'Create';
+
+  @override
+  String get historySave => 'Save';
+
+  @override
+  String get historyRename => 'Rename';
+
+  @override
+  String get historyDeleteFolderDetail =>
+      'Its codes stay in History, out of any folder.';
+
+  @override
+  String get historyDeleteTagDetail => 'The codes stay; only the tag goes.';
+
+  @override
+  String get historyFoldersNote =>
+      'A code sits in one folder and can carry any number of tags. A check-in list is a folder whose codes are the tickets.';
+
+  @override
+  String get historyNoTags => 'No tags yet: add them to a code in its note.';
+
+  @override
+  String historyCodeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count codes',
+      one: '1 code',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyNoteTitle => 'Note, folder and tags';
+
+  @override
+  String get historyNote => 'Note';
+
+  @override
+  String get historyNoteHint => 'Add a note';
+
+  @override
+  String get historyAddTag => 'Add tag';
+
+  @override
+  String historyRemoveTag(String tag) {
+    return 'Remove $tag';
+  }
+
+  @override
+  String get historyKeepPlace => 'Keep the place';
+
+  @override
+  String get historyPlaceSaved => 'Saved because Place is on in Settings';
+
+  @override
+  String get historyOriginCamera => 'Camera';
+
+  @override
+  String get historyOriginImage => 'Picture';
+
+  @override
+  String get historyOriginPdf => 'PDF';
+
+  @override
+  String get historyOriginScreen => 'Screen area';
+
+  @override
+  String get historyOriginShared => 'Shared to the app';
+
+  @override
+  String get historyOriginCreated => 'Created';
+
+  @override
+  String get historyOriginImported => 'Imported';
+
+  @override
+  String historyDayTime(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get historyCode => 'Code';
+
+  @override
+  String get historyFormat => 'Format';
+
+  @override
+  String get historyActions => 'Actions';
+
+  @override
+  String get historyMoveTo => 'Move to';
+
+  @override
+  String get historyTagWith => 'Put a tag';
+
+  @override
+  String get historySwipeHint =>
+      'Swipe left to delete, right to add to favourites';
 }

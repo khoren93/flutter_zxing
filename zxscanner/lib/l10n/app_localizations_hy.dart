@@ -442,4 +442,352 @@ class AppLocalizationsHy extends AppLocalizations {
   String importPart(String file) {
     return '$file · հատված';
   }
+
+  @override
+  String get historySearchHint => 'Որոնել կոդեր, նշումներ և պիտակներ';
+
+  @override
+  String get historyClearSearch => 'Մաքրել որոնումը';
+
+  @override
+  String get historyCancel => 'Չեղարկել';
+
+  @override
+  String get historySelect => 'Ընտրել';
+
+  @override
+  String get historySelectAll => 'Ընտրել բոլորը';
+
+  @override
+  String get historyDone => 'Պատրաստ է';
+
+  @override
+  String historySelected(int count) {
+    return 'Ընտրված է՝ $count';
+  }
+
+  @override
+  String get historyClearSelection => 'Չեղարկել ընտրությունը';
+
+  @override
+  String get historyToday => 'Այսօր';
+
+  @override
+  String get historyYesterday => 'Երեկ';
+
+  @override
+  String get historyFolders => 'Թղթապանակներ';
+
+  @override
+  String get historyFavourites => 'Ընտրյալներ';
+
+  @override
+  String get historyLinks => 'Հղումներ';
+
+  @override
+  String get historyWifi => 'Wi‑Fi';
+
+  @override
+  String get historyProducts => 'Ապրանքներ';
+
+  @override
+  String get historyCreated => 'Ստեղծված';
+
+  @override
+  String get historyAll => 'Բոլորը';
+
+  @override
+  String get historyFilters => 'Զտիչներ';
+
+  @override
+  String historyFiltersOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'միացված է $count',
+      one: 'միացված է $count',
+      zero: 'ոչ մեկը միացված չէ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyRepeats(int count) {
+    return 'Սկանավորվել է $count անգամ';
+  }
+
+  @override
+  String get historyFavourite => 'Ընտրյալ';
+
+  @override
+  String get historyKind => 'Տեսակ';
+
+  @override
+  String get historyMoreKinds => 'Այլ տեսակներ';
+
+  @override
+  String get historySource => 'Աղբյուր';
+
+  @override
+  String get historySourceAny => 'Ցանկացած';
+
+  @override
+  String get historySourceCamera => 'Տեսախցիկ';
+
+  @override
+  String get historySourceFile => 'Ֆայլ';
+
+  @override
+  String get historyWhen => 'Երբ';
+
+  @override
+  String get historyAnyTime => 'Ցանկացած ժամանակ';
+
+  @override
+  String get historyLast7Days => 'Վերջին 7 օրը';
+
+  @override
+  String get historyLast30Days => 'Վերջին 30 օրը';
+
+  @override
+  String get historyFolder => 'Թղթապանակ';
+
+  @override
+  String get historyAnyFolder => 'Ցանկացած թղթապանակ';
+
+  @override
+  String get historyNoFolder => 'Առանց թղթապանակի';
+
+  @override
+  String get historyFavouritesOnly => 'Միայն ընտրյալները';
+
+  @override
+  String get historyWithNote => 'Նշումով';
+
+  @override
+  String get historyReset => 'Զրոյացնել';
+
+  @override
+  String historyShowCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ցույց տալ $count կոդ',
+      one: 'Ցույց տալ $count կոդ',
+      zero: 'Կոդեր չկան',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyExport => 'Արտահանել';
+
+  @override
+  String get historyExportSoon =>
+      'Արտահանումը կհայտնվի հաջորդ տարբերակներից մեկում։';
+
+  @override
+  String get historyMove => 'Տեղափոխել';
+
+  @override
+  String get historyTag => 'Պիտակ';
+
+  @override
+  String get historyDelete => 'Ջնջել';
+
+  @override
+  String historyDeleted(String title) {
+    return '$title-ը ջնջված է';
+  }
+
+  @override
+  String historyDeletedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ջնջված է $count կոդ',
+      one: 'Ջնջված է $count կոդ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyUndo => 'Հետարկել';
+
+  @override
+  String get historyAddFavourite => 'Ավելացնել ընտրյալներին';
+
+  @override
+  String get historyRemoveFavourite => 'Հեռացնել ընտրյալներից';
+
+  @override
+  String historyMovedTo(String folder) {
+    return 'Տեղափոխված է «$folder»';
+  }
+
+  @override
+  String get historyMovedOut => 'Հանված է թղթապանակից';
+
+  @override
+  String historyTagged(String tag) {
+    return 'Ավելացվել է #$tag պիտակը';
+  }
+
+  @override
+  String get historyEmptyTitle => 'Դեռ դատարկ է';
+
+  @override
+  String get historyEmptyBody =>
+      'Այստեղ կհայտնվեն ձեր սկանավորած կամ ստեղծած կոդերը՝ նորերը վերևում։ Դրանք մնում են այս սարքում։';
+
+  @override
+  String get historyScanCode => 'Սկանավորել կոդ';
+
+  @override
+  String get historyCreateOne => 'Ստեղծել';
+
+  @override
+  String historyNoMatch(String query) {
+    return '«$query» հարցմամբ կոդեր չկան';
+  }
+
+  @override
+  String get historyNoMatchFilters => 'Այս զտիչներին համապատասխան կոդեր չկան';
+
+  @override
+  String get historyNoMatchBody =>
+      'Որոնումը կատարվում է կոդերում, նշումներում և պիտակներում։';
+
+  @override
+  String historyFiltersAreOn(int count, String filters) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Միացված է $count զտիչ՝ $filters։',
+      one: 'Միացված է $count զտիչ՝ $filters։',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyClearFilters => 'Մաքրել զտիչները';
+
+  @override
+  String get historyFoldersAndTags => 'Թղթապանակներ և պիտակներ';
+
+  @override
+  String get historyTags => 'Պիտակներ';
+
+  @override
+  String get historyNewFolder => 'Նոր թղթապանակ';
+
+  @override
+  String get historyNewTag => 'Նոր պիտակ';
+
+  @override
+  String get historyName => 'Անվանում';
+
+  @override
+  String get historyCreate => 'Ստեղծել';
+
+  @override
+  String get historySave => 'Պահպանել';
+
+  @override
+  String get historyRename => 'Վերանվանել';
+
+  @override
+  String get historyDeleteFolderDetail =>
+      'Դրա կոդերը կմնան Պատմության մեջ՝ առանց թղթապանակի։';
+
+  @override
+  String get historyDeleteTagDetail => 'Կոդերը կմնան, կհեռացվի միայն պիտակը։';
+
+  @override
+  String get historyFoldersNote =>
+      'Կոդը գտնվում է մեկ թղթապանակում և կարող է ունենալ ցանկացած քանակի պիտակ։ Check-in ցուցակը թղթապանակ է, որի կոդերը տոմսերն են։';
+
+  @override
+  String get historyNoTags =>
+      'Պիտակներ դեռ չկան․ ավելացրեք դրանք կոդին՝ նրա նշման մեջ։';
+
+  @override
+  String historyCodeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count կոդ',
+      one: '$count կոդ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyNoteTitle => 'Նշում, թղթապանակ և պիտակներ';
+
+  @override
+  String get historyNote => 'Նշում';
+
+  @override
+  String get historyNoteHint => 'Ավելացրեք նշում';
+
+  @override
+  String get historyAddTag => 'Ավելացնել պիտակ';
+
+  @override
+  String historyRemoveTag(String tag) {
+    return 'Հեռացնել $tag-ը';
+  }
+
+  @override
+  String get historyKeepPlace => 'Պահել վայրը';
+
+  @override
+  String get historyPlaceSaved =>
+      'Պահված է, քանի որ Կարգավորումներում «Վայրը» միացված է';
+
+  @override
+  String get historyOriginCamera => 'Տեսախցիկ';
+
+  @override
+  String get historyOriginImage => 'Պատկեր';
+
+  @override
+  String get historyOriginPdf => 'PDF';
+
+  @override
+  String get historyOriginScreen => 'Էկրանի հատված';
+
+  @override
+  String get historyOriginShared => 'Ուղարկված է հավելվածին';
+
+  @override
+  String get historyOriginCreated => 'Ստեղծված';
+
+  @override
+  String get historyOriginImported => 'Ներմուծված';
+
+  @override
+  String historyDayTime(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get historyCode => 'Կոդ';
+
+  @override
+  String get historyFormat => 'Ձևաչափ';
+
+  @override
+  String get historyActions => 'Գործողություններ';
+
+  @override
+  String get historyMoveTo => 'Տեղափոխել';
+
+  @override
+  String get historyTagWith => 'Ավելացնել պիտակ';
+
+  @override
+  String get historySwipeHint =>
+      'Սահեցրեք ձախ՝ ջնջելու, աջ՝ ընտրյալներին ավելացնելու համար';
 }

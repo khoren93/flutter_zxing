@@ -602,5 +602,467 @@
         "example": "IMG_2041.jpg"
       }
     }
+  },
+  "historySearchHint": "Search codes, notes and tags",
+  "@historySearchHint": {
+    "description": "Hint in the search field of History."
+  },
+  "historyClearSearch": "Clear the search",
+  "@historyClearSearch": {
+    "description": "Button that empties the search field."
+  },
+  "historyCancel": "Cancel",
+  "@historyCancel": {
+    "description": "Leaves the search of History."
+  },
+  "historySelect": "Select",
+  "@historySelect": {
+    "description": "Starts selecting several codes."
+  },
+  "historySelectAll": "Select all",
+  "@historySelectAll": {
+    "description": "Selects every code shown."
+  },
+  "historyDone": "Done",
+  "@historyDone": {
+    "description": "Ends selecting, or closes a sheet."
+  },
+  "historySelected": "{count} selected",
+  "@historySelected": {
+    "description": "Title while selecting codes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "historyClearSelection": "Clear the selection",
+  "@historyClearSelection": {
+    "description": "Button that unselects every code."
+  },
+  "historyToday": "Today",
+  "@historyToday": {
+    "description": "Section of the codes added today."
+  },
+  "historyYesterday": "Yesterday",
+  "@historyYesterday": {
+    "description": "Section of the codes added yesterday."
+  },
+  "historyFolders": "Folders",
+  "@historyFolders": {
+    "description": "Chip that opens the folders, and their heading."
+  },
+  "historyFavourites": "Favourites",
+  "@historyFavourites": {
+    "description": "Chip that shows the favourites only."
+  },
+  "historyLinks": "Links",
+  "@historyLinks": {
+    "description": "Chip that shows links only."
+  },
+  "historyWifi": "Wi‑Fi",
+  "@historyWifi": {
+    "description": "Chip that shows Wi‑Fi networks only."
+  },
+  "historyProducts": "Products",
+  "@historyProducts": {
+    "description": "Chip that shows products only."
+  },
+  "historyCreated": "Created",
+  "@historyCreated": {
+    "description": "Chip that shows the codes made in Create, and their mark in the list."
+  },
+  "historyAll": "All",
+  "@historyAll": {
+    "description": "Chip that shows every kind."
+  },
+  "historyFilters": "Filters",
+  "@historyFilters": {
+    "description": "Button that opens the filters, and their heading."
+  },
+  "historyFiltersOn": "{count, plural, =0{none on} one{1 on} other{{count} on}}",
+  "@historyFiltersOn": {
+    "description": "After historyFilters, what a screen reader says for the filters button: “Filters, 2 on”.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "historyRepeats": "{count, plural, one{Scanned once} other{Scanned {count} times}}",
+  "@historyRepeats": {
+    "description": "What a screen reader says for ×3 next to a code scanned several times.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "historyFavourite": "Favourite",
+  "@historyFavourite": {
+    "description": "What a screen reader says for the star of a favourite."
+  },
+  "historyKind": "Kind",
+  "@historyKind": {
+    "description": "Heading of the kinds in the filters, and a column."
+  },
+  "historyMoreKinds": "More kinds",
+  "@historyMoreKinds": {
+    "description": "Chip that shows every other kind in the filters."
+  },
+  "historySource": "Source",
+  "@historySource": {
+    "description": "Heading of where codes came from, in the filters."
+  },
+  "historySourceAny": "Any",
+  "@historySourceAny": {
+    "description": "Any source."
+  },
+  "historySourceCamera": "Camera",
+  "@historySourceCamera": {
+    "description": "Codes from the camera."
+  },
+  "historySourceFile": "File",
+  "@historySourceFile": {
+    "description": "Codes from photos, files, PDFs and the clipboard."
+  },
+  "historyWhen": "When",
+  "@historyWhen": {
+    "description": "Heading of the time filter, and a column."
+  },
+  "historyAnyTime": "Any time",
+  "@historyAnyTime": {
+    "description": "No time filter."
+  },
+  "historyLast7Days": "Last 7 days",
+  "@historyLast7Days": {
+    "description": "Time filter."
+  },
+  "historyLast30Days": "Last 30 days",
+  "@historyLast30Days": {
+    "description": "Time filter."
+  },
+  "historyFolder": "Folder",
+  "@historyFolder": {
+    "description": "Heading of the folder filter and field, and a column."
+  },
+  "historyAnyFolder": "Any folder",
+  "@historyAnyFolder": {
+    "description": "No folder filter."
+  },
+  "historyNoFolder": "No folder",
+  "@historyNoFolder": {
+    "description": "A code out of any folder."
+  },
+  "historyFavouritesOnly": "Favourites only",
+  "@historyFavouritesOnly": {
+    "description": "Switch in the filters."
+  },
+  "historyWithNote": "With a note",
+  "@historyWithNote": {
+    "description": "Switch in the filters."
+  },
+  "historyReset": "Reset",
+  "@historyReset": {
+    "description": "Turns every filter off."
+  },
+  "historyShowCodes": "{count, plural, =0{No codes} one{Show 1 code} other{Show {count} codes}}",
+  "@historyShowCodes": {
+    "description": "Button that applies the filters.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "historyExport": "Export",
+  "@historyExport": {
+    "description": "Exports the selected codes."
+  },
+  "historyExportSoon": "Export comes in a later version.",
+  "@historyExportSoon": {
+    "description": "Shown for Export until it is built."
+  },
+  "historyMove": "Move",
+  "@historyMove": {
+    "description": "Moves the selected codes to a folder."
+  },
+  "historyTag": "Tag",
+  "@historyTag": {
+    "description": "Puts a tag on the selected codes."
+  },
+  "historyDelete": "Delete",
+  "@historyDelete": {
+    "description": "Deletes codes."
+  },
+  "historyDeleted": "{title} deleted",
+  "@historyDeleted": {
+    "description": "Snack bar after a code was deleted.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "pub.dev"
+      }
+    }
+  },
+  "historyDeletedCount": "{count, plural, one{1 code deleted} other{{count} codes deleted}}",
+  "@historyDeletedCount": {
+    "description": "Snack bar after codes were deleted.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "historyUndo": "Undo",
+  "@historyUndo": {
+    "description": "Brings deleted codes back."
+  },
+  "historyAddFavourite": "Add to favourites",
+  "@historyAddFavourite": {
+    "description": "Action on a code."
+  },
+  "historyRemoveFavourite": "Remove from favourites",
+  "@historyRemoveFavourite": {
+    "description": "Action on a code."
+  },
+  "historyMovedTo": "Moved to “{folder}”",
+  "@historyMovedTo": {
+    "description": "Snack bar after codes were moved.",
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "example": "Work"
+      }
+    }
+  },
+  "historyMovedOut": "Taken out of the folder",
+  "@historyMovedOut": {
+    "description": "Snack bar after codes were taken out of their folder."
+  },
+  "historyTagged": "Tagged #{tag}",
+  "@historyTagged": {
+    "description": "Snack bar after a tag was put on codes.",
+    "placeholders": {
+      "tag": {
+        "type": "String",
+        "example": "office"
+      }
+    }
+  },
+  "historyEmptyTitle": "Nothing here yet",
+  "@historyEmptyTitle": {
+    "description": "Title of an empty History."
+  },
+  "historyEmptyBody": "Codes you scan or create show up here, newest first. They stay on this device.",
+  "@historyEmptyBody": {
+    "description": "Under historyEmptyTitle."
+  },
+  "historyScanCode": "Scan a code",
+  "@historyScanCode": {
+    "description": "Opens the scanner from an empty History."
+  },
+  "historyCreateOne": "Create one",
+  "@historyCreateOne": {
+    "description": "Opens Create from an empty History."
+  },
+  "historyNoMatch": "No codes match “{query}”",
+  "@historyNoMatch": {
+    "description": "Title when a search finds nothing.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "invoice 2025"
+      }
+    }
+  },
+  "historyNoMatchFilters": "No codes match the filters",
+  "@historyNoMatchFilters": {
+    "description": "Title when the filters let nothing through."
+  },
+  "historyNoMatchBody": "Search looks in codes, notes and tags.",
+  "@historyNoMatchBody": {
+    "description": "Under historyNoMatch."
+  },
+  "historyFiltersAreOn": "{count, plural, one{One filter is on: {filters}.} other{{count} filters are on: {filters}.}}",
+  "@historyFiltersAreOn": {
+    "description": "Under historyNoMatch: which filters hide codes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "filters": {
+        "type": "String",
+        "example": "Links, Last 7 days"
+      }
+    }
+  },
+  "historyClearFilters": "Clear the filters",
+  "@historyClearFilters": {
+    "description": "Turns the filters and the search off."
+  },
+  "historyFoldersAndTags": "Folders and tags",
+  "@historyFoldersAndTags": {
+    "description": "Title of the page of folders and tags."
+  },
+  "historyTags": "Tags",
+  "@historyTags": {
+    "description": "Heading of the tags."
+  },
+  "historyNewFolder": "New folder",
+  "@historyNewFolder": {
+    "description": "Makes a folder."
+  },
+  "historyNewTag": "New tag",
+  "@historyNewTag": {
+    "description": "Makes a tag."
+  },
+  "historyName": "Name",
+  "@historyName": {
+    "description": "Label of the name field of a folder or a tag."
+  },
+  "historyCreate": "Create",
+  "@historyCreate": {
+    "description": "Makes the folder or the tag named."
+  },
+  "historySave": "Save",
+  "@historySave": {
+    "description": "Keeps a new name."
+  },
+  "historyRename": "Rename",
+  "@historyRename": {
+    "description": "Renames a folder or a tag."
+  },
+  "historyDeleteFolderDetail": "Its codes stay in History, out of any folder.",
+  "@historyDeleteFolderDetail": {
+    "description": "Under Delete for a folder."
+  },
+  "historyDeleteTagDetail": "The codes stay; only the tag goes.",
+  "@historyDeleteTagDetail": {
+    "description": "Under Delete for a tag."
+  },
+  "historyFoldersNote": "A code sits in one folder and can carry any number of tags. A check-in list is a folder whose codes are the tickets.",
+  "@historyFoldersNote": {
+    "description": "Note under the folders and tags."
+  },
+  "historyNoTags": "No tags yet: add them to a code in its note.",
+  "@historyNoTags": {
+    "description": "Shown when there are no tags."
+  },
+  "historyCodeCount": "{count, plural, one{1 code} other{{count} codes}}",
+  "@historyCodeCount": {
+    "description": "How many codes a folder or a tag has, for screen readers.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "48"
+      }
+    }
+  },
+  "historyNoteTitle": "Note, folder and tags",
+  "@historyNoteTitle": {
+    "description": "Title of the sheet of one code’s note, folder and tags."
+  },
+  "historyNote": "Note",
+  "@historyNote": {
+    "description": "Label of the note field."
+  },
+  "historyNoteHint": "Add a note",
+  "@historyNoteHint": {
+    "description": "Hint in the empty note field."
+  },
+  "historyAddTag": "Add tag",
+  "@historyAddTag": {
+    "description": "Adds a tag to a code."
+  },
+  "historyRemoveTag": "Remove {tag}",
+  "@historyRemoveTag": {
+    "description": "Takes a tag off a code.",
+    "placeholders": {
+      "tag": {
+        "type": "String",
+        "example": "office"
+      }
+    }
+  },
+  "historyKeepPlace": "Keep the place",
+  "@historyKeepPlace": {
+    "description": "Switch that keeps where a code was scanned."
+  },
+  "historyPlaceSaved": "Saved because Place is on in Settings",
+  "@historyPlaceSaved": {
+    "description": "Under the place of a code."
+  },
+  "historyOriginCamera": "Camera",
+  "@historyOriginCamera": {
+    "description": "Where a code came from."
+  },
+  "historyOriginImage": "Picture",
+  "@historyOriginImage": {
+    "description": "Where a code came from: a photo, a file or the clipboard."
+  },
+  "historyOriginPdf": "PDF",
+  "@historyOriginPdf": {
+    "description": "Where a code came from."
+  },
+  "historyOriginScreen": "Screen area",
+  "@historyOriginScreen": {
+    "description": "Where a code came from."
+  },
+  "historyOriginShared": "Shared to the app",
+  "@historyOriginShared": {
+    "description": "Where a code came from."
+  },
+  "historyOriginCreated": "Created",
+  "@historyOriginCreated": {
+    "description": "Where a code came from: made in Create."
+  },
+  "historyOriginImported": "Imported",
+  "@historyOriginImported": {
+    "description": "Where a code came from: an export file."
+  },
+  "historyDayTime": "{day}, {time}",
+  "@historyDayTime": {
+    "description": "When a code was added: “Today, 14:22”.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Today"
+      },
+      "time": {
+        "type": "String",
+        "example": "14:22"
+      }
+    }
+  },
+  "historyCode": "Code",
+  "@historyCode": {
+    "description": "Column of the code."
+  },
+  "historyFormat": "Format",
+  "@historyFormat": {
+    "description": "Column of the format."
+  },
+  "historyActions": "Actions",
+  "@historyActions": {
+    "description": "Title of the menu of one code."
+  },
+  "historyMoveTo": "Move to",
+  "@historyMoveTo": {
+    "description": "Title of the sheet that moves codes to a folder."
+  },
+  "historyTagWith": "Put a tag",
+  "@historyTagWith": {
+    "description": "Title of the sheet that puts a tag on codes."
+  },
+  "historySwipeHint": "Swipe left to delete, right to add to favourites",
+  "@historySwipeHint": {
+    "description": "Hint for screen readers on a row of History."
   }
 }

@@ -370,6 +370,13 @@ abstract final class ZxIcons {
         'M12 4l2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z',
   );
 
+  /// `star`, filled: a favourite.
+  static const ScannerIconData starFilled = ScannerIconData(
+    stroke:
+        'M12 4l2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z',
+    fill: 'M12 4l2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z',
+  );
+
   /// `sun`
   static const ScannerIconData sun = ScannerIconData(
     stroke: 'M8.5 12A3.5 3.5 0 1 0 15.5 12A3.5 3.5 0 1 0 8.5 12ZM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4',
@@ -543,6 +550,7 @@ abstract final class ZxIcons {
     'sim': sim,
     'stack': stack,
     'star': star,
+    'star_filled': starFilled,
     'sun': sun,
     'table': table,
     'tag': tag,
