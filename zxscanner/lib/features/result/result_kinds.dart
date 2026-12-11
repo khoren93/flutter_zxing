@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_zxing/scanner.dart';
 
 import '../../app/l10n.dart';
+import '../../platform/online_facts.dart';
 import '../../ui/icons.dart';
 import 'link_check.dart';
 import 'result_card.dart';
@@ -1134,6 +1135,7 @@ final class ResultCards {
         service: 'NHTSA vPIC',
         title: l10n.resultOnlineOff,
         detail: l10n.resultOnlineSends('NHTSA vPIC'),
+        query: FactsQuery(FactsKind.vehicle, vin.vin),
       ),
       fields: <ResultField>[
         ResultField(texts.makerCode, vin.wmi, mono: true),
@@ -1170,6 +1172,12 @@ final class ResultCards {
         service: service,
         title: l10n.resultOnlineOff,
         detail: l10n.resultOnlineSends(service),
+        // Periodicals have no service to ask.
+        query: isbn != null
+            ? FactsQuery(FactsKind.book, isbn)
+            : issn != null
+            ? null
+            : FactsQuery(FactsKind.product, p.number),
       ),
       primary: _search(isbn ?? issn ?? p.number, l10n.resultSearchWeb),
       secondary: _copy(p.number),

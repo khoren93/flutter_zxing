@@ -181,3 +181,24 @@ class CheckIns extends Table with Synced {
   /// Let in although the list said no: checked in before, or not on it.
   BoolColumn get anyway => boolean().withDefault(const Constant<bool>(false))();
 }
+
+/// What online services answered (Settings › Online features), kept so a
+/// code's facts show again without the internet. Answers stay on the
+/// device, so rows are not synced.
+@DataClassName('OnlineFactRow')
+class OnlineFacts extends Table {
+  @override
+  String get tableName => 'online_facts';
+
+  /// What was asked: the kind and the number, `product:5901234123457`.
+  TextColumn get key => text()();
+
+  /// The answer as JSON; `null` when no service knew the number.
+  TextColumn get value => text().nullable()();
+
+  /// When it was asked.
+  IntColumn get fetchedAt => integer().map(const EpochMs())();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{key};
+}

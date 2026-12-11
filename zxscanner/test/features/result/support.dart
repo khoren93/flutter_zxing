@@ -52,6 +52,7 @@ Future<void> pumpResult(
   FakeSystemActions? system,
   Capabilities? capabilities,
   Size size = const Size(390, 844),
+  List<Override> overrides = const <Override>[],
 }) async {
   tester.view
     ..physicalSize = size
@@ -67,6 +68,7 @@ Future<void> pumpResult(
         capabilitiesProvider.overrideWithValue(
           capabilities ?? FakeCapabilities(),
         ),
+        ...overrides,
       ],
       child: MaterialApp(
         theme: buildTheme(brightness: Brightness.light),

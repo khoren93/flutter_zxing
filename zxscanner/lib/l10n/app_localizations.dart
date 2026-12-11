@@ -2626,7 +2626,7 @@ abstract class AppLocalizations {
   /// Under settingsOnlineProducts: the service.
   ///
   /// In en, this message translates to:
-  /// **'Open Food Facts, by barcode'**
+  /// **'Open Food Facts and Open Beauty Facts, by barcode'**
   String get settingsOnlineProductsDetail;
 
   /// Book facts by ISBN.
@@ -2638,7 +2638,7 @@ abstract class AppLocalizations {
   /// Under settingsOnlineBooks: the service.
   ///
   /// In en, this message translates to:
-  /// **'Open Library, by ISBN'**
+  /// **'Open Library, then Google Books, by ISBN'**
   String get settingsOnlineBooksDetail;
 
   /// Vehicle facts by VIN.
@@ -4650,6 +4650,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use as a check-in list'**
   String get checkInUseList;
+
+  /// Button on a result: asks an online service about the number
+  ///
+  /// In en, this message translates to:
+  /// **'Look up'**
+  String get factsLookUp;
+
+  /// Asks once before the first lookup; what is e.g. products
+  ///
+  /// In en, this message translates to:
+  /// **'Look up {what} online?'**
+  String factsAskTitle(String what);
+
+  /// Explains what a lookup sends
+  ///
+  /// In en, this message translates to:
+  /// **'ZXScanner sends only this number to {service} and keeps the answer on this device. You can turn it off in Settings › Online features.'**
+  String factsAskBody(String service);
+
+  /// Turns the online feature on
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get factsTurnOn;
+
+  /// Leaves the feature off
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get factsNotNow;
+
+  /// While a lookup runs
+  ///
+  /// In en, this message translates to:
+  /// **'Asking {service}…'**
+  String factsAsking(String service);
+
+  /// No service knew the number
+  ///
+  /// In en, this message translates to:
+  /// **'{service} knows nothing about this number'**
+  String factsNothing(String service);
+
+  /// The service could not be asked
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach {service} now'**
+  String factsUnreachable(String service);
+
+  /// Asks the service again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get factsRetry;
+
+  /// Opens the service's page for the number
+  ///
+  /// In en, this message translates to:
+  /// **'Open on {service}'**
+  String factsOpen(String service);
+
+  /// Used in Look up {what} online?
+  ///
+  /// In en, this message translates to:
+  /// **'products'**
+  String get factsProducts;
+
+  /// Used in Look up {what} online?
+  ///
+  /// In en, this message translates to:
+  /// **'books'**
+  String get factsBooks;
+
+  /// Used in Look up {what} online?
+  ///
+  /// In en, this message translates to:
+  /// **'vehicles'**
+  String get factsVehicles;
 }
 
 class _AppLocalizationsDelegate

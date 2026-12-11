@@ -8,6 +8,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 import 'support.dart';
 
 // The schema of every released version is kept in drift_schemas/app/. When
@@ -20,7 +21,7 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  const List<int> versions = <int>[1, 2, 3];
+  const List<int> versions = <int>[1, 2, 3, 4];
 
   test('the code makes the schema of its version', () async {
     final AppDatabase db = testDatabase(
@@ -36,7 +37,8 @@ void main() {
       final GeneratedDatabase old = switch (from) {
         1 => v1.DatabaseAtV1(schema.newConnection()),
         2 => v2.DatabaseAtV2(schema.newConnection()),
-        _ => v3.DatabaseAtV3(schema.newConnection()),
+        3 => v3.DatabaseAtV3(schema.newConnection()),
+        _ => v4.DatabaseAtV4(schema.newConnection()),
       };
       await old.customStatement(
         'INSERT INTO codes (id, created_at, updated_at, origin, format, '
@@ -75,7 +77,7 @@ void main() {
   test('v2 to v3 adds the check-ins, which keep who came in', () async {
     final InitializedSchema schema = await verifier.schemaAt(2);
     final AppDatabase db = testDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 3);
+    await verifier.migrateAndValidate(db, versions.last);
     final FolderRow list = await HistoryRepository(db).addFolder('Guests');
     await db
         .into(db.checkIns)
@@ -90,6 +92,19 @@ void main() {
           ),
         );
     expect((await db.select(db.checkIns).get()).single.payload, 'TKT-0042');
+    await db.close();
+  });
+
+  test('v3 to v4 adds the kept online facts', () async {
+    final InitializedSchema schema = await verifier.schemaAt(3);
+    final AppDatabase db = testDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 4);
+    await db
+        .into(db.onlineFacts)
+        .insert(
+          OnlineFactsCompanion.insert(key: 'product:1', fetchedAt: db.now()),
+        );
+    expect((await db.select(db.onlineFacts).get()).single.value, equals(null));
     await db.close();
   });
 

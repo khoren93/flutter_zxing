@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_zxing/scanner.dart';
 
+import '../../platform/online_facts.dart';
 import '../../ui/icons.dart';
 import 'link_check.dart';
 
@@ -173,7 +174,11 @@ final class ResultOnline {
     required this.service,
     required this.title,
     required this.detail,
+    this.query,
   });
+
+  /// The number to look up; `null` for a kind no service knows.
+  final FactsQuery? query;
 
   /// What the details are: "Product".
   final String label;

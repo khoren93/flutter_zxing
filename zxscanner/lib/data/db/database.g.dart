@@ -4074,6 +4074,273 @@ class CheckInsCompanion extends UpdateCompanion<CheckInRow> {
   }
 }
 
+class $OnlineFactsTable extends OnlineFacts
+    with TableInfo<$OnlineFactsTable, OnlineFactRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OnlineFactsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> fetchedAt =
+      GeneratedColumn<int>(
+        'fetched_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($OnlineFactsTable.$converterfetchedAt);
+  @override
+  List<GeneratedColumn> get $columns => [key, value, fetchedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'online_facts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OnlineFactRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  OnlineFactRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OnlineFactRow(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      ),
+      fetchedAt: $OnlineFactsTable.$converterfetchedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}fetched_at'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $OnlineFactsTable createAlias(String alias) {
+    return $OnlineFactsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, int> $converterfetchedAt = const EpochMs();
+}
+
+class OnlineFactRow extends DataClass implements Insertable<OnlineFactRow> {
+  /// What was asked: the kind and the number, `product:5901234123457`.
+  final String key;
+
+  /// The answer as JSON; `null` when no service knew the number.
+  final String? value;
+
+  /// When it was asked.
+  final DateTime fetchedAt;
+  const OnlineFactRow({required this.key, this.value, required this.fetchedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    if (!nullToAbsent || value != null) {
+      map['value'] = Variable<String>(value);
+    }
+    {
+      map['fetched_at'] = Variable<int>(
+        $OnlineFactsTable.$converterfetchedAt.toSql(fetchedAt),
+      );
+    }
+    return map;
+  }
+
+  OnlineFactsCompanion toCompanion(bool nullToAbsent) {
+    return OnlineFactsCompanion(
+      key: Value(key),
+      value: value == null && nullToAbsent
+          ? const Value.absent()
+          : Value(value),
+      fetchedAt: Value(fetchedAt),
+    );
+  }
+
+  factory OnlineFactRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OnlineFactRow(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String?>(json['value']),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String?>(value),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+    };
+  }
+
+  OnlineFactRow copyWith({
+    String? key,
+    Value<String?> value = const Value.absent(),
+    DateTime? fetchedAt,
+  }) => OnlineFactRow(
+    key: key ?? this.key,
+    value: value.present ? value.value : this.value,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+  );
+  OnlineFactRow copyWithCompanion(OnlineFactsCompanion data) {
+    return OnlineFactRow(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OnlineFactRow(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value, fetchedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OnlineFactRow &&
+          other.key == this.key &&
+          other.value == this.value &&
+          other.fetchedAt == this.fetchedAt);
+}
+
+class OnlineFactsCompanion extends UpdateCompanion<OnlineFactRow> {
+  final Value<String> key;
+  final Value<String?> value;
+  final Value<DateTime> fetchedAt;
+  final Value<int> rowid;
+  const OnlineFactsCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OnlineFactsCompanion.insert({
+    required String key,
+    this.value = const Value.absent(),
+    required DateTime fetchedAt,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       fetchedAt = Value(fetchedAt);
+  static Insertable<OnlineFactRow> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? fetchedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OnlineFactsCompanion copyWith({
+    Value<String>? key,
+    Value<String?>? value,
+    Value<DateTime>? fetchedAt,
+    Value<int>? rowid,
+  }) {
+    return OnlineFactsCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<int>(
+        $OnlineFactsTable.$converterfetchedAt.toSql(fetchedAt.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OnlineFactsCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4136,6 +4403,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $CheckInsTable checkIns = $CheckInsTable(this);
+  late final $OnlineFactsTable onlineFacts = $OnlineFactsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4162,6 +4430,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     myCodes,
     settingsEntries,
     checkIns,
+    onlineFacts,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7554,6 +7823,178 @@ typedef $$CheckInsTableProcessedTableManager =
       CheckInRow,
       PrefetchHooks Function({bool folderId, bool codeId})
     >;
+typedef $$OnlineFactsTableCreateCompanionBuilder =
+    OnlineFactsCompanion Function({
+      required String key,
+      Value<String?> value,
+      required DateTime fetchedAt,
+      Value<int> rowid,
+    });
+typedef $$OnlineFactsTableUpdateCompanionBuilder =
+    OnlineFactsCompanion Function({
+      Value<String> key,
+      Value<String?> value,
+      Value<DateTime> fetchedAt,
+      Value<int> rowid,
+    });
+
+class $$OnlineFactsTableFilterComposer
+    extends Composer<_$AppDatabase, $OnlineFactsTable> {
+  $$OnlineFactsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get fetchedAt =>
+      $composableBuilder(
+        column: $table.fetchedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+}
+
+class $$OnlineFactsTableOrderingComposer
+    extends Composer<_$AppDatabase, $OnlineFactsTable> {
+  $$OnlineFactsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$OnlineFactsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OnlineFactsTable> {
+  $$OnlineFactsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+}
+
+class $$OnlineFactsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OnlineFactsTable,
+          OnlineFactRow,
+          $$OnlineFactsTableFilterComposer,
+          $$OnlineFactsTableOrderingComposer,
+          $$OnlineFactsTableAnnotationComposer,
+          $$OnlineFactsTableCreateCompanionBuilder,
+          $$OnlineFactsTableUpdateCompanionBuilder,
+          (
+            OnlineFactRow,
+            BaseReferences<_$AppDatabase, $OnlineFactsTable, OnlineFactRow>,
+          ),
+          OnlineFactRow,
+          PrefetchHooks Function()
+        > {
+  $$OnlineFactsTableTableManager(_$AppDatabase db, $OnlineFactsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OnlineFactsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OnlineFactsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OnlineFactsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String?> value = const Value.absent(),
+                Value<DateTime> fetchedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OnlineFactsCompanion(
+                key: key,
+                value: value,
+                fetchedAt: fetchedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                Value<String?> value = const Value.absent(),
+                required DateTime fetchedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => OnlineFactsCompanion.insert(
+                key: key,
+                value: value,
+                fetchedAt: fetchedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OnlineFactsTable, OnlineFactRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $OnlineFactsTable,
+                    OnlineFactRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OnlineFactsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OnlineFactsTable,
+      OnlineFactRow,
+      $$OnlineFactsTableFilterComposer,
+      $$OnlineFactsTableOrderingComposer,
+      $$OnlineFactsTableAnnotationComposer,
+      $$OnlineFactsTableCreateCompanionBuilder,
+      $$OnlineFactsTableUpdateCompanionBuilder,
+      (
+        OnlineFactRow,
+        BaseReferences<_$AppDatabase, $OnlineFactsTable, OnlineFactRow>,
+      ),
+      OnlineFactRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7575,4 +8016,6 @@ class $AppDatabaseManager {
       $$SettingsEntriesTableTableManager(_db, _db.settingsEntries);
   $$CheckInsTableTableManager get checkIns =>
       $$CheckInsTableTableManager(_db, _db.checkIns);
+  $$OnlineFactsTableTableManager get onlineFacts =>
+      $$OnlineFactsTableTableManager(_db, _db.onlineFacts);
 }

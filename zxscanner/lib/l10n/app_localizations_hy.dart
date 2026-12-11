@@ -1564,13 +1564,14 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get settingsOnlineProductsDetail =>
-      'Open Food Facts, ըստ գծիկավոր կոդի';
+      'Open Food Facts և Open Beauty Facts, ըստ գծիկավոր կոդի';
 
   @override
   String get settingsOnlineBooks => 'Գրքեր';
 
   @override
-  String get settingsOnlineBooksDetail => 'Open Library, ըստ ISBN-ի';
+  String get settingsOnlineBooksDetail =>
+      'Open Library, ապա Google Books, ըստ ISBN-ի';
 
   @override
   String get settingsOnlineVehicles => 'Մեքենաներ';
@@ -2670,4 +2671,55 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get checkInUseList => 'Օգտագործել որպես մուտքի ցուցակ';
+
+  @override
+  String get factsLookUp => 'Փնտրել';
+
+  @override
+  String factsAskTitle(String what) {
+    return 'Փնտրե՞լ $what համացանցում';
+  }
+
+  @override
+  String factsAskBody(String service) {
+    return 'ZXScanner-ը $service-ին կուղարկի միայն այս համարը և պատասխանը կպահի սարքում։ Անջատել կարող եք Կարգավորումներ › Առցանց գործառույթներ բաժնում։';
+  }
+
+  @override
+  String get factsTurnOn => 'Միացնել';
+
+  @override
+  String get factsNotNow => 'Ոչ հիմա';
+
+  @override
+  String factsAsking(String service) {
+    return 'Հարցնում ենք $service-ին…';
+  }
+
+  @override
+  String factsNothing(String service) {
+    return '$service-ը այս համարի մասին ոչինչ չգիտի';
+  }
+
+  @override
+  String factsUnreachable(String service) {
+    return 'Այժմ հնարավոր չէ կապվել $service-ի հետ';
+  }
+
+  @override
+  String get factsRetry => 'Կրկին փորձել';
+
+  @override
+  String factsOpen(String service) {
+    return 'Բացել $service-ում';
+  }
+
+  @override
+  String get factsProducts => 'ապրանքներ';
+
+  @override
+  String get factsBooks => 'գրքեր';
+
+  @override
+  String get factsVehicles => 'մեքենաներ';
 }

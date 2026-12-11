@@ -12,6 +12,7 @@ import '../../app/routes.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../platform/capabilities.dart';
+import '../../platform/online_facts.dart';
 import '../../platform/system_actions.dart';
 import '../../ui/buttons.dart';
 import '../../ui/icons.dart';
@@ -23,6 +24,7 @@ import '../history/history_sheets.dart';
 import '../history/note_sheet.dart';
 import '../import/import_start.dart' show showNotice;
 import 'link_check.dart';
+import 'online_facts_panel.dart';
 import 'result_card.dart';
 import 'result_code.dart';
 import 'result_kinds.dart';
@@ -140,7 +142,11 @@ class _ResultViewState extends ConsumerState<ResultView> {
         _Actions(card: card, onRun: _run, apple: apple),
       if (card.quick.isNotEmpty) _Quick(card.quick, onRun: _run),
       if (card.chips.isNotEmpty) _Chips(card.chips, onRun: _run),
-      if (card.online case final ResultOnline online) _OnlinePanel(online),
+      if (card.online case final ResultOnline online)
+        if (online.query case final FactsQuery query)
+          OnlineFactsPanel(online, query)
+        else
+          _OnlinePanel(online),
     ];
     final List<Widget> fields = <Widget>[
       if (card.fields.isNotEmpty) _Fields(card.fields, onRun: _run),

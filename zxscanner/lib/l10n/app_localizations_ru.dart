@@ -1591,13 +1591,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsOnlineProducts => 'Товары';
 
   @override
-  String get settingsOnlineProductsDetail => 'Open Food Facts, по штрихкоду';
+  String get settingsOnlineProductsDetail =>
+      'Open Food Facts и Open Beauty Facts, по штрихкоду';
 
   @override
   String get settingsOnlineBooks => 'Книги';
 
   @override
-  String get settingsOnlineBooksDetail => 'Open Library, по ISBN';
+  String get settingsOnlineBooksDetail =>
+      'Open Library, затем Google Books, по ISBN';
 
   @override
   String get settingsOnlineVehicles => 'Автомобили';
@@ -2700,4 +2702,55 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get checkInUseList => 'Сделать списком для входа';
+
+  @override
+  String get factsLookUp => 'Найти';
+
+  @override
+  String factsAskTitle(String what) {
+    return 'Искать $what в интернете?';
+  }
+
+  @override
+  String factsAskBody(String service) {
+    return 'ZXScanner отправит в $service только этот номер и сохранит ответ на устройстве. Выключить можно в Настройках › Онлайн-функции.';
+  }
+
+  @override
+  String get factsTurnOn => 'Включить';
+
+  @override
+  String get factsNotNow => 'Не сейчас';
+
+  @override
+  String factsAsking(String service) {
+    return 'Спрашиваем $service…';
+  }
+
+  @override
+  String factsNothing(String service) {
+    return '$service ничего не знает об этом номере';
+  }
+
+  @override
+  String factsUnreachable(String service) {
+    return 'Сейчас не удаётся связаться с $service';
+  }
+
+  @override
+  String get factsRetry => 'Ещё раз';
+
+  @override
+  String factsOpen(String service) {
+    return 'Открыть на $service';
+  }
+
+  @override
+  String get factsProducts => 'товары';
+
+  @override
+  String get factsBooks => 'книги';
+
+  @override
+  String get factsVehicles => 'автомобили';
 }

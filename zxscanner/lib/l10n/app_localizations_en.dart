@@ -1565,13 +1565,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsOnlineProducts => 'Products';
 
   @override
-  String get settingsOnlineProductsDetail => 'Open Food Facts, by barcode';
+  String get settingsOnlineProductsDetail =>
+      'Open Food Facts and Open Beauty Facts, by barcode';
 
   @override
   String get settingsOnlineBooks => 'Books';
 
   @override
-  String get settingsOnlineBooksDetail => 'Open Library, by ISBN';
+  String get settingsOnlineBooksDetail =>
+      'Open Library, then Google Books, by ISBN';
 
   @override
   String get settingsOnlineVehicles => 'Vehicles';
@@ -2668,4 +2670,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkInUseList => 'Use as a check-in list';
+
+  @override
+  String get factsLookUp => 'Look up';
+
+  @override
+  String factsAskTitle(String what) {
+    return 'Look up $what online?';
+  }
+
+  @override
+  String factsAskBody(String service) {
+    return 'ZXScanner sends only this number to $service and keeps the answer on this device. You can turn it off in Settings › Online features.';
+  }
+
+  @override
+  String get factsTurnOn => 'Turn on';
+
+  @override
+  String get factsNotNow => 'Not now';
+
+  @override
+  String factsAsking(String service) {
+    return 'Asking $service…';
+  }
+
+  @override
+  String factsNothing(String service) {
+    return '$service knows nothing about this number';
+  }
+
+  @override
+  String factsUnreachable(String service) {
+    return 'Can\'t reach $service now';
+  }
+
+  @override
+  String get factsRetry => 'Try again';
+
+  @override
+  String factsOpen(String service) {
+    return 'Open on $service';
+  }
+
+  @override
+  String get factsProducts => 'products';
+
+  @override
+  String get factsBooks => 'books';
+
+  @override
+  String get factsVehicles => 'vehicles';
 }

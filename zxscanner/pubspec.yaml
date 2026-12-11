@@ -55,6 +55,8 @@ dependencies:
   share_plus: ^13.3.1
   desktop_drop: ^0.8.0
   pasteboard: ^0.6.2
+  # Online facts (off by default): Open Food Facts, Open Library, NHTSA.
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:

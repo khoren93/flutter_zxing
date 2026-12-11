@@ -2155,7 +2155,7 @@
   "@settingsOnlineProducts": {
     "description": "Product facts by barcode."
   },
-  "settingsOnlineProductsDetail": "Open Food Facts, by barcode",
+  "settingsOnlineProductsDetail": "Open Food Facts and Open Beauty Facts, by barcode",
   "@settingsOnlineProductsDetail": {
     "description": "Under settingsOnlineProducts: the service."
   },
@@ -2163,7 +2163,7 @@
   "@settingsOnlineBooks": {
     "description": "Book facts by ISBN."
   },
-  "settingsOnlineBooksDetail": "Open Library, by ISBN",
+  "settingsOnlineBooksDetail": "Open Library, then Google Books, by ISBN",
   "@settingsOnlineBooksDetail": {
     "description": "Under settingsOnlineBooks: the service."
   },
@@ -3675,5 +3675,87 @@
   "checkInUseList": "Use as a check-in list",
   "@checkInUseList": {
     "description": "On a batch: check guests in against it"
+  },
+  "factsLookUp": "Look up",
+  "@factsLookUp": {
+    "description": "Button on a result: asks an online service about the number"
+  },
+  "factsAskTitle": "Look up {what} online?",
+  "@factsAskTitle": {
+    "description": "Asks once before the first lookup; what is e.g. products",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "factsAskBody": "ZXScanner sends only this number to {service} and keeps the answer on this device. You can turn it off in Settings › Online features.",
+  "@factsAskBody": {
+    "description": "Explains what a lookup sends",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "factsTurnOn": "Turn on",
+  "@factsTurnOn": {
+    "description": "Turns the online feature on"
+  },
+  "factsNotNow": "Not now",
+  "@factsNotNow": {
+    "description": "Leaves the feature off"
+  },
+  "factsAsking": "Asking {service}…",
+  "@factsAsking": {
+    "description": "While a lookup runs",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "factsNothing": "{service} knows nothing about this number",
+  "@factsNothing": {
+    "description": "No service knew the number",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "factsUnreachable": "Can't reach {service} now",
+  "@factsUnreachable": {
+    "description": "The service could not be asked",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "factsRetry": "Try again",
+  "@factsRetry": {
+    "description": "Asks the service again"
+  },
+  "factsOpen": "Open on {service}",
+  "@factsOpen": {
+    "description": "Opens the service's page for the number",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "factsProducts": "products",
+  "@factsProducts": {
+    "description": "Used in Look up {what} online?"
+  },
+  "factsBooks": "books",
+  "@factsBooks": {
+    "description": "Used in Look up {what} online?"
+  },
+  "factsVehicles": "vehicles",
+  "@factsVehicles": {
+    "description": "Used in Look up {what} online?"
   }
 }

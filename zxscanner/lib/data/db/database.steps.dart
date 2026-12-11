@@ -836,9 +836,257 @@ i1.GeneratedColumn<int> _column_32(String aliasedName) =>
       $customConstraints: 'NOT NULL DEFAULT 0 CHECK (anyway IN (0, 1))',
       defaultValue: const i1.CustomExpression('0'),
     );
+
+final class Schema4 extends i0.VersionedSchema {
+  Schema4({required super.database}) : super(version: 4);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    codesSearch,
+    folders,
+    codes,
+    codesByTime,
+    codesByContent,
+    codesByFolder,
+    tags,
+    codeTags,
+    codeTagsByTag,
+    tagsByName,
+    codeTagsSearchInsert,
+    codeTagsSearchUpdate,
+    codeTagsSearchDelete,
+    tagsSearchUpdate,
+    stylePresets,
+    myCodes,
+    settings,
+    checkIns,
+    onlineFacts,
+  ];
+  late final Shape0 codesSearch = Shape0(
+    source: i0.VersionedVirtualTable(
+      entityName: 'codes_search',
+      moduleAndArgs: 'fts5(title, body, note, tags, tokenize = \'trigram case_sensitive 0 remove_diacritics 1\')',
+      columns: [_column_0, _column_1, _column_2, _column_3],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 folders = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'folders',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 codes = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'codes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_22,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index codesByTime = i1.Index(
+    'codes_by_time',
+    'CREATE INDEX codes_by_time ON codes (deleted_at, created_at DESC)',
+  );
+  final i1.Index codesByContent = i1.Index(
+    'codes_by_content',
+    'CREATE INDEX codes_by_content ON codes (format, payload)',
+  );
+  final i1.Index codesByFolder = i1.Index(
+    'codes_by_folder',
+    'CREATE INDEX codes_by_folder ON codes (folder_id)',
+  );
+  late final Shape3 tags = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'tags',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_4, _column_5, _column_6, _column_7, _column_8],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 codeTags = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'code_tags',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(code_id, tag_id)'],
+      columns: [_column_23, _column_24, _column_5, _column_6, _column_7],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index codeTagsByTag = i1.Index(
+    'code_tags_by_tag',
+    'CREATE INDEX code_tags_by_tag ON code_tags (tag_id)',
+  );
+  final i1.Index tagsByName = i1.Index(
+    'tags_by_name',
+    'CREATE UNIQUE INDEX tags_by_name ON tags (name COLLATE NOCASE) WHERE deleted_at IS NULL',
+  );
+  final i1.Trigger codeTagsSearchInsert = i1.Trigger(
+    'CREATE TRIGGER code_tags_search_insert AFTER INSERT ON code_tags BEGIN UPDATE codes SET title = title WHERE id = new.code_id;END',
+    'code_tags_search_insert',
+  );
+  final i1.Trigger codeTagsSearchUpdate = i1.Trigger(
+    'CREATE TRIGGER code_tags_search_update AFTER UPDATE ON code_tags BEGIN UPDATE codes SET title = title WHERE id = new.code_id;END',
+    'code_tags_search_update',
+  );
+  final i1.Trigger codeTagsSearchDelete = i1.Trigger(
+    'CREATE TRIGGER code_tags_search_delete AFTER DELETE ON code_tags BEGIN UPDATE codes SET title = title WHERE id = old.code_id;END',
+    'code_tags_search_delete',
+  );
+  final i1.Trigger tagsSearchUpdate = i1.Trigger(
+    'CREATE TRIGGER tags_search_update AFTER UPDATE OF name, deleted_at ON tags BEGIN UPDATE codes SET title = title WHERE id IN (SELECT code_id FROM code_tags WHERE tag_id = new.id);END',
+    'tags_search_update',
+  );
+  late final Shape5 stylePresets = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'style_presets',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_25,
+        _column_9,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 myCodes = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'my_codes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_23,
+        _column_9,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 settings = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY("key")'],
+      columns: [_column_26, _column_27],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 checkIns = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'check_ins',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_28,
+        _column_29,
+        _column_30,
+        _column_31,
+        _column_32,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 onlineFacts = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'online_facts',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY("key")'],
+      columns: [_column_26, _column_33, _column_34],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+}
+
+class Shape9 extends i0.VersionedTable {
+  Shape9({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get key =>
+      columnsByName['key']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get value =>
+      columnsByName['value']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get fetchedAt =>
+      columnsByName['fetched_at']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_33(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'value',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_34(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'fetched_at',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
+  required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -852,6 +1100,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from2To3(migrator, schema);
         return 3;
+      case 3:
+        final schema = Schema4(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from3To4(migrator, schema);
+        return 4;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -861,6 +1114,11 @@ i0.MigrationStepWithVersion migrationSteps({
 i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
+  required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
 }) => i0.VersionedSchema.stepByStepHelper(
-  step: migrationSteps(from1To2: from1To2, from2To3: from2To3),
+  step: migrationSteps(
+    from1To2: from1To2,
+    from2To3: from2To3,
+    from3To4: from3To4,
+  ),
 );
