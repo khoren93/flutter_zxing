@@ -168,6 +168,8 @@ On iOS, `ios/Flutter/Entitlements.xcconfig` picks the Runner's file by the three
 
 On macOS the Runner's file is `macos/Runner/<DebugProfile|Release><AppGroup><ICloud>.entitlements`, so each configuration has four: `DebugProfile`, `DebugProfileAppGroup`, `DebugProfileICloud`, `DebugProfileAppGroupICloud`, and the same four of `Release`. The extensions carry only the App Group (`ShareExtension.xcconfig`, `Widgets.xcconfig`). The files of a configuration differ only by the switches' entitlements, so a change to the rest goes into each of them.
 
+The privacy manifests are `ios/Runner/PrivacyInfo.xcprivacy`, `ios/ShareExtension/PrivacyInfo.xcprivacy` and `macos/Runner/PrivacyInfo.xcprivacy`: no tracking, no data collected, and file timestamps read with reason `C617.1` (the creation dates in the App Group's shared folder, `SharedInbox.swift`, and the change dates of the sync files in the app's iCloud container). The widget extension uses no API that needs a reason. Flutter and each plugin bring their own manifests. Code that starts using another such API (user defaults, file timestamps, system boot time, disk space, active keyboards) adds it with its reason to the manifest of each target it is built into.
+
 ## App icon
 
 The icon is drawn by `tool/icons.py` from the mark of the design canvas, so every platform gets the same shape. To redraw it after a change, run `make icons` from this folder (needs Google Chrome and Pillow). It writes, and git keeps:

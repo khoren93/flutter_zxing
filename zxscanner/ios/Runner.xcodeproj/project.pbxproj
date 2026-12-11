@@ -28,6 +28,7 @@
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		7CF6BE9BB7D376FE53FD08E1 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = C855245EF4514ED986625D09 /* AppShortcuts.strings */; };
 		8147DF9F0212E722FDA056DB /* ScanWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F118F07C403E416C61699AA7 /* ScanWidget.swift */; };
+		9349D804554EB05A6DDBA016 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A5C2D48AC21C0CC788D0877D /* PrivacyInfo.xcprivacy */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		1C0A1C0A1C0A1C0A1C0A0001 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 1C0A1C0A1C0A1C0A1C0A0002 /* AppIcon.icon */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -35,6 +36,7 @@
 		98757CF6D90B165C92FECFA9 /* ScanIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88F59E83220E0C3D1FE06502 /* ScanIntent.swift */; };
 		9B6E105254E966EB2C0856DB /* SpotlightChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEB947F6A824009A76EE7E63 /* SpotlightChannel.swift */; };
 		9F141340CA86363621AF2CEA /* WidgetShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8746934CE07E7A4EC6BAA4 /* WidgetShelf.swift */; };
+		A2601A2FD236AAFE4943DCEE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 78B71C668E42BDDC0448F600 /* PrivacyInfo.xcprivacy */; };
 		AEF737D4FE8970E3B6740707 /* EntryIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E0B8DEA767B583B204DA9A0 /* EntryIntents.swift */; };
 		C10EE04414D6AD0C497DA86E /* Widgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A5C96CA73A5C1C16E30C1AD /* Widgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		CEAFD5E3215D293509F425F2 /* ICloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 797CB0655D5FBFF7E3E39D3B /* ICloudSync.swift */; };
@@ -122,6 +124,7 @@
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		78B71C668E42BDDC0448F600 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		797CB0655D5FBFF7E3E39D3B /* ICloudSync.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ICloudSync.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
@@ -139,6 +142,7 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A5C2D48AC21C0CC788D0877D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		ADB94866856A449408032A31 /* RunnerHotspotICloud.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = RunnerHotspotICloud.entitlements; sourceTree = "<group>"; };
 		BDDAEF8F49DFC112816B53AB /* Entitlements.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = Entitlements.xcconfig; path = Flutter/Entitlements.xcconfig; sourceTree = "<group>"; };
 		C106A007D3426FBD6147F005 /* WidgetsChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetsChannel.swift; sourceTree = "<group>"; };
@@ -214,6 +218,7 @@
 				F79FE7C30CBD62279041F35D /* ShareViewController.swift */,
 				68C4CE4ABBF9C2BA78FAE316 /* Info.plist */,
 				2F1E71D7C7ED060E3B4054EF /* ShareExtension.entitlements */,
+				A5C2D48AC21C0CC788D0877D /* PrivacyInfo.xcprivacy */,
 			);
 			name = ShareExtension;
 			path = ShareExtension;
@@ -284,6 +289,7 @@
 				A59B0CA66874F2F032F7D16D /* Localizable.strings */,
 				C855245EF4514ED986625D09 /* AppShortcuts.strings */,
 				797CB0655D5FBFF7E3E39D3B /* ICloudSync.swift */,
+				78B71C668E42BDDC0448F600 /* PrivacyInfo.xcprivacy */,
 				8DC3B1E3B3BE164B488DCC79 /* RunnerICloud.entitlements */,
 				ADB94866856A449408032A31 /* RunnerHotspotICloud.entitlements */,
 				1E411AC5E98C4E076AC717EF /* RunnerAppGroupICloud.entitlements */,
@@ -437,6 +443,7 @@
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				473082F595437ECFD31C7894 /* Localizable.strings in Resources */,
 				7CF6BE9BB7D376FE53FD08E1 /* AppShortcuts.strings in Resources */,
+				A2601A2FD236AAFE4943DCEE /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -452,6 +459,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9349D804554EB05A6DDBA016 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
