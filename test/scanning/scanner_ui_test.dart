@@ -293,6 +293,36 @@ void main() {
       ).resolve(const Size(844, 390));
       expect(wide.width, closeTo(759.6, 1e-9));
     });
+
+    test('maxWidth caps the width in logical pixels', () {
+      const Size tablet = Size(1024, 1366);
+      const ScanWindow capped = ScanWindow.centered(maxWidth: 320);
+      final Rect window = capped.resolve(tablet);
+      expect(window.size, const Size(320, 320));
+      expect(window.center, const Offset(512, 683));
+      // Below the cap the fraction decides, as without it.
+      expect(
+        capped.resolve(_phone),
+        const ScanWindow.centered().resolve(_phone),
+      );
+      // The height follows the capped width.
+      final Rect label = const ScanWindow.centered(
+        width: 0.9,
+        aspectRatio: 3,
+        maxWidth: 600,
+      ).resolve(tablet);
+      expect(label.size, const Size(600, 200));
+      // A low preview still shrinks the window below the cap.
+      final Rect low = capped.resolve(const Size(1366, 300));
+      expect(low.height, closeTo(210, 1e-9));
+      expect(low.width, closeTo(210, 1e-9));
+      expect(capped, const ScanWindow.centered(maxWidth: 320));
+      expect(capped, isNot(const ScanWindow.centered()));
+      expect(
+        capped.hashCode,
+        const ScanWindow.centered(maxWidth: 320).hashCode,
+      );
+    });
   });
 
   group('templates on a fake camera', () {

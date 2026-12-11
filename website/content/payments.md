@@ -31,7 +31,7 @@ parses as `TextContent`.
 
 | Kind | Standard | Payload | Checks |
 |---|---|---|---|
-| `EpcPaymentContent` | EPC069-12 SEPA credit transfer ("GiroCode") | `BCD\n002\n1\nSCT\n…` | IBAN, BIC, RF reference, amount ≤ 999 999 999.99 EUR, 331 bytes |
+| `EpcPaymentContent` | EPC069-12 SEPA credit transfer ("GiroCode") | `BCD\n002\n1\nSCT\n…` | IBAN, BIC, RF reference, amount ≤ 999 999 999.99 EUR, 331 bytes; read in every character set of line 3 (UTF-8, ISO 8859-1, -2, -4, -5, -7, -10, -15), written in UTF-8 |
 | `SwissQrBillContent` | Swiss Payment Standards 2.3 | `SPC\n0200\n1\n…\nEPD` | IBAN or QR-IBAN, `creditorReference`: QR reference (mod 10) or RF, structured addresses, 997 characters |
 | `GostPaymentContent` | ГОСТ Р 56042-2014 | `ST00012\|Name=…\|…` | account, BIC, correspondent account, INN, KPP; read in Windows-1251, UTF-8 and KOI8-R, written in UTF-8 |
 | `UpiPaymentContent` | NPCI UPI | `upi://pay?pa=…` | UPI address, amount, INR |

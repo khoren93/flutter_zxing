@@ -4,6 +4,16 @@
 
 * The app's licence page lists zxing-cpp and zint, the engine built into
   the app, once the engine is first used.
+* EPC payment codes (GiroCode) in ISO 8859-2, -4, -5, -7, -10 and -15 are
+  read in the character set their third line names, like those in UTF-8
+  and ISO 8859-1.
+* `EmailContent.cc` and `bcc` keep the copy recipients of `mailto:` and
+  `MATMSG:` codes, and `toPayload` writes them.
+* `ContactContent.givenName` and `familyName` hold the two halves of the
+  vCard `N` and the MeCard `N:family,given`; `toPayload` writes them, and
+  `name` stays the full name.
+* `ScanWindow.centered(maxWidth:)` caps the scan window's width in logical
+  pixels, so that it stays the size of a code on tablets and desktops.
 * The scanner speaks Portuguese and Japanese.
 * While zooming, the templates show a dial in place of the zoom buttons:
   during a pinch, and when the buttons are dragged sideways for a smooth

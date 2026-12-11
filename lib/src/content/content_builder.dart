@@ -140,29 +140,46 @@ List<String> _addresses(String value) => value
 /// [EmailContent.toPayload].
 String buildEmail(EmailContent c) {
   checkIssues(validateEmail(c));
-  final String to = _addresses(
-    c.address,
+  String encode(String value) => _addresses(
+    value,
   ).map((String a) => Uri.encodeComponent(a).replaceAll('%40', '@')).join(',');
+  final String to = encode(c.address);
+  final String cc = encode(c.cc ?? '');
+  final String bcc = encode(c.bcc ?? '');
   final String? subject = orNull(c.subject);
   final String? body = orNull(c.body);
+  final List<String> query = <String>[
+    if (cc.isNotEmpty) 'cc=$cc',
+    if (bcc.isNotEmpty) 'bcc=$bcc',
+    if (subject != null) 'subject=${Uri.encodeComponent(subject)}',
+    if (body != null) 'body=${Uri.encodeComponent(body)}',
+  ];
   return <String>[
     'mailto:$to',
-    if (subject != null || body != null) '?',
-    <String>[
-      if (subject != null) 'subject=${Uri.encodeComponent(subject)}',
-      if (body != null) 'body=${Uri.encodeComponent(body)}',
-    ].join('&'),
+    if (query.isNotEmpty) '?${query.join('&')}',
   ].join();
 }
 
 /// [EmailContent.validate].
 List<ContentIssue> validateEmail(EmailContent c) {
   final List<String> to = _addresses(c.address);
+  final List<String> cc = _addresses(c.cc ?? '');
+  final List<String> bcc = _addresses(c.bcc ?? '');
   return <ContentIssue>[
     for (final String a in to)
       if (!emailAddress.hasMatch(a))
         ContentIssue('address', 'Not an e-mail address: $a'),
-    if (to.isEmpty && orNull(c.subject) == null && orNull(c.body) == null)
+    for (final String a in cc)
+      if (!emailAddress.hasMatch(a))
+        ContentIssue('cc', 'Not an e-mail address: $a'),
+    for (final String a in bcc)
+      if (!emailAddress.hasMatch(a))
+        ContentIssue('bcc', 'Not an e-mail address: $a'),
+    if (to.isEmpty &&
+        cc.isEmpty &&
+        bcc.isEmpty &&
+        orNull(c.subject) == null &&
+        orNull(c.body) == null)
       const ContentIssue(
         'address',
         'Add an address, a subject or a body',
@@ -311,6 +328,8 @@ String buildContact(ContactContent c, ContactFormat format) {
 List<ContentIssue> validateContact(ContactContent c) {
   final bool empty =
       orNull(c.name?.trim()) == null &&
+      orNull(c.givenName?.trim()) == null &&
+      orNull(c.familyName?.trim()) == null &&
       orNull(c.organization?.trim()) == null &&
       orNull(c.title?.trim()) == null &&
       orNull(c.note?.trim()) == null &&
@@ -352,12 +371,27 @@ List<String> _notEmpty(List<String> values) => <String>[
       : (name.substring(space + 1), name.substring(0, space).trim());
 }
 
+/// The (family, given) names of [c]: its own, or else its [name] split.
+(String, String)? _structuredName(ContactContent c) {
+  final String? given = orNull(c.givenName?.trim());
+  final String? family = orNull(c.familyName?.trim());
+  if (given != null || family != null) {
+    return (family ?? '', given ?? '');
+  }
+  return switch (orNull(c.name?.trim())) {
+    final String name => _splitName(name),
+    null => null,
+  };
+}
+
 String _vCard(ContactContent c) {
   String text(String value) => _escapeText(value.trim());
-  final String? name = orNull(c.name?.trim());
-  final (String family, String given) = name == null
-      ? ('', '')
-      : _splitName(name);
+  final (String family, String given) = _structuredName(c) ?? ('', '');
+  final String? name =
+      orNull(c.name?.trim()) ??
+      orNull(
+        <String>[given, family].where((String s) => s.isNotEmpty).join(' '),
+      );
   final DateTime? birthDate = c.birthDate;
   return <String>[
     'BEGIN:VCARD',
@@ -383,11 +417,16 @@ String _meCard(ContactContent c) {
   const String special = r'\;:,';
   String field(String key, String value) => '$key:${_escape(value, special)};';
   final StringBuffer out = StringBuffer('MECARD:');
-  if (orNull(c.name?.trim()) case final String name) {
-    final (String family, String given) = _splitName(name);
+  if (_structuredName(c) case (final String family, final String given)) {
+    // The comma divides the name into family and given; given names keep
+    // it even when one half is empty, a name split from [name] does not.
+    final bool divided =
+        given.isNotEmpty ||
+        orNull(c.familyName?.trim()) != null ||
+        orNull(c.givenName?.trim()) != null;
     out.write(
       'N:${_escape(family, special)}'
-      '${given.isEmpty ? '' : ',${_escape(given, special)}'};',
+      '${divided ? ',${_escape(given, special)}' : ''};',
     );
   }
   if (orNull(c.organization?.trim()) case final String org) {

@@ -237,6 +237,129 @@ void main() {
       expect(epc.name, 'Zoë Müller');
     });
 
+    // Lines 3 to 8 name ISO 8859-2, -4, -5, -7, -10 and -15: the name in
+    // each, in bytes of that set, as read by a reader that guessed Latin-1.
+    for (final (String line3, String name, List<int> nameBytes)
+        in <(String, String, List<int>)>[
+          (
+            '3',
+            'Łukasz Żółć',
+            <int>[
+              0xA3,
+              0x75,
+              0x6B,
+              0x61,
+              0x73,
+              0x7A,
+              0x20,
+              0xAF,
+              0xF3,
+              0xB3,
+              0xE6,
+            ],
+          ),
+          (
+            '4',
+            'Ģirts Ķēniņš',
+            <int>[
+              0xAB,
+              0x69,
+              0x72,
+              0x74,
+              0x73,
+              0x20,
+              0xD3,
+              0xBA,
+              0x6E,
+              0x69,
+              0xF1, //
+              0xB9,
+            ],
+          ),
+          (
+            '5',
+            'Иван Петров',
+            <int>[
+              0xB8,
+              0xD2,
+              0xD0,
+              0xDD,
+              0x20,
+              0xBF,
+              0xD5,
+              0xE2,
+              0xE0,
+              0xDE,
+              0xD2,
+            ],
+          ),
+          (
+            '6',
+            'Γιώργος Παπαδόπουλος',
+            <int>[
+              0xC3,
+              0xE9,
+              0xFE,
+              0xF1,
+              0xE3,
+              0xEF,
+              0xF2,
+              0x20,
+              0xD0,
+              0xE1,
+              0xF0, //
+              0xE1, 0xE4, 0xFC, 0xF0, 0xEF, 0xF5, 0xEB, 0xEF, 0xF2,
+            ],
+          ),
+          (
+            '7',
+            'Ánde Ŋiillas Þór',
+            <int>[
+              0xC1,
+              0x6E,
+              0x64,
+              0x65,
+              0x20,
+              0xAF,
+              0x69,
+              0x69,
+              0x6C,
+              0x6C,
+              0x61, //
+              0x73, 0x20, 0xDE, 0xF3, 0x72,
+            ],
+          ),
+          (
+            '8',
+            'Šárka Œuvre Žák',
+            <int>[
+              0xA6,
+              0xE1,
+              0x72,
+              0x6B,
+              0x61,
+              0x20,
+              0xBC,
+              0x75,
+              0x76,
+              0x72,
+              0x65, //
+              0x20, 0xB4, 0xE1, 0x6B,
+            ],
+          ),
+        ]) {
+      test('EPC line 3: $line3 is its ISO 8859 part (EPC069-12)', () {
+        final List<int> bytes = <int>[
+          ...ascii.encode('BCD\n002\n$line3\nSCT\n\n'),
+          ...nameBytes,
+          ...ascii.encode('\nDE89370400440532013000\nEUR1'),
+        ];
+        final EpcPaymentContent epc =
+            barcode(latin1.decode(bytes), bytes).content as EpcPaymentContent;
+        expect(epc.name, name);
+      });
+    }
+
     test('vCard 2.1 quoted-printable in CHARSET=WINDOWS-1251 (2.1.5)', () {
       final ContactContent c =
           BarcodeContent.parseText(

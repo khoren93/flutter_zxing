@@ -191,6 +191,8 @@ void main() {
       const GeoContent(latitude: 40.689247, longitude: -74.044502, query: 'Q'),
       ContactContent(
         name: 'Mary Ann Smith',
+        givenName: 'Mary Ann',
+        familyName: 'Smith',
         organization: 'Acme; Inc',
         phones: const <String>['+1 555 0100'],
         emails: const <String>['mary@acme.example'],
@@ -264,6 +266,8 @@ void main() {
     test('contact as MeCard', () async {
       const ContactContent contact = ContactContent(
         name: 'Sean Owen',
+        givenName: 'Sean',
+        familyName: 'Owen',
         phones: <String>['+12125658770'],
       );
       final Barcode? barcode = await _roundTrip(

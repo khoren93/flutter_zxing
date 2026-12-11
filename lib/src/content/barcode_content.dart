@@ -420,11 +420,25 @@ final class WifiContent extends BarcodeContent {
 /// An e-mail draft (`mailto:`, `MATMSG:`, `SMTP:`).
 final class EmailContent extends BarcodeContent {
   /// Creates e-mail content.
-  const EmailContent({required this.address, this.subject, this.body});
+  const EmailContent({
+    required this.address,
+    this.subject,
+    this.body,
+    this.cc,
+    this.bcc,
+  });
 
   /// Recipient address. Several recipients are separated by commas, as in
   /// `mailto:`; empty if the code leaves the recipient to the user.
   final String address;
+
+  /// Copy recipients (`cc=` of `mailto:`, `CC:` of `MATMSG:`), separated by
+  /// commas like [address]; `null` if there are none.
+  final String? cc;
+
+  /// Blind copy recipients (`bcc=` of `mailto:`, `BCC:` of `MATMSG:`),
+  /// separated by commas like [address]; `null` if there are none.
+  final String? bcc;
 
   /// Subject, if given.
   final String? subject;
@@ -432,14 +446,15 @@ final class EmailContent extends BarcodeContent {
   /// Body, if given.
   final String? body;
 
-  /// `mailto:address?subject=…&body=…`, percent-encoded (RFC 6068).
+  /// `mailto:address?cc=…&bcc=…&subject=…&body=…`, percent-encoded
+  /// (RFC 6068).
   @override
   String toPayload() => buildEmail(this);
 
   @override
   List<ContentIssue> validate() => validateEmail(this);
 
-  /// `mailto:address?subject=…&body=…`, as [toPayload].
+  /// `mailto:address?cc=…&bcc=…&subject=…&body=…`, as [toPayload].
   @override
   Uri? get uri => payloadUri(this);
 
@@ -448,10 +463,12 @@ final class EmailContent extends BarcodeContent {
       other is EmailContent &&
       other.address == address &&
       other.subject == subject &&
-      other.body == body;
+      other.body == body &&
+      other.cc == cc &&
+      other.bcc == bcc;
 
   @override
-  int get hashCode => Object.hash(address, subject, body);
+  int get hashCode => Object.hash(address, subject, body, cc, bcc);
 
   @override
   String toString() => 'EmailContent($address)';
@@ -605,6 +622,8 @@ final class ContactContent extends BarcodeContent {
   /// Creates contact content.
   const ContactContent({
     this.name,
+    this.givenName,
+    this.familyName,
     this.organization,
     this.title,
     this.phones = const <String>[],
@@ -618,6 +637,16 @@ final class ContactContent extends BarcodeContent {
   /// Formatted name, e.g. `Sean Owen` (from vCard `FN`, else `N`; the
   /// MeCard `N:Owen,Sean` is turned around).
   final String? name;
+
+  /// Given (first) name, e.g. `Sean`: the second component of the vCard
+  /// `N`, or what follows the comma of the MeCard `N:Owen,Sean`. A MeCard
+  /// name without a comma is not split and leaves this `null`.
+  final String? givenName;
+
+  /// Family (last) name, e.g. `Owen`: the first component of the vCard
+  /// `N`, or what precedes the comma of the MeCard `N:Owen,Sean`. A MeCard
+  /// name without a comma is not split and leaves this `null`.
+  final String? familyName;
 
   /// Company or organization.
   final String? organization;
@@ -647,8 +676,10 @@ final class ContactContent extends BarcodeContent {
   final DateTime? birthDate;
 
   /// A vCard 3.0, or with [ContactFormat.meCard] a shorter `MECARD:` that
-  /// makes a smaller QR code. [name] is written as the formatted name and,
-  /// split at its last space, as the family and given names.
+  /// makes a smaller QR code. [givenName] and [familyName] are written as
+  /// the structured name (vCard `N`, MeCard `N:family,given`); without
+  /// them, [name] split at its last space is. [name] is the formatted name
+  /// (vCard `FN`); without it, the given and family names are.
   @override
   String toPayload({ContactFormat format = ContactFormat.vCard}) =>
       buildContact(this, format);
@@ -660,6 +691,8 @@ final class ContactContent extends BarcodeContent {
   bool operator ==(Object other) =>
       other is ContactContent &&
       other.name == name &&
+      other.givenName == givenName &&
+      other.familyName == familyName &&
       other.organization == organization &&
       other.title == title &&
       listEquals(other.phones, phones) &&
@@ -672,6 +705,8 @@ final class ContactContent extends BarcodeContent {
   @override
   int get hashCode => Object.hash(
     name,
+    givenName,
+    familyName,
     organization,
     title,
     Object.hashAll(phones),
@@ -683,7 +718,13 @@ final class ContactContent extends BarcodeContent {
   );
 
   @override
-  String toString() => 'ContactContent(${name ?? organization ?? ''})';
+  String toString() {
+    final String structured = <String?>[
+      givenName,
+      familyName,
+    ].whereType<String>().join(' ');
+    return 'ContactContent(${name ?? (structured.isEmpty ? null : structured) ?? organization ?? ''})';
+  }
 }
 
 /// A calendar event (vEvent).

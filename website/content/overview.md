@@ -50,9 +50,9 @@ codes that others issue (airlines, states, device makers); their
 | `TextContent` | text | as is | yes |
 | `UrlContent` | `url`, `title`, `service` | `https://…`; `MEBKM:` with a title | yes |
 | `WifiContent` | `ssid`, `password`, `security` (open, WEP, WPA, WPA3), `hidden` | `WIFI:T:WPA;S:…;P:…;;` | yes |
-| `ContactContent` | name, organization, title, phones, e-mails, web addresses, addresses, note, `birthDate` | vCard 3.0, or `MECARD:` | yes |
+| `ContactContent` | name, `givenName`, `familyName`, organization, title, phones, e-mails, web addresses, addresses, note, `birthDate` | vCard 3.0, or `MECARD:` | yes |
 | `EventContent` | title, start, end, all day, location, description | `BEGIN:VCALENDAR` with one `VEVENT` | yes |
-| `EmailContent` | recipients, subject, body | `mailto:` | yes |
+| `EmailContent` | recipients, `cc`, `bcc`, subject, body | `mailto:` | yes |
 | `PhoneContent` | number; phone or FaceTime | `tel:`, `facetime:`, `facetime-audio:` | yes |
 | `SmsContent` | recipients, message | `SMSTO:number:message` | yes |
 | `GeoContent` | latitude, longitude, altitude, search | `geo:` | yes |

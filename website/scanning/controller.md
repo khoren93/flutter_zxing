@@ -62,13 +62,16 @@ Only the scan window of each frame is decoded.
 const ScanWindow square = ScanWindow.centered(); // 70% of the width, square
 const ScanWindow label = ScanWindow.centered(width: 0.9, aspectRatio: 3);
 const ScanWindow high = ScanWindow.centered(alignment: Alignment(0, -0.5));
+const ScanWindow tablet = ScanWindow.centered(maxWidth: 320); // at most 320 px wide
 const ScanWindow all = ScanWindow.full();
 final ScanWindow mine = ScanWindow.fromRect(const Rect.fromLTWH(0.1, 0.2, 0.8, 0.3));
 ```
 
 `width` is a fraction of the preview width and `aspectRatio` is width over
 height. On a preview too low for it, such as a phone in landscape, the
-window shrinks to take the same fraction of the height.
+window shrinks to take the same fraction of the height. `maxWidth` caps the
+width in logical pixels, so that on a tablet or a desktop the window stays
+the size of a code rather than 70% of a large screen.
 
 The window is decoded as a rectangle. A template's theme draws it round
 or as its brackets alone, in your colours: see
