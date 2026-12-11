@@ -21,6 +21,7 @@ import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/history/history_page.dart';
 import 'package:zxscanner/features/history/history_state.dart';
 import 'package:zxscanner/features/history/note_sheet.dart';
+import 'package:zxscanner/features/settings/privacy.dart';
 import 'package:zxscanner/platform/capabilities.dart';
 import 'package:zxscanner/ui/controls.dart';
 
@@ -151,7 +152,7 @@ Future<ProviderContainer> _pump(
   );
   addTearDown(container.dispose);
   container.read(themeModeProvider.notifier).choose(mode);
-  container.read(placeProvider.notifier).choose(true);
+  container.read(privacyProvider.notifier).setPlace(true);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,

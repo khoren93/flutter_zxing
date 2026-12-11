@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:zxscanner/app/preferences.dart';
 import 'package:zxscanner/app/shell.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/scan/scan_behaviour.dart';
 import 'package:zxscanner/features/scan/scan_mode.dart';
+import 'package:zxscanner/features/settings/privacy.dart';
 import 'package:zxscanner/platform/location.dart';
 import 'package:zxscanner/platform/system_actions.dart';
 import 'package:zxscanner/ui/controls.dart';
@@ -110,7 +110,7 @@ void main() {
     test('gets its place only when Place is on', () async {
       await take('first');
       expect(location.asked, 0);
-      container.read(placeProvider.notifier).choose(true);
+      container.read(privacyProvider.notifier).setPlace(true);
       await take('second');
       final List<CodeRow> rows = await db.select(db.codes).get();
       expect(

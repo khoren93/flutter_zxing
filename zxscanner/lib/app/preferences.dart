@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/settings.dart';
+import '../features/settings/privacy.dart';
 import '../ui/tokens.dart';
 
 /// Light, dark or as the system. Kept between launches.
@@ -108,16 +109,9 @@ class OnboardedNotifier extends StoredNotifier<bool> {
   void finish() => save(true);
 }
 
-/// Whether the place of each scan is kept (Place in Settings): off until
-/// the user turns it on. Kept between launches in C3 (Settings).
-final NotifierProvider<PlaceNotifier, bool> placeProvider =
-    NotifierProvider<PlaceNotifier, bool>(PlaceNotifier.new);
-
-/// Holds whether Place is on.
-class PlaceNotifier extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  /// Turns Place on or off.
-  void choose(bool on) => state = on;
-}
+/// Whether the place of each scan is kept: Place in Settings › Privacy,
+/// off until the user turns it on.
+final Provider<bool> placeProvider = Provider<bool>(
+  (Ref ref) =>
+      ref.watch(privacyProvider.select((PrivacySettings p) => p.place)),
+);
