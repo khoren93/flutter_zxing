@@ -99,7 +99,7 @@ ZXScanner asks for a permission only when you use the feature that needs it. You
 | Wi-Fi state (Android) | To join a Wi-Fi network from its code, when you tap Join. |
 | Internet | The online features and sync, when you turn them on. |
 
-On Android, the camera library used by the app also declares microphone and storage permissions. ZXScanner never asks for them and never records sound.
+On Android, the app removes the microphone permission the camera library declares; ZXScanner never records sound.
 
 ## Children
 
