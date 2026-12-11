@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
@@ -247,5 +249,36 @@ void main() {
     final Offset copy = tester.getTopLeft(find.text('Copy').first);
     final Offset details = tester.getTopLeft(find.text('Technical details'));
     expect(details.dx, greaterThan(copy.dx + 300));
+  });
+
+  testWidgets('More deletes the code, goes back and offers Undo', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await pumpApp(tester);
+    final CodeRow row = await _keep(tester, container, code('Hello'));
+    unawaited(container.read(routerProvider).push(resultPath(row.id)));
+    await _waitFor(tester, find.bySemanticsLabel('More'));
+
+    await tester.tap(find.bySemanticsLabel('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Note, folder and tags'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await _waitFor(tester, find.text('Undo'));
+
+    expect(
+      container.read(routerProvider).state.uri.path,
+      isNot(resultPath(row.id)),
+    );
+    expect(
+      await _db(tester, () => container.read(historyProvider).byId(row.id)),
+      isNull,
+    );
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    expect(
+      await _db(tester, () => container.read(historyProvider).byId(row.id)),
+      isNotNull,
+    );
+    await tester.pump(const Duration(seconds: 6));
   });
 }

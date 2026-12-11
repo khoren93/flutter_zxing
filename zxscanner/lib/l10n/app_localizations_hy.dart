@@ -2611,4 +2611,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get createInTheCode => 'Կոդում';
+
+  @override
+  String get resultMore => 'Ավելին';
 }

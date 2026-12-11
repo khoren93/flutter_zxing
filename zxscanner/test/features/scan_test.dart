@@ -155,7 +155,18 @@ void main() {
         codes.every((CodeRow c) => c.folderId == folders.single.id),
         isTrue,
       );
-      expect(find.text('2 codes saved to History'), findsOneWidget);
+      // The batch opens as one result.
+      expect(
+        container.read(routerProvider).state.uri.path,
+        batchPath(folders.single.id),
+      );
+      await tester.pumpWidget(const SizedBox());
+      for (int i = 0; i < 4; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+      }
     });
   });
 

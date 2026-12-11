@@ -4548,6 +4548,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In the code'**
   String get createInTheCode;
+
+  /// The menu of the code: note, folder, tags, delete
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get resultMore;
 }
 
 class _AppLocalizationsDelegate

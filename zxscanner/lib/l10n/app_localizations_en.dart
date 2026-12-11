@@ -2609,4 +2609,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createInTheCode => 'In the code';
+
+  @override
+  String get resultMore => 'More';
 }

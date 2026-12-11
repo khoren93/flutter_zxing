@@ -2641,4 +2641,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get createInTheCode => 'В коде';
+
+  @override
+  String get resultMore => 'Ещё';
 }

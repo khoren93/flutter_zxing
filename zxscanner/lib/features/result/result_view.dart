@@ -19,6 +19,8 @@ import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../history/history_sheets.dart';
+import '../history/note_sheet.dart';
 import '../import/import_start.dart' show showNotice;
 import 'link_check.dart';
 import 'result_card.dart';
@@ -280,8 +282,59 @@ class _TopBar extends ConsumerWidget {
               onPressed: () =>
                   unawaited(ref.read(systemActionsProvider).share(share)),
             ),
+          if (row != null) ...<Widget>[
+            const SizedBox(width: space2),
+            ZxIconButton(
+              icon: ZxIcons.more,
+              tooltip: l10n.resultMore,
+              onPressed: () => unawaited(_more(context, ref, row)),
+            ),
+          ],
         ],
       ),
+    );
+  }
+
+  /// Note, folder and tags, moving, tagging and deleting, as History's
+  /// menu does; deleting goes back and offers Undo.
+  Future<void> _more(BuildContext context, WidgetRef ref, CodeRow row) {
+    final AppLocalizations l10n = context.l10n;
+    final String title = row.title.isEmpty ? row.payload : row.title;
+    return showMenuSheet(
+      context,
+      title: title,
+      actions: <MenuAction>[
+        MenuAction(
+          ZxIcons.note,
+          l10n.historyNoteTitle,
+          () => unawaited(showCodeNoteSheet(context, row.id)),
+        ),
+        MenuAction(
+          ZxIcons.folder,
+          l10n.historyMove,
+          () => unawaited(moveCodes(context, ref, <String>[row.id])),
+        ),
+        MenuAction(
+          ZxIcons.tag,
+          l10n.historyTag,
+          () => unawaited(tagCodes(context, ref, <String>[row.id])),
+        ),
+        MenuAction(ZxIcons.trash, l10n.historyDelete, () {
+          // Deleted while the page still shows, so the snack has a place;
+          // then the page goes.
+          final NavigatorState navigator = Navigator.of(context);
+          final bool back = !embedded && navigator.canPop();
+          unawaited(
+            deleteWithUndo(context, ref, <String>[row.id], title: title).then((
+              _,
+            ) {
+              if (back && navigator.mounted) {
+                navigator.pop();
+              }
+            }),
+          );
+        }, danger: true),
+      ],
     );
   }
 }

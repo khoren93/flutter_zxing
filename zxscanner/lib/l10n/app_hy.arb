@@ -741,5 +741,6 @@
   "createCannotRedraw": "Այս կոդը գաղտնիք չի պահում, ուստի այն չի կարող կրկին նկարվել։",
   "createCopyPassword": "Պատճենել գաղտնաբառը",
   "createPasswordCopied": "Գաղտնաբառը պատճենված է",
-  "createInTheCode": "Կոդում"
+  "createInTheCode": "Կոդում",
+  "resultMore": "Ավելին"
 }

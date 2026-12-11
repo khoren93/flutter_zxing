@@ -741,5 +741,6 @@
   "createCannotRedraw": "Этот код не хранит секрет, поэтому его нельзя нарисовать снова.",
   "createCopyPassword": "Скопировать пароль",
   "createPasswordCopied": "Пароль скопирован",
-  "createInTheCode": "В коде"
+  "createInTheCode": "В коде",
+  "resultMore": "Ещё"
 }

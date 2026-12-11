@@ -3584,5 +3584,9 @@
   "createInTheCode": "In the code",
   "@createInTheCode": {
     "description": "Label of the list of what a code holds."
+  },
+  "resultMore": "More",
+  "@resultMore": {
+    "description": "The menu of the code: note, folder, tags, delete"
   }
 }

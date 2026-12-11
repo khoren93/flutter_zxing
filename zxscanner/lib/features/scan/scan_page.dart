@@ -244,6 +244,8 @@ class _CameraScanState extends ConsumerState<CameraScan> {
         setState(() => _notice = null);
       }
     });
+    // The batch opens as one result, as a single code does.
+    unawaited(context.push(batchPath(folder.id)));
   }
 
   @override
