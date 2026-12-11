@@ -85,14 +85,16 @@ final class SystemChannel: NSObject {
 
 /// The item in the menu bar with the system-wide keys ⌥⌘S and ⌥⌘V, and the
 /// notification after a scan from them (board ZxsOsMenuBar). The app's Dart
-/// side (lib/platform/desktop_menu.dart) gives the texts and the recent
-/// codes, and does the scans, over the channel `zxscanner/desktop`.
+/// side (lib/platform/desktop_menu.dart) gives the texts, the recent codes
+/// and My codes, and does the scans, over the channel `zxscanner/desktop`.
 final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
   private let channel: FlutterMethodChannel
   private weak var window: NSWindow?
   private var item: NSStatusItem?
   private var texts: [String: String] = [:]
   private var recent: [[String: String]] = []
+  /// My codes, in their order: the id opened and the title shown.
+  private var mine: [[String: String]] = []
   private var hotKeys: [EventHotKeyRef] = []
   private var handler: EventHandlerRef?
 
@@ -135,6 +137,9 @@ final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
     case "recent":
       recent = call.arguments as? [[String: String]] ?? []
       rebuild()
+    case "mine":
+      mine = call.arguments as? [[String: String]] ?? []
+      rebuild()
     case "notify":
       let args = call.arguments as? [String: Any] ?? [:]
       notify(
@@ -175,6 +180,19 @@ final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
       }
     }
     menu.addItem(.separator())
+    if !mine.isEmpty {
+      let codes = NSMenu()
+      for (index, code) in mine.enumerated() {
+        let entry = NSMenuItem(
+          title: code["title"] ?? "", action: #selector(openMine(_:)), keyEquivalent: "")
+        entry.tag = index
+        entry.target = self
+        codes.addItem(entry)
+      }
+      let entry = NSMenuItem(title: texts["myCodes"] ?? "myCodes", action: nil, keyEquivalent: "")
+      entry.submenu = codes
+      menu.addItem(entry)
+    }
     add("open", #selector(openApp))
     add("settings", #selector(settings), ",", [.command])
     menu.addItem(.separator())
@@ -200,6 +218,13 @@ final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
     guard sender.tag < recent.count, let text = recent[sender.tag]["text"] else { return }
     NSPasteboard.general.clearContents()
     NSPasteboard.general.setString(text, forType: .string)
+  }
+
+  /// Opens one of My codes full screen in the window.
+  @objc private func openMine(_ sender: NSMenuItem) {
+    guard sender.tag < mine.count, let id = mine[sender.tag]["id"] else { return }
+    openApp()
+    channel.invokeMethod("openMine", arguments: id)
   }
 
   @objc private func openApp() {

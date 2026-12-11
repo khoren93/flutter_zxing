@@ -42,3 +42,6 @@ Future<CommandRun?> runCommand(String program, List<String> arguments) async {
     return null;
   }
 }
+
+/// The value of the environment variable [name], `null` when it is not set.
+String? environmentValue(String name) => Platform.environment[name];

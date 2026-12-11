@@ -9,3 +9,12 @@ Future<Uint8List?> readFileBytes(String path) async {
     return null;
   }
 }
+
+/// The size of the file at [path] in bytes, `null` when it cannot be told.
+Future<int?> fileSize(String path) async {
+  try {
+    return await File(path).length();
+  } on FileSystemException {
+    return null;
+  }
+}

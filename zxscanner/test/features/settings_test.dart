@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zxscanner/app/preferences.dart';
 import 'package:zxscanner/app/router.dart';
 import 'package:zxscanner/app/routes.dart';
+import 'package:zxscanner/app/store_links.dart';
 import 'package:zxscanner/app/version.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/history.dart';
@@ -376,6 +377,30 @@ void main() {
     await tester.tap(find.text('Open-source licences'));
     await tester.pumpAndSettle();
     expect(find.byType(LicensePage), findsOneWidget);
+  });
+
+  testWidgets('About shows what is new, rates and tells a friend', (
+    WidgetTester tester,
+  ) async {
+    final FakeSystemActions system = FakeSystemActions();
+    final ProviderContainer container = await pumpApp(
+      tester,
+      system: system,
+      size: const Size(390, 1400),
+    );
+    await _open(tester, container, settingsAboutPath);
+    await tester.tap(find.text('Rate ZXScanner'));
+    await tester.tap(find.text('Tell a friend'));
+    await tester.pumpAndSettle();
+    expect(system.opened, <Uri>[rateUrl()]);
+    expect(system.shared.single, contains('$sourceCodeUrl'));
+    expect(system.shared.single, startsWith('ZXScanner scans and makes'));
+
+    await tester.tap(find.text('What’s new in 2.0'));
+    await tester.pumpAndSettle();
+    expect(container.read(routerProvider).state.uri.path, settingsWhatsNewPath);
+    expect(find.text('Reads 17 kinds of codes'), findsOneWidget);
+    expect(find.text('Still free'), findsOneWidget);
   });
 
   test('the version About shows is the one of pubspec.yaml', () {

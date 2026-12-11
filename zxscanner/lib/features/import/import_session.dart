@@ -71,6 +71,11 @@ class ImportSession extends Notifier<ImportState> {
         timeLeft: () => null,
       );
       final FileOutcome outcome = switch (file.kind) {
+        _ when file.tooLarge => FileOutcome(
+          name: file.name,
+          kind: file.kind,
+          problem: FileProblem.tooLarge,
+        ),
         ImportKind.text => _text(file),
         ImportKind.image || ImportKind.screen => await _image(readers, file),
         ImportKind.pdf => await _pdf(readers, file, run, () {

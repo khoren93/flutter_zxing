@@ -12,6 +12,7 @@ import '../features/import/import_models.dart';
 import '../features/scan/quick_scan.dart';
 import '../features/settings/lock.dart';
 import '../platform/desktop_menu.dart';
+import '../platform/file_limits.dart';
 import '../platform/import_sources.dart';
 import '../platform/screen_area.dart';
 import 'l10n.dart';
@@ -20,7 +21,8 @@ import 'routes.dart';
 
 /// Runs the menu bar item (macOS) or the tray icon (Windows, Linux): shows
 /// it in the app's language, keeps its recent codes (none while History has
-/// its lock on), and does what it asks, also while the window is hidden: a
+/// its lock on) and My codes (which stay, as on the widgets), and does what
+/// it asks, also while the window is hidden: a
 /// screen area or the clipboard is read straight into History, the first
 /// code copied, and a notification tells what was found.
 class DesktopMenuHost extends ConsumerStatefulWidget {
@@ -56,10 +58,29 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
         ),
       )
       ..add(
+        _menu.mineOpened.listen(
+          (String id) =>
+              unawaited(ref.read(routerProvider).push(myCodePath(id))),
+        ),
+      )
+      ..add(
         ref
             .read(historyProvider)
             .watchChanges()
             .listen((_) => unawaited(_readRecent())),
+      )
+      ..add(
+        ref
+            .read(libraryProvider)
+            .watchMyCodes()
+            .listen(
+              (List<(MyCodeRow, CodeRow)> mine) => unawaited(
+                _menu.setMine(<MenuCode>[
+                  for (final (MyCodeRow _, CodeRow row) in mine)
+                    MenuCode(id: row.id, title: _title(row)),
+                ]),
+              ),
+            ),
       );
     unawaited(_readRecent());
     ref.listenManual(
@@ -91,13 +112,13 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
         if (!locked)
           for (final CodeRow row
               in _rows.where((CodeRow r) => r.payload.isNotEmpty).take(3))
-            RecentCode(
-              title: row.title.isEmpty ? row.payload : row.title,
-              text: row.payload,
-            ),
+            RecentCode(title: _title(row), text: row.payload),
       ]),
     );
   }
+
+  static String _title(CodeRow row) =>
+      row.title.isEmpty ? row.payload : row.title;
 
   @override
   void didChangeDependencies() {
@@ -120,6 +141,7 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
           readClipboard: l10n.menuReadClipboard,
           webcam: l10n.menuWebcam,
           recent: l10n.trayRecent,
+          myCodes: l10n.menuMyCodes,
           open: l10n.menuOpen,
           settings: '${l10n.settings}…',
           quit: l10n.menuQuit,
@@ -129,6 +151,7 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
           readClipboard: l10n.trayReadClipboard,
           webcam: l10n.trayWebcam,
           recent: l10n.trayRecent,
+          myCodes: l10n.createMyCodes,
           open: l10n.menuOpen,
           settings: l10n.settings,
           quit: l10n.trayQuit,
@@ -166,12 +189,20 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
         final List<ImportFile> files = await ref
             .read(importSourcesProvider)
             .clipboard(name);
-        final Uint8List? picture = files
+        final ImportFile? file = files
             .where((ImportFile f) => f.kind.isPicture)
-            .firstOrNull
-            ?.bytes;
+            .firstOrNull;
+        final Uint8List? picture = file?.bytes;
         if (picture != null) {
           await _read(picture, CodeOrigin.image);
+        } else if (file != null && file.tooLarge && mounted) {
+          await _menu.notify(
+            title: context.l10n.menuNothingFound,
+            body: context.l10n.fileTooLarge(
+              file.name,
+              FileLimit.picture.megabytes,
+            ),
+          );
         } else if (mounted) {
           await _menu.notify(
             title: context.l10n.menuNothingFound,

@@ -6420,6 +6420,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'While the lock is on, the switcher shows the app covered'**
   String get lockHideInSwitcherDetail;
+
+  /// Row of Settings › About and the title of its page: the highlights of version 2.0.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s new in 2.0'**
+  String get settingsWhatsNew;
+
+  /// Row of Settings › About: opens the app's page in the store it came from.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate ZXScanner'**
+  String get settingsRate;
+
+  /// Row of Settings › About: shares a short text about the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell a friend'**
+  String get settingsTellFriend;
+
+  /// The text Tell a friend shares; link is the app's page.
+  ///
+  /// In en, this message translates to:
+  /// **'ZXScanner scans and makes QR codes and barcodes. Free, without ads, accounts or tracking, and open source: {link}'**
+  String settingsTellFriendText(String link);
+
+  /// First line of What's new in 2.0.
+  ///
+  /// In en, this message translates to:
+  /// **'ZXScanner 2.0 is rebuilt from the ground up.'**
+  String get whatsNewIntro;
+
+  /// What's new in 2.0: reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads 17 kinds of codes'**
+  String get whatsNewReads;
+
+  /// What's new in 2.0: reading, the line under it.
+  ///
+  /// In en, this message translates to:
+  /// **'From the camera, photos, PDFs and the clipboard, one at a time or in batches'**
+  String get whatsNewReadsDetail;
+
+  /// What's new in 2.0: understanding the contents.
+  ///
+  /// In en, this message translates to:
+  /// **'Understands what a code holds'**
+  String get whatsNewKnows;
+
+  /// What's new in 2.0: understanding the contents, the line under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Links, Wi‑Fi, contacts, events, payments, 2FA, eSIMs and more'**
+  String get whatsNewKnowsDetail;
+
+  /// What's new in 2.0: History.
+  ///
+  /// In en, this message translates to:
+  /// **'History kept in order'**
+  String get whatsNewHistory;
+
+  /// What's new in 2.0: History, the line under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Search, folders, tags, notes, a lock, export and import'**
+  String get whatsNewHistoryDetail;
+
+  /// What's new in 2.0: making codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes codes in your style'**
+  String get whatsNewMakes;
+
+  /// What's new in 2.0: making codes, the line under it.
+  ///
+  /// In en, this message translates to:
+  /// **'More than 20 kinds of codes, with print and labels'**
+  String get whatsNewMakesDetail;
+
+  /// What's new in 2.0: widgets, shortcuts and sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Widgets, shortcuts and sync'**
+  String get whatsNewWidgets;
+
+  /// What's new in 2.0: widgets, shortcuts and sync, the line under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync through your own Google Drive or iCloud, only if you turn it on'**
+  String get whatsNewWidgetsDetail;
+
+  /// What's new in 2.0: still free.
+  ///
+  /// In en, this message translates to:
+  /// **'Still free'**
+  String get whatsNewFree;
+
+  /// What's new in 2.0: still free, the line under it.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads, no account and no tracking'**
+  String get whatsNewFreeDetail;
+
+  /// Screen reader label of the card on Scan before the camera is started.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get scanCameraRegion;
+
+  /// Title on Scan when the camera waits for the user (after Not now on the first run).
+  ///
+  /// In en, this message translates to:
+  /// **'Let ZXScanner use the camera'**
+  String get scanCameraAskTitle;
+
+  /// Text under the title on Scan when the camera waits for the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes are read on this device. The camera picture is not recorded or sent.'**
+  String get scanCameraAskBody;
+
+  /// Button on Scan that starts the camera; the system may ask for access.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera'**
+  String get scanCameraAllow;
+
+  /// Label over the other ways to read a code when the camera is not started.
+  ///
+  /// In en, this message translates to:
+  /// **'Or read a code from'**
+  String get scanOrReadFrom;
+
+  /// Button: read a code from a photo or a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo or file'**
+  String get scanPhotoOrFile;
+
+  /// Submenu of the macOS menu bar item with My codes; a click opens one full screen. Title case, as macOS menus.
+  ///
+  /// In en, this message translates to:
+  /// **'My Codes'**
+  String get menuMyCodes;
+
+  /// A file larger than the app reads; size is the limit in megabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} is larger than {size} MB, the most ZXScanner reads.'**
+  String fileTooLarge(String file, int size);
 }
 
 class _AppLocalizationsDelegate

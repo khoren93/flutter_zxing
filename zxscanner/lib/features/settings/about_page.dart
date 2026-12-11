@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/scanner.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
+import '../../app/routes.dart';
+import '../../app/store_links.dart';
 import '../../app/version.dart';
 import '../../platform/system_actions.dart';
 import '../../ui/icons.dart';
@@ -22,8 +25,9 @@ final Uri privacyPolicyUrl = Uri.parse(
 );
 
 /// Settings › About (board ZxsSettingsAbout): the mark, the version, what
-/// the app is, what it is made with, the source code with its licence, the
-/// privacy policy and the licences of what it uses.
+/// the app is, what it is made with, the source code with its licence,
+/// what is new, a rating in the store the app came from, a word to a
+/// friend, the privacy policy and the licences of what it uses.
 class AboutPage extends ConsumerWidget {
   const AboutPage({super.key});
 
@@ -73,6 +77,26 @@ class AboutPage extends ConsumerWidget {
               detail: l10n.settingsSourceCodeDetail,
               trailing: const ExternalMark(),
               onTap: () => unawaited(system.openLink(sourceCodeUrl)),
+            ),
+            ZxRow(
+              leading: const ZxIconTile(ZxIcons.newIcon),
+              title: l10n.settingsWhatsNew,
+              chevron: true,
+              onTap: () => unawaited(context.push(settingsWhatsNewPath)),
+            ),
+            ZxRow(
+              leading: const ZxIconTile(ZxIcons.star),
+              title: l10n.settingsRate,
+              trailing: const ExternalMark(),
+              onTap: () => unawaited(system.openLink(rateUrl())),
+            ),
+            ZxRow(
+              leading: const ZxIconTile(ZxIcons.share),
+              title: l10n.settingsTellFriend,
+              chevron: true,
+              onTap: () => unawaited(
+                system.share(l10n.settingsTellFriendText('$sourceCodeUrl')),
+              ),
             ),
             ZxRow(
               leading: const ZxIconTile(ZxIcons.shield),

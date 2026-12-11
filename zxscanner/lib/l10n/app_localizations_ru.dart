@@ -3886,4 +3886,89 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get lockHideInSwitcherDetail =>
       'Пока блокировка включена, переключатель показывает приложение закрытым';
+
+  @override
+  String get settingsWhatsNew => 'Что нового в 2.0';
+
+  @override
+  String get settingsRate => 'Оценить ZXScanner';
+
+  @override
+  String get settingsTellFriend => 'Рассказать другу';
+
+  @override
+  String settingsTellFriendText(String link) {
+    return 'ZXScanner сканирует и создаёт QR-коды и штрихкоды. Бесплатно, без рекламы, аккаунтов и слежки, с открытым кодом: $link';
+  }
+
+  @override
+  String get whatsNewIntro => 'ZXScanner 2.0 создан заново.';
+
+  @override
+  String get whatsNewReads => 'Читает 17 видов кодов';
+
+  @override
+  String get whatsNewReadsDetail =>
+      'С камеры, фото, PDF и из буфера обмена, по одному или пачкой';
+
+  @override
+  String get whatsNewKnows => 'Понимает, что в коде';
+
+  @override
+  String get whatsNewKnowsDetail =>
+      'Ссылки, Wi‑Fi, контакты, события, платежи, 2FA, eSIM и многое другое';
+
+  @override
+  String get whatsNewHistory => 'История в порядке';
+
+  @override
+  String get whatsNewHistoryDetail =>
+      'Поиск, папки, теги, заметки, блокировка, экспорт и импорт';
+
+  @override
+  String get whatsNewMakes => 'Создаёт коды в вашем стиле';
+
+  @override
+  String get whatsNewMakesDetail =>
+      'Более 20 видов кодов, с печатью и этикетками';
+
+  @override
+  String get whatsNewWidgets => 'Виджеты, быстрые команды и синхронизация';
+
+  @override
+  String get whatsNewWidgetsDetail =>
+      'Синхронизация через ваш Google Диск или iCloud, только если вы её включите';
+
+  @override
+  String get whatsNewFree => 'По-прежнему бесплатно';
+
+  @override
+  String get whatsNewFreeDetail => 'Без рекламы, аккаунта и слежки';
+
+  @override
+  String get scanCameraRegion => 'Камера';
+
+  @override
+  String get scanCameraAskTitle => 'Разрешите ZXScanner пользоваться камерой';
+
+  @override
+  String get scanCameraAskBody =>
+      'Коды читаются на этом устройстве. Изображение с камеры не записывается и не отправляется.';
+
+  @override
+  String get scanCameraAllow => 'Разрешить камеру';
+
+  @override
+  String get scanOrReadFrom => 'Или прочитайте код из';
+
+  @override
+  String get scanPhotoOrFile => 'Фото или файл';
+
+  @override
+  String get menuMyCodes => 'Мои коды';
+
+  @override
+  String fileTooLarge(String file, int size) {
+    return '$file больше $size МБ — ZXScanner не читает файлы больше.';
+  }
 }

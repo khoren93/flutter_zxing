@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
 import '../../platform/capabilities.dart';
+import '../../platform/file_limits.dart';
 import '../../platform/paste/web_paste.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
@@ -103,10 +104,11 @@ class _ImportDropTargetState extends ConsumerState<ImportDropTarget> {
     final List<ImportFile> files = <ImportFile>[
       for (final DropItem item in details.files)
         if (importKindOf(item.name) case final ImportKind kind)
-          ImportFile.data(
+          ?await importFileWithin(
             name: item.name,
             kind: kind,
-            bytes: await item.readAsBytes(),
+            size: await item.length(),
+            read: item.readAsBytes,
           ),
     ];
     if (mounted) {

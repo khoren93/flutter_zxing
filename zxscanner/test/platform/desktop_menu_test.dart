@@ -13,6 +13,7 @@ const DesktopMenuTexts _texts = DesktopMenuTexts(
   readClipboard: 'Read the clipboard',
   webcam: 'Scan with the webcam',
   recent: 'Recent · click to copy',
+  myCodes: 'My codes',
   open: 'Open ZXScanner',
   settings: 'Settings',
   quit: 'Quit',
@@ -65,6 +66,7 @@ void main() {
     expect(sent['scanArea'], 'Scan an area of the screen');
     expect(sent['recent'], 'Recent · click to copy');
     expect(sent['settings'], 'Settings');
+    expect(sent['myCodes'], 'My codes');
     expect(sent['scanAreaKeys'], 'Ctrl+Alt+S');
     expect(sent['clipboardKeys'], 'Ctrl+Alt+V');
     expect(sent['noKeys'], startsWith('Ctrl+Alt+S'));
@@ -78,6 +80,7 @@ void main() {
         readClipboard: 'Read Clipboard',
         webcam: 'Webcam…',
         recent: 'Recent · click to copy',
+        myCodes: 'My Codes',
         open: 'Open ZXScanner',
         settings: 'Settings…',
         quit: 'Quit ZXScanner',
@@ -110,6 +113,24 @@ void main() {
       'body': 'Saved to History',
       'id': '7',
     });
+  });
+
+  test('My codes go to the runner, a click on one comes back', () async {
+    final List<MethodCall> calls = _runner();
+    final ChannelDesktopMenu menu = ChannelDesktopMenu();
+    final List<String> opened = <String>[];
+    final StreamSubscription<String> s = menu.mineOpened.listen(opened.add);
+    addTearDown(s.cancel);
+    await menu.setMine(const <MenuCode>[
+      MenuCode(id: '3', title: 'Home Wi‑Fi'),
+    ]);
+    expect(calls.single.method, 'mine');
+    expect(calls.single.arguments, <Object?>[
+      <Object?, Object?>{'id': '3', 'title': 'Home Wi‑Fi'},
+    ]);
+    await _fromRunner('openMine', '3');
+    await pumpEventQueue();
+    expect(opened, <String>['3']);
   });
 
   test(

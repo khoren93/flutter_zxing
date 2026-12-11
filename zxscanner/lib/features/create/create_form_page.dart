@@ -12,6 +12,7 @@ import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../platform/code_files.dart';
 import '../../platform/code_maker.dart';
+import '../../platform/file_limits.dart';
 import '../../ui/buttons.dart';
 import '../../ui/controls.dart';
 import '../../ui/date_pickers.dart';
@@ -403,13 +404,25 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   }
 
   Future<void> _pickFile() async {
-    final PickedFile? file = await ref.read(codeFilesProvider).pickFile();
+    final PickedFile? file;
+    try {
+      file = await ref.read(codeFilesProvider).pickFile();
+    } on FileTooLarge catch (e) {
+      if (mounted) {
+        showNotice(
+          context,
+          context.l10n.fileTooLarge(e.name, e.limit.megabytes),
+        );
+      }
+      return;
+    }
     if (file == null || !mounted) {
       return;
     }
+    final PickedFile chosen = file;
     setState(() {
       _touched.add('file');
-      _draft = _draft.withFile(file.name, file.bytes);
+      _draft = _draft.withFile(chosen.name, chosen.bytes);
       _build = buildDraft(_draft);
       _encodeError = null;
     });

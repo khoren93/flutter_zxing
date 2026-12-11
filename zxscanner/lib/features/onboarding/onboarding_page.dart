@@ -16,6 +16,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../import/sources_sheet.dart';
+import '../scan/camera_hold.dart';
 
 /// A page of the first run.
 enum OnboardingStep {
@@ -48,9 +49,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     if (ref.watch(capabilitiesProvider).startsOnCamera) OnboardingStep.camera,
   ];
 
-  /// Ends onboarding on Scan; [sources] opens photos and files there.
+  /// Ends onboarding on Scan; [sources] (Not now) keeps the camera closed
+  /// there until the user starts it, and opens photos and files.
   void _finish({bool sources = false}) {
     if (sources) {
+      ref.read(cameraHeldProvider.notifier).hold();
       ref.read(sourcesRequestedProvider.notifier).request();
     }
     ref.read(onboardedProvider.notifier).finish();

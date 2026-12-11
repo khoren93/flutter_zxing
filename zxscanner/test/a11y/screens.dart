@@ -12,6 +12,7 @@ import 'package:zxscanner/features/history/history_state.dart';
 import 'package:zxscanner/features/import/import_models.dart';
 import 'package:zxscanner/features/import/import_session.dart';
 import 'package:zxscanner/features/import/import_start.dart';
+import 'package:zxscanner/features/scan/camera_hold.dart';
 
 import '../support/app.dart';
 import '../support/codes.dart';
@@ -151,6 +152,13 @@ final List<AuditScreen> auditScreens = <AuditScreen>[
     (WidgetTester _, ProviderContainer _) async {},
     camera: true,
   ),
+  AuditScreen('scan (camera held)', (
+    WidgetTester tester,
+    ProviderContainer app,
+  ) async {
+    app.read(cameraHeldProvider.notifier).hold();
+    await tester.pumpAndSettle();
+  }, camera: true),
   AuditScreen('scan (files)', (WidgetTester _, ProviderContainer _) async {}),
   for (final MapEntry<String, NewCode> sample in resultSamples.entries)
     AuditScreen('result: ${sample.key}', (
@@ -229,6 +237,10 @@ final List<AuditScreen> auditScreens = <AuditScreen>[
   AuditScreen(
     'settings: about',
     (WidgetTester _, ProviderContainer app) => _go(app, settingsAboutPath),
+  ),
+  AuditScreen(
+    'settings: what is new',
+    (WidgetTester _, ProviderContainer app) => _go(app, settingsWhatsNewPath),
   ),
   AuditScreen('import', (WidgetTester tester, ProviderContainer app) async {
     await _go(app, AppSection.scan.path);

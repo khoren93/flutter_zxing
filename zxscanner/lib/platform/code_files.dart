@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'file_limits.dart';
 import 'host/host.dart' as host;
 import 'system_channel.dart';
 
@@ -23,11 +24,14 @@ final class PickedFile {
 /// library, print, the clipboard; a file for a code, a picture for a logo.
 /// Tests put a recorder in its place.
 abstract interface class CodeFiles {
-  /// Any file; `null` when the user cancels.
+  /// Any file: a backup, a table, a list or a file for a code; `null` when
+  /// the user cancels. Throws [FileTooLarge] for one larger than
+  /// [FileLimit.data].
   Future<PickedFile?> pickFile();
 
   /// A picture for a logo, made at most [side] pixels and PNG; `null` when
-  /// the user cancels or it is not a picture.
+  /// the user cancels or it is not a picture. Throws [FileTooLarge] for one
+  /// larger than [FileLimit.picture].
   Future<Uint8List?> pickLogo({int side = 256});
 
   /// Opens the share sheet with a file.
@@ -81,7 +85,13 @@ class SystemCodeFiles implements CodeFiles {
         return null;
       }
       final PlatformFile file = picked.first;
-      return PickedFile(file.name, await file.readAsBytes());
+      final Uint8List? bytes = await readWithin(
+        FileLimit.data,
+        name: file.name,
+        size: await file.length(),
+        read: file.readAsBytes,
+      );
+      return bytes == null ? null : PickedFile(file.name, bytes);
     } on PlatformException {
       return null;
     }
@@ -98,9 +108,19 @@ class SystemCodeFiles implements CodeFiles {
     if (picked.isEmpty) {
       return null;
     }
+    final PlatformFile file = picked.first;
+    final Uint8List? bytes = await readWithin(
+      FileLimit.picture,
+      name: file.name,
+      size: await file.length(),
+      read: file.readAsBytes,
+    );
+    if (bytes == null) {
+      return null;
+    }
     try {
       final ui.Codec codec = await ui.instantiateImageCodec(
-        await picked.first.readAsBytes(),
+        bytes,
         targetWidth: side,
       );
       final ui.FrameInfo frame = await codec.getNextFrame();

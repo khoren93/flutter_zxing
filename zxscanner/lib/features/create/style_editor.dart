@@ -13,6 +13,7 @@ import '../../data/library.dart';
 import '../../data/providers.dart';
 import '../../platform/code_files.dart';
 import '../../platform/code_maker.dart';
+import '../../platform/file_limits.dart';
 import '../../ui/buttons.dart';
 import '../../ui/controls.dart';
 import '../../ui/fields.dart';
@@ -457,7 +458,15 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
     final AppLocalizations l = context.l10n;
     final LogoDesign? logo = d.logo;
     Future<void> pick() async {
-      final Uint8List? png = await ref.read(codeFilesProvider).pickLogo();
+      final Uint8List? png;
+      try {
+        png = await ref.read(codeFilesProvider).pickLogo();
+      } on FileTooLarge catch (e) {
+        if (context.mounted) {
+          showCreateNotice(context, l.fileTooLarge(e.name, e.limit.megabytes));
+        }
+        return;
+      }
       if (png != null) {
         _set(
           d.copyWith(

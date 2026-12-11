@@ -52,6 +52,7 @@ final class ImportFile {
     required this.kind,
     this.bytes,
     this.text,
+    this.tooLarge = false,
   });
 
   /// A picture or a PDF.
@@ -59,18 +60,30 @@ final class ImportFile {
     required this.name,
     required this.kind,
     required Uint8List this.bytes,
-  }) : text = null;
+  }) : text = null,
+       tooLarge = false;
 
   /// Text from the clipboard.
   const ImportFile.text(String this.text, {required this.name})
     : kind = ImportKind.text,
-      bytes = null;
+      bytes = null,
+      tooLarge = false;
+
+  /// A picture or a PDF larger than the app reads (`FileLimit.picture`),
+  /// left unread.
+  const ImportFile.tooLarge({required this.name, required this.kind})
+    : bytes = null,
+      text = null,
+      tooLarge = true;
 
   /// The file name, or a word for where it came from ("Clipboard").
   final String name;
   final ImportKind kind;
   final Uint8List? bytes;
   final String? text;
+
+  /// Larger than the app reads: [bytes] is `null`.
+  final bool tooLarge;
 }
 
 /// A code found in a file.
@@ -127,6 +140,9 @@ enum FileProblem {
 
   /// A PDF with a password the user did not give.
   locked,
+
+  /// Larger than the app reads (`FileLimit.picture`).
+  tooLarge,
 }
 
 /// What became of one file.

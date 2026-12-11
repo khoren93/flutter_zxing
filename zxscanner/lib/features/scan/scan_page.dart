@@ -36,6 +36,7 @@ import '../import/import_start.dart';
 import '../import/sources_sheet.dart';
 import '../settings/place.dart';
 import 'camera_choice.dart';
+import 'camera_hold.dart';
 import 'check_in.dart';
 import 'check_in_sheet.dart';
 import 'code_formats.dart';
@@ -54,7 +55,10 @@ class ScanPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final Capabilities capabilities = ref.watch(capabilitiesProvider);
     if (capabilities.startsOnCamera) {
-      return const CameraScan();
+      // Not now on onboarding: the camera waits until the user starts it.
+      return ref.watch(cameraHeldProvider)
+          ? const CameraHeld()
+          : const CameraScan();
     }
     final ZxTheme zx = ZxTheme.of(context);
     return ZxPage(
@@ -168,12 +172,6 @@ class _CameraScanState extends ConsumerState<CameraScan> {
     _choice = ref.read(cameraChoiceProvider.notifier);
     _controller.addListener(_onCamera);
     _captures = RecentCaptures(_controller);
-    // Not now on onboarding's camera step: photos and files at once.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && ref.read(sourcesRequestedProvider.notifier).take()) {
-        unawaited(showImportSources(context, ref));
-      }
-    });
   }
 
   @override

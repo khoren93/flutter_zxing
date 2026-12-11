@@ -26,8 +26,10 @@ class FakeDesktopMenu implements DesktopMenu {
       StreamController<DesktopCommand>.broadcast();
   final StreamController<String> openedIn =
       StreamController<String>.broadcast();
+  final StreamController<String> mineIn = StreamController<String>.broadcast();
   DesktopMenuTexts? texts;
   List<RecentCode> recent = <RecentCode>[];
+  List<MenuCode> mine = <MenuCode>[];
   final List<(String, String, String?)> notes = <(String, String, String?)>[];
 
   @override
@@ -40,6 +42,9 @@ class FakeDesktopMenu implements DesktopMenu {
   Stream<String> get opened => openedIn.stream;
 
   @override
+  Stream<String> get mineOpened => mineIn.stream;
+
+  @override
   Future<DesktopMenuStatus> show(DesktopMenuTexts texts) async {
     this.texts = texts;
     return const DesktopMenuStatus(tray: true, keys: true);
@@ -47,6 +52,9 @@ class FakeDesktopMenu implements DesktopMenu {
 
   @override
   Future<void> setRecent(List<RecentCode> codes) async => recent = codes;
+
+  @override
+  Future<void> setMine(List<MenuCode> codes) async => mine = codes;
 
   @override
   Future<void> notify({
@@ -199,6 +207,44 @@ void main() {
     await closeApp(tester);
   });
 
+  testWidgets('My codes are in the menu, also while History is locked', (
+    WidgetTester tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    try {
+      final ProviderContainer c = await app(tester, FakeScreenArea());
+      expect(menu.texts?.myCodes, 'My Codes');
+      final CodeRow row = await c
+          .read(historyProvider)
+          .add(
+            const NewCode(
+              origin: CodeOrigin.created,
+              format: 'qrCode',
+              title: 'Home Wi‑Fi',
+              payload: 'WIFI:S:Home;T:WPA;P:secret;;',
+            ),
+          );
+      await c.read(libraryProvider).addMyCode(row.id);
+      final String id = row.id;
+      await until(tester, () => menu.mine.isNotEmpty);
+      expect(menu.mine.single.id, id);
+      expect(menu.mine.single.title, 'Home Wi‑Fi');
+
+      c.read(lockSettingsProvider.notifier).setOn(true);
+      await tester.pump();
+      expect(menu.mine, hasLength(1));
+      c.read(lockSettingsProvider.notifier).setOn(false);
+
+      // A click opens it full screen.
+      menu.mineIn.add(id);
+      await tester.pumpAndSettle();
+      expect(c.read(routerProvider).state.uri.path, myCodePath(id));
+      await closeApp(tester);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
   testWidgets('Settings in the menu opens the settings', (
     WidgetTester tester,
   ) async {
@@ -217,6 +263,7 @@ void main() {
       await app(tester, FakeScreenArea());
       expect(menu.texts?.scanArea, 'Scan an area of the screen');
       expect(menu.texts?.recent, 'Recent · click to copy');
+      expect(menu.texts?.myCodes, 'My codes');
       expect(menu.texts?.quit, 'Quit');
       expect(menu.texts?.scanAreaKeys, 'Ctrl+Alt+S');
       expect(menu.texts?.clipboardKeys, 'Ctrl+Alt+V');

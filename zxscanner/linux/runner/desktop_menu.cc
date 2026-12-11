@@ -40,6 +40,9 @@ struct _DesktopMenu {
   // The recent codes, newest first: the titles shown and the texts copied.
   GPtrArray* recent_titles;
   GPtrArray* recent_texts;
+  // My codes, in their order: the titles shown and the ids opened.
+  GPtrArray* mine_titles;
+  GPtrArray* mine_ids;
   gboolean shown;
   gboolean keys;
   gchar* icon_dir;
@@ -256,6 +259,31 @@ static void copy_recent_cb(GtkMenuItem* item, gpointer user_data) {
                          -1);
 }
 
+// Opens one of My codes full screen in the window.
+static void open_mine_cb(GtkMenuItem* item, gpointer user_data) {
+  DesktopMenu* self = ZXS_DESKTOP_MENU(user_data);
+  const guint index =
+      GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(item), "zxs-index"));
+  if (index >= self->mine_ids->len) {
+    return;
+  }
+  open_window(self);
+  g_autoptr(FlValue) args = fl_value_new_string(
+      static_cast<const gchar*>(g_ptr_array_index(self->mine_ids, index)));
+  fl_method_channel_invoke_method(self->channel, "openMine", args, nullptr,
+                                  nullptr, nullptr);
+}
+
+// [title] cut to kTitleLength, on one line.
+static gchar* menu_title(const gchar* title) {
+  g_autofree gchar* start = g_utf8_substring(title, 0, kTitleLength - 1);
+  gchar* label = g_utf8_strlen(title, -1) > kTitleLength
+                     ? g_strconcat(start, "\xe2\x80\xa6", nullptr)
+                     : g_strdup(title);
+  g_strdelimit(label, "\r\n\t", ' ');
+  return label;
+}
+
 static GtkWidget* add_item(GtkWidget* menu, const gchar* label,
                            GCallback callback, gpointer user_data) {
   GtkWidget* item = gtk_menu_item_new_with_label(label);
@@ -306,20 +334,27 @@ static void rebuild(DesktopMenu* self) {
     add_separator(menu);
     add_item(menu, text(self, "recent"), nullptr, nullptr);
     for (guint i = 0; i < self->recent_titles->len; i++) {
-      const gchar* title =
-          static_cast<const gchar*>(g_ptr_array_index(self->recent_titles, i));
-      g_autofree gchar* start = g_utf8_substring(title, 0, kTitleLength - 1);
-      g_autofree gchar* label =
-          g_utf8_strlen(title, -1) > kTitleLength
-              ? g_strconcat(start, "\xe2\x80\xa6", nullptr)
-              : g_strdup(title);
-      g_strdelimit(label, "\r\n\t", ' ');
+      g_autofree gchar* label = menu_title(static_cast<const gchar*>(
+          g_ptr_array_index(self->recent_titles, i)));
       GtkWidget* item =
           add_item(menu, label, G_CALLBACK(copy_recent_cb), self);
       g_object_set_data(G_OBJECT(item), "zxs-index", GUINT_TO_POINTER(i));
     }
   }
   add_separator(menu);
+  if (self->mine_titles->len > 0) {
+    GtkWidget* codes = gtk_menu_new();
+    for (guint i = 0; i < self->mine_titles->len; i++) {
+      g_autofree gchar* label = menu_title(
+          static_cast<const gchar*>(g_ptr_array_index(self->mine_titles, i)));
+      GtkWidget* item = add_item(codes, label, G_CALLBACK(open_mine_cb), self);
+      g_object_set_data(G_OBJECT(item), "zxs-index", GUINT_TO_POINTER(i));
+    }
+    GtkWidget* item = add_item(menu, text(self, "myCodes"), nullptr, nullptr);
+    gtk_widget_set_sensitive(item, TRUE);
+    gtk_widget_show_all(codes);
+    gtk_menu_item_set_submenu(GTK_MENU_ITEM(item), codes);
+  }
   add_item(menu, text(self, "open"), G_CALLBACK(open_cb), self);
   add_item(menu, text(self, "settings"), G_CALLBACK(settings_cb), self);
   add_separator(menu);
@@ -467,6 +502,21 @@ static void set_recent(DesktopMenu* self, FlValue* args) {
   rebuild(self);
 }
 
+static void set_mine(DesktopMenu* self, FlValue* args) {
+  g_ptr_array_set_size(self->mine_titles, 0);
+  g_ptr_array_set_size(self->mine_ids, 0);
+  if (args != nullptr && fl_value_get_type(args) == FL_VALUE_TYPE_LIST) {
+    for (size_t i = 0; i < fl_value_get_length(args); i++) {
+      FlValue* code = fl_value_get_list_value(args, i);
+      const gchar* title = string_at(code, "title");
+      const gchar* id = string_at(code, "id");
+      g_ptr_array_add(self->mine_titles, g_strdup(title ? title : ""));
+      g_ptr_array_add(self->mine_ids, g_strdup(id ? id : ""));
+    }
+  }
+  rebuild(self);
+}
+
 static void method_call_cb(FlMethodChannel* channel, FlMethodCall* call,
                            gpointer user_data) {
   DesktopMenu* self = ZXS_DESKTOP_MENU(user_data);
@@ -486,6 +536,9 @@ static void method_call_cb(FlMethodChannel* channel, FlMethodCall* call,
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(reply));
   } else if (strcmp(method, "recent") == 0) {
     set_recent(self, args);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (strcmp(method, "mine") == 0) {
+    set_mine(self, args);
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else if (strcmp(method, "notify") == 0) {
     notify(self, string_at(args, "title"), string_at(args, "body"),
@@ -520,6 +573,8 @@ static void desktop_menu_dispose(GObject* object) {
   g_clear_pointer(&self->texts, g_hash_table_unref);
   g_clear_pointer(&self->recent_titles, g_ptr_array_unref);
   g_clear_pointer(&self->recent_texts, g_ptr_array_unref);
+  g_clear_pointer(&self->mine_titles, g_ptr_array_unref);
+  g_clear_pointer(&self->mine_ids, g_ptr_array_unref);
   g_clear_pointer(&self->icon_dir, g_free);
   g_clear_pointer(&self->icon_path, g_free);
   G_OBJECT_CLASS(desktop_menu_parent_class)->dispose(object);
@@ -533,6 +588,8 @@ static void desktop_menu_init(DesktopMenu* self) {
   self->texts = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
   self->recent_titles = g_ptr_array_new_with_free_func(g_free);
   self->recent_texts = g_ptr_array_new_with_free_func(g_free);
+  self->mine_titles = g_ptr_array_new_with_free_func(g_free);
+  self->mine_ids = g_ptr_array_new_with_free_func(g_free);
   self->notes = g_hash_table_new_full(g_direct_hash, g_direct_equal, nullptr,
                                       g_free);
 }
