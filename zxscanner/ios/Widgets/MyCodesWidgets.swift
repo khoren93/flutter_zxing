@@ -6,8 +6,7 @@ import WidgetKit
 struct ShelfProvider: TimelineProvider {
   struct Entry: TimelineEntry {
     let date = Date()
-    /// `nil` without the App Group, while History is locked, or before the
-    /// app has run.
+    /// `nil` without the App Group, or before the app has run.
     let shelf: WidgetShelf?
   }
 
@@ -145,8 +144,7 @@ struct CodeTile: View {
   }
 }
 
-/// No codes to show: without the App Group, while History is locked, or
-/// before any of My codes. A tap opens My codes.
+/// No codes to show: without the App Group, or before any of My codes. A tap opens My codes.
 struct EmptyShelf: View {
   var body: some View {
     VStack(spacing: 8) {

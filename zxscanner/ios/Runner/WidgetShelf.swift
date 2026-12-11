@@ -1,14 +1,14 @@
 import Foundation
 
 /// What the app leaves for its widgets (Widgets/) in a folder of the App
-/// Group: `shelf.json`, written by Dart (lib/platform/system_widgets.dart),
+/// Group: `shelf.json`, written by Dart (lib/platform/home_widgets.dart),
 /// and a PNG of each code drawn, named by its id. Built into the app and the
 /// widget extension.
 ///
 /// The group is `ZXSAppGroup` of Info.plist, empty until the Apple team has
 /// it (Flutter/AppGroup.xcconfig): then there is no shelf, and the widgets
-/// that show codes show a way into the app instead. The app empties it while
-/// History has its lock on.
+/// that show codes show a way into the app instead. My codes are not History,
+/// so the History lock leaves them here, as the app opens them without it.
 struct WidgetShelf: Decodable {
   /// One of My codes.
   struct Code: Decodable, Hashable {

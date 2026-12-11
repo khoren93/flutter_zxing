@@ -1,46 +1,84 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zxscanner/app/code_labels.dart';
 import 'package:zxscanner/app/widget_feed.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/history.dart';
 import 'package:zxscanner/data/library.dart';
-import 'package:zxscanner/platform/system_widgets.dart';
+import 'package:zxscanner/platform/home_widgets.dart';
 
 import '../data/support.dart';
 import '../support/fake_system_surfaces.dart';
 
+class _Labels implements CodeLabels {
+  const _Labels([this.prefix = '']);
+
+  final String prefix;
+
+  @override
+  String kind(String kind) => '$prefix$kind';
+
+  @override
+  String format(String format) => format.toUpperCase();
+}
+
+/// Widgets whose sends wait for [release], to catch overlapping sends.
+class _SlowWidgets extends FakeHomeWidgets {
+  Completer<void> release = Completer<void>();
+  int running = 0;
+  int most = 0;
+
+  @override
+  Future<void> update(WidgetSnapshot snapshot) async {
+    running++;
+    most = running > most ? running : most;
+    await release.future;
+    running--;
+    await super.update(snapshot);
+  }
+}
+
+/// Lets the database's streams, the feed's timer and its sends run.
 Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 50));
 
 void main() {
   late AppDatabase db;
   late HistoryRepository history;
   late LibraryRepository library;
-  late FakeSystemWidgets widgets;
   late List<String> drawn;
-  late WidgetFeed feed;
+  WidgetFeed? feed;
 
   setUp(() {
     db = testDatabase();
     history = HistoryRepository(db);
     library = LibraryRepository(db);
-    widgets = FakeSystemWidgets();
     drawn = <String>[];
-    feed = WidgetFeed(
-      library: library,
-      widgets: widgets,
-      picture: (CodeRow row) async {
-        drawn.add(row.id);
-        return Uint8List.fromList(utf8.encode(row.payload));
-      },
-    );
   });
 
   tearDown(() async {
-    feed.dispose();
+    feed?.dispose();
+    feed = null;
     await db.close();
   });
+
+  /// A feed for [widgets]; its pictures are the payload's text.
+  WidgetFeed start(FakeHomeWidgets widgets) => feed = WidgetFeed(
+    library: library,
+    history: history,
+    widgets: widgets,
+    picture: (CodeRow row) async {
+      drawn.add(row.id);
+      if (row.payload == 'refused') {
+        throw StateError('refused');
+      }
+      return Uint8List.fromList(utf8.encode(row.payload));
+    },
+    labels: const _Labels(),
+    delay: Duration.zero,
+  );
 
   Future<CodeRow> mine(
     String title,
@@ -60,78 +98,210 @@ void main() {
     return row;
   }
 
-  test('gives the widgets My codes, the first two drawn', () async {
+  Future<CodeRow> scan(String payload, {String kind = 'text', String? title}) =>
+      history.add(
+        NewCode(
+          origin: CodeOrigin.camera,
+          format: 'qrCode',
+          payload: payload,
+          kind: kind,
+          title: title ?? '',
+        ),
+      );
+
+  test('My codes and Recent go out in one snapshot, drawn', () async {
+    final FakeHomeWidgets widgets = FakeHomeWidgets();
+    final CodeRow wifi = await mine('Studio 5G', 'WIFI:S:Studio 5G;;');
+    await scan('https://pub.dev', kind: 'url', title: 'pub.dev');
+    await scan('https://pub.dev', kind: 'url', title: 'pub.dev');
+    await scan('LOT-42');
+    start(widgets).setLocked(false);
+    await settle();
+
+    final WidgetSnapshot s = widgets.last!;
+    expect(s.historyLocked, isFalse);
+    final WidgetCode code = s.mine.single;
+    expect(code.id, wifi.id);
+    expect(code.title, 'Studio 5G');
+    expect(code.subtitle, 'wifi');
+    expect(code.kind, 'wifi');
+    expect(code.format, 'qrCode');
+    expect(code.text, 'WIFI:S:Studio 5G;;');
+    expect(utf8.decode(code.image!), 'WIFI:S:Studio 5G;;');
+    expect(code.time, isNull);
+
+    // Newest first; repeats fold into one entry; no title gives the
+    // format's name.
+    expect(s.recent.map((WidgetCode c) => c.title), <String>[
+      'QRCODE',
+      'pub.dev',
+      'Studio 5G',
+    ]);
+    expect(s.recent[1].subtitle, 'url ×2');
+    expect(s.recent.every((WidgetCode c) => c.time != null), isTrue);
+    expect(s.recent.every((WidgetCode c) => c.image != null), isTrue);
+  });
+
+  test('Recent holds the newest of History only, as many as needed', () async {
+    final FakeHomeWidgets widgets = FakeHomeWidgets();
+    for (int i = 0; i < 6; i++) {
+      await scan('code $i');
+    }
+    start(widgets).setLocked(false);
+    await settle();
+    expect(widgets.last!.recent.map((WidgetCode c) => c.text), <String>[
+      'code 5',
+      'code 4',
+      'code 3',
+      'code 2',
+    ]);
+  });
+
+  test('iOS needs: the first four of My codes, two drawn, no '
+      'History', () async {
+    final FakeHomeWidgets widgets = FakeHomeWidgets(
+      needs: IosHomeWidgets().needs,
+    );
+    final List<CodeRow> rows = <CodeRow>[
+      for (int i = 0; i < 5; i++) await mine('Code $i', 'payload $i'),
+    ];
+    start(widgets).setLocked(false);
+    await settle();
+
+    final WidgetSnapshot s = widgets.last!;
+    expect(
+      s.mine.map((WidgetCode c) => c.id),
+      rows.take(4).map((CodeRow r) => r.id),
+    );
+    expect(drawn, <String>[rows[0].id, rows[1].id]);
+    expect(s.mine[2].image, isNull);
+    expect(s.recent, isEmpty);
+
+    // A scan touches History, which these widgets do not show: nothing
+    // new is drawn or read.
+    await scan('x');
+    await settle();
+    expect(drawn, hasLength(2));
+    expect(widgets.last!.recent, isEmpty);
+  });
+
+  test('a code is drawn once per version', () async {
+    final FakeHomeWidgets widgets = FakeHomeWidgets();
     final CodeRow a = await mine('Studio 5G', 'WIFI:S:Studio 5G;;');
     final CodeRow b = await mine('My card', 'BEGIN:VCARD', kind: 'contact');
-    final CodeRow c = await mine('Site', 'https://khoren.dev', kind: 'url');
-    await feed.setOn(true);
+    start(widgets).setLocked(false);
     await settle();
-
-    final WidgetShelf shelf = widgets.shown!;
-    expect(shelf.favourite!.id, a.id);
-    expect(shelf.mine.map((WidgetCode w) => w.id), <String>[a.id, b.id, c.id]);
     expect(drawn, <String>[a.id, b.id]);
-    expect(shelf.pictures.keys, <String>['${a.id}.png', '${b.id}.png']);
 
-    final Map<String, Object?> json =
-        jsonDecode(shelf.toJson()) as Map<String, Object?>;
-    final Map<String, Object?> favourite =
-        json['favourite']! as Map<String, Object?>;
-    expect(favourite['title'], 'Studio 5G');
-    expect(favourite['format'], 'qrCode');
-    expect(favourite['text'], 'WIFI:S:Studio 5G;;');
-    expect(favourite['picture'], '${a.id}.png');
-    final List<Object?> list = json['mine']! as List<Object?>;
-    expect(list, hasLength(3));
-    // Only the favourite carries what a code holds.
-    expect((list[1]! as Map<String, Object?>).containsKey('text'), isFalse);
-    expect((list[2]! as Map<String, Object?>).containsKey('picture'), isFalse);
-  });
-
-  test('writes again only when My codes change', () async {
-    final CodeRow a = await mine('Studio 5G', 'WIFI:S:Studio 5G;;');
-    await feed.setOn(true);
+    // A scan sends again, but draws only the new code.
+    final CodeRow c = await scan('LOT-42');
     await settle();
-    expect(widgets.shelves, hasLength(1));
+    expect(drawn, <String>[a.id, b.id, c.id]);
 
-    // A scan touches History but not My codes.
-    await history.add(
-      const NewCode(origin: CodeOrigin.camera, format: 'qrCode', payload: 'x'),
-    );
-    await settle();
-    expect(widgets.shelves, hasLength(1));
-
+    // An edited code is a new version.
     await history.edit(a.id, title: 'Office');
     await settle();
-    expect(widgets.shelves, hasLength(2));
-    expect(widgets.shown!.favourite!.title, 'Office');
+    expect(drawn, <String>[a.id, b.id, c.id, a.id]);
+    expect(widgets.last!.mine.first.title, 'Office');
   });
 
-  test('a lock empties the widgets and gives them nothing after', () async {
-    await mine('Studio 5G', 'WIFI:S:Studio 5G;;');
-    await feed.setOn(true);
+  test('a code the writer refuses goes out without its picture', () async {
+    final FakeHomeWidgets widgets = FakeHomeWidgets();
+    await mine('Broken', 'refused', kind: 'text');
+    start(widgets).setLocked(false);
     await settle();
-    expect(widgets.shown, isNotNull);
+    expect(widgets.last!.mine.single.title, 'Broken');
+    expect(widgets.last!.mine.single.image, isNull);
+  });
 
-    await feed.setOn(false);
+  test('the History lock withholds Recent and keeps My codes', () async {
+    final FakeHomeWidgets widgets = FakeHomeWidgets();
     await mine('My card', 'BEGIN:VCARD', kind: 'contact');
+    await scan('https://pub.dev', kind: 'url');
+    final WidgetFeed f = start(widgets)..setLocked(false);
     await settle();
-    expect(widgets.clears, 1);
-    expect(widgets.shown, isNull);
-    expect(widgets.shelves, hasLength(1));
+    expect(widgets.last!.recent, hasLength(2));
 
-    await feed.setOn(true);
+    f.setLocked(true);
     await settle();
-    expect(widgets.shown!.mine, hasLength(2));
+    expect(widgets.last!.historyLocked, isTrue);
+    expect(widgets.last!.recent, isEmpty);
+    expect(widgets.last!.mine.single.title, 'My card');
+
+    // New scans stay out while it is locked.
+    await scan('LOT-42');
+    await settle();
+    expect(widgets.last!.historyLocked, isTrue);
+    expect(widgets.last!.recent, isEmpty);
+
+    f.setLocked(false);
+    await settle();
+    expect(widgets.last!.historyLocked, isFalse);
+    expect(widgets.last!.recent.first.text, 'LOT-42');
   });
 
-  test('no My codes give an empty shelf', () async {
-    await feed.setOn(true);
+  test('starting locked sends My codes and no History', () async {
+    final FakeHomeWidgets widgets = FakeHomeWidgets();
+    await mine('My card', 'BEGIN:VCARD', kind: 'contact');
+    await scan('LOT-42');
+    start(widgets).setLocked(true);
     await settle();
-    expect(widgets.shown!.favourite, isNull);
-    expect(jsonDecode(widgets.shown!.toJson()), <String, Object?>{
-      'favourite': null,
-      'mine': <Object?>[],
-    });
+    expect(widgets.sent, isNotEmpty);
+    for (final WidgetSnapshot s in widgets.sent) {
+      expect(s.historyLocked, isTrue);
+      expect(s.recent, isEmpty);
+      expect(s.mine, hasLength(1));
+    }
+  });
+
+  test('nothing goes out before the lock is known', () async {
+    final FakeHomeWidgets widgets = FakeHomeWidgets();
+    await mine('My card', 'BEGIN:VCARD', kind: 'contact');
+    start(widgets);
+    await settle();
+    expect(widgets.sent, isEmpty);
+  });
+
+  test('no My codes and no History give an empty snapshot', () async {
+    final FakeHomeWidgets widgets = FakeHomeWidgets();
+    start(widgets).setLocked(false);
+    await settle();
+    expect(widgets.last!.mine, isEmpty);
+    expect(widgets.last!.recent, isEmpty);
+  });
+
+  test('new labels send the kinds again in their language', () async {
+    final FakeHomeWidgets widgets = FakeHomeWidgets();
+    await mine('Studio 5G', 'WIFI:S:Studio 5G;;');
+    final WidgetFeed f = start(widgets)..setLocked(false);
+    await settle();
+    f.setLabels(const _Labels('kind:'));
+    await settle();
+    expect(widgets.last!.mine.single.subtitle, 'kind:wifi');
+    // The pictures stay as drawn.
+    expect(drawn, hasLength(1));
+  });
+
+  test('sends one at a time, the last state last', () async {
+    final _SlowWidgets widgets = _SlowWidgets();
+    await mine('My card', 'BEGIN:VCARD', kind: 'contact');
+    await scan('LOT-42');
+    final WidgetFeed f = start(widgets)..setLocked(false);
+    await settle();
+    expect(widgets.running, 1);
+
+    // Changes while a send waits: a scan, then the lock.
+    await scan('https://pub.dev', kind: 'url');
+    await settle();
+    f.setLocked(true);
+    await settle();
+    expect(widgets.running, 1);
+
+    widgets.release.complete();
+    await settle();
+    expect(widgets.most, 1);
+    expect(widgets.sent.first.historyLocked, isFalse);
+    expect(widgets.last!.historyLocked, isTrue);
+    expect(widgets.last!.recent, isEmpty);
   });
 }

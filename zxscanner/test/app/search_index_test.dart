@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zxscanner/app/code_labels.dart';
 import 'package:zxscanner/app/search_index.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/history.dart';
@@ -7,7 +8,7 @@ import 'package:zxscanner/platform/system_search.dart';
 import '../data/support.dart';
 import '../support/fake_system_surfaces.dart';
 
-class _Labels implements SearchLabels {
+class _Labels implements CodeLabels {
   const _Labels([this.prefix = '']);
 
   final String prefix;

@@ -7,7 +7,6 @@ import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import 'desktop_menu_host.dart';
 import 'entry_host.dart';
-import 'home_widgets_host.dart';
 import 'l10n.dart';
 import 'preferences.dart';
 import 'router.dart';
@@ -54,11 +53,9 @@ class ZxScannerApp extends ConsumerWidget {
         child = FocusTraversalGroup(policy: keyboardTraversal, child: child!);
         // The menu bar item of a computer, while the app runs, the links
         // from outside, and History and My codes in the system's search
-        // and widgets (Android's home screen, iOS).
+        // and widgets (Android, iOS).
         final Widget app = EntryHost(
-          child: DesktopMenuHost(
-            child: HomeWidgetsHost(child: SystemSurfacesHost(child: child)),
-          ),
+          child: DesktopMenuHost(child: SystemSurfacesHost(child: child)),
         );
         // The canvas fonts write Latin only: other scripts get the system
         // font for every style.

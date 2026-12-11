@@ -1,5 +1,5 @@
+import 'package:zxscanner/platform/home_widgets.dart';
 import 'package:zxscanner/platform/system_search.dart';
-import 'package:zxscanner/platform/system_widgets.dart';
 
 /// A system search that records what the app asks of it.
 class FakeSystemSearch implements SystemSearch {
@@ -44,30 +44,23 @@ class FakeSystemSearch implements SystemSearch {
   }
 }
 
-/// Widgets that record what the app gives them.
-class FakeSystemWidgets implements SystemWidgets {
-  /// Every shelf given, in order.
-  final List<WidgetShelf> shelves = <WidgetShelf>[];
+/// Home-screen widgets that keep every snapshot the app sends; they need
+/// what Android's do unless told otherwise.
+class FakeHomeWidgets implements HomeWidgets {
+  FakeHomeWidgets({this.needs = const WidgetNeeds(recent: 4)});
 
-  /// How many times they were emptied.
-  int clears = 0;
+  @override
+  final WidgetNeeds needs;
 
-  /// What they show now; `null` when empty.
-  WidgetShelf? get shown => _shown;
-  WidgetShelf? _shown;
+  /// Every snapshot sent, in order.
+  final List<WidgetSnapshot> sent = <WidgetSnapshot>[];
+
+  /// The last one sent.
+  WidgetSnapshot? get last => sent.isEmpty ? null : sent.last;
 
   @override
   bool get supported => true;
 
   @override
-  Future<void> update(WidgetShelf shelf) async {
-    shelves.add(shelf);
-    _shown = shelf;
-  }
-
-  @override
-  Future<void> clear() async {
-    clears++;
-    _shown = null;
-  }
+  Future<void> update(WidgetSnapshot snapshot) async => sent.add(snapshot);
 }

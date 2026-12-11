@@ -2,21 +2,13 @@ import 'dart:async';
 
 import '../data/history.dart';
 import '../platform/system_search.dart';
-
-/// How a History entry reads in the system's search: the names of kinds
-/// and formats in the app's language.
-abstract interface class SearchLabels {
-  /// "Link", "Wi‑Fi".
-  String kind(String kind);
-
-  /// "QR Code", "EAN-13".
-  String format(String format);
-}
+import 'code_labels.dart';
 
 /// Keeps the system's search (Spotlight) in step with History while the
 /// History lock is off: the newest [limit] entries go in, changed ones are
 /// indexed again, and deleted ones, here or through sync, come out. When
-/// the lock turns on, everything comes out.
+/// the lock turns on, everything comes out (the rule of
+/// SystemSurfacesHost).
 ///
 /// There is no setting of its own: Settings has none on the board, and the
 /// lock is the user's way to keep History private.
@@ -31,7 +23,7 @@ class HistorySearchIndex {
 
   final HistoryRepository _history;
   final SystemSearch _search;
-  SearchLabels _labels;
+  CodeLabels _labels;
 
   /// How long changes gather before the index follows them: a batch of
   /// scans or an import is one update.
@@ -74,7 +66,7 @@ class HistorySearchIndex {
   }
 
   /// Writes the entries in the language of [labels] from now on.
-  Future<void> setLabels(SearchLabels labels) {
+  Future<void> setLabels(CodeLabels labels) {
     _labels = labels;
     _indexed = null;
     return _on == true ? _enqueue(_update) : _queue;
@@ -141,7 +133,7 @@ const Set<String> privateKinds = <String>{
 
 /// [entry] as the system's search shows it: its title, then its kind and
 /// format, and what it holds unless that is private ([privateKinds]).
-SearchEntry searchEntryOf(HistoryEntry entry, SearchLabels labels) {
+SearchEntry searchEntryOf(HistoryEntry entry, CodeLabels labels) {
   final String kind = entry.code.kind;
   final String format = labels.format(entry.code.format);
   final String text = privateKinds.contains(kind)
