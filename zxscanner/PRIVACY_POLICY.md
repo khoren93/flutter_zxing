@@ -55,6 +55,7 @@ Each feature is listed in Settings › Online features. With a feature off, the 
 | Products | The product barcode number (EAN, UPC) | Open Food Facts ([privacy policy](https://world.openfoodfacts.org/privacy)), then, if it does not know the product, Open Beauty Facts ([privacy policy](https://world.openbeautyfacts.org/privacy)) | When ZXScanner shows the result of a product barcode, while the feature is on |
 | Books | The ISBN | Open Library, run by the Internet Archive ([terms and privacy](https://archive.org/about/terms)), then, if it does not know the book, Google Books ([Google privacy policy](https://policies.google.com/privacy)) | When ZXScanner shows the result of an ISBN, while the feature is on |
 | Vehicles | The vehicle identification number (VIN) | NHTSA vPIC, the US National Highway Traffic Safety Administration ([privacy policy](https://www.nhtsa.gov/about-nhtsa/privacy-policy)) | When ZXScanner shows the result of a VIN, while the feature is on |
+| Font for PDFs | Nothing about you or your codes: a request for the font's description, then for the font file | khoren.dev, the site of ZXScanner's library, hosted on GitHub Pages ([GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)) | Once, when you agree to download it while making a PDF with Cyrillic or Armenian letters, or tap Download in Settings › Online features; it is kept on the device until you delete it there |
 
 The short-link check asks only for headers: it does not load the page, and it sends no cookies.
 

@@ -4,6 +4,7 @@ import 'dart:ui' show SemanticsRole;
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_zxing/rendering.dart' show PdfFont;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,8 +29,10 @@ import '../../ui/tokens.dart';
 import '../history/history_empty.dart' show historyFilterNames;
 import '../history/history_state.dart';
 import '../import/import_start.dart' show showNotice;
+import '../settings/pdf_font.dart';
 import '../settings/settings_scaffold.dart';
 import 'code_table.dart';
+import 'codes_pdf.dart' show codesPdfShows, codesPdfTexts;
 import 'columns_sheet.dart';
 import 'transfer_files.dart';
 
@@ -149,16 +152,36 @@ class TransferPageState extends ConsumerState<TransferPage> {
     try {
       final TransferRepository transfer = ref.read(transferProvider);
       final DateTime now = DateTime.now();
-      final ExportFile file = format == ExportFormat.backup
-          ? await makeExport(format, now: now, backup: await transfer.backup())
-          : await makeExport(
-              format,
-              now: now,
-              codes: await transfer.codes(await _ids(_scope)),
-              notes: notes,
-              places: places,
-              maker: ref.read(codeMakerProvider),
-            );
+      final ExportFile file;
+      if (format == ExportFormat.backup) {
+        file = await makeExport(
+          format,
+          now: now,
+          backup: await transfer.backup(),
+        );
+      } else {
+        final List<TransferCode> codes = await transfer.codes(
+          await _ids(_scope),
+        );
+        // Cyrillic or Armenian text in a PDF needs the downloaded font.
+        final PdfFont? font = format == ExportFormat.pdf && mounted
+            ? await pdfFontFor(
+                context,
+                ref,
+                codesPdfTexts(codes, notes: notes),
+                codesPdfShows,
+              )
+            : null;
+        file = await makeExport(
+          format,
+          now: now,
+          codes: codes,
+          notes: notes,
+          places: places,
+          maker: ref.read(codeMakerProvider),
+          pdfFont: font,
+        );
+      }
       final CodeFiles files = ref.read(codeFilesProvider);
       if (ref.read(capabilitiesProvider).startsOnCamera) {
         await files.share(file.bytes, file.name, file.mimeType);

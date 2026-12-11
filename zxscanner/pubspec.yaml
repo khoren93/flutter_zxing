@@ -71,6 +71,9 @@ dependencies:
   # challenge needs SHA-256.
   google_sign_in: ^7.2.0
   crypto: ^3.0.6
+  # The font for Cyrillic and Armenian in PDFs, downloaded when the user
+  # agrees, is kept in the app's support folder.
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

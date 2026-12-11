@@ -18,6 +18,7 @@ import '../../../ui/icons.dart';
 import '../../../ui/surfaces.dart';
 import '../../../ui/theme.dart';
 import '../../../ui/tokens.dart';
+import '../../settings/pdf_font.dart';
 import '../code_image.dart';
 import '../create_widgets.dart';
 import 'label_batch.dart';
@@ -77,6 +78,13 @@ class _LabelSheetPageState extends ConsumerState<LabelSheetPage> {
       _progress = 0;
     });
     try {
+      // Cyrillic or Armenian captions need the downloaded font.
+      final PdfFont? font = batch.caption
+          ? await pdfFontFor(context, ref, batch.items, labelSheetShows)
+          : null;
+      if (!mounted) {
+        return;
+      }
       final Uint8List pdf = await ref
           .read(codeMakerProvider)
           .labelSheetPdf(
@@ -87,6 +95,7 @@ class _LabelSheetPageState extends ConsumerState<LabelSheetPage> {
                 setState(() => _progress = done / total);
               }
             },
+            font: font,
           );
       final String name =
           'labels-${paper.code.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-')}.pdf';

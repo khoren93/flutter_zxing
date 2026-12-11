@@ -11,11 +11,13 @@ import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/transfer/columns_sheet.dart';
 import 'package:zxscanner/features/transfer/tables.dart';
 import 'package:zxscanner/platform/code_files.dart';
+import 'package:zxscanner/platform/pdf_font.dart';
 import 'package:zxscanner/ui/dropdown.dart';
 
 import '../support/app.dart';
 import '../support/fake_capabilities.dart';
 import '../support/fake_code_files.dart';
+import '../support/fake_pdf_font.dart';
 
 String _path(ProviderContainer container) =>
     container.read(routerProvider).state.uri.path;
@@ -65,12 +67,14 @@ Future<ProviderContainer> _open(
   required FakeCodeFiles files,
   bool phone = true,
   bool seed = true,
+  PdfFontSource? pdfFont,
 }) async {
   final ProviderContainer container = await pumpApp(
     tester,
     size: phone ? phoneSize : desktopSize,
     files: files,
     capabilities: FakeCapabilities(startsOnCamera: phone),
+    pdfFont: pdfFont,
   );
   if (seed) {
     await tester.runAsync(() => _seed(container.read(historyProvider)));
@@ -122,6 +126,41 @@ void main() {
       'https://pub.dev',
     ]);
     expect(rows.first, contains('Note'));
+    await _end(tester);
+  });
+
+  testWidgets('a PDF with Cyrillic asks for the font and embeds it', (
+    WidgetTester tester,
+  ) async {
+    final FakeCodeFiles files = FakeCodeFiles();
+    final FakePdfFontSource source = FakePdfFontSource(font: testPdfFont());
+    final ProviderContainer container = await _open(
+      tester,
+      files: files,
+      pdfFont: source,
+    );
+    await tester.runAsync(
+      () => container
+          .read(historyProvider)
+          .add(
+            const NewCode(
+              origin: CodeOrigin.camera,
+              format: 'qrCode',
+              payload: 'Склад 5',
+            ),
+          ),
+    );
+    await _settle(tester);
+    await _tap(tester, find.text('PDF'));
+    await _tap(tester, find.textContaining(RegExp(r'^Export \d+ codes$')));
+    expect(find.text('Download a font for PDFs?'), findsOneWidget);
+    await tester.tap(find.text('Download').last);
+    await _settle(tester);
+    expect(source.downloads, 1);
+    expect(files.sent.single.$2, endsWith('.pdf'));
+    final String pdf = latin1.decode(files.last!);
+    expect(pdf, contains('/F5 '));
+    expect(pdf, contains('/Subtype/Type0'));
     await _end(tester);
   });
 

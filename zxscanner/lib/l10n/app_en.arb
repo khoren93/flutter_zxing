@@ -2179,6 +2179,61 @@
   "@settingsOnlineFoot": {
     "description": "At the end of the Online features page."
   },
+  "settingsOnlinePdf": "PDFs",
+  "@settingsOnlinePdf": {
+    "description": "Label of the online download of the PDF font."
+  },
+  "pdfFontTitle": "Font for PDFs",
+  "@pdfFontTitle": {
+    "description": "A font downloaded for the Cyrillic and Armenian letters of PDFs."
+  },
+  "pdfFontMissing": "Cyrillic and Armenian letters in PDFs. About {kb} KB from khoren.dev",
+  "@pdfFontMissing": {
+    "description": "Under pdfFontTitle before the download: what it is for, its size in kilobytes and where it comes from.",
+    "placeholders": {
+      "kb": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfFontSaved": "Downloaded, {kb} KB: PDFs show Cyrillic and Armenian letters",
+  "@pdfFontSaved": {
+    "description": "Under pdfFontTitle once the font is on the device; kb is its size in kilobytes.",
+    "placeholders": {
+      "kb": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfFontDownloading": "Downloading…",
+  "@pdfFontDownloading": {
+    "description": "Under pdfFontTitle while the font downloads."
+  },
+  "pdfFontDownload": "Download",
+  "@pdfFontDownload": {
+    "description": "Downloads the PDF font."
+  },
+  "pdfFontDelete": "Delete",
+  "@pdfFontDelete": {
+    "description": "Deletes the downloaded PDF font."
+  },
+  "pdfFontAskTitle": "Download a font for PDFs?",
+  "@pdfFontAskTitle": {
+    "description": "Asks before the PDF font is downloaded."
+  },
+  "pdfFontAskBody": "The fonts built into PDFs have no Cyrillic or Armenian letters, so they print as ?. ZXScanner can download a font for them ({kb} KB) from khoren.dev, the site of its library, and keep it on this device. Only the font is requested: nothing about you or your codes is sent.",
+  "@pdfFontAskBody": {
+    "description": "Explains what the PDF font download asks for; kb is its size in kilobytes.",
+    "placeholders": {
+      "kb": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfFontFailed": "The font could not be downloaded",
+  "@pdfFontFailed": {
+    "description": "The PDF font download failed; a PDF is made without it."
+  },
   "settingsPrivacyKeeps": "What History keeps",
   "@settingsPrivacyKeeps": {
     "description": "Label of what History keeps."

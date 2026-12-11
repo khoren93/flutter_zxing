@@ -160,12 +160,21 @@ class OnlineFactsPanel extends ConsumerWidget {
   }
 }
 
-/// Asks once before an online feature is turned on: Turn on pops `true`.
+/// Asks once before an online feature is turned on: Turn on (or
+/// [confirm]) pops `true`.
 class OnlineAskDialog extends StatelessWidget {
-  const OnlineAskDialog({required this.title, required this.body, super.key});
+  const OnlineAskDialog({
+    required this.title,
+    required this.body,
+    this.confirm,
+    super.key,
+  });
 
   final String title;
   final String body;
+
+  /// The label of the button that agrees; Turn on by default.
+  final String? confirm;
 
   @override
   Widget build(BuildContext context) {
@@ -206,7 +215,7 @@ class OnlineAskDialog extends StatelessWidget {
                     onPressed: () => Navigator.of(context).pop(false),
                   ),
                   ZxButton(
-                    label: l10n.factsTurnOn,
+                    label: confirm ?? l10n.factsTurnOn,
                     kind: ZxButtonKind.primary,
                     onPressed: () => Navigator.of(context).pop(true),
                   ),
