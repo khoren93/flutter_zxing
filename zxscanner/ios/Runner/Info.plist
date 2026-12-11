@@ -34,8 +34,16 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>ZXScanner reads codes with the camera on this device. The picture is never stored or sent.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>ZXScanner adds the events you scan to your calendar when you tap Add.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>ZXScanner adds the contacts you scan when you tap Add.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>ZXScanner saves the codes you make to your photos when you ask.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>ZXScanner reads codes in the photos you choose, on this device.</string>
+	<key>ZXSHotspotConfiguration</key>
+	<string>$(ZXS_HOTSPOT_CONFIGURATION)</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
