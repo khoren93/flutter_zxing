@@ -136,17 +136,21 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         ],
       ),
       // Over the sections, so the sections' drop target does not take the
-      // files dropped to import.
+      // files dropped to import. Behind the lock wherever it is opened
+      // from: it writes all of History into a file.
       GoRoute(
         path: Uri.parse(historyTransferPath()).path,
-        builder: (BuildContext context, GoRouterState state) => TransferPage(
-          import: state.uri.queryParameters['mode'] == 'import',
-          scope: ExportScope.values
-              .asNameMap()[state.uri.queryParameters['scope']],
-          selected: switch (state.extra) {
-            final List<String> ids => ids,
-            _ => const <String>[],
-          },
+        builder: (BuildContext context, GoRouterState state) => HistoryLockGate(
+          page: true,
+          child: TransferPage(
+            import: state.uri.queryParameters['mode'] == 'import',
+            scope: ExportScope.values
+                .asNameMap()[state.uri.queryParameters['scope']],
+            selected: switch (state.extra) {
+              final List<String> ids => ids,
+              _ => const <String>[],
+            },
+          ),
         ),
       ),
       GoRoute(

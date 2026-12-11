@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,7 @@ import 'package:zxscanner/features/history/history_lock.dart';
 import 'package:zxscanner/features/history/history_page.dart';
 import 'package:zxscanner/features/result/result_page.dart';
 import 'package:zxscanner/features/settings/lock.dart';
+import 'package:zxscanner/features/transfer/transfer_page.dart';
 import 'package:zxscanner/platform/device_lock.dart';
 import 'package:zxscanner/ui/controls.dart';
 import 'package:zxscanner/ui/dropdown.dart';
@@ -232,6 +235,49 @@ void main() {
 
     await _go(tester, container, 'zxscanner://batch/f1');
     expect(_lockScreen, findsOneWidget);
+    await _end(tester);
+  });
+
+  testWidgets('export is behind the lock, also from Settings', (
+    WidgetTester tester,
+  ) async {
+    final FakeDeviceLock lock = FakeDeviceLock();
+    final ProviderContainer container = await _app(tester, lock);
+    await _go(tester, container, settingsPath);
+    unawaited(container.read(routerProvider).push(historyTransferPath()));
+    await _settle(tester);
+    expect(find.byType(TransferPage), findsNothing);
+    expect(_lockScreen, findsOneWidget);
+
+    lock.answer = UnlockResult.unlocked;
+    await tester.tap(find.text('Unlock with Face ID'));
+    await _settle(tester);
+    expect(find.byType(TransferPage), findsOneWidget);
+    await _end(tester);
+  });
+
+  testWidgets('the side bar hides the folders while History is locked', (
+    WidgetTester tester,
+  ) async {
+    final FakeDeviceLock lock = FakeDeviceLock();
+    final ProviderContainer container = await _app(
+      tester,
+      lock,
+      on: false,
+      size: desktopSize,
+    );
+    await tester.runAsync(
+      () => container.read(historyProvider).addFolder('Private trip'),
+    );
+    container.read(lockSettingsProvider.notifier).setOn(true);
+    await _go(tester, container, AppSection.history.path);
+    expect(_lockScreen, findsOneWidget);
+    expect(find.text('Private trip'), findsNothing);
+
+    lock.answer = UnlockResult.unlocked;
+    await tester.tap(find.text('Unlock with Face ID'));
+    await _settle(tester);
+    expect(find.text('Private trip'), findsWidgets);
     await _end(tester);
   });
 
