@@ -26,7 +26,7 @@ The camera image is used only to find codes, on the device. ZXScanner does not r
 
 ### How long History keeps codes
 
-By default History keeps codes until you delete them. In Settings › Privacy and lock › Keep codes you can choose 1 week, 1 month, 3 months or 1 year instead; older codes are then deleted when you change the setting and at each launch, except favourites and codes in My codes.
+By default History keeps codes until you delete them. In Settings › Privacy and lock › Keep codes you can choose 1 week, 1 month, 3 months or 1 year instead; older codes are then deleted when you change the setting and at each launch, except favourites and codes in My codes. While sync is on, History keeps codes until you delete them, and this setting is not used.
 
 ### The place of a scan
 
@@ -122,5 +122,7 @@ ZXScanner is not directed at children and collects no personal information from 
 If a new version of ZXScanner sends anything not listed here, or changes how data is kept, this policy will be updated before that version is released, and the date at the top will change. Every change is visible in the history of this file in the public repository.
 
 ## Contact
+
+ZXScanner is made by Khoren Markosyan, an independent developer, who is responsible for this policy and for the app.
 
 Questions about this policy or about ZXScanner's privacy: open an issue at <https://github.com/khoren93/flutter_zxing/issues>. Please do not post codes or other personal data in an issue, since issues are public.
