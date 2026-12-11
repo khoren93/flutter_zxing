@@ -24,6 +24,7 @@ import '../history/history_sheets.dart';
 import '../history/note_sheet.dart';
 import '../import/import_start.dart' show showNotice;
 import 'link_check.dart';
+import 'link_online_row.dart';
 import 'online_facts_panel.dart';
 import 'result_card.dart';
 import 'result_code.dart';
@@ -586,7 +587,10 @@ class _CheckPanel extends StatelessWidget {
             ),
             for (final ResultCheckRow row in check.rows) ...<Widget>[
               const SizedBox(height: space3),
-              _CheckRow(row),
+              if (row.live case final (LiveLinkCheck, Uri) live)
+                LiveLinkRow(row, live.$1, live.$2)
+              else
+                ResultCheckRowView(row),
             ],
           ],
         ),
@@ -595,17 +599,20 @@ class _CheckPanel extends StatelessWidget {
   }
 }
 
-class _CheckRow extends StatelessWidget {
-  const _CheckRow(this.row);
+/// One finding of a check: its mark, text and detail, and an [action]
+/// under them, such as Check for an online check that is off.
+class ResultCheckRowView extends StatelessWidget {
+  const ResultCheckRowView(this.row, {this.action, super.key});
 
   final ResultCheckRow row;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
     final (_, Color ink) = _toneColors(c, row.tone);
-    return MergeSemantics(
+    final Widget finding = MergeSemantics(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -641,6 +648,19 @@ class _CheckRow extends StatelessWidget {
         ],
       ),
     );
+    if (action case final Widget action) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          finding,
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 30, top: space2),
+            child: action,
+          ),
+        ],
+      );
+    }
+    return finding;
   }
 }
 

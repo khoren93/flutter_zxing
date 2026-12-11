@@ -3218,4 +3218,57 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get entryCallerTitleAny => 'Скан для другого приложения';
+
+  @override
+  String get linkOnlineCheck => 'Проверить';
+
+  @override
+  String get linkOnlineAskUnshortenTitle => 'Раскрывать короткие ссылки?';
+
+  @override
+  String linkOnlineAskUnshortenBody(String host) {
+    return 'ZXScanner спросит у $host, куда ведёт ссылка, не открывая страницу. $host увидит ссылку. Выключить можно в Настройках › Онлайн-функции.';
+  }
+
+  @override
+  String get linkOnlineAskSafeTitle => 'Проверять ссылки в Google?';
+
+  @override
+  String get linkOnlineAskSafeBody =>
+      'ZXScanner отправит адрес в Google Safe Browsing до того, как вы его откроете. Выключить можно в Настройках › Онлайн-функции.';
+
+  @override
+  String get linkOnlineAsking => 'Спрашиваем…';
+
+  @override
+  String get linkOnlineUnreachable => 'Сейчас не удалось спросить';
+
+  @override
+  String linkOnlineLeadsTo(String host) {
+    return 'Ведёт на $host';
+  }
+
+  @override
+  String get linkOnlineNotShort => 'Никуда больше не ведёт';
+
+  @override
+  String get linkOnlineSafeClean => 'Нет в списках опасных сайтов Google';
+
+  @override
+  String get linkOnlineSafeListed => 'Google считает его опасным';
+
+  @override
+  String get linkOnlineSafeNoKey => 'Не настроена в этой сборке';
+
+  @override
+  String get linkOnlineMalware => 'вредоносные программы';
+
+  @override
+  String get linkOnlinePhishing => 'фишинг';
+
+  @override
+  String get linkOnlineUnwanted => 'нежелательные программы';
+
+  @override
+  String get linkOnlineHarmful => 'вредные приложения';
 }

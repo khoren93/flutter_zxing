@@ -876,5 +876,21 @@
   "actionSavedToPhotos": "Сохранено в Фото",
   "actionPhotosDenied": "Приложению не разрешено добавлять в Фото: разрешите это в Настройках",
   "entryCallerTitle": "Скан для {app}",
-  "entryCallerTitleAny": "Скан для другого приложения"
+  "entryCallerTitleAny": "Скан для другого приложения",
+  "linkOnlineCheck": "Проверить",
+  "linkOnlineAskUnshortenTitle": "Раскрывать короткие ссылки?",
+  "linkOnlineAskUnshortenBody": "ZXScanner спросит у {host}, куда ведёт ссылка, не открывая страницу. {host} увидит ссылку. Выключить можно в Настройках › Онлайн-функции.",
+  "linkOnlineAskSafeTitle": "Проверять ссылки в Google?",
+  "linkOnlineAskSafeBody": "ZXScanner отправит адрес в Google Safe Browsing до того, как вы его откроете. Выключить можно в Настройках › Онлайн-функции.",
+  "linkOnlineAsking": "Спрашиваем…",
+  "linkOnlineUnreachable": "Сейчас не удалось спросить",
+  "linkOnlineLeadsTo": "Ведёт на {host}",
+  "linkOnlineNotShort": "Никуда больше не ведёт",
+  "linkOnlineSafeClean": "Нет в списках опасных сайтов Google",
+  "linkOnlineSafeListed": "Google считает его опасным",
+  "linkOnlineSafeNoKey": "Не настроена в этой сборке",
+  "linkOnlineMalware": "вредоносные программы",
+  "linkOnlinePhishing": "фишинг",
+  "linkOnlineUnwanted": "нежелательные программы",
+  "linkOnlineHarmful": "вредные приложения"
 }

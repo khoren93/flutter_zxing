@@ -111,7 +111,12 @@ final class ResultCheckRow {
     required this.title,
     this.detail,
     this.online = false,
+    this.live,
   });
+
+  /// The online check this row stands for, with the address it would send;
+  /// the page runs it once the user turns it on.
+  final (LiveLinkCheck, Uri)? live;
 
   final ResultTone tone;
   final ScannerIconData icon;
@@ -121,6 +126,15 @@ final class ResultCheckRow {
   /// A check that would send something away: marked "online" and not done
   /// unless the user turns it on.
   final bool online;
+}
+
+/// The online checks of a link (C2-03), off until the user turns them on.
+enum LiveLinkCheck {
+  /// Where a short link leads, asked of its host without opening the page.
+  unshorten,
+
+  /// Google Safe Browsing.
+  safeBrowsing,
 }
 
 /// The check of a link or a payment: a headline and its findings.

@@ -5358,6 +5358,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan for another app'**
   String get entryCallerTitleAny;
+
+  /// Runs an online check of a link that is off
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get linkOnlineCheck;
+
+  /// Asks once before following a short link
+  ///
+  /// In en, this message translates to:
+  /// **'Follow short links?'**
+  String get linkOnlineAskUnshortenTitle;
+
+  /// What following a short link sends
+  ///
+  /// In en, this message translates to:
+  /// **'ZXScanner asks {host} where the link leads, without opening the page. {host} sees the link. You can turn it off in Settings › Online features.'**
+  String linkOnlineAskUnshortenBody(String host);
+
+  /// Asks once before the first Safe Browsing check
+  ///
+  /// In en, this message translates to:
+  /// **'Check links with Google?'**
+  String get linkOnlineAskSafeTitle;
+
+  /// What a Safe Browsing check sends
+  ///
+  /// In en, this message translates to:
+  /// **'ZXScanner sends the address to Google Safe Browsing before you open it. You can turn it off in Settings › Online features.'**
+  String get linkOnlineAskSafeBody;
+
+  /// While an online check runs
+  ///
+  /// In en, this message translates to:
+  /// **'Asking…'**
+  String get linkOnlineAsking;
+
+  /// An online check could not be made
+  ///
+  /// In en, this message translates to:
+  /// **'Could not ask now'**
+  String get linkOnlineUnreachable;
+
+  /// Where a short link ends
+  ///
+  /// In en, this message translates to:
+  /// **'Leads to {host}'**
+  String linkOnlineLeadsTo(String host);
+
+  /// A short link that does not redirect
+  ///
+  /// In en, this message translates to:
+  /// **'It leads nowhere else'**
+  String get linkOnlineNotShort;
+
+  /// Safe Browsing found nothing
+  ///
+  /// In en, this message translates to:
+  /// **'Not on Google\'s lists of dangerous sites'**
+  String get linkOnlineSafeClean;
+
+  /// Safe Browsing listed the address
+  ///
+  /// In en, this message translates to:
+  /// **'Google lists it as dangerous'**
+  String get linkOnlineSafeListed;
+
+  /// Safe Browsing has no key in this build
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up in this build'**
+  String get linkOnlineSafeNoKey;
+
+  /// A Safe Browsing threat
+  ///
+  /// In en, this message translates to:
+  /// **'malware'**
+  String get linkOnlineMalware;
+
+  /// A Safe Browsing threat
+  ///
+  /// In en, this message translates to:
+  /// **'phishing'**
+  String get linkOnlinePhishing;
+
+  /// A Safe Browsing threat
+  ///
+  /// In en, this message translates to:
+  /// **'unwanted software'**
+  String get linkOnlineUnwanted;
+
+  /// A Safe Browsing threat
+  ///
+  /// In en, this message translates to:
+  /// **'harmful apps'**
+  String get linkOnlineHarmful;
 }
 
 class _AppLocalizationsDelegate

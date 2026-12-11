@@ -4351,5 +4351,79 @@
   "entryCallerTitleAny": "Scan for another app",
   "@entryCallerTitleAny": {
     "description": "Title over the camera when another app, whose name is unknown, started ZXScanner to scan a code for it."
+  },
+  "linkOnlineCheck": "Check",
+  "@linkOnlineCheck": {
+    "description": "Runs an online check of a link that is off"
+  },
+  "linkOnlineAskUnshortenTitle": "Follow short links?",
+  "@linkOnlineAskUnshortenTitle": {
+    "description": "Asks once before following a short link"
+  },
+  "linkOnlineAskUnshortenBody": "ZXScanner asks {host} where the link leads, without opening the page. {host} sees the link. You can turn it off in Settings › Online features.",
+  "@linkOnlineAskUnshortenBody": {
+    "description": "What following a short link sends",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "linkOnlineAskSafeTitle": "Check links with Google?",
+  "@linkOnlineAskSafeTitle": {
+    "description": "Asks once before the first Safe Browsing check"
+  },
+  "linkOnlineAskSafeBody": "ZXScanner sends the address to Google Safe Browsing before you open it. You can turn it off in Settings › Online features.",
+  "@linkOnlineAskSafeBody": {
+    "description": "What a Safe Browsing check sends"
+  },
+  "linkOnlineAsking": "Asking…",
+  "@linkOnlineAsking": {
+    "description": "While an online check runs"
+  },
+  "linkOnlineUnreachable": "Could not ask now",
+  "@linkOnlineUnreachable": {
+    "description": "An online check could not be made"
+  },
+  "linkOnlineLeadsTo": "Leads to {host}",
+  "@linkOnlineLeadsTo": {
+    "description": "Where a short link ends",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "linkOnlineNotShort": "It leads nowhere else",
+  "@linkOnlineNotShort": {
+    "description": "A short link that does not redirect"
+  },
+  "linkOnlineSafeClean": "Not on Google's lists of dangerous sites",
+  "@linkOnlineSafeClean": {
+    "description": "Safe Browsing found nothing"
+  },
+  "linkOnlineSafeListed": "Google lists it as dangerous",
+  "@linkOnlineSafeListed": {
+    "description": "Safe Browsing listed the address"
+  },
+  "linkOnlineSafeNoKey": "Not set up in this build",
+  "@linkOnlineSafeNoKey": {
+    "description": "Safe Browsing has no key in this build"
+  },
+  "linkOnlineMalware": "malware",
+  "@linkOnlineMalware": {
+    "description": "A Safe Browsing threat"
+  },
+  "linkOnlinePhishing": "phishing",
+  "@linkOnlinePhishing": {
+    "description": "A Safe Browsing threat"
+  },
+  "linkOnlineUnwanted": "unwanted software",
+  "@linkOnlineUnwanted": {
+    "description": "A Safe Browsing threat"
+  },
+  "linkOnlineHarmful": "harmful apps",
+  "@linkOnlineHarmful": {
+    "description": "A Safe Browsing threat"
   }
 }

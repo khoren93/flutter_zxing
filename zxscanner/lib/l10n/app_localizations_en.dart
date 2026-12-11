@@ -3164,4 +3164,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryCallerTitleAny => 'Scan for another app';
+
+  @override
+  String get linkOnlineCheck => 'Check';
+
+  @override
+  String get linkOnlineAskUnshortenTitle => 'Follow short links?';
+
+  @override
+  String linkOnlineAskUnshortenBody(String host) {
+    return 'ZXScanner asks $host where the link leads, without opening the page. $host sees the link. You can turn it off in Settings › Online features.';
+  }
+
+  @override
+  String get linkOnlineAskSafeTitle => 'Check links with Google?';
+
+  @override
+  String get linkOnlineAskSafeBody =>
+      'ZXScanner sends the address to Google Safe Browsing before you open it. You can turn it off in Settings › Online features.';
+
+  @override
+  String get linkOnlineAsking => 'Asking…';
+
+  @override
+  String get linkOnlineUnreachable => 'Could not ask now';
+
+  @override
+  String linkOnlineLeadsTo(String host) {
+    return 'Leads to $host';
+  }
+
+  @override
+  String get linkOnlineNotShort => 'It leads nowhere else';
+
+  @override
+  String get linkOnlineSafeClean => 'Not on Google\'s lists of dangerous sites';
+
+  @override
+  String get linkOnlineSafeListed => 'Google lists it as dangerous';
+
+  @override
+  String get linkOnlineSafeNoKey => 'Not set up in this build';
+
+  @override
+  String get linkOnlineMalware => 'malware';
+
+  @override
+  String get linkOnlinePhishing => 'phishing';
+
+  @override
+  String get linkOnlineUnwanted => 'unwanted software';
+
+  @override
+  String get linkOnlineHarmful => 'harmful apps';
 }

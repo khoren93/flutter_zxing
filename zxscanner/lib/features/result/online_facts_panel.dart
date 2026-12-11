@@ -139,7 +139,7 @@ class OnlineFactsPanel extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
     final bool? yes = await showDialog<bool>(
       context: context,
-      builder: (BuildContext context) => _AskDialog(
+      builder: (BuildContext context) => OnlineAskDialog(
         title: l10n.factsAskTitle(switch (query.kind) {
           FactsKind.product => l10n.factsProducts,
           FactsKind.book => l10n.factsBooks,
@@ -156,8 +156,9 @@ class OnlineFactsPanel extends ConsumerWidget {
   }
 }
 
-class _AskDialog extends StatelessWidget {
-  const _AskDialog({required this.title, required this.body});
+/// Asks once before an online feature is turned on: Turn on pops `true`.
+class OnlineAskDialog extends StatelessWidget {
+  const OnlineAskDialog({required this.title, required this.body, super.key});
 
   final String title;
   final String body;

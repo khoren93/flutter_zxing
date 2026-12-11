@@ -233,6 +233,7 @@ final class ResultCards {
       title: l10n.resultLinkUnshorten,
       detail: l10n.resultLinkUnshortenDetail(c.asciiHost),
       online: true,
+      live: (LiveLinkCheck.unshorten, c.url),
     );
     final ResultCheckRow safeBrowsing = ResultCheckRow(
       tone: ResultTone.off,
@@ -240,6 +241,7 @@ final class ResultCards {
       title: l10n.resultLinkSafeBrowsing,
       detail: l10n.resultLinkSafeBrowsingDetail,
       online: true,
+      live: (LiveLinkCheck.safeBrowsing, c.url),
     );
     switch (c.verdict) {
       case LinkVerdict.deceptive:

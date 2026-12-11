@@ -876,5 +876,21 @@
   "actionSavedToPhotos": "Պահպանվեց Լուսանկարներում",
   "actionPhotosDenied": "Հավելվածին թույլատրված չէ ավելացնել Լուսանկարներում. թույլ տվեք Կարգավորումներում",
   "entryCallerTitle": "Սկան {app}-ի համար",
-  "entryCallerTitleAny": "Սկան այլ հավելվածի համար"
+  "entryCallerTitleAny": "Սկան այլ հավելվածի համար",
+  "linkOnlineCheck": "Ստուգել",
+  "linkOnlineAskUnshortenTitle": "Բացե՞լ կարճ հղումները",
+  "linkOnlineAskUnshortenBody": "ZXScanner-ը կհարցնի {host}-ին, թե ուր է տանում հղումը՝ առանց էջը բացելու։ {host}-ը կտեսնի հղումը։ Անջատել կարող եք Կարգավորումներ › Առցանց գործառույթներ բաժնում։",
+  "linkOnlineAskSafeTitle": "Ստուգե՞լ հղումները Google-ում",
+  "linkOnlineAskSafeBody": "ZXScanner-ը հասցեն կուղարկի Google Safe Browsing՝ նախքան այն բացելը։ Անջատել կարող եք Կարգավորումներ › Առցանց գործառույթներ բաժնում։",
+  "linkOnlineAsking": "Հարցնում ենք…",
+  "linkOnlineUnreachable": "Այժմ չհաջողվեց հարցնել",
+  "linkOnlineLeadsTo": "Տանում է {host}",
+  "linkOnlineNotShort": "Այլ տեղ չի տանում",
+  "linkOnlineSafeClean": "Google-ի վտանգավոր կայքերի ցուցակներում չէ",
+  "linkOnlineSafeListed": "Google-ը այն վտանգավոր է համարում",
+  "linkOnlineSafeNoKey": "Այս տարբերակում կարգավորված չէ",
+  "linkOnlineMalware": "վնասակար ծրագրեր",
+  "linkOnlinePhishing": "ֆիշինգ",
+  "linkOnlineUnwanted": "անցանկալի ծրագրեր",
+  "linkOnlineHarmful": "վնասակար հավելվածներ"
 }

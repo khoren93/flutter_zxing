@@ -3169,4 +3169,58 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get entryCallerTitleAny => 'Սկան այլ հավելվածի համար';
+
+  @override
+  String get linkOnlineCheck => 'Ստուգել';
+
+  @override
+  String get linkOnlineAskUnshortenTitle => 'Բացե՞լ կարճ հղումները';
+
+  @override
+  String linkOnlineAskUnshortenBody(String host) {
+    return 'ZXScanner-ը կհարցնի $host-ին, թե ուր է տանում հղումը՝ առանց էջը բացելու։ $host-ը կտեսնի հղումը։ Անջատել կարող եք Կարգավորումներ › Առցանց գործառույթներ բաժնում։';
+  }
+
+  @override
+  String get linkOnlineAskSafeTitle => 'Ստուգե՞լ հղումները Google-ում';
+
+  @override
+  String get linkOnlineAskSafeBody =>
+      'ZXScanner-ը հասցեն կուղարկի Google Safe Browsing՝ նախքան այն բացելը։ Անջատել կարող եք Կարգավորումներ › Առցանց գործառույթներ բաժնում։';
+
+  @override
+  String get linkOnlineAsking => 'Հարցնում ենք…';
+
+  @override
+  String get linkOnlineUnreachable => 'Այժմ չհաջողվեց հարցնել';
+
+  @override
+  String linkOnlineLeadsTo(String host) {
+    return 'Տանում է $host';
+  }
+
+  @override
+  String get linkOnlineNotShort => 'Այլ տեղ չի տանում';
+
+  @override
+  String get linkOnlineSafeClean =>
+      'Google-ի վտանգավոր կայքերի ցուցակներում չէ';
+
+  @override
+  String get linkOnlineSafeListed => 'Google-ը այն վտանգավոր է համարում';
+
+  @override
+  String get linkOnlineSafeNoKey => 'Այս տարբերակում կարգավորված չէ';
+
+  @override
+  String get linkOnlineMalware => 'վնասակար ծրագրեր';
+
+  @override
+  String get linkOnlinePhishing => 'ֆիշինգ';
+
+  @override
+  String get linkOnlineUnwanted => 'անցանկալի ծրագրեր';
+
+  @override
+  String get linkOnlineHarmful => 'վնասակար հավելվածներ';
 }

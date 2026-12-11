@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
+import '../../platform/link_online.dart';
 import '../../ui/icons.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
@@ -70,7 +71,11 @@ class OnlinePage extends ConsumerWidget {
             toggle(
               OnlineFeature.safeBrowsing,
               l10n.settingsOnlineSafeBrowsing,
-              l10n.settingsOnlineSafeBrowsingDetail,
+              // A build without a key cannot ask Google: it says so.
+              ref.watch(linkOnlineProvider).canCheckSafeBrowsing
+                  ? l10n.settingsOnlineSafeBrowsingDetail
+                  : '${l10n.settingsOnlineSafeBrowsingDetail} '
+                        '${l10n.linkOnlineSafeNoKey}.',
             ),
             toggle(
               OnlineFeature.shortLinks,
