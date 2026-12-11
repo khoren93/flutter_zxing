@@ -22,11 +22,15 @@ final class CopyIntent extends ResultIntent {
   final String text;
 }
 
-/// Opens [uri] in the browser or the app it belongs to.
+/// Opens [uri] in the browser or the app it belongs to. Where no app opens
+/// it, [orCopy] goes on the clipboard instead, with [copiedNote] or a
+/// general notice.
 final class OpenIntent extends ResultIntent {
-  const OpenIntent(this.uri);
+  const OpenIntent(this.uri, {this.orCopy, this.copiedNote});
 
   final Uri uri;
+  final String? orCopy;
+  final String? copiedNote;
 }
 
 /// Shares [text].
@@ -36,18 +40,29 @@ final class ShareIntent extends ResultIntent {
   final String text;
 }
 
-/// Hands the vCard [vCard] to the system's contacts.
+/// Hands [contact], written as the vCard [vCard], to the system's
+/// contacts.
 final class AddContactIntent extends ResultIntent {
-  const AddContactIntent(this.vCard);
+  const AddContactIntent(this.contact, this.vCard);
 
+  final ContactContent contact;
   final String vCard;
 }
 
-/// Hands the iCalendar [iCalendar] to the system's calendar.
+/// Hands [event], written as the iCalendar [iCalendar], to the system's
+/// calendar.
 final class AddEventIntent extends ResultIntent {
-  const AddEventIntent(this.iCalendar);
+  const AddEventIntent(this.event, this.iCalendar);
 
+  final EventContent event;
   final String iCalendar;
+}
+
+/// Adds the eSIM of [activationCode] through the system.
+final class AddEsimIntent extends ResultIntent {
+  const AddEsimIntent(this.activationCode);
+
+  final String activationCode;
 }
 
 /// Saves [bytes] as a file called [name].
@@ -265,15 +280,16 @@ final class ResultPlatform {
     required this.isWeb,
     required this.canShare,
     required this.canJoinWifi,
+    this.canAddEsim = false,
   });
 
   final TargetPlatform platform;
   final bool isWeb;
 
-  /// Whether there is a share sheet: also how contacts, events and files
-  /// reach their apps until C2-02.
+  /// Whether there is a share sheet: also how a file of bytes is saved.
   final bool canShare;
   final bool canJoinWifi;
+  final bool canAddEsim;
 
   bool get apple =>
       !isWeb &&
@@ -305,6 +321,24 @@ Uri mapsUri(GeoContent geo, ResultPlatform where) {
     'mlat': lat,
     'mlon': lon,
   }).replace(fragment: 'map=16/$lat/$lon');
+}
+
+/// Directions to [geo]: the system's maps on Apple devices, the map app
+/// that takes Google's directions link on Android, OpenStreetMap elsewhere.
+Uri directionsUri(GeoContent geo, ResultPlatform where) {
+  final String point = '${geo.latitude},${geo.longitude}';
+  if (where.apple) {
+    return Uri.https('maps.apple.com', '/', <String, String>{'daddr': point});
+  }
+  if (where.android) {
+    return Uri.https('www.google.com', '/maps/dir/', <String, String>{
+      'api': '1',
+      'destination': point,
+    });
+  }
+  return Uri.https('www.openstreetmap.org', '/directions', <String, String>{
+    'to': point,
+  });
 }
 
 /// [value] in groups of four, as IBANs and long references are printed.

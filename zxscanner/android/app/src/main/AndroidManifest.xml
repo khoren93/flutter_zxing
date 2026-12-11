@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Joining a Wi-Fi network from its code: a suggestion (Android 10), or
+         adding it (Android 9 and older). Normal permissions, never asked. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <application
         android:label="ZXScanner"
         android:name="${applicationName}"

@@ -3124,4 +3124,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelsSavePaper => 'Save paper';
+
+  @override
+  String get actionNoAppCopied => 'No app here opens it, so it is copied';
+
+  @override
+  String get actionOtpKeyCopied =>
+      'No authenticator app here: the setup key is copied';
+
+  @override
+  String get actionDirections => 'Directions';
+
+  @override
+  String get actionAddEsim => 'Add eSIM';
+
+  @override
+  String get actionEsimPaste =>
+      'The activation code is copied: in the eSIM screen, choose to enter a code and paste it';
+
+  @override
+  String get actionWifiSaved => 'Saved';
+
+  @override
+  String actionWifiSavedTo(String network) {
+    return '$network is saved: allow it in the notification and the phone joins it';
+  }
+
+  @override
+  String get actionSavedToPhotos => 'Saved to Photos';
+
+  @override
+  String get actionPhotosDenied =>
+      'The app may not add to Photos: allow it in Settings';
 }

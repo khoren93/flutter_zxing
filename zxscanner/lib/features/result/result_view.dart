@@ -49,6 +49,7 @@ class ResultView extends ConsumerStatefulWidget {
 
 class _ResultViewState extends ConsumerState<ResultView> {
   bool _joined = false;
+  bool _saved = false;
   bool _revealed = false;
 
   @override
@@ -56,6 +57,7 @@ class _ResultViewState extends ConsumerState<ResultView> {
     super.didUpdateWidget(old);
     if (old.code.barcode.text != widget.code.barcode.text) {
       _joined = false;
+      _saved = false;
       _revealed = false;
     }
   }
@@ -70,6 +72,7 @@ class _ResultViewState extends ConsumerState<ResultView> {
         isWeb: kIsWeb,
         canShare: ref.watch(capabilitiesProvider).canShare,
         canJoinWifi: system.canJoinWifi,
+        canAddEsim: system.canAddEsim,
       ),
       now: DateTime.now(),
     );
@@ -92,18 +95,49 @@ class _ResultViewState extends ConsumerState<ResultView> {
       case CopyIntent(:final String text):
         await system.copy(text);
         notice(copied);
-      case OpenIntent(:final Uri uri):
+      case OpenIntent(
+        :final Uri uri,
+        :final String? orCopy,
+        :final String? copiedNote,
+      ):
+        bool opened;
         try {
-          await system.openLink(uri);
+          opened = await system.openLink(uri);
         } on Object {
+          opened = false;
+        }
+        if (opened) {
+          return;
+        }
+        // No app here takes it: what it holds goes on the clipboard.
+        if (orCopy == null) {
           notice(l10n.resultOpenFailed);
+        } else {
+          await system.copy(orCopy);
+          notice(copiedNote ?? l10n.actionNoAppCopied);
         }
       case ShareIntent(:final String text):
         await system.share(text);
-      case AddContactIntent(:final String vCard):
-        await system.addContact(vCard);
-      case AddEventIntent(:final String iCalendar):
-        await system.addEvent(iCalendar);
+      case AddContactIntent(:final ContactContent contact, :final String vCard):
+        if (await system.addContact(contact, vCard) == SystemOutcome.failed) {
+          await system.copy(vCard);
+          notice(l10n.actionNoAppCopied);
+        }
+      case AddEventIntent(:final EventContent event, :final String iCalendar):
+        if (await system.addEvent(event, iCalendar) == SystemOutcome.failed) {
+          await system.copy(iCalendar);
+          notice(l10n.actionNoAppCopied);
+        }
+      case AddEsimIntent(:final String activationCode):
+        switch (await system.addEsim(activationCode)) {
+          case EsimAdd.opened:
+            break;
+          case EsimAdd.pasteCode:
+            notice(l10n.actionEsimPaste);
+          case EsimAdd.failed:
+            await system.copy(activationCode);
+            notice(l10n.actionNoAppCopied);
+        }
       case SaveFileIntent(:final Uint8List bytes, :final String name):
         await system.shareFile(
           bytes,
@@ -111,14 +145,19 @@ class _ResultViewState extends ConsumerState<ResultView> {
           mimeType: 'application/octet-stream',
         );
       case JoinWifiIntent(:final WifiContent wifi):
-        final bool joined = await system.joinWifi(wifi);
+        final WifiJoin join = await system.joinWifi(wifi);
         if (!mounted) {
           return;
         }
-        if (joined) {
-          setState(() => _joined = true);
-        } else {
-          notice(l10n.resultWifiJoinFailed);
+        switch (join) {
+          case WifiJoin.joined:
+            setState(() => _joined = true);
+          case WifiJoin.saved:
+            setState(() => _saved = true);
+          case WifiJoin.cancelled:
+            break;
+          case WifiJoin.failed:
+            notice(l10n.resultWifiJoinFailed);
         }
       case ShowCodeIntent():
         await showResultCode(context, widget.code);
@@ -130,7 +169,7 @@ class _ResultViewState extends ConsumerState<ResultView> {
   @override
   Widget build(BuildContext context) {
     final ResultCard card = _cards(context)
-        .of(widget.code, joined: _joined, revealed: _revealed);
+        .of(widget.code, joined: _joined, saved: _saved, revealed: _revealed);
     final bool apple =
         defaultTargetPlatform == TargetPlatform.macOS ||
         defaultTargetPlatform == TargetPlatform.iOS;

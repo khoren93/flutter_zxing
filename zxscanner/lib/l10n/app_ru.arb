@@ -865,5 +865,14 @@
   "labelsFillIn": "Заполните все размеры",
   "labelsFits": "Помещается на {page}: {used} из {size}",
   "labelsTooBig": "Не помещается на {page}: {used} из {size}",
-  "labelsSavePaper": "Сохранить бумагу"
+  "labelsSavePaper": "Сохранить бумагу",
+  "actionNoAppCopied": "Здесь нет приложения, которое это откроет, поэтому оно скопировано",
+  "actionOtpKeyCopied": "Здесь нет приложения-аутентификатора: ключ настройки скопирован",
+  "actionDirections": "Маршрут",
+  "actionAddEsim": "Добавить eSIM",
+  "actionEsimPaste": "Код активации скопирован: на экране eSIM выберите ввод кода и вставьте его",
+  "actionWifiSaved": "Сохранено",
+  "actionWifiSavedTo": "{network} сохранена: разрешите в уведомлении, и телефон подключится",
+  "actionSavedToPhotos": "Сохранено в Фото",
+  "actionPhotosDenied": "Приложению не разрешено добавлять в Фото: разрешите это в Настройках"
 }

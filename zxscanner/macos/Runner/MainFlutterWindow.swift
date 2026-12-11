@@ -1,11 +1,14 @@
 import Carbon.HIToolbox
 import Cocoa
 import FlutterMacOS
+import PDFKit
 import UserNotifications
 
 class MainFlutterWindow: NSWindow {
   /// The menu bar item; kept as long as the window.
   private var desktopMenu: DesktopMenu?
+  /// The print dialog for the app's PDFs; kept as long as the window.
+  private var system: SystemChannel?
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -16,8 +19,60 @@ class MainFlutterWindow: NSWindow {
     RegisterGeneratedPlugins(registry: flutterViewController)
     desktopMenu = DesktopMenu(
       messenger: flutterViewController.engine.binaryMessenger, window: self)
+    system = SystemChannel(messenger: flutterViewController.engine.binaryMessenger, window: self)
 
     super.awakeFromNib()
+  }
+}
+
+/// The Mac's part of the channel `zxscanner/system`
+/// (lib/platform/system_actions.dart): the print dialog for a PDF, as a
+/// sheet on the window. Contacts and events go to their apps as files from
+/// the Dart side; the Mac joins no Wi‑Fi and adds no eSIM for the app.
+final class SystemChannel: NSObject {
+  private let channel: FlutterMethodChannel
+  private weak var window: NSWindow?
+
+  init(messenger: FlutterBinaryMessenger, window: NSWindow) {
+    channel = FlutterMethodChannel(name: "zxscanner/system", binaryMessenger: messenger)
+    self.window = window
+    super.init()
+    channel.setMethodCallHandler { [weak self] call, result in
+      self?.handle(call, result)
+    }
+  }
+
+  private func handle(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
+    let args = call.arguments as? [String: Any] ?? [:]
+    switch call.method {
+    case "abilities":
+      result(["wifi": false, "esim": false])
+    case "printPdf":
+      printPdf(args, result)
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private func printPdf(_ args: [String: Any], _ result: @escaping FlutterResult) {
+    guard let data = (args["bytes"] as? FlutterStandardTypedData)?.data,
+      let document = PDFDocument(data: data),
+      let operation = document.printOperation(
+        for: NSPrintInfo.shared, scalingMode: .pageScaleNone, autoRotate: true)
+    else {
+      result("failed")
+      return
+    }
+    operation.jobTitle = args["name"] as? String
+    operation.showsPrintPanel = true
+    operation.showsProgressPanel = true
+    if let window {
+      operation.runModal(
+        for: window, delegate: nil, didRun: nil, contextInfo: nil)
+      result("done")
+    } else {
+      result(operation.run() ? "done" : "cancelled")
+    }
   }
 }
 

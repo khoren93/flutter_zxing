@@ -3177,4 +3177,37 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get labelsSavePaper => 'Сохранить бумагу';
+
+  @override
+  String get actionNoAppCopied =>
+      'Здесь нет приложения, которое это откроет, поэтому оно скопировано';
+
+  @override
+  String get actionOtpKeyCopied =>
+      'Здесь нет приложения-аутентификатора: ключ настройки скопирован';
+
+  @override
+  String get actionDirections => 'Маршрут';
+
+  @override
+  String get actionAddEsim => 'Добавить eSIM';
+
+  @override
+  String get actionEsimPaste =>
+      'Код активации скопирован: на экране eSIM выберите ввод кода и вставьте его';
+
+  @override
+  String get actionWifiSaved => 'Сохранено';
+
+  @override
+  String actionWifiSavedTo(String network) {
+    return '$network сохранена: разрешите в уведомлении, и телефон подключится';
+  }
+
+  @override
+  String get actionSavedToPhotos => 'Сохранено в Фото';
+
+  @override
+  String get actionPhotosDenied =>
+      'Приложению не разрешено добавлять в Фото: разрешите это в Настройках';
 }

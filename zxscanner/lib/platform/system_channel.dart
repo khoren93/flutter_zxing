@@ -1,0 +1,7 @@
+import 'package:flutter/services.dart';
+
+/// The channel to the app's own code in the runners (Kotlin in
+/// `android/app`, Swift in `ios/Runner` and `macos/Runner`, C++ in
+/// `windows/runner`): the system's screens for contacts, events, Wi‑Fi,
+/// eSIM, printing, the photo library and the screen's brightness.
+const MethodChannel systemChannel = MethodChannel('zxscanner/system');

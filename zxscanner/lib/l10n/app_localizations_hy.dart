@@ -3128,4 +3128,37 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get labelsSavePaper => 'Պահել թուղթը';
+
+  @override
+  String get actionNoAppCopied =>
+      'Այստեղ չկա հավելված, որը սա կբացի, ուստի այն պատճենվեց';
+
+  @override
+  String get actionOtpKeyCopied =>
+      'Այստեղ նույնականացման հավելված չկա. կարգավորման բանալին պատճենվեց';
+
+  @override
+  String get actionDirections => 'Երթուղի';
+
+  @override
+  String get actionAddEsim => 'Ավելացնել eSIM';
+
+  @override
+  String get actionEsimPaste =>
+      'Ակտիվացման կոդը պատճենվեց. eSIM-ի էկրանին ընտրեք կոդի մուտքագրումը և տեղադրեք այն';
+
+  @override
+  String get actionWifiSaved => 'Պահպանված է';
+
+  @override
+  String actionWifiSavedTo(String network) {
+    return '$network-ը պահպանված է. թույլ տվեք ծանուցման մեջ, և հեռախոսը կմիանա';
+  }
+
+  @override
+  String get actionSavedToPhotos => 'Պահպանվեց Լուսանկարներում';
+
+  @override
+  String get actionPhotosDenied =>
+      'Հավելվածին թույլատրված չէ ավելացնել Լուսանկարներում. թույլ տվեք Կարգավորումներում';
 }

@@ -865,5 +865,14 @@
   "labelsFillIn": "Լրացրեք բոլոր չափերը",
   "labelsFits": "Տեղավորվում է {page}-ում՝ {used} {size}-ից",
   "labelsTooBig": "Չի տեղավորվում {page}-ում՝ {used} {size}-ից",
-  "labelsSavePaper": "Պահել թուղթը"
+  "labelsSavePaper": "Պահել թուղթը",
+  "actionNoAppCopied": "Այստեղ չկա հավելված, որը սա կբացի, ուստի այն պատճենվեց",
+  "actionOtpKeyCopied": "Այստեղ նույնականացման հավելված չկա. կարգավորման բանալին պատճենվեց",
+  "actionDirections": "Երթուղի",
+  "actionAddEsim": "Ավելացնել eSIM",
+  "actionEsimPaste": "Ակտիվացման կոդը պատճենվեց. eSIM-ի էկրանին ընտրեք կոդի մուտքագրումը և տեղադրեք այն",
+  "actionWifiSaved": "Պահպանված է",
+  "actionWifiSavedTo": "{network}-ը պահպանված է. թույլ տվեք ծանուցման մեջ, և հեռախոսը կմիանա",
+  "actionSavedToPhotos": "Պահպանվեց Լուսանկարներում",
+  "actionPhotosDenied": "Հավելվածին թույլատրված չէ ավելացնել Լուսանկարներում. թույլ տվեք Կարգավորումներում"
 }

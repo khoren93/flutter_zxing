@@ -46,6 +46,16 @@ On the web the app is a PWA. `make build-web` serves CanvasKit from the build in
 
 The line icons of the interface are SVG path data in `lib/ui/icons.dart`, drawn by the library's `ScannerIcon`. To add one, copy its path data there; `ScannerIconData` reads `M`, `L`, `H`, `V`, `A`, `C`, `Q` and `Z`, so write `S` and `T` as `C` and `Q`, and circles and rectangles as paths.
 
+## Actions through the system
+
+What a result does goes through `SystemActions` (`lib/platform/system_actions.dart`) and the channel `zxscanner/system` to the app's own code in each runner: Kotlin in `android/app`, Swift in `ios/Runner/AppDelegate.swift` and `macos/Runner/MainFlutterWindow.swift`, C++ in `windows/runner/system_channel.cpp`. No plugin is added for it.
+
+- **Links** open in the app they belong to, else in a browser tab inside the app on phones (Safari View Controller, Custom Tabs) and in the browser elsewhere. Phone, SMS, e-mail, maps, wallets, `upi://` and `otpauth://` open their apps; where none takes the link, what it holds is copied instead.
+- **Contacts and events** open in the system's new-contact and new-event screens on phones, for a last look before saving. Computers get a `.vcf` or `.ics` file opened with its default app; browsers download it.
+- **Wi-Fi** is joined on Android (the system's "Save network" dialog from Android 11, a suggestion on Android 10, added at once before), Windows (WLAN API), Linux (NetworkManager's `nmcli`) and iOS once the Apple team has the Hotspot Configuration capability: set `ZXS_HOTSPOT_CONFIGURATION = YES` in `ios/Flutter/Hotspot.xcconfig`, which signs with `ios/Runner/Runner.entitlements`. macOS and browsers show the password to copy.
+- **eSIM** opens Apple's eSIM setup on iPhones with iOS 17.4 or later; Android opens its eSIM settings with the code copied. Elsewhere the code is shown to copy.
+- **Made codes:** the photo library on phones (Android 9 and older through the share sheet), the system's print dialog on phones and Macs, the PDF opened in its default app on Windows and Linux and in a new tab in browsers. The screen is at full brightness on phones while My codes is open.
+
 ## App icon
 
 The icon is drawn by `tool/icons.py` from the mark of the design canvas, so every platform gets the same shape. To redraw it after a change, run `make icons` from this folder (needs Google Chrome and Pillow).
