@@ -20,6 +20,7 @@ import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../history/history_lock.dart';
+import '../history/history_sheets.dart';
 import '../import/import_start.dart' show showNotice;
 import '../scan/check_in.dart';
 import '../scan/scan_mode.dart';
@@ -87,7 +88,8 @@ final StreamProviderFamily<String?, String> _folderNameProvider = StreamProvider
     );
 
 /// A batch of codes, a folder of History, as one result (board
-/// ZxsResultBatch): its codes with their counts, Copy all and Share all.
+/// ZxsResultBatch): its codes with their counts; Export, Copy all, Rename,
+/// the check-in list and Share; More renames or deletes it with Undo.
 class BatchPage extends ConsumerWidget {
   const BatchPage({required this.folderId, super.key});
 
@@ -98,7 +100,8 @@ class BatchPage extends ConsumerWidget {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
     final AppLocalizations l10n = context.l10n;
-    final String name = ref.watch(_folderNameProvider(folderId)).value ?? '';
+    final String? folder = ref.watch(_folderNameProvider(folderId)).value;
+    final String name = folder ?? '';
     final List<BatchItem> items = batchItems(
       ref.watch(_batchRowsProvider(folderId)).value ?? const <CodeRow>[],
     );
@@ -127,6 +130,31 @@ class BatchPage extends ConsumerWidget {
                       icon: ZxIcons.back,
                       tooltip: l10n.back,
                       onPressed: () => unawaited(Navigator.maybePop(context)),
+                    ),
+                  const Spacer(),
+                  if (folder != null)
+                    ZxIconButton(
+                      icon: ZxIcons.more,
+                      tooltip: l10n.resultMore,
+                      onPressed: () => unawaited(
+                        showMenuSheet(
+                          context,
+                          title: folder,
+                          actions: <MenuAction>[
+                            MenuAction(
+                              ZxIcons.text,
+                              l10n.historyRename,
+                              () => unawaited(_rename(context, ref, folder)),
+                            ),
+                            MenuAction(
+                              ZxIcons.trash,
+                              l10n.historyDelete,
+                              () => unawaited(_delete(context, ref, folder)),
+                              danger: true,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -179,9 +207,23 @@ class BatchPage extends ConsumerWidget {
                       children: <Widget>[
                         Expanded(
                           child: ZxButton(
-                            label: l10n.importCopyAll,
-                            icon: ZxIcons.copy,
+                            label: l10n.transferExport,
+                            icon: ZxIcons.download,
                             kind: ZxButtonKind.primary,
+                            large: true,
+                            expand: true,
+                            // The export page of History, on this batch.
+                            onPressed: () => unawaited(
+                              context.push(
+                                historyTransferPath(folder: folderId),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: space3),
+                        Expanded(
+                          child: ZxButton(
+                            label: l10n.importCopyAll,
                             large: true,
                             expand: true,
                             onPressed: () async {
@@ -195,17 +237,6 @@ class BatchPage extends ConsumerWidget {
                             },
                           ),
                         ),
-                        if (canShare) ...<Widget>[
-                          const SizedBox(width: space3),
-                          Expanded(
-                            child: ZxButton(
-                              label: l10n.importShareAll,
-                              large: true,
-                              expand: true,
-                              onPressed: () => unawaited(system.share(text)),
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                     const SizedBox(height: space3),
@@ -213,6 +244,13 @@ class BatchPage extends ConsumerWidget {
                       spacing: space2,
                       runSpacing: space2,
                       children: <Widget>[
+                        if (folder != null)
+                          ResultChip(
+                            label: l10n.historyRename,
+                            icon: ZxIcons.text,
+                            onTap: () =>
+                                unawaited(_rename(context, ref, folder)),
+                          ),
                         ResultChip(
                           label: l10n.checkInUseList,
                           icon: ZxIcons.list,
@@ -227,6 +265,12 @@ class BatchPage extends ConsumerWidget {
                             context.go(AppSection.scan.path);
                           },
                         ),
+                        if (canShare)
+                          ResultChip(
+                            label: l10n.resultShare,
+                            icon: ZxIcons.share,
+                            onTap: () => unawaited(system.share(text)),
+                          ),
                       ],
                     ),
                     const SizedBox(height: space4),
@@ -249,6 +293,42 @@ class BatchPage extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _rename(BuildContext context, WidgetRef ref, String name) async {
+    final AppLocalizations l10n = context.l10n;
+    final HistoryRepository history = ref.read(historyProvider);
+    final String? renamed = await askName(
+      context,
+      title: l10n.historyRename,
+      confirm: l10n.historySave,
+      initial: name,
+    );
+    if (renamed != null) {
+      await history.renameFolder(folderId, renamed);
+    }
+  }
+
+  /// Deletes the batch and its codes, goes back and offers Undo, as
+  /// History does.
+  Future<void> _delete(BuildContext context, WidgetRef ref, String name) async {
+    final AppLocalizations l10n = context.l10n;
+    final HistoryRepository history = ref.read(historyProvider);
+    final List<String> ids = await history.deleteBatch(folderId);
+    if (!context.mounted) {
+      return;
+    }
+    showHistorySnack(
+      context,
+      l10n.historyDeleted(name),
+      action: l10n.historyUndo,
+      onAction: () => unawaited(history.restoreBatch(folderId, ids)),
+    );
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    } else {
+      context.go(AppSection.history.path);
+    }
   }
 }
 

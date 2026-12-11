@@ -1272,11 +1272,24 @@ class _HistoryPart extends StatelessWidget {
               title: note,
               detail: ScannerLocalizations.of(context).note,
             ),
-          if (code.folder case final String folder)
+          // The folder opens as a batch: its codes, export, check-in.
+          if ((code.folder, row.folderId) case (
+            final String folder,
+            final String folderId,
+          ))
             ZxRow(
               leading: icon(ZxIcons.folder),
               title: folder,
               detail: l10n.resultFolder,
+              chevron: true,
+              onTap: () => unawaited(
+                context.push(
+                  batchPath(
+                    folderId,
+                    fromHistory: HistoryLockGate.covers(context),
+                  ),
+                ),
+              ),
             ),
           if (code.tags.isNotEmpty)
             ZxRow(

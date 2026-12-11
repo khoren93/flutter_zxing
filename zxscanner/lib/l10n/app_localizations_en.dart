@@ -1025,6 +1025,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultBatchFoot => 'Tap a code to open its page';
 
   @override
+  String get historyOpenBatch => 'Open as a batch';
+
+  @override
   String get resultClose => 'Close';
 
   @override
@@ -3292,6 +3295,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferSelected => 'The selected ones';
+
+  @override
+  String get transferBatch => 'This batch';
 
   @override
   String transferCodes(int count) {

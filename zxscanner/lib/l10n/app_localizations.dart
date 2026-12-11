@@ -1771,6 +1771,12 @@ abstract class AppLocalizations {
   /// **'Tap a code to open its page'**
   String get resultBatchFoot;
 
+  /// Folder menu: show the folder's codes as one batch, with export and check-in
+  ///
+  /// In en, this message translates to:
+  /// **'Open as a batch'**
+  String get historyOpenBatch;
+
   /// Closes the code shown large.
   ///
   /// In en, this message translates to:
@@ -5586,6 +5592,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The selected ones'**
   String get transferSelected;
+
+  /// Export the codes of the batch (a folder) the page was opened from
+  ///
+  /// In en, this message translates to:
+  /// **'This batch'**
+  String get transferBatch;
 
   /// How many codes a choice holds
   ///
