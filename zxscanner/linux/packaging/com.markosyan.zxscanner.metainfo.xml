@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.markosyan.zxscanner</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>ZXScanner</name>
+  <summary>Scan and create barcodes and QR codes</summary>
+  <developer id="com.markosyan">
+    <name>Khoren Markosyan</name>
+  </developer>
+
+  <description>
+    <p>
+      A free barcode and QR code scanner and generator. No ads, no account, no
+      tracking, offline by default.
+    </p>
+    <ul>
+      <li>Read codes with the webcam, from pictures and PDFs, from the clipboard
+        or from an area of the screen</li>
+      <li>QR, Data Matrix, Aztec, PDF417, EAN, UPC, Code 128 and many more</li>
+      <li>Join Wi-Fi networks, open links, save contacts and events</li>
+      <li>Create codes of every kind and keep them in My codes</li>
+      <li>History with search, folders, tags and export to CSV and Excel</li>
+      <li>A tray icon and system-wide keys for a quick scan</li>
+      <li>Optional sync through your own Google Drive</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">com.markosyan.zxscanner.desktop</launchable>
+  <provides>
+    <binary>zxscanner</binary>
+  </provides>
+
+  <url type="homepage">https://github.com/khoren93/flutter_zxing/tree/main/zxscanner</url>
+  <url type="bugtracker">https://github.com/khoren93/flutter_zxing/issues</url>
+  <url type="vcs-browser">https://github.com/khoren93/flutter_zxing</url>
+
+  <!-- Placeholders: replace with real screenshots before publishing. -->
+  <screenshots>
+    <screenshot type="default">
+      <caption>Scan with the webcam</caption>
+      <image>https://raw.githubusercontent.com/khoren93/flutter_zxing/main/zxscanner/linux/packaging/screenshots/scan.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>History</caption>
+      <image>https://raw.githubusercontent.com/khoren93/flutter_zxing/main/zxscanner/linux/packaging/screenshots/history.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Create a code</caption>
+      <image>https://raw.githubusercontent.com/khoren93/flutter_zxing/main/zxscanner/linux/packaging/screenshots/create.png</image>
+    </screenshot>
+  </screenshots>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#2ee6b5</color>
+    <color type="primary" scheme_preference="dark">#1a1e25</color>
+  </branding>
+
+  <content_rating type="oars-1.1"/>
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+
+  <keywords>
+    <keyword>barcode</keyword>
+    <keyword>QR code</keyword>
+    <keyword>scanner</keyword>
+    <keyword>generator</keyword>
+  </keywords>
+
+  <releases>
+    <!-- The newest first; Snap takes its version from it. -->
+    <release version="2.0.0" date="2026-12-11">
+      <description>
+        <p>Rebuilt from scratch: a new design, the webcam, History with folders and sync.</p>
+      </description>
+    </release>
+  </releases>
+</component>

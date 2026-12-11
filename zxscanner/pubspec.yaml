@@ -87,6 +87,8 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
   drift_dev: ^2.35.3
   build_runner: ^2.17.1
+  # The Windows package (`make msix`), configured in msix_config below.
+  msix: ^3.18.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -115,3 +117,25 @@ flutter:
     - assets/fonts/OFL-InstrumentSans.txt
     - assets/fonts/OFL-JetBrainsMono.txt
 
+
+# The MSIX package of Windows: `make msix` on Windows, `make msix ARGS=--store`
+# for the Microsoft Store. Its tiles and icons are made from msix_logo.png,
+# which tool/icons.py draws.
+msix_config:
+  display_name: ZXScanner
+  # Placeholders until the app is reserved in Partner Center: there the
+  # Store gives the identity name, the publisher (its CN=…) and the
+  # publisher's display name (Product identity), which go here.
+  identity_name: com.markosyan.zxscanner
+  publisher: CN=00000000-0000-0000-0000-000000000000
+  publisher_display_name: Khoren Markosyan
+  logo_path: windows/packaging/msix_logo.png
+  trim_logo: false
+  languages: en-us, ru-ru, hy-am
+  # zxscanner:// links, and pictures and PDFs with "Open with": the app gets
+  # them on its command line, and a running app takes them from a later
+  # launch (windows/runner/single_instance.cpp).
+  protocol_activation: zxscanner
+  file_extension: .png, .jpg, .jpeg, .webp, .gif, .bmp, .pdf
+  # Online facts, link previews and sync; the webcam.
+  capabilities: internetClient, webcam

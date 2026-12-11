@@ -38,6 +38,10 @@ make web-db        # downloads sqlite3.wasm and drift_worker.js into web/ (run-w
 make web-check     # checks the database in Chrome, Firefox and Safari
 make run DEVICE=<id>
 make build-<android|ios|macos|web|windows|linux>
+make icons         # redraws the app icon on every platform
+make msix          # the Windows package, on Windows
+make flatpak       # the Flatpak, on Linux
+make snap          # the Snap, on Linux
 ```
 
 The web database files are not kept in git: `make web-db` downloads the versions that `pubspec.lock` names.
@@ -82,11 +86,9 @@ How each system hands the link over:
 
 - **Android, iOS:** the scheme is registered in `AndroidManifest.xml` and `Info.plist`, and Flutter's deep linking passes the link to the router.
 - **macOS:** the scheme is in `Info.plist`; `AppDelegate.swift` keeps the link until the app asks for it over `zxscanner/entry`.
-- **Windows, Linux:** the system starts the app with the link as its argument, and `main` reads it. A build registers the scheme when it is installed:
+- **Windows, Linux:** the system starts the app with the link as its argument, and `main` reads it. The app runs once: a later launch hands its command line to the running app and exits, and the window comes to the front. On Linux the runner is a unique `GApplication` (`linux/runner/my_application.cc`), so the later launch reaches the first one over D-Bus; on Windows a named mutex finds the first one and `WM_COPYDATA` carries the command line to its window (`windows/runner/single_instance.cpp`). Both send it to Dart over `zxscanner/entry` (`LaterLaunches`, `lib/platform/entry_links.dart`), which opens its link or its files. Another copy of the program on Windows, such as a debug build beside the installed app, runs on its own; on Linux every copy shares the app id. The packages register the scheme (see [Packages](#packages)); a build that is not installed registers it by hand:
   - Windows, in the registry: `HKEY_CURRENT_USER\Software\Classes\zxscanner` with the value `URL Protocol` set to an empty string, and `shell\open\command` set to `"<path>\zxscanner.exe" "%1"`.
-  - Linux, in the `.desktop` file: `MimeType=x-scheme-handler/zxscanner;` and `Exec=zxscanner %u`, then `xdg-mime default <file>.desktop x-scheme-handler/zxscanner`.
-
-  Each link starts a new window there, because the app is not yet a single instance.
+  - Linux, with the `.desktop` file of `linux/packaging/` in `~/.local/share/applications/` (its `Exec` set to the path of the bundle's `zxscanner`), then `xdg-mime default com.markosyan.zxscanner.desktop x-scheme-handler/zxscanner`.
 - **Web:** the address is the route (`#/history`). The installed app also owns `web+zxscanner://` links through the manifest's `protocol_handlers`, which open `#/open?link=<link>`; `#/open/<link without the scheme>`, such as `#/open/history?q=tea`, works too.
 
 ### Pictures and PDFs from other apps
@@ -96,7 +98,7 @@ Pictures and PDFs shared to the app, or opened with it, are read on `/scan/share
 - **Android:** `MainActivity` takes `ACTION_SEND` and `ACTION_SEND_MULTIPLE` of `image/*` and `application/pdf`, and `ACTION_VIEW` of those types ("Open with"). `SharedFiles.kt` copies each file into the cache when the page asks; the copy is deleted once read.
 - **iOS:** the share extension (`ios/ShareExtension`) copies the files into a folder of an App Group and opens `zxscanner://shared`; the app moves them out of it. The group needs the App Groups capability on the App IDs `com.markosyan.zxscanner` and `com.markosyan.zxscanner.ShareExtension` in the Apple team that signs them, with the group `group.com.markosyan.zxscanner`. Then set `ZXS_APP_GROUP = YES` in `ios/Flutter/AppGroup.xcconfig`. Until then the extension is in the share sheet but hands nothing over.
 - **macOS:** "Open With" and a drop on the Dock icon reach `AppDelegate.swift`, which keeps the files (they are the user's own and stay). The share extension (`macos/ShareExtension`) does the same as on iOS with the group `<team>.com.markosyan.zxscanner`: set `ZXS_APP_GROUP = YES` in `macos/Runner/Configs/AppGroup.xcconfig` once the app is signed by a team (`DEVELOPMENT_TEAM`). Until then it opens its copies with the app, as "Open With" does.
-- **Windows, Linux:** "Open with" starts the app with the files as arguments, and `main` reads them. File associations come with the installers.
+- **Windows, Linux:** "Open with" starts the app with the files as arguments, and `main` reads them; while the app runs, a later launch hands them over as it does links. File associations come with the packages: pictures (PNG, JPEG, WebP, GIF, BMP) and PDF.
 
 ### Shortcuts, widgets and Spotlight (iOS)
 
@@ -125,4 +127,18 @@ On Linux the tray icon needs AppIndicator when the app is built (`libayatana-app
 
 ## App icon
 
-The icon is drawn by `tool/icons.py` from the mark of the design canvas, so every platform gets the same shape. To redraw it after a change, run `make icons` from this folder (needs Google Chrome and Pillow).
+The icon is drawn by `tool/icons.py` from the mark of the design canvas, so every platform gets the same shape. To redraw it after a change, run `make icons` from this folder (needs Google Chrome and Pillow). It writes, and git keeps:
+
+- the asset catalogs of iOS and macOS, Android's launcher icons, the web icons and the Windows `.ico`;
+- `ios/Runner/AppIcon.icon` and `macos/Runner/AppIcon.icon` for Icon Composer (Xcode 26 or later): the ground as the fill, the brackets and the Z as layers that iOS 26 and macOS 26 render in glass, with their dark and tinted looks. Xcode makes every size from it, also for older systems; the `AppIcon.appiconset` catalogs stay for older Xcode, which ignores the `.icon`;
+- `windows/packaging/msix_logo.png`, from which the msix package makes the tiles and icons of the MSIX;
+- `linux/packaging/icons/hicolor/`: PNGs from 16 to 512 px, a scalable SVG and a symbolic one (filled outlines, as GTK recolours fills).
+
+## Packages
+
+Each package builds the app for its system, so it is made there.
+
+- **Windows (MSIX):** `make msix` on Windows runs `dart run msix:create` with `msix_config` of `pubspec.yaml`: the Start menu tiles, the `zxscanner://` scheme, "Open with" for pictures and PDFs, and the capabilities `internetClient` and `webcam`. Without a certificate it signs with a test one, which it offers to install. `make msix ARGS=--store` makes the package for the Microsoft Store, which signs it; `identity_name`, `publisher` and `publisher_display_name` must then be those Partner Center gives the app.
+- **Linux:** `linux/packaging/` holds the desktop file (the scheme, the pictures and PDFs, and actions for a screen area, the clipboard, the webcam and History), the AppStream data, the Flatpak manifest and `snapcraft.yaml`. `make flatpak` and `make snap` on Linux (`tool/linux_packages.sh`) build the release bundle and package it:
+  - **Flatpak:** needs `flatpak-builder` and the Flathub remote; it fetches Flathub's `shared-modules` for AppIndicator once, and writes `build/flatpak/zxscanner.flatpak`. The camera comes through the desktop's camera portal, so the bundle has to be built with the headers of PipeWire (`libpipewire-0.3-dev`). The sandbox has no `nmcli` and no screenshot tools: there Wi-Fi codes show their password to copy, and a screen area cannot be scanned.
+  - **Snap:** needs `snapcraft`; build it on Ubuntu 24.04, the base of the snap. Its version comes from the newest release of the AppStream data. It writes `build/snap/zxscanner_<version>_<arch>.snap`.

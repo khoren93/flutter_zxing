@@ -13,7 +13,15 @@ optical cut (thicker strokes) for 32 px and below.
    flutter_launcher_icons.yaml).
 3. Writes the web and Windows icons itself: the generator gives the maskable
    web icon the same picture as the regular one and puts a single size into
-   the Windows .ico.
+   the Windows .ico. The MSIX package makes its tiles from
+   windows/packaging/msix_logo.png (see msix_config in pubspec.yaml).
+4. Writes the Linux icons of the .desktop file, Flatpak and Snap: hicolor
+   PNGs, a scalable SVG and a symbolic one (linux/packaging/icons/).
+5. Writes the Icon Composer icon of iOS 26 and macOS 26
+   (ios/Runner/AppIcon.icon, macos/Runner/AppIcon.icon): the ground as its
+   fill and the brackets and the Z as layers, which the system renders in
+   glass. Xcode 26 builds every size from it, for older systems too; the
+   AppIcon.appiconset catalogs stay for older Xcode.
 """
 
 import json
@@ -33,6 +41,8 @@ MASTER = 1024
 
 GROUND = '#1a1e25'
 MINT = '#2ee6b5'
+
+APP_ID = 'com.markosyan.zxscanner'
 
 
 def superellipse(cx, cy, r, n=720):
@@ -160,6 +170,118 @@ def windows():
                    sizes=[f.size for f in frames], append_images=frames[1:])
 
 
+def msix():
+    """The logo the msix package makes the MSIX tiles and icons from."""
+    out = ROOT / 'windows' / 'packaging'
+    out.mkdir(parents=True, exist_ok=True)
+    Image.open(OUT / 'windows.png').save(out / 'msix_logo.png')
+
+
+def sized_svg(svg, px):
+    """[svg] with a size, which icon tools want besides the viewBox."""
+    return svg.replace('<svg ', f'<svg width="{px}" height="{px}" ', 1)
+
+
+def capsule(p, q, r):
+    """A segment from [p] to [q] with round ends, as a filled outline.
+
+    Every capsule turns the same way, so overlapping ones add up under the
+    nonzero rule: their union, with no holes.
+    """
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    length = math.hypot(dx, dy)
+    if length == 0:
+        return ''
+    nx, ny = -dy / length * r, dx / length * r
+
+    def pt(x, y):
+        return '%.3f %.3f' % (x, y)
+
+    return (f'M{pt(p[0] + nx, p[1] + ny)}L{pt(q[0] + nx, q[1] + ny)}'
+            f'A{r} {r} 0 0 0 {pt(q[0] - nx, q[1] - ny)}L{pt(p[0] - nx, p[1] - ny)}'
+            f'A{r} {r} 0 0 0 {pt(p[0] + nx, p[1] + ny)}Z')
+
+
+def arc(cx, cy, r, start, end, steps=8):
+    """Points along a quarter of a circle, from angle [start] to [end]."""
+    return [(cx + r * math.cos(math.radians(start + (end - start) * i / steps)),
+             cy + r * math.sin(math.radians(start + (end - start) * i / steps)))
+            for i in range(steps + 1)]
+
+
+def symbolic():
+    """The symbolic icon: the optical cut of the glyph as filled outlines.
+
+    GTK recolours a symbolic icon by setting the fill of its paths, so the
+    strokes of the mark are turned into outlines: each segment a capsule
+    with round ends, the corners of the brackets short segments.
+    """
+    brackets = [
+        [(21, 41)] + arc(31, 31, 10, 180, 270) + [(41, 21)],
+        [(59, 21)] + arc(69, 31, 10, 270, 360) + [(79, 41)],
+        [(79, 59)] + arc(69, 69, 10, 0, 90) + [(59, 79)],
+        [(41, 79)] + arc(31, 69, 10, 90, 180) + [(21, 59)],
+    ]
+    z = [(36, 36), (64, 36), (36, 64), (64, 64)]
+    d = ''.join(capsule(a, b, 4.5) for line in brackets for a, b in zip(line, line[1:]))
+    d += ''.join(capsule(a, b, 5.25) for a, b in zip(z, z[1:]))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 100 100">'
+            f'<path fill="#2e3436" d="{d}"/></svg>\n')
+
+
+def linux():
+    """hicolor icons, named by the app id, for the .desktop file and packages."""
+    hicolor = ROOT / 'linux' / 'packaging' / 'icons' / 'hicolor'
+    for px in (16, 22, 24, 32, 48, 64, 128, 256, 512):
+        folder = hicolor / f'{px}x{px}' / 'apps'
+        folder.mkdir(parents=True, exist_ok=True)
+        # The Windows shape: a rounded square with a margin, as desktops show
+        # app icons; the optical cut at 32 px and below.
+        sized('windows-optical' if px <= 32 else 'windows', px).save(folder / f'{APP_ID}.png')
+    for kind, svg in (('scalable', sized_svg(mark('windows'), 128) + '\n'),
+                      ('symbolic', symbolic())):
+        folder = hicolor / kind / 'apps'
+        folder.mkdir(parents=True, exist_ok=True)
+        name = APP_ID + ('-symbolic' if kind == 'symbolic' else '')
+        (folder / f'{name}.svg').write_text(svg)
+
+
+def srgb(color):
+    r, g, b = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return 'srgb:%.5f,%.5f,%.5f,1.00000' % (r, g, b)
+
+
+def icon_composer():
+    """The Icon Composer icon (Xcode 26): a fill and two layers of 1024 pt."""
+    br, br_w, zd, z_w = GLYPH[False]
+
+    def layer(d, color, width):
+        return sized_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+                         f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}" '
+                         'stroke-linecap="round" stroke-linejoin="round"/></svg>', MASTER) + '\n'
+
+    icon = {
+        'fill': {'solid': srgb(GROUND)},
+        'groups': [{
+            # The first layer is the front one.
+            'layers': [
+                {'glass': True, 'image-name': 'z.svg', 'name': 'z'},
+                {'glass': True, 'image-name': 'brackets.svg', 'name': 'brackets'},
+            ],
+            'shadow': {'kind': 'neutral', 'opacity': 0.5},
+            'translucency': {'enabled': True, 'value': 0.4},
+        }],
+        'supported-platforms': {'squares': 'shared'},
+    }
+    for runner in (ROOT / 'ios' / 'Runner', ROOT / 'macos' / 'Runner'):
+        folder = runner / 'AppIcon.icon'
+        assets = folder / 'Assets'
+        assets.mkdir(parents=True, exist_ok=True)
+        (assets / 'brackets.svg').write_text(layer(br, '#ffffff', br_w))
+        (assets / 'z.svg').write_text(layer(zd, MINT, z_w))
+        (folder / 'icon.json').write_text(json.dumps(icon, indent=2) + '\n')
+
+
 def prune_icon_sets():
     """Removes PNGs no Contents.json entry names.
 
@@ -184,6 +306,9 @@ def main():
     prune_icon_sets()
     web()
     windows()
+    msix()
+    linux()
+    icon_composer()
     print('Icons written.')
 
 

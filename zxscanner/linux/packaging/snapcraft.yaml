@@ -1,0 +1,61 @@
+# The Snap of ZXScanner, from a prebuilt release bundle. `make snap`
+# (tool/linux_packages.sh) runs `flutter build linux --release`, puts the
+# bundle in build/snap/bundle/ and the desktop file, AppStream data and icons
+# in build/snap/packaging/usr/share/, copies this file to
+# build/snap/snap/snapcraft.yaml and runs snapcraft there. Build it on the
+# Ubuntu of the base (24.04), so the bundle's libraries match.
+name: zxscanner
+base: core24
+# The version, title, summary, description and icon come from the AppStream
+# data: its newest release is the version.
+adopt-info: packaging
+grade: stable
+confinement: strict
+license: MIT
+
+slots:
+  # The app runs once: a later launch hands its command line to the first
+  # one over its D-Bus name, the app id.
+  zxscanner-dbus:
+    interface: dbus
+    bus: session
+    name: com.markosyan.zxscanner
+
+apps:
+  zxscanner:
+    command: zxscanner/zxscanner
+    common-id: com.markosyan.zxscanner
+    desktop: usr/share/applications/com.markosyan.zxscanner.desktop
+    # GTK 3, the desktop, Wayland, X11, OpenGL and the portals.
+    extensions: [gnome]
+    slots: [zxscanner-dbus]
+    plugs:
+      # Online facts, link previews and sync with the user's Google Drive,
+      # whose sign-in listens on a loopback port.
+      - network
+      - network-bind
+      # The webcam (V4L2).
+      - camera
+      # Pictures and PDFs opened with the app, and exported files.
+      - home
+      - removable-media
+      # The tray icon (StatusNotifierItem) and its menu.
+      - unity7
+
+parts:
+  zxscanner:
+    plugin: dump
+    source: bundle
+    organize:
+      '*': zxscanner/
+    stage-packages:
+      # The tray icon (AppIndicator), MJPEG webcams and cameras of PipeWire.
+      - libayatana-appindicator3-1
+      - libjpeg-turbo8
+      - libpipewire-0.3-0t64
+
+  packaging:
+    plugin: dump
+    source: packaging
+    parse-info:
+      - usr/share/metainfo/com.markosyan.zxscanner.metainfo.xml
