@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -243,7 +244,7 @@ class SyncNotifier extends StoredNotifier<SyncSettings> {
       }
       save(
         state.copyWith(
-          lastSync: () => DateTime.now().toUtc(),
+          lastSync: () => clock.now().toUtc(),
           problem: () => null,
           peers: outcome.peers,
           codes: () => outcome.codes,
@@ -275,6 +276,21 @@ class SyncNotifier extends StoredNotifier<SyncSettings> {
 
   /// At launch: syncs quietly when sync is on.
   Future<void> syncOnLaunch() => syncNow(interactive: false);
+
+  /// How long after a sync coming back or leaving syncs again: often
+  /// enough that two devices in use meet, rarely enough to spare the
+  /// battery and the user's storage quota.
+  static const Duration quietGap = Duration(minutes: 2);
+
+  /// The app came back or is being left: syncs quietly when the last sync
+  /// is older than [quietGap], so the other devices see what changed here.
+  Future<void> syncQuietly() {
+    final DateTime? last = state.lastSync;
+    if (last != null && clock.now().toUtc().difference(last) < quietGap) {
+      return Future<void>.value();
+    }
+    return syncNow(interactive: false);
+  }
 
   /// Stops syncing. The account and the marks stay, so turning sync on
   /// again sends only what changed meanwhile.

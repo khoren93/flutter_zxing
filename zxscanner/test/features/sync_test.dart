@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -248,6 +249,29 @@ void main() {
       container.read(settingsStoreProvider)['sync.journal'],
       isA<Map<String, Object?>>(),
     );
+    await _end(tester);
+  });
+
+  testWidgets('coming back syncs quietly, not twice within minutes', (
+    WidgetTester tester,
+  ) async {
+    final FakeSyncServices services = FakeSyncServices();
+    final ProviderContainer container = await _sync(tester, services);
+    await tester.tap(find.text('Turn on sync'));
+    await _settle(tester);
+    final SyncNotifier sync = container.read(syncProvider.notifier);
+
+    services.interactive = null;
+    await tester.runAsync(sync.syncQuietly);
+    expect(services.interactive, isNull, reason: 'just synced');
+
+    final DateTime later = DateTime.now().add(
+      SyncNotifier.quietGap + const Duration(seconds: 1),
+    );
+    await tester.runAsync(
+      () => withClock(Clock.fixed(later), sync.syncQuietly),
+    );
+    expect(services.interactive, isFalse);
     await _end(tester);
   });
 }

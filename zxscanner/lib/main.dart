@@ -57,6 +57,14 @@ Future<void> main(List<String> arguments) async {
     );
     // Sync, when the user turned it on, without asking to sign in.
     unawaited(container.read(syncProvider.notifier).syncOnLaunch());
+    // And when the app comes back or is left, so another device in use
+    // sees the changes made here. Lives as long as the app.
+    AppLifecycleListener(
+      onResume: () =>
+          unawaited(container.read(syncProvider.notifier).syncQuietly()),
+      onHide: () =>
+          unawaited(container.read(syncProvider.notifier).syncQuietly()),
+    );
   }
 }
 
