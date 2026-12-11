@@ -65,6 +65,47 @@ void main() {
       expect(target.hops, 8);
     });
 
+    test('never asks this device or its network', () async {
+      final List<Uri> asked = <Uri>[];
+      final HttpLinkOnline online = HttpLinkOnline(
+        client: MockClient((http.Request r) async {
+          asked.add(r.url);
+          return http.Response(
+            '',
+            302,
+            headers: <String, String>{
+              'location': r.url.queryParameters['to'] ?? '',
+            },
+          );
+        }),
+      );
+      for (final String inside in <String>[
+        'http://192.168.1.1/reboot',
+        'http://10.0.0.8/',
+        'http://172.20.1.1/',
+        'http://127.0.0.1:8080/',
+        'http://169.254.169.254/latest',
+        'http://localhost/',
+        'http://printer.local/',
+        'http://[::1]/',
+        'http://[fd00::1]/',
+        'http://[::ffff:192.168.0.1]/',
+        'file:///etc/passwd',
+      ]) {
+        asked.clear();
+        final LinkTarget target = await online.resolve(
+          Uri.https('bit.ly', '/x', <String, String>{'to': inside}),
+        );
+        expect(target.url, Uri.parse(inside), reason: inside);
+        expect(target.hops, 1, reason: inside);
+        expect(asked, hasLength(1), reason: inside);
+
+        asked.clear();
+        expect((await online.resolve(Uri.parse(inside))).hops, 0);
+        expect(asked, isEmpty, reason: inside);
+      }
+    });
+
     test('no network is LinkCheckUnavailable', () async {
       final HttpLinkOnline online = HttpLinkOnline(
         client: MockClient((http.Request r) => throw http.ClientException('')),

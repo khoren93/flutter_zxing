@@ -55,6 +55,11 @@ class HttpLinkOnline implements LinkOnline {
   Future<LinkTarget> resolve(Uri url) async {
     Uri at = url;
     for (int hop = 0; hop < 8; hop++) {
+      // Shown, but not asked: another scheme, or this device or its
+      // network, which a code from outside must not reach.
+      if (!_public(at)) {
+        return (url: at, hops: hop);
+      }
       final http.StreamedResponse response;
       try {
         final http.Request request = http.Request('HEAD', at)
@@ -80,6 +85,63 @@ class HttpLinkOnline implements LinkOnline {
       at = at.resolveUri(next);
     }
     return (url: at, hops: 8);
+  }
+
+  /// Whether [url] is a web address on the internet: not `localhost`, nor
+  /// a loopback, private or link-local address.
+  static bool _public(Uri url) {
+    if (!url.isScheme('http') && !url.isScheme('https')) {
+      return false;
+    }
+    final String host = url.host.toLowerCase();
+    if (host.isEmpty ||
+        host == 'localhost' ||
+        host.endsWith('.localhost') ||
+        host.endsWith('.local')) {
+      return false;
+    }
+    final List<int>? b = _ip(host);
+    if (b == null) {
+      return true;
+    }
+    if (b.length == 4) {
+      return !(b[0] == 0 ||
+          b[0] == 10 ||
+          b[0] == 127 ||
+          (b[0] == 100 && b[1] >= 64 && b[1] < 128) ||
+          (b[0] == 169 && b[1] == 254) ||
+          (b[0] == 172 && b[1] >= 16 && b[1] < 32) ||
+          (b[0] == 192 && b[1] == 168) ||
+          b[0] >= 224);
+    }
+    final bool zeros = b.sublist(0, 10).every((int x) => x == 0);
+    if (zeros && b[10] == 0xFF && b[11] == 0xFF) {
+      // An IPv4 address written as IPv6.
+      return _public(Uri(scheme: 'http', host: b.sublist(12).join('.')));
+    }
+    final bool loopback =
+        zeros && b.sublist(10, 15).every((int x) => x == 0) && b[15] <= 1;
+    return !(loopback ||
+        (b[0] & 0xFE) == 0xFC ||
+        (b[0] == 0xFE && (b[1] & 0xC0) == 0x80) ||
+        b[0] == 0xFF);
+  }
+
+  /// The bytes of [host] when it is an IP address.
+  static List<int>? _ip(String host) {
+    try {
+      return Uri.parseIPv4Address(host);
+    } on FormatException {
+      // Not IPv4.
+    }
+    if (!host.contains(':')) {
+      return null;
+    }
+    try {
+      return Uri.parseIPv6Address(host.split('%').first);
+    } on FormatException {
+      return null;
+    }
   }
 
   @override
