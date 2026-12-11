@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
+import 'app/routes.dart';
 import 'data/settings.dart';
 import 'features/settings/privacy.dart';
 import 'platform/entry_links.dart';
@@ -38,10 +39,13 @@ Future<void> main(List<String> arguments) async {
       child: const ZxScannerApp(),
     ),
   );
-  // Codes older than History keeps go once the app is up.
-  unawaited(
-    container.read(privacyProvider.notifier).sweep().catchError((_) => 0),
-  );
+  // Codes older than History keeps go once the app is up; not in a
+  // scanner another app started, which may run beside the app itself.
+  if (PlatformDispatcher.instance.defaultRouteName != callerScanPath) {
+    unawaited(
+      container.read(privacyProvider.notifier).sweep().catchError((_) => 0),
+    );
+  }
 }
 
 /// The SIL Open Font License of the bundled fonts, for the licence page.

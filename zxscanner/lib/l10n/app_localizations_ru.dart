@@ -2641,4 +2641,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get createInTheCode => 'В коде';
+
+  @override
+  String entryCallerTitle(String app) {
+    return 'Скан для $app';
+  }
+
+  @override
+  String get entryCallerTitleAny => 'Скан для другого приложения';
 }

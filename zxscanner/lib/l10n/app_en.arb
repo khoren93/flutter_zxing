@@ -3584,5 +3584,19 @@
   "createInTheCode": "In the code",
   "@createInTheCode": {
     "description": "Label of the list of what a code holds."
+  },
+  "entryCallerTitle": "Scan for {app}",
+  "@entryCallerTitle": {
+    "description": "Title over the camera when another app started ZXScanner to scan a code for it; app is that app's name.",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Notes"
+      }
+    }
+  },
+  "entryCallerTitleAny": "Scan for another app",
+  "@entryCallerTitleAny": {
+    "description": "Title over the camera when another app, whose name is unknown, started ZXScanner to scan a code for it."
   }
 }

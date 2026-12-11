@@ -78,6 +78,10 @@ How each system hands the link over:
   Each link starts a new window there, because the app is not yet a single instance.
 - **Web:** the address is the route (`#/history`). The installed app also owns `web+zxscanner://` links through the manifest's `protocol_handlers`, which open `#/open?link=<link>`; `#/open/<link without the scheme>`, such as `#/open/history?q=tea`, works too.
 
+### Scanning for another app (Android)
+
+Other apps can use ZXScanner as their scanner, the way they use ZXing's Barcode Scanner: `startActivityForResult` with the action `com.google.zxing.client.android.SCAN`. The first code goes back in `SCAN_RESULT`, with `SCAN_RESULT_FORMAT` (ZXing's names, such as `QR_CODE` or `EAN_13`), `SCAN_RESULT_BYTES` (the payload's bytes), `SCAN_RESULT_ORIENTATION` and `SCAN_RESULT_ERROR_CORRECTION_LEVEL` where the code has them. Back or Close returns `RESULT_CANCELED`. The scanner reads `SCAN_FORMATS` or `SCAN_MODE` (else the kinds chosen in Settings) and shows `PROMPT_MESSAGE`. The code is not kept in History unless the app passes `SAVE_HISTORY` as true. `ScanForCallerActivity.kt` opens the app on `/caller/scan` and talks to it over `zxscanner/caller`.
+
 ## App icon
 
 The icon is drawn by `tool/icons.py` from the mark of the design canvas, so every platform gets the same shape. To redraw it after a change, run `make icons` from this folder (needs Google Chrome and Pillow).

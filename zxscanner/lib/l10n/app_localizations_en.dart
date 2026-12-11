@@ -2609,4 +2609,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createInTheCode => 'In the code';
+
+  @override
+  String entryCallerTitle(String app) {
+    return 'Scan for $app';
+  }
+
+  @override
+  String get entryCallerTitleAny => 'Scan for another app';
 }

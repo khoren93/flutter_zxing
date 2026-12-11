@@ -17,6 +17,7 @@ import 'package:zxscanner/platform/desktop_menu.dart';
 import 'package:zxscanner/platform/entry_links.dart';
 import 'package:zxscanner/platform/import_sources.dart';
 import 'package:zxscanner/platform/location.dart';
+import 'package:zxscanner/platform/scan_caller.dart';
 import 'package:zxscanner/platform/scanners.dart';
 import 'package:zxscanner/platform/screen_area.dart';
 import 'package:zxscanner/platform/screen_brightness.dart';
@@ -59,6 +60,7 @@ Future<ProviderContainer> pumpApp(
   CodeFiles? files,
   ScreenBrightness? brightness,
   EntryLinks? links,
+  ScanCaller? caller,
 }) async {
   tester.view
     ..physicalSize = size
@@ -90,6 +92,7 @@ Future<ProviderContainer> pumpApp(
         brightness ?? FakeScreenBrightness(),
       ),
       entryLinksProvider.overrideWithValue(links ?? const NoEntryLinks()),
+      scanCallerProvider.overrideWithValue(caller ?? const NoScanCaller()),
     ],
   );
   if (onboarded) {

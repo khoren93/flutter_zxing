@@ -2611,4 +2611,12 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get createInTheCode => 'Կոդում';
+
+  @override
+  String entryCallerTitle(String app) {
+    return 'Սկան $app-ի համար';
+  }
+
+  @override
+  String get entryCallerTitleAny => 'Սկան այլ հավելվածի համար';
 }
