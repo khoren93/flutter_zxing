@@ -304,7 +304,7 @@ and `texts` over both.
 
 The scanner's texts, from its buttons, hints and errors to the result sheet
 and the template titles, come in English, Russian, German, Spanish, French,
-Chinese (simplified) and Armenian. They follow the app's
+Portuguese, Japanese, Chinese (simplified) and Armenian. They follow the app's
 locale with no setup: a Russian app shows «Фонарик», «Сканировать снова»;
 a language the package does not have yet falls back to English. Counts
 ("3 codes", «3 кода»), dates and Wi‑Fi security follow the language.

@@ -10,6 +10,8 @@ import 'scanner_localizations_lookup.dart';
 import 'scanner_localizations_es.dart';
 import 'scanner_localizations_fr.dart';
 import 'scanner_localizations_hy.dart';
+import 'scanner_localizations_ja.dart';
+import 'scanner_localizations_pt.dart';
 import 'scanner_localizations_ru.dart';
 import 'scanner_localizations_zh.dart';
 
@@ -61,6 +63,8 @@ abstract class ScannerLocalizations {
     Locale('es'),
     Locale('fr'),
     Locale('hy'),
+    Locale('ja'),
+    Locale('pt'),
     Locale('ru'),
     Locale('zh'),
   ];
@@ -1050,6 +1054,8 @@ class _ScannerLocalizationsDelegate
     'es',
     'fr',
     'hy',
+    'ja',
+    'pt',
     'ru',
     'zh',
   ].contains(locale.languageCode);
@@ -1071,6 +1077,10 @@ ScannerLocalizations lookupScannerLocalizations(Locale locale) {
       return ScannerLocalizationsFr();
     case 'hy':
       return ScannerLocalizationsHy();
+    case 'ja':
+      return ScannerLocalizationsJa();
+    case 'pt':
+      return ScannerLocalizationsPt();
     case 'ru':
       return ScannerLocalizationsRu();
     case 'zh':

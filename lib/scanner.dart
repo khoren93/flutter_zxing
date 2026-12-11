@@ -14,8 +14,10 @@ export 'src/scanning/l10n/scanner_localizations_en.dart';
 export 'src/scanning/l10n/scanner_localizations_es.dart';
 export 'src/scanning/l10n/scanner_localizations_fr.dart';
 export 'src/scanning/l10n/scanner_localizations_hy.dart';
+export 'src/scanning/l10n/scanner_localizations_ja.dart';
 export 'src/scanning/l10n/scanner_localizations_lookup.dart'
     show ScannerLocalizationsContent;
+export 'src/scanning/l10n/scanner_localizations_pt.dart';
 export 'src/scanning/l10n/scanner_localizations_ru.dart';
 export 'src/scanning/l10n/scanner_localizations_zh.dart';
 export 'src/scanning/scan_window.dart';

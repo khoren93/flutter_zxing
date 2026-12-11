@@ -138,7 +138,7 @@ void main() {
     testWidgets('another language is English', (WidgetTester tester) async {
       final ScannerLocalizations texts = await _textsIn(
         tester,
-        (Widget child) => _app(const Locale('ja'), child),
+        (Widget child) => _app(const Locale('ko'), child),
       );
       expect(texts, isA<ScannerLocalizationsEn>());
       expect(texts.scanAgain, 'Scan again');
@@ -176,6 +176,8 @@ void main() {
       'es': 'Escanear de nuevo',
       'fr': 'Scanner à nouveau',
       'hy': 'Նորից սկանավորել',
+      'ja': 'もう一度スキャン',
+      'pt': 'Ler de novo',
       'zh': '重新扫描',
     };
     for (final Locale locale in ScannerLocalizations.supportedLocales) {
@@ -324,6 +326,8 @@ void main() {
         const Locale('es'),
         const Locale('fr'),
         const Locale('hy'),
+        const Locale('ja'),
+        const Locale('pt'),
         const Locale('ru'),
         const Locale('zh'),
       ]);

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* The scanner speaks Portuguese and Japanese.
 * While zooming, the templates show a dial in place of the zoom buttons:
   during a pinch, and when the buttons are dragged sideways for a smooth
   zoom. `ZoomControl` and `ZoomDial` bring it to your own overlays.
