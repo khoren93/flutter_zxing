@@ -212,6 +212,8 @@ void main() {
         _parse(vcard),
         ContactContent(
           name: 'Steve Kennedy',
+          givenName: 'Steve',
+          familyName: 'Kennedy',
           organization: 'NetTek Ltd',
           title: 'Consultant',
           phones: const <String>['+44 (0)7775 755503'],
@@ -243,6 +245,8 @@ void main() {
         _parse(vcard),
         const ContactContent(
           name: 'Khoren Markosyan',
+          givenName: 'Khoren',
+          familyName: 'Markosyan',
           organization: 'Example, Inc., Mobile',
           phones: <String>['+374-10-000000'],
           emails: <String>['dev@example.com'],
@@ -259,6 +263,26 @@ void main() {
           _parse('BEGIN:VCARD\nN:Owen;Sean;R.;Mr.;Jr.\nEND:VCARD')
               as ContactContent;
       expect(contact.name, 'Mr. Sean R. Owen Jr.');
+      expect(contact.givenName, 'Sean');
+      expect(contact.familyName, 'Owen');
+    });
+
+    test('vCard N gives the given and family names, FN the name', () {
+      final ContactContent contact =
+          _parse('BEGIN:VCARD\nFN:Sean Owen\nN:Owen;Sean\nEND:VCARD')
+              as ContactContent;
+      expect(contact.name, 'Sean Owen');
+      expect(contact.givenName, 'Sean');
+      expect(contact.familyName, 'Owen');
+      final ContactContent only =
+          _parse('BEGIN:VCARD\nFN:Sean Owen\nN:;;;;\nEND:VCARD')
+              as ContactContent;
+      expect(only.givenName, isNull);
+      expect(only.familyName, isNull);
+      final ContactContent noN =
+          _parse('BEGIN:VCARD\nFN:Sean Owen\nEND:VCARD') as ContactContent;
+      expect(noN.givenName, isNull);
+      expect(noN.familyName, isNull);
     });
 
     test('vCard 2.1 quoted-printable with a soft line break', () {
@@ -287,6 +311,7 @@ void main() {
         _parse('MECARD:N:Google 411,;TEL:18665881077;;'),
         const ContactContent(
           name: 'Google 411',
+          familyName: 'Google 411',
           phones: <String>['18665881077'],
         ),
       );
@@ -301,6 +326,8 @@ void main() {
         ),
         ContactContent(
           name: 'Sean Owen',
+          givenName: 'Sean',
+          familyName: 'Owen',
           organization: 'Google',
           phones: const <String>['+1', '+2'],
           urls: <Uri>[Uri.parse('https://zxing.org')],
@@ -407,11 +434,51 @@ void main() {
     test('mailto with recipients in the query', () {
       expect(
         _parse('mailto:a@b.com?to=c@d.com&cc=e@f.com'),
-        const EmailContent(address: 'a@b.com,c@d.com'),
+        const EmailContent(address: 'a@b.com,c@d.com', cc: 'e@f.com'),
       );
       expect(
         _parse('mailto:?subject=Feedback'),
         const EmailContent(address: '', subject: 'Feedback'),
+      );
+    });
+
+    test('mailto copies: cc and bcc, repeated or with several addresses', () {
+      expect(
+        _parse(
+          'mailto:a@b.com?CC=c@d.com,%20e@f.com&bcc=g@h.com&cc=i@j.com'
+          '&subject=Hi',
+        ),
+        const EmailContent(
+          address: 'a@b.com',
+          subject: 'Hi',
+          cc: 'c@d.com,e@f.com,i@j.com',
+          bcc: 'g@h.com',
+        ),
+      );
+      // A copy that is not an address is left out, the draft is kept.
+      expect(
+        _parse('mailto:a@b.com?cc=nope&bcc='),
+        const EmailContent(address: 'a@b.com'),
+      );
+      expect(
+        _parse('mailto:?bcc=g@h.com'),
+        const EmailContent(address: '', bcc: 'g@h.com'),
+      );
+    });
+
+    test('MATMSG copies', () {
+      expect(
+        _parse('MATMSG:TO:a@b.com;CC:c@d.com,e@f.com;BCC:g@h.com;SUB:Hi;;'),
+        const EmailContent(
+          address: 'a@b.com',
+          subject: 'Hi',
+          cc: 'c@d.com,e@f.com',
+          bcc: 'g@h.com',
+        ),
+      );
+      expect(
+        _parse('MATMSG:CC:c@d.com;;'),
+        const EmailContent(address: '', cc: 'c@d.com'),
       );
     });
 

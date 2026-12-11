@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+* `EmailContent.cc` and `bcc` keep the copy recipients of `mailto:` and
+  `MATMSG:` codes, and `toPayload` writes them.
+* `ContactContent.givenName` and `familyName` hold the two halves of the
+  vCard `N` and the MeCard `N:family,given`; `toPayload` writes them, and
+  `name` stays the full name.
 * `ScanWindow.centered(maxWidth:)` caps the scan window's width in logical
   pixels, so that it stays the size of a code on tablets and desktops.
 * The scanner speaks Portuguese and Japanese.

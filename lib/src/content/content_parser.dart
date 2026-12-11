@@ -304,6 +304,8 @@ String _unquote(String raw) {
 /// `MECARD:N:Owen,Sean;TEL:+12125658770;EMAIL:srowen@google.com;;`
 ContactContent? _meCard(String body) {
   String? name;
+  String? givenName;
+  String? familyName;
   String? organization;
   String? title;
   String? note;
@@ -323,6 +325,11 @@ ContactContent? _meCard(String body) {
               .where((String p) => p.isNotEmpty)
               .join(' '),
         );
+        // Without a comma the name is not divided into its two halves.
+        if (parts.length > 1) {
+          familyName = orNull(parts.first.trim());
+          givenName = orNull(_joinWords(parts.skip(1)));
+        }
       case 'TEL' || 'TEL-AV':
         _addNotEmpty(phones, _unescape(raw));
       case 'EMAIL':
@@ -346,6 +353,8 @@ ContactContent? _meCard(String body) {
   }
   return _contact(
     name: name,
+    givenName: givenName,
+    familyName: familyName,
     organization: organization,
     title: title,
     phones: phones,
@@ -361,6 +370,8 @@ ContactContent? _meCard(String body) {
 ContactContent? _vCard(String text) {
   String? formattedName;
   String? structuredName;
+  String? givenName;
+  String? familyName;
   String? organization;
   String? title;
   String? note;
@@ -386,6 +397,8 @@ ContactContent? _vCard(String text) {
             at(4),
           ].where((String s) => s.isNotEmpty).join(' '),
         );
+        familyName = orNull(at(0));
+        givenName = orNull(at(1));
       case 'ORG':
         organization = orNull(_joinParts(line.parts));
       case 'TITLE':
@@ -409,6 +422,8 @@ ContactContent? _vCard(String text) {
   }
   return _contact(
     name: formattedName ?? structuredName,
+    givenName: givenName,
+    familyName: familyName,
     organization: organization,
     title: title,
     phones: phones,
@@ -422,6 +437,8 @@ ContactContent? _vCard(String text) {
 
 ContactContent? _contact({
   required String? name,
+  required String? givenName,
+  required String? familyName,
   required String? organization,
   required String? title,
   required List<String> phones,
@@ -444,6 +461,8 @@ ContactContent? _contact({
   }
   return ContactContent(
     name: name,
+    givenName: givenName,
+    familyName: familyName,
     organization: organization,
     title: title,
     phones: List<String>.unmodifiable(phones),
@@ -462,6 +481,11 @@ String _stripScheme(String value, String scheme) {
       ? v.substring(scheme.length)
       : v;
 }
+
+String _joinWords(Iterable<String> parts) => parts
+    .map((String p) => p.trim())
+    .where((String p) => p.isNotEmpty)
+    .join(' ');
 
 String _joinParts(List<String> parts) => parts
     .map((String p) => p.trim())
@@ -646,6 +670,8 @@ EmailContent? _mailto(String body) {
         case final String a when a.isNotEmpty)
       a,
   ];
+  final List<String> cc = <String>[];
+  final List<String> bcc = <String>[];
   String? subject;
   String? text;
   if (q >= 0) {
@@ -658,6 +684,10 @@ EmailContent? _mailto(String body) {
       switch (key) {
         case 'to':
           _addNotEmpty(to, value);
+        case 'cc':
+          _addAddresses(cc, value);
+        case 'bcc':
+          _addAddresses(bcc, value);
         case 'subject':
           subject = orNull(value);
         case 'body':
@@ -669,18 +699,43 @@ EmailContent? _mailto(String body) {
   if (address.isNotEmpty && !_emailList.hasMatch(address)) {
     return null;
   }
-  return EmailContent(address: address, subject: subject, body: text);
+  return EmailContent(
+    address: address,
+    subject: subject,
+    body: text,
+    cc: orNull(cc.join(',')),
+    bcc: orNull(bcc.join(',')),
+  );
 }
 
-/// `MATMSG:TO:address;SUB:subject;BODY:text;;` (NTT DoCoMo).
+/// Adds the e-mail addresses of the comma-separated [value] to [list]; a
+/// copy recipient that is not an address is left out rather than losing
+/// the whole draft.
+void _addAddresses(List<String> list, String value) {
+  for (final String a in value.split(',')) {
+    final String address = a.trim();
+    if (emailAddress.hasMatch(address)) {
+      list.add(address);
+    }
+  }
+}
+
+/// `MATMSG:TO:address;SUB:subject;BODY:text;;` (NTT DoCoMo), with the
+/// `CC:` and `BCC:` fields some generators add.
 EmailContent? _matmsg(String body) {
   String? to;
   String? subject;
   String? text;
+  final List<String> cc = <String>[];
+  final List<String> bcc = <String>[];
   for (final (String key, String raw) in _fields(body)) {
     switch (key) {
       case 'TO':
         to = _unescape(raw).trim();
+      case 'CC':
+        _addAddresses(cc, _unescape(raw));
+      case 'BCC':
+        _addAddresses(bcc, _unescape(raw));
       case 'SUB':
         subject = orNull(_unescape(raw));
       case 'BODY':
@@ -691,9 +746,19 @@ EmailContent? _matmsg(String body) {
   if (to != null && to.isNotEmpty && !_emailList.hasMatch(to)) {
     return null;
   }
-  return to == null && subject == null && text == null
+  return to == null &&
+          subject == null &&
+          text == null &&
+          cc.isEmpty &&
+          bcc.isEmpty
       ? null
-      : EmailContent(address: to ?? '', subject: subject, body: text);
+      : EmailContent(
+          address: to ?? '',
+          subject: subject,
+          body: text,
+          cc: orNull(cc.join(',')),
+          bcc: orNull(bcc.join(',')),
+        );
 }
 
 /// `SMTP:address:subject:text`.

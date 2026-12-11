@@ -205,6 +205,38 @@ void main() {
       _roundTrips(email);
     });
 
+    test('copies: cc and bcc', () {
+      const EmailContent email = EmailContent(
+        address: 'a@example.com',
+        subject: 'Hi',
+        cc: 'b@example.com,c+tag@example.com',
+        bcc: 'd@example.com',
+      );
+      expect(
+        email.toPayload(),
+        'mailto:a@example.com?cc=b@example.com,c%2Btag@example.com'
+        '&bcc=d@example.com&subject=Hi',
+      );
+      _roundTrips(email);
+      _roundTrips(const EmailContent(address: '', bcc: 'd@example.com'));
+      _normalises(
+        const EmailContent(address: 'a@x.org', cc: ' b@y.org , ', bcc: ''),
+        const EmailContent(address: 'a@x.org', cc: 'b@y.org'),
+      );
+      expect(
+        const EmailContent(address: 'a@x.org', cc: 'nope').validate(),
+        _issue('cc'),
+      );
+      expect(
+        const EmailContent(address: 'a@x.org', bcc: 'nope').validate(),
+        _issue('bcc'),
+      );
+      expect(
+        const EmailContent(address: '', cc: 'b@y.org').validate(),
+        isEmpty,
+      );
+    });
+
     test('several recipients, or none', () {
       _roundTrips(const EmailContent(address: 'a@x.org,b+tag@y.org'));
       _roundTrips(const EmailContent(address: '', subject: 'Feedback'));
@@ -315,6 +347,8 @@ void main() {
   group('contact', () {
     final ContactContent full = ContactContent(
       name: 'Mary Ann Smith',
+      givenName: 'Mary Ann',
+      familyName: 'Smith',
       organization: r'Acme; Inc, \Labs',
       title: 'CTO',
       phones: const <String>['+1 555 0100', '+44 20 7946 0000'],
@@ -365,7 +399,10 @@ void main() {
 
     test('only some fields', () {
       for (final ContactFormat format in ContactFormat.values) {
-        _roundTrips(const ContactContent(name: 'Madonna'), format);
+        _roundTrips(
+          const ContactContent(name: 'Madonna', familyName: 'Madonna'),
+          format,
+        );
         _roundTrips(
           const ContactContent(organization: 'Acme', phones: <String>['1']),
           format,
@@ -381,7 +418,88 @@ void main() {
           phones: <String>['', ' 1 '],
           note: '',
         ),
-        const ContactContent(name: 'Sean Owen', phones: <String>['1']),
+        const ContactContent(
+          name: 'Sean Owen',
+          givenName: 'Sean',
+          familyName: 'Owen',
+          phones: <String>['1'],
+        ),
+      );
+    });
+
+    test('a name alone is split at its last space', () {
+      const ContactContent madonna = ContactContent(name: 'Madonna');
+      expect(madonna.toPayload(), contains('N:Madonna;;;;\nFN:Madonna\n'));
+      _normalises(
+        madonna,
+        const ContactContent(name: 'Madonna', familyName: 'Madonna'),
+      );
+      // MeCard divides a name only at a comma: one without stays whole.
+      expect(
+        madonna.toPayload(format: ContactFormat.meCard),
+        'MECARD:N:Madonna;;',
+      );
+      _roundTrips(madonna, ContactFormat.meCard);
+    });
+
+    test('given and family names', () {
+      const ContactContent sean = ContactContent(
+        name: 'Dr. Sean Owen',
+        givenName: 'Sean',
+        familyName: 'Owen',
+      );
+      expect(
+        sean.toPayload(),
+        'BEGIN:VCARD\nVERSION:3.0\nN:Owen;Sean;;;\nFN:Dr. Sean Owen\nEND:VCARD',
+      );
+      _roundTrips(sean);
+      expect(
+        sean.toPayload(format: ContactFormat.meCard),
+        'MECARD:N:Owen,Sean;;',
+      );
+      // MeCard has no formatted name: it is the given and family names.
+      expect(
+        BarcodeContent.parseText(sean.toPayload(format: ContactFormat.meCard)),
+        const ContactContent(
+          name: 'Sean Owen',
+          givenName: 'Sean',
+          familyName: 'Owen',
+        ),
+      );
+      // Without a formatted name, the vCard FN is made of the two.
+      const ContactContent noName = ContactContent(
+        givenName: 'Mary Ann',
+        familyName: 'Smith',
+      );
+      expect(noName.validate(), isEmpty);
+      expect(
+        noName.toPayload(),
+        contains('N:Smith;Mary Ann;;;\nFN:Mary Ann Smith\n'),
+      );
+      expect(
+        BarcodeContent.parseText(noName.toPayload()),
+        const ContactContent(
+          name: 'Mary Ann Smith',
+          givenName: 'Mary Ann',
+          familyName: 'Smith',
+        ),
+      );
+      // One half alone keeps the comma that divides the MeCard name.
+      expect(
+        const ContactContent(
+          familyName: 'Smith',
+        ).toPayload(format: ContactFormat.meCard),
+        'MECARD:N:Smith,;;',
+      );
+      expect(
+        const ContactContent(
+          givenName: 'Mary',
+        ).toPayload(format: ContactFormat.meCard),
+        'MECARD:N:,Mary;;',
+      );
+      expect(
+        BarcodeContent.parseText('MECARD:N:,Mary;;'),
+        const ContactContent(name: 'Mary', givenName: 'Mary'),
       );
     });
 
