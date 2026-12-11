@@ -92,6 +92,11 @@ class Codes extends Table with Synced {
 
   /// For created codes: how to draw it again (style, size, frame) as JSON.
   TextColumn get design => text().nullable()();
+
+  /// The picture of the code as it was scanned (`code_picture.dart`): the
+  /// modules of a matrix code, or the camera's cut-out of a code that is
+  /// not drawn again exactly. Only while Settings › Privacy keeps pictures.
+  BlobColumn get picture => blob().nullable()();
 }
 
 /// Folders of History. A check-in list is a folder.

@@ -77,6 +77,8 @@ dependencies:
   # The font for Cyrillic and Armenian in PDFs, downloaded when the user
   # agrees, is kept in the app's support folder.
   path_provider: ^2.1.6
+  # The pictures History keeps of codes: grayscale PNGs, made in Dart.
+  image: ^4.3.0
 
 dev_dependencies:
   flutter_test:

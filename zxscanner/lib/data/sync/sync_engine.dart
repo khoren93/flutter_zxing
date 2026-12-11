@@ -293,6 +293,7 @@ class SyncEngine {
     this.compactAfter = 16,
     this.margin = const Duration(seconds: 10),
     this.aheadLimit = const Duration(days: 1),
+    this.keepPictures = true,
   }) : _tables = <_Table>[
          // Parents first, though foreign keys wait for the end anyway.
          _Table(
@@ -314,8 +315,7 @@ class SyncEngine {
          _Table(
            'codes',
            _db.codes,
-           (Map<String, dynamic> j) =>
-               CodeRow.fromJson(j, serializer: _serializer).toCompanion(false),
+           (Map<String, dynamic> j) => _codeOf(j, keepPictures: keepPictures),
            _id,
          ),
          _Table(
@@ -378,6 +378,31 @@ class SyncEngine {
   /// A device whose clock runs further ahead than this does not move this
   /// device's clock.
   final Duration aheadLimit;
+
+  /// Whether this device keeps pictures of the codes (Settings › Privacy).
+  /// A device that keeps none neither takes them from others nor sends
+  /// any: its codes go out without the field, which leaves the pictures
+  /// other devices have as they are.
+  final bool keepPictures;
+
+  /// [json] of a code as a companion. A code without a `picture` field
+  /// (from a device that keeps none, or from a version before pictures)
+  /// leaves the picture here as it is.
+  static Insertable<CodeRow> _codeOf(
+    Map<String, dynamic> json, {
+    required bool keepPictures,
+  }) {
+    final CodesCompanion code = CodeRow.fromJson(
+      json,
+      serializer: _serializer,
+    ).toCompanion(false);
+    if (!keepPictures) {
+      return code.copyWith(picture: const Value<Uint8List?>(null));
+    }
+    return json.containsKey('picture')
+        ? code
+        : code.copyWith(picture: const Value<Uint8List?>.absent());
+  }
 
   /// One sync: reads the other devices' new files, merges them in, and
   /// writes this device's changes. Returns the journal to keep; on a throw
@@ -642,7 +667,10 @@ class SyncEngine {
           if ((row as DataClass).toJson(serializer: _serializer)
               case final Map<String, Object?> json
               when full || !taken.contains(_version(t, json)))
-            json,
+            if (!keepPictures && t.name == 'codes')
+              (<String, Object?>{...json}..remove('picture'))
+            else
+              json,
       ];
       if (changed.isNotEmpty) {
         out[t.name] = changed;

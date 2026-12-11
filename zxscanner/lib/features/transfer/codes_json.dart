@@ -29,6 +29,7 @@ import '../../data/transfer.dart';
 ///     "bytes": "<base64>",             // binary codes
 ///     "source": "scan.pdf, page 2",
 ///     "design": "{…}",                 // how a created code is drawn
+///     "picture": "<base64>",           // the code as scanned
 ///     "id": "…"                        // backups: links My codes
 ///   }],
 ///   // Backups only:
@@ -90,6 +91,7 @@ Map<String, Object?> _code(TransferCode c, {required bool id}) =>
       if (c.bytes case final Uint8List b) 'bytes': base64Encode(b),
       'source': ?c.sourceDetail,
       'design': ?c.design,
+      if (c.picture case final Uint8List p) 'picture': base64Encode(p),
       if (id) 'id': ?c.id,
     };
 
@@ -127,14 +129,7 @@ TransferCode? _readCode(Map<String, Object?> c) {
   if (text is! String || format is! String) {
     return null;
   }
-  Uint8List? bytes;
-  if (c['bytes'] case final String b) {
-    try {
-      bytes = base64Decode(b);
-    } on FormatException {
-      bytes = null;
-    }
-  }
+  final Uint8List? bytes = _base64(c['bytes']);
   return TransferCode(
     payload: text,
     format: format,
@@ -154,8 +149,21 @@ TransferCode? _readCode(Map<String, Object?> c) {
     longitude: (c['longitude'] as num?)?.toDouble(),
     sourceDetail: c['source'] as String?,
     design: c['design'] as String?,
+    picture: _base64(c['picture']),
     id: c['id'] as String?,
   );
+}
+
+/// The bytes of a base64 field; `null` without one, or for a broken one.
+Uint8List? _base64(Object? json) {
+  if (json is! String) {
+    return null;
+  }
+  try {
+    return base64Decode(json);
+  } on FormatException {
+    return null;
+  }
 }
 
 List<Object?> _list(Object? json) => json is List<Object?> ? json : <Object?>[];

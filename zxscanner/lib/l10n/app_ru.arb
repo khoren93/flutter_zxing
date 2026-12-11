@@ -447,6 +447,7 @@
   "settingsKeepMonth": "1 месяц",
   "settingsKeepWeek": "1 неделя",
   "settingsImages": "Картинки кодов",
+  "settingsImagesDetail": "Только сам код, как его отсканировали; выключение их удаляет",
   "settingsPlace": "Сохранять место",
   "settingsPlaceDetail": "Запрашивает местоположение, только когда включено",
   "settingsClear": "Очистить историю",

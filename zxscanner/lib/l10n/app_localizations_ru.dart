@@ -1679,6 +1679,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsImages => 'Картинки кодов';
 
   @override
+  String get settingsImagesDetail =>
+      'Только сам код, как его отсканировали; выключение их удаляет';
+
+  @override
   String get settingsPlace => 'Сохранять место';
 
   @override

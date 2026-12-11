@@ -6,6 +6,7 @@ import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
+import '../../data/code_picture.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
 import '../../ui/controls.dart';
@@ -14,11 +15,13 @@ import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import 'history_state.dart';
+import 'kept_thumbnail.dart';
 
 /// The picture of [code]. A created code is drawn again from its text, as
-/// Create made it (without its style); a scanned one as the library
-/// pictures a code whose symbol is not kept: drawn again only where that
-/// gives the same bars, a format icon otherwise.
+/// Create made it (without its style); a scanned one by the picture History
+/// kept of it, exactly as scanned (`code_picture.dart`); without one, as
+/// the library pictures a code whose symbol is not kept: drawn again only
+/// where that gives the same bars, a format icon otherwise.
 class CodeThumbnail extends StatelessWidget {
   const CodeThumbnail(this.code, {this.size = 48, super.key});
 
@@ -68,13 +71,15 @@ class CodeThumbnail extends StatelessWidget {
         ),
       );
     } else {
-      picture = BarcodeThumbnail(
+      picture = KeptThumbnail(
         Barcode(
           format: format,
           text: code.payload,
           bytes: code.bytes ?? Uint8List(0),
           position: _nowhere,
+          symbol: keptSymbol(code.picture, format),
         ),
+        picture: code.picture,
         size: size,
       );
     }

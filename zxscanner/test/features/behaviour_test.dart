@@ -1,9 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zxscanner/app/shell.dart';
+import 'package:zxscanner/data/code_picture.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/scan/scan_behaviour.dart';
@@ -117,6 +120,96 @@ void main() {
         rows.map((CodeRow c) => (c.latitude, c.longitude)),
         <(double?, double?)>[(null, null), (40.18, 44.51)],
       );
+    });
+  });
+
+  group('the picture of a code taken', () {
+    late AppDatabase db;
+    late ProviderContainer container;
+
+    setUp(() {
+      db = testDatabase();
+      container = ProviderContainer.test(
+        overrides: <Override>[
+          databaseProvider.overrideWithValue(db),
+          systemActionsProvider.overrideWithValue(FakeSystemActions()),
+          locationProvider.overrideWithValue(FakeLocation()),
+        ],
+      );
+    });
+
+    tearDown(() => db.close());
+
+    /// A QR code with the modules the reader sampled.
+    Barcode sampled(String text) {
+      final Barcode b = qr(text);
+      return Barcode(
+        format: b.format,
+        text: b.text,
+        bytes: b.bytes,
+        position: b.position,
+        symbol: BarcodeSymbol(
+          format: BarcodeFormat.qrCode,
+          width: 21,
+          height: 21,
+          modules: Uint8List.fromList(<int>[
+            for (int i = 0; i < 21 * 21; i++)
+              if (i.isEven) 1 else 0,
+          ]),
+        ),
+      );
+    }
+
+    Future<List<Uint8List?>> pictures() async => <Uint8List?>[
+      for (final CodeRow c in await db.select(db.codes).get()) c.picture,
+    ];
+
+    test('is kept while Pictures of the codes is on', () async {
+      await container
+          .read(scanActionsProvider)
+          .taken(sampled('https://pub.dev'), CodeOrigin.camera);
+      final Uint8List picture = (await pictures()).single!;
+      expect(keptSymbol(picture, BarcodeFormat.qrCode)?.width, 21);
+    });
+
+    test('a product barcode keeps none: it is drawn again exactly', () async {
+      final Barcode ean = Barcode(
+        format: BarcodeFormat.ean13,
+        text: '5901234123457',
+        bytes: Uint8List.fromList('5901234123457'.codeUnits),
+        position: qr('x').position,
+      );
+      bool asked = false;
+      await container
+          .read(scanActionsProvider)
+          .taken(
+            ean,
+            CodeOrigin.camera,
+            cutOut: () async {
+              asked = true;
+              return null;
+            },
+          );
+      expect(await pictures(), <Uint8List?>[null]);
+      expect(asked, isFalse);
+    });
+
+    test('turned off, nothing new is kept and the old ones go', () async {
+      final ScanActions actions = container.read(scanActionsProvider);
+      await actions.taken(sampled('first'), CodeOrigin.camera);
+      await container.read(privacyProvider.notifier).setImages(false);
+      expect(await pictures(), <Uint8List?>[null]);
+      bool asked = false;
+      await actions.taken(
+        sampled('second'),
+        CodeOrigin.camera,
+        cutOut: () async {
+          asked = true;
+          return null;
+        },
+      );
+      expect(await pictures(), <Uint8List?>[null, null]);
+      expect(asked, isFalse);
     });
   });
 

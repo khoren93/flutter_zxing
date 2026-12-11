@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/scanner.dart';
@@ -6,7 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
+import '../../app/preferences.dart';
 import '../../app/routes.dart';
+import '../../data/code_picture.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
 import '../../data/providers.dart';
@@ -17,6 +20,7 @@ import '../../platform/scanners.dart';
 import '../../platform/system_actions.dart';
 import '../../ui/tokens.dart';
 import 'code_formats.dart';
+import 'recent_captures.dart';
 import 'scan_behaviour.dart';
 import 'scanner_look.dart';
 
@@ -39,6 +43,9 @@ class _CallerScanPageState extends ConsumerState<CallerScanPage> {
   ScanRequest? _request;
   ScannerController? _controller;
 
+  /// For the picture of the code, when it is saved.
+  RecentCaptures? _captures;
+
   /// A code went back, or the scanner was closed: nothing more is sent.
   bool _done = false;
 
@@ -58,12 +65,14 @@ class _CallerScanPageState extends ConsumerState<CallerScanPage> {
       return;
     }
     final ReadFormats formats = ref.read(readFormatsProvider);
+    final ScannerController controller = ScannerController.fromTemplate(
+      const ScannerTemplate.minimal(),
+      options: formats.cameraOptions,
+    )..formats = request.formats ?? formats.formats;
     setState(() {
       _request = request;
-      _controller = ScannerController.fromTemplate(
-        const ScannerTemplate.minimal(),
-        options: formats.cameraOptions,
-      )..formats = request.formats ?? formats.formats;
+      _controller = controller;
+      _captures = RecentCaptures(controller);
     });
   }
 
@@ -89,6 +98,7 @@ class _CallerScanPageState extends ConsumerState<CallerScanPage> {
 
   @override
   void dispose() {
+    _captures?.dispose();
     _controller?.dispose();
     super.dispose();
   }
@@ -100,7 +110,11 @@ class _CallerScanPageState extends ConsumerState<CallerScanPage> {
     }
     _done = true;
     if (_request?.save ?? false) {
-      if (scannedCode(barcode, CodeOrigin.camera) case final NewCode code) {
+      final Uint8List? picture = ref.read(picturesProvider)
+          ? await pictureOf(barcode, cutOut: _captures?.cutOutOf(barcode))
+          : null;
+      if (scannedCode(barcode, CodeOrigin.camera, picture: picture)
+          case final NewCode code) {
         final HistoryRepository history = ref.read(historyProvider);
         await history.add(code);
       }

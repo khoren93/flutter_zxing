@@ -447,6 +447,7 @@
   "settingsKeepMonth": "1 ամիս",
   "settingsKeepWeek": "1 շաբաթ",
   "settingsImages": "Կոդերի նկարները",
+  "settingsImagesDetail": "Միայն կոդը՝ ինչպես սկանավորվել է. անջատելը ջնջում է դրանք",
   "settingsPlace": "Պահպանել վայրը",
   "settingsPlaceDetail": "Տեղադրությունը հարցնում է միայն միացված լինելու դեպքում",
   "settingsClear": "Մաքրել պատմությունը",

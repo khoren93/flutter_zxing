@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/scanner.dart';
 
+import '../../app/preferences.dart';
+import '../../data/code_picture.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
 import '../../data/providers.dart';
@@ -36,9 +38,18 @@ Future<QuickScan?> quickScan(
   } on ImageDecodeException {
     return null;
   }
+  // From a picture only a matrix code's modules are kept: there is no
+  // cut-out of a camera frame.
+  final bool pictures = ref.read(picturesProvider);
   final List<NewCode> entries = <NewCode>[
     for (final Barcode code in codes)
-      if (scannedCode(code, origin) case final NewCode entry) entry,
+      if (scannedCode(
+            code,
+            origin,
+            picture: pictures ? ModulePicture.of(code)?.bytes : null,
+          )
+          case final NewCode entry)
+        entry,
   ];
   if (entries.isEmpty) {
     return const QuickScan(<CodeRow>[]);

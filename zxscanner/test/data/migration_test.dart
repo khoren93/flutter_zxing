@@ -9,6 +9,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 import 'support.dart';
 
 // The schema of every released version is kept in drift_schemas/app/. When
@@ -21,7 +22,7 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  const List<int> versions = <int>[1, 2, 3, 4];
+  const List<int> versions = <int>[1, 2, 3, 4, 5];
 
   test('the code makes the schema of its version', () async {
     final AppDatabase db = testDatabase(
@@ -38,7 +39,8 @@ void main() {
         1 => v1.DatabaseAtV1(schema.newConnection()),
         2 => v2.DatabaseAtV2(schema.newConnection()),
         3 => v3.DatabaseAtV3(schema.newConnection()),
-        _ => v4.DatabaseAtV4(schema.newConnection()),
+        4 => v4.DatabaseAtV4(schema.newConnection()),
+        _ => v5.DatabaseAtV5(schema.newConnection()),
       };
       await old.customStatement(
         'INSERT INTO codes (id, created_at, updated_at, origin, format, '
@@ -98,13 +100,36 @@ void main() {
   test('v3 to v4 adds the kept online facts', () async {
     final InitializedSchema schema = await verifier.schemaAt(3);
     final AppDatabase db = testDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 4);
+    await verifier.migrateAndValidate(db, versions.last);
     await db
         .into(db.onlineFacts)
         .insert(
           OnlineFactsCompanion.insert(key: 'product:1', fetchedAt: db.now()),
         );
     expect((await db.select(db.onlineFacts).get()).single.value, equals(null));
+    await db.close();
+  });
+
+  test('v4 to v5 adds the pictures of the codes, none to begin', () async {
+    final InitializedSchema schema = await verifier.schemaAt(4);
+    final v4.DatabaseAtV4 old = v4.DatabaseAtV4(schema.newConnection());
+    await old.customStatement(
+      'INSERT INTO codes (id, created_at, updated_at, origin, format, '
+      "payload) VALUES ('c1', 1, 1, 'camera', 'code128', 'LOT-42')",
+    );
+    await old.close();
+    final AppDatabase db = testDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, versions.last);
+    final HistoryRepository history = HistoryRepository(db);
+    expect((await history.byId('c1'))!.picture, equals(null));
+    final CodeRow added = await history.add(
+      NewCode(
+        origin: CodeOrigin.camera,
+        format: 'qrCode',
+        picture: Uint8List.fromList(<int>[1, 0, 1, 0, 1, 0x80]),
+      ),
+    );
+    expect((await history.byId(added.id))!.picture, <int>[1, 0, 1, 0, 1, 0x80]);
     await db.close();
   });
 

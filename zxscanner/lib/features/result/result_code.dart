@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_zxing/content.dart';
 
+import '../../data/code_picture.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
 import '../../data/providers.dart';
@@ -27,9 +28,10 @@ final class ResultCode {
   factory ResultCode.read(Barcode barcode) =>
       ResultCode(barcode: barcode, content: barcode.content);
 
-  /// A code from History. History keeps the format, the text and, for
-  /// binary data, the bytes; the barcode is built again from them, so its
-  /// version, error correction and position are not known.
+  /// A code from History. History keeps the format, the text, for binary
+  /// data the bytes, and the picture of a matrix code's modules; the
+  /// barcode is built again from them, so its version, error correction
+  /// and position are not known.
   factory ResultCode.stored(
     CodeRow row, {
     String? folder,
@@ -67,8 +69,9 @@ final class ResultCode {
 }
 
 /// [row] as a barcode: what the content parser needs to read it as it was
-/// read the first time. GS1 and binary data are known only from the
-/// barcode, so they come from the kind History filed the code under.
+/// read the first time, with the modules History kept of a matrix code.
+/// GS1 and binary data are known only from the barcode, so they come from
+/// the kind History filed the code under.
 Barcode barcodeOfRow(CodeRow row) {
   final BarcodeContentType type = switch (row.kind) {
     'binary' => BarcodeContentType.binary,
@@ -81,8 +84,9 @@ Barcode barcodeOfRow(CodeRow row) {
           // The text is the human readable form: parse that.
           ? Uint8List(0)
           : Uint8List.fromList(utf8.encode(row.payload)));
+  final BarcodeFormat format = _format(row.format);
   return Barcode(
-    format: _format(row.format),
+    format: format,
     text: row.payload,
     bytes: bytes,
     contentType: type,
@@ -92,6 +96,7 @@ Barcode barcodeOfRow(CodeRow row) {
       bottomRight: Offset.zero,
       bottomLeft: Offset.zero,
     ),
+    symbol: keptSymbol(row.picture, format),
   );
 }
 

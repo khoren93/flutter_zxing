@@ -78,9 +78,8 @@ void main() {
       ..chooseWebcam('cam-2')
       ..setMirror(PreviewMirror.off);
     await first.read(privacyProvider.notifier).setKeep(Retention.year);
-    first.read(privacyProvider.notifier)
-      ..setImages(false)
-      ..setPlace(true);
+    await first.read(privacyProvider.notifier).setImages(false);
+    first.read(privacyProvider.notifier).setPlace(true);
     first.read(onlineFeaturesProvider.notifier)
       ..set(OnlineFeature.safeBrowsing, on: true)
       ..set(OnlineFeature.books, on: true)

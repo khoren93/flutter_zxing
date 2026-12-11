@@ -115,3 +115,10 @@ final Provider<bool> placeProvider = Provider<bool>(
   (Ref ref) =>
       ref.watch(privacyProvider.select((PrivacySettings p) => p.place)),
 );
+
+/// Whether a picture of each code is kept with it: Pictures of the codes in
+/// Settings › Privacy, on until the user turns it off.
+final Provider<bool> picturesProvider = Provider<bool>(
+  (Ref ref) =>
+      ref.watch(privacyProvider.select((PrivacySettings p) => p.images)),
+);

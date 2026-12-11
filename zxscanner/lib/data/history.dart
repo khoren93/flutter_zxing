@@ -20,6 +20,7 @@ final class NewCode {
     this.latitude,
     this.longitude,
     this.design,
+    this.picture,
   });
 
   final CodeOrigin origin;
@@ -34,6 +35,9 @@ final class NewCode {
   final double? latitude;
   final double? longitude;
   final String? design;
+
+  /// The picture of the code as scanned (`code_picture.dart`).
+  final Uint8List? picture;
 }
 
 /// Which codes of History to show.
@@ -185,6 +189,7 @@ class HistoryRepository {
             latitude: Value<double?>(code.latitude),
             longitude: Value<double?>(code.longitude),
             design: Value<String?>(code.design),
+            picture: Value<Uint8List?>(code.picture),
           ),
         );
   }
@@ -976,6 +981,7 @@ class HistoryRepository {
     latitude: Value<double?>(null),
     longitude: Value<double?>(null),
     design: Value<String?>(null),
+    picture: Value<Uint8List?>(null),
   );
 
   /// Empties the codes deleted before [cutoff]: one by one they were kept
@@ -993,9 +999,18 @@ class HistoryRepository {
                     c.note.isNotNull() |
                     c.sourceDetail.isNotNull() |
                     c.latitude.isNotNull() |
-                    c.design.isNotNull()),
+                    c.design.isNotNull() |
+                    c.picture.isNotNull()),
           ))
           .write(_blank);
+
+  /// Deletes the pictures of every code, deleted ones too: Pictures of
+  /// the codes turned off. The codes are not touched otherwise, nor marked
+  /// changed: the pictures are this device's to keep, and sync carries
+  /// none from a device that keeps none. Returns how many went.
+  Future<int> deletePictures() =>
+      (_db.update(_db.codes)..where(($CodesTable c) => c.picture.isNotNull()))
+          .write(const CodesCompanion(picture: Value<Uint8List?>(null)));
 
   Future<int> _last(TableInfo<Table, dynamic> table, Column<int> column) async {
     final Expression<int> max = column.max();
