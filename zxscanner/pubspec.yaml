@@ -45,7 +45,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  camera_desktop: ^2.0.0
   app_settings: ^9.1.0
   # The scan tone in browsers (Web Audio).
   web: ^1.1.2

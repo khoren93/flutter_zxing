@@ -3,7 +3,6 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  camera_desktop
   desktop_drop
   file_selector_linux
   pasteboard
