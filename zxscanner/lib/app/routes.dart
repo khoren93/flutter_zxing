@@ -16,6 +16,9 @@ const String webcamPath = '/scan/webcam';
 /// The files being read and the codes found in them.
 const String importPath = '/scan/import';
 
+/// Where the web app lands after a share to it; it reads what was shared.
+const String sharedPath = '/scan/shared';
+
 /// Settings, opened from every section.
 const String settingsPath = '/settings';
 

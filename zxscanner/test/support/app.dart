@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zxscanner/app/app.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/providers.dart';
+import 'package:zxscanner/features/import/import_models.dart';
 import 'package:zxscanner/platform/capabilities.dart';
 import 'package:zxscanner/platform/code_readers.dart';
 import 'package:zxscanner/platform/import_sources.dart';
 import 'package:zxscanner/platform/scanners.dart';
+import 'package:zxscanner/platform/shared_files.dart';
 import 'package:zxscanner/platform/system_actions.dart';
 
 import '../data/support.dart';
@@ -33,6 +35,7 @@ Future<ProviderContainer> pumpApp(
   SystemActions? system,
   CodeReaders? readers,
   ImportSources? sources,
+  TakeShared? shared,
 }) async {
   tester.view
     ..physicalSize = size
@@ -50,6 +53,9 @@ Future<ProviderContainer> pumpApp(
       systemActionsProvider.overrideWithValue(system ?? FakeSystemActions()),
       codeReadersProvider.overrideWithValue(readers ?? FakeCodeReaders()),
       importSourcesProvider.overrideWithValue(sources ?? FakeImportSources()),
+      sharedFilesProvider.overrideWithValue(
+        shared ?? () async => const <ImportFile>[],
+      ),
     ],
   );
   await tester.pumpWidget(

@@ -5,7 +5,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help check generated test integration screens generate migrations web-db web-engine web-check \
+.PHONY: help check generated test integration screens generate migrations web-db web-engine web-check web-pwa-check \
 	icons devices run run-web build-android build-ios build-macos build-web \
 	build-windows build-linux
 
@@ -35,6 +35,9 @@ help:
 	@echo "                  library of this repository, whose engine is not in git)"
 	@echo "make web-check    The database in Chrome, Firefox and Safari, with and"
 	@echo "                  without cross-origin isolation"
+	@echo "make web-pwa-check"
+	@echo "                  The web build in Chrome: it starts offline, and a shared"
+	@echo "                  picture is read (Web Share Target)"
 	@echo "make icons        Redraw the app icon on every platform (needs Chrome, Pillow)"
 	@echo ""
 	@echo "make devices      List the connected devices"
@@ -96,6 +99,10 @@ web-engine:
 web-check:
 	tool/web_db_check.sh
 
+web-pwa-check: build-web
+	cd ../tool && npm ci --silent
+	node tool/web_pwa_check.mjs build/web ../third_party/zxing-cpp/test/samples/qrcode-1/1.png
+
 icons:
 	python3 tool/icons.py
 
@@ -120,8 +127,11 @@ build-ios:
 build-macos:
 	flutter build macos $(BUILD_MODE) $(ARGS)
 
+# CanvasKit from the build, not from Google's CDN, so that the app works
+# offline; then the service worker with the list of the build's files.
 build-web: web-db web-engine
-	flutter build web $(BUILD_MODE) $(ARGS)
+	flutter build web --no-web-resources-cdn $(BUILD_MODE) $(ARGS)
+	python3 tool/web_sw.py build/web
 
 build-windows:
 	flutter build windows $(BUILD_MODE) $(ARGS)

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/create/create_page.dart';
 import '../features/history/history_page.dart';
 import '../features/import/import_page.dart';
+import '../features/import/shared_page.dart';
 import '../features/result/result_page.dart';
 import '../features/scan/scan_page.dart';
 import '../features/scan/webcam_page.dart';
@@ -44,6 +45,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                         path: importPath.substring(section.path.length + 1),
                         builder: (BuildContext context, GoRouterState state) =>
                             const ImportPage(),
+                      ),
+                      GoRoute(
+                        path: sharedPath.substring(section.path.length + 1),
+                        builder: (BuildContext context, GoRouterState state) =>
+                            const SharedPage(),
                       ),
                     ],
                   ],

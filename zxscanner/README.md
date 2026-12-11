@@ -41,6 +41,8 @@ make build-<android|ios|macos|web|windows|linux>
 
 The web database files are not kept in git: `make web-db` downloads the versions that `pubspec.lock` names.
 
+On the web the app is a PWA. `make build-web` serves CanvasKit from the build instead of Google's CDN and writes `build/web/sw.js` from `tool/sw.js` with the list of the build's files (`tool/web_sw.py`). The worker caches them on the first visit, so the app starts without a network. It also receives pictures, PDFs and text shared to the installed app: the manifest's `share_target` posts them to the worker, which keeps them until `/scan/shared` reads them like any import. `make web-pwa-check` checks both in headless Chrome.
+
 The line icons of the interface are SVG path data in `lib/ui/icons.dart`, drawn by the library's `ScannerIcon`. To add one, copy its path data there; `ScannerIconData` reads `M`, `L`, `H`, `V`, `A`, `C`, `Q` and `Z`, so write `S` and `T` as `C` and `Q`, and circles and rectangles as paths.
 
 ## App icon
