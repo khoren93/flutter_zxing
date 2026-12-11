@@ -36,6 +36,46 @@ class AppLocalizationsEn extends AppLocalizations {
       'To read an area of the screen, install a screenshot tool: grim and slurp, Spectacle, GNOME Screenshot, Flameshot, maim or scrot.';
 
   @override
+  String get menuScanArea => 'Scan Screen Area';
+
+  @override
+  String get menuReadClipboard => 'Read Clipboard';
+
+  @override
+  String get menuWebcam => 'Webcam…';
+
+  @override
+  String get menuOpen => 'Open ZXScanner';
+
+  @override
+  String get menuQuit => 'Quit ZXScanner';
+
+  @override
+  String get menuNothingFound => 'No code found';
+
+  @override
+  String get menuNothingFoundBody =>
+      'Select the code with a little margin and try again.';
+
+  @override
+  String get menuNoPicture => 'The clipboard has no picture.';
+
+  @override
+  String menuFound(int count, String copied) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count codes saved to History',
+      one: 'Saved to History',
+    );
+    String _temp1 = intl.Intl.selectLogic(copied, {
+      'true': ' · copied',
+      'other': '',
+    });
+    return '$_temp0$_temp1';
+  }
+
+  @override
   String get scanCamera => 'Camera';
 
   @override

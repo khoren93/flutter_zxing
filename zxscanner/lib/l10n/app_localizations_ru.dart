@@ -37,6 +37,47 @@ class AppLocalizationsRu extends AppLocalizations {
       'Чтобы читать область экрана, установите программу для снимков экрана: grim и slurp, Spectacle, GNOME Screenshot, Flameshot, maim или scrot.';
 
   @override
+  String get menuScanArea => 'Сканировать область экрана';
+
+  @override
+  String get menuReadClipboard => 'Прочитать буфер обмена';
+
+  @override
+  String get menuWebcam => 'Веб-камера…';
+
+  @override
+  String get menuOpen => 'Открыть ZXScanner';
+
+  @override
+  String get menuQuit => 'Завершить ZXScanner';
+
+  @override
+  String get menuNothingFound => 'Код не найден';
+
+  @override
+  String get menuNothingFoundBody =>
+      'Выделите код с небольшим полем и попробуйте снова.';
+
+  @override
+  String get menuNoPicture => 'В буфере обмена нет картинки.';
+
+  @override
+  String menuFound(int count, String copied) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count кодов сохранено в Историю',
+      few: '$count кода сохранены в Историю',
+      one: '$count код сохранён в Историю',
+    );
+    String _temp1 = intl.Intl.selectLogic(copied, {
+      'true': ' · скопирован',
+      'other': '',
+    });
+    return '$_temp0$_temp1';
+  }
+
+  @override
   String get scanCamera => 'Камера';
 
   @override

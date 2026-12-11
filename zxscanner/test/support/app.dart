@@ -10,6 +10,7 @@ import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/import/import_models.dart';
 import 'package:zxscanner/platform/capabilities.dart';
 import 'package:zxscanner/platform/code_readers.dart';
+import 'package:zxscanner/platform/desktop_menu.dart';
 import 'package:zxscanner/platform/import_sources.dart';
 import 'package:zxscanner/platform/scanners.dart';
 import 'package:zxscanner/platform/screen_area.dart';
@@ -40,6 +41,7 @@ Future<ProviderContainer> pumpApp(
   ImportSources? sources,
   TakeShared? shared,
   ScreenArea? screenArea,
+  DesktopMenu? desktopMenu,
 }) async {
   tester.view
     ..physicalSize = size
@@ -58,6 +60,9 @@ Future<ProviderContainer> pumpApp(
       codeReadersProvider.overrideWithValue(readers ?? FakeCodeReaders()),
       importSourcesProvider.overrideWithValue(sources ?? FakeImportSources()),
       screenAreaProvider.overrideWithValue(screenArea ?? FakeScreenArea()),
+      desktopMenuProvider.overrideWithValue(
+        desktopMenu ?? const NoDesktopMenu(),
+      ),
       sharedFilesProvider.overrideWithValue(
         shared ?? () async => const <ImportFile>[],
       ),

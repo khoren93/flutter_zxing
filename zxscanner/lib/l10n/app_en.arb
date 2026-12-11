@@ -32,6 +32,46 @@
   "@scanScreenAreaUnavailable": {
     "description": "Shown on Linux when no screenshot tool that can select an area is installed."
   },
+  "menuScanArea": "Scan Screen Area",
+  "@menuScanArea": {
+    "description": "Menu bar item (macOS): select an area of the screen and read its codes. Title case, as macOS menus write."
+  },
+  "menuReadClipboard": "Read Clipboard",
+  "@menuReadClipboard": {
+    "description": "Menu bar item: read the codes in the picture on the clipboard."
+  },
+  "menuWebcam": "Webcam…",
+  "@menuWebcam": {
+    "description": "Menu bar item: open the webcam page."
+  },
+  "menuOpen": "Open ZXScanner",
+  "@menuOpen": {
+    "description": "Menu bar item: bring the app's window to the front."
+  },
+  "menuQuit": "Quit ZXScanner",
+  "@menuQuit": {
+    "description": "Menu bar item: quit the app."
+  },
+  "menuNothingFound": "No code found",
+  "@menuNothingFound": {
+    "description": "Title of the notification after a scan from the menu bar that found nothing."
+  },
+  "menuNothingFoundBody": "Select the code with a little margin and try again.",
+  "@menuNothingFoundBody": {
+    "description": "Text of the notification after a scan from the menu bar that found nothing."
+  },
+  "menuNoPicture": "The clipboard has no picture.",
+  "@menuNoPicture": {
+    "description": "Text of the notification when Read Clipboard finds no picture."
+  },
+  "menuFound": "{count, plural, =1{Saved to History} other{{count} codes saved to History}}{copied, select, true{ · copied} other{}}",
+  "@menuFound": {
+    "description": "Text of the notification after a scan from the menu bar: how many codes went to History and whether the first one was copied.",
+    "placeholders": {
+      "count": {"type": "int"},
+      "copied": {"type": "String"}
+    }
+  },
   "scanCamera": "Camera",
   "@scanCamera": {
     "description": "The camera picker on the webcam page, for screen readers."

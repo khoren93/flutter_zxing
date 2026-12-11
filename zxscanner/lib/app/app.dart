@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
+import 'desktop_menu_host.dart';
 import 'l10n.dart';
 import 'preferences.dart';
 import 'router.dart';
@@ -42,10 +43,12 @@ class ZxScannerApp extends ConsumerWidget {
       ),
       routerConfig: router,
       builder: (BuildContext context, Widget? child) {
+        // The menu bar item of a computer, while the app runs.
+        final Widget app = DesktopMenuHost(child: child!);
         // The canvas fonts write Latin only: other scripts get the system
         // font for every style.
         if (usesLatinScript(Localizations.localeOf(context))) {
-          return child!;
+          return app;
         }
         final ThemeData theme = Theme.of(context);
         return Theme(
@@ -54,7 +57,7 @@ class ZxScannerApp extends ConsumerWidget {
             highContrast: ZxTheme.of(context).highContrast,
             latin: false,
           ),
-          child: child!,
+          child: app,
         );
       },
     );

@@ -37,6 +37,45 @@ class AppLocalizationsHy extends AppLocalizations {
       'Էկրանի հատվածը կարդալու համար տեղադրեք էկրանի նկարահանման ծրագիր՝ grim և slurp, Spectacle, GNOME Screenshot, Flameshot, maim կամ scrot։';
 
   @override
+  String get menuScanArea => 'Սկանավորել էկրանի հատվածը';
+
+  @override
+  String get menuReadClipboard => 'Կարդալ սեղմատախտակը';
+
+  @override
+  String get menuWebcam => 'Վեբ-տեսախցիկ…';
+
+  @override
+  String get menuOpen => 'Բացել ZXScanner-ը';
+
+  @override
+  String get menuQuit => 'Փակել ZXScanner-ը';
+
+  @override
+  String get menuNothingFound => 'Կոդ չի գտնվել';
+
+  @override
+  String get menuNothingFoundBody => 'Ընտրեք կոդը փոքր եզրով և նորից փորձեք։';
+
+  @override
+  String get menuNoPicture => 'Սեղմատախտակում նկար չկա։';
+
+  @override
+  String menuFound(int count, String copied) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count կոդ պահպանվեց Պատմությունում',
+      one: 'Պահպանվեց Պատմությունում',
+    );
+    String _temp1 = intl.Intl.selectLogic(copied, {
+      'true': ' · պատճենվեց',
+      'other': '',
+    });
+    return '$_temp0$_temp1';
+  }
+
+  @override
   String get scanCamera => 'Տեսախցիկ';
 
   @override

@@ -145,6 +145,60 @@ abstract class AppLocalizations {
   /// **'To read an area of the screen, install a screenshot tool: grim and slurp, Spectacle, GNOME Screenshot, Flameshot, maim or scrot.'**
   String get scanScreenAreaUnavailable;
 
+  /// Menu bar item (macOS): select an area of the screen and read its codes. Title case, as macOS menus write.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Screen Area'**
+  String get menuScanArea;
+
+  /// Menu bar item: read the codes in the picture on the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Clipboard'**
+  String get menuReadClipboard;
+
+  /// Menu bar item: open the webcam page.
+  ///
+  /// In en, this message translates to:
+  /// **'Webcam…'**
+  String get menuWebcam;
+
+  /// Menu bar item: bring the app's window to the front.
+  ///
+  /// In en, this message translates to:
+  /// **'Open ZXScanner'**
+  String get menuOpen;
+
+  /// Menu bar item: quit the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit ZXScanner'**
+  String get menuQuit;
+
+  /// Title of the notification after a scan from the menu bar that found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No code found'**
+  String get menuNothingFound;
+
+  /// Text of the notification after a scan from the menu bar that found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the code with a little margin and try again.'**
+  String get menuNothingFoundBody;
+
+  /// Text of the notification when Read Clipboard finds no picture.
+  ///
+  /// In en, this message translates to:
+  /// **'The clipboard has no picture.'**
+  String get menuNoPicture;
+
+  /// Text of the notification after a scan from the menu bar: how many codes went to History and whether the first one was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Saved to History} other{{count} codes saved to History}}{copied, select, true{ · copied} other{}}'**
+  String menuFound(int count, String copied);
+
   /// The camera picker on the webcam page, for screen readers.
   ///
   /// In en, this message translates to:

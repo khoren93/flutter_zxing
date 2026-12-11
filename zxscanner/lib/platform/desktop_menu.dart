@@ -1,0 +1,176 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// What the menu bar item or the system-wide keys ask for.
+enum DesktopCommand {
+  /// Select an area of the screen and read it (⌥⌘S).
+  screenArea,
+
+  /// Read the picture on the clipboard (⌥⌘V).
+  clipboard,
+
+  /// Open the webcam page.
+  webcam,
+}
+
+/// The texts of the menu, in the app's language.
+@immutable
+final class DesktopMenuTexts {
+  const DesktopMenuTexts({
+    required this.scanArea,
+    required this.readClipboard,
+    required this.webcam,
+    required this.open,
+    required this.quit,
+  });
+
+  final String scanArea;
+  final String readClipboard;
+  final String webcam;
+  final String open;
+  final String quit;
+
+  Map<String, String> toMap() => <String, String>{
+    'scanArea': scanArea,
+    'readClipboard': readClipboard,
+    'webcam': webcam,
+    'open': open,
+    'quit': quit,
+  };
+}
+
+/// A code of the menu's recent list: a click copies [text].
+@immutable
+final class RecentCode {
+  const RecentCode({required this.title, required this.text});
+
+  final String title;
+  final String text;
+
+  Map<String, String> toMap() => <String, String>{'title': title, 'text': text};
+}
+
+/// The item in the menu bar (macOS) with its system-wide keys, and the
+/// notification after a scan from it (board `ZxsOsMenuBar`). Where the
+/// system has none yet, [supported] is off and the calls do nothing.
+abstract interface class DesktopMenu {
+  bool get supported;
+
+  /// What the menu and the keys ask for.
+  Stream<DesktopCommand> get commands;
+
+  /// The code a notification opens, by its id in History.
+  Stream<String> get opened;
+
+  /// Shows the item and turns on the keys.
+  Future<void> show(DesktopMenuTexts texts);
+
+  /// The last codes, newest first.
+  Future<void> setRecent(List<RecentCode> codes);
+
+  /// Tells what a scan from the menu found; a click opens [codeId].
+  Future<void> notify({
+    required String title,
+    required String body,
+    String? codeId,
+  });
+}
+
+/// The menu bar item of macOS, drawn by the runner
+/// (`macos/Runner/MainFlutterWindow.swift`) over `zxscanner/desktop`.
+class ChannelDesktopMenu implements DesktopMenu {
+  ChannelDesktopMenu() {
+    _channel.setMethodCallHandler(_handle);
+  }
+
+  static const MethodChannel _channel = MethodChannel('zxscanner/desktop');
+
+  final StreamController<DesktopCommand> _commands =
+      StreamController<DesktopCommand>.broadcast();
+  final StreamController<String> _opened = StreamController<String>.broadcast();
+
+  Future<Object?> _handle(MethodCall call) async {
+    switch (call.method) {
+      case 'command':
+        final DesktopCommand? command = DesktopCommand.values
+            .where((DesktopCommand c) => c.name == call.arguments)
+            .firstOrNull;
+        if (command != null) {
+          _commands.add(command);
+        }
+      case 'open':
+        if (call.arguments case final String id) {
+          _opened.add(id);
+        }
+    }
+    return null;
+  }
+
+  @override
+  bool get supported => true;
+
+  @override
+  Stream<DesktopCommand> get commands => _commands.stream;
+
+  @override
+  Stream<String> get opened => _opened.stream;
+
+  @override
+  Future<void> show(DesktopMenuTexts texts) =>
+      _channel.invokeMethod<void>('show', texts.toMap());
+
+  @override
+  Future<void> setRecent(List<RecentCode> codes) => _channel.invokeMethod<void>(
+    'recent',
+    <Map<String, String>>[for (final RecentCode c in codes) c.toMap()],
+  );
+
+  @override
+  Future<void> notify({
+    required String title,
+    required String body,
+    String? codeId,
+  }) => _channel.invokeMethod<void>('notify', <String, String?>{
+    'title': title,
+    'body': body,
+    'id': codeId,
+  });
+}
+
+/// No menu item: phones, the web, and Windows and Linux until their tray
+/// comes.
+class NoDesktopMenu implements DesktopMenu {
+  const NoDesktopMenu();
+
+  @override
+  bool get supported => false;
+
+  @override
+  Stream<DesktopCommand> get commands => const Stream<DesktopCommand>.empty();
+
+  @override
+  Stream<String> get opened => const Stream<String>.empty();
+
+  @override
+  Future<void> show(DesktopMenuTexts texts) async {}
+
+  @override
+  Future<void> setRecent(List<RecentCode> codes) async {}
+
+  @override
+  Future<void> notify({
+    required String title,
+    required String body,
+    String? codeId,
+  }) async {}
+}
+
+/// The menu of this system; tests put a fake in its place.
+final Provider<DesktopMenu> desktopMenuProvider = Provider<DesktopMenu>(
+  (Ref ref) => !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS
+      ? ChannelDesktopMenu()
+      : const NoDesktopMenu(),
+);

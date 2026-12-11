@@ -1,0 +1,160 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_zxing/scanner.dart';
+import 'package:zxscanner/app/router.dart';
+import 'package:zxscanner/data/db/database.dart';
+import 'package:zxscanner/data/history.dart';
+import 'package:zxscanner/data/providers.dart';
+import 'package:zxscanner/platform/desktop_menu.dart';
+
+import '../support/app.dart';
+import '../support/codes.dart';
+import '../support/fake_capabilities.dart';
+import '../support/fake_import.dart';
+import '../support/fake_system_actions.dart';
+
+/// A menu bar item that records what the app tells it.
+class FakeDesktopMenu implements DesktopMenu {
+  final StreamController<DesktopCommand> commandsIn =
+      StreamController<DesktopCommand>.broadcast();
+  final StreamController<String> openedIn =
+      StreamController<String>.broadcast();
+  DesktopMenuTexts? texts;
+  List<RecentCode> recent = <RecentCode>[];
+  final List<(String, String, String?)> notes = <(String, String, String?)>[];
+
+  @override
+  bool get supported => true;
+
+  @override
+  Stream<DesktopCommand> get commands => commandsIn.stream;
+
+  @override
+  Stream<String> get opened => openedIn.stream;
+
+  @override
+  Future<void> show(DesktopMenuTexts texts) async => this.texts = texts;
+
+  @override
+  Future<void> setRecent(List<RecentCode> codes) async => recent = codes;
+
+  @override
+  Future<void> notify({
+    required String title,
+    required String body,
+    String? codeId,
+  }) async => notes.add((title, body, codeId));
+}
+
+void main() {
+  late FakeDesktopMenu menu;
+  late FakeSystemActions system;
+
+  Future<ProviderContainer> app(WidgetTester tester, FakeScreenArea area) {
+    menu = FakeDesktopMenu();
+    system = FakeSystemActions();
+    return pumpApp(
+      tester,
+      size: desktopSize,
+      capabilities: FakeCapabilities(
+        startsOnCamera: false,
+        canScanScreenArea: true,
+      ),
+      screenArea: area,
+      system: system,
+      desktopMenu: menu,
+      readers: FakeCodeReaders(
+        images: <String, List<Barcode>>{
+          'area': <Barcode>[qr('https://pub.dev'), qr('LOT-42')],
+          'blank': <Barcode>[],
+        },
+      ),
+    );
+  }
+
+  /// Lets real and fake time run until [done], at most 2 seconds.
+  Future<void> until(WidgetTester tester, bool Function() done) async {
+    for (int i = 0; i < 200 && !done(); i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+  }
+
+  /// Stops the menu's watch on History before the database closes.
+  Future<void> closeApp(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    for (int i = 0; i < 4; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+  }
+
+  Uint8List bytes(String name) => Uint8List.fromList(utf8.encode(name));
+
+  testWidgets('the menu shows in the app language and lists recent codes', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await app(tester, FakeScreenArea());
+    expect(menu.texts?.scanArea, 'Scan Screen Area');
+    await tester.runAsync(
+      () => c
+          .read(historyProvider)
+          .add(
+            const NewCode(
+              origin: CodeOrigin.camera,
+              format: 'qrCode',
+              title: 'pub.dev',
+              payload: 'https://pub.dev',
+            ),
+          ),
+    );
+    await until(tester, () => menu.recent.isNotEmpty);
+    expect(menu.recent.single.text, 'https://pub.dev');
+    await closeApp(tester);
+  });
+
+  testWidgets('Scan Screen Area reads into History, copies and notifies', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await app(
+      tester,
+      FakeScreenArea(next: bytes('area')),
+    );
+    menu.commandsIn.add(DesktopCommand.screenArea);
+    await until(tester, () => menu.notes.isNotEmpty);
+    final List<CodeRow> rows =
+        await tester.runAsync(() => c.read(historyProvider).list()) ??
+        <CodeRow>[];
+    expect(rows.length, 2);
+    expect(rows.every((CodeRow r) => r.origin == CodeOrigin.screen), isTrue);
+    expect(system.copied.single, 'https://pub.dev');
+    final (String title, String body, String? id) = menu.notes.single;
+    expect(title, 'pub.dev');
+    expect(body, '2 codes saved to History · copied');
+    expect(id, isNotNull);
+
+    // The notification opens the code.
+    menu.openedIn.add(id!);
+    await tester.pumpAndSettle();
+    expect(c.read(routerProvider).state.uri.path, '/result/$id');
+    await closeApp(tester);
+  });
+
+  testWidgets('nothing found says so', (WidgetTester tester) async {
+    await app(tester, FakeScreenArea(next: bytes('blank')));
+    menu.commandsIn.add(DesktopCommand.screenArea);
+    await until(tester, () => menu.notes.isNotEmpty);
+    expect(menu.notes.single.$1, 'No code found');
+    expect(system.copied, isEmpty);
+    await closeApp(tester);
+  });
+}
