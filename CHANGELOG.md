@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* `ScanWindow.centered(maxWidth:)` caps the scan window's width in logical
+  pixels, so that it stays the size of a code on tablets and desktops.
 * The scanner speaks Portuguese and Japanese.
 * While zooming, the templates show a dial in place of the zoom buttons:
   during a pinch, and when the buttons are dragged sideways for a smooth
