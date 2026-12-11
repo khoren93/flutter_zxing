@@ -1,14 +1,17 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/db/tables.dart';
+import '../../app/preferences.dart';
+import '../../data/db/database.dart';
 import '../../data/history.dart';
 import '../../data/providers.dart';
 import '../../data/scanned.dart';
 import '../../platform/capabilities.dart';
+import '../../platform/location.dart';
 import '../../platform/system_actions.dart';
 
 /// What happens after a code is taken, besides saving it.
@@ -127,7 +130,7 @@ class ScanActions {
     // either: it may hold a secret.
     if (entry == null || entry.payload.isEmpty) {
       if (entry != null) {
-        await _ref.read(historyProvider).add(entry);
+        await _save(entry);
       }
       return;
     }
@@ -140,7 +143,25 @@ class ScanActions {
         unawaited(system.openLink(url));
       }
     }
-    await _ref.read(historyProvider).add(entry);
+    await _save(entry);
+  }
+
+  /// Puts [entry] into History, and its place once known when Place is on:
+  /// the code is not held back while the place is found.
+  Future<void> _save(NewCode entry) async {
+    final HistoryRepository history = _ref.read(historyProvider);
+    final CodeRow row = await history.add(entry);
+    if (!_ref.read(placeProvider)) {
+      return;
+    }
+    final Place? place = await _ref.read(locationProvider).current();
+    if (place != null) {
+      await history.edit(
+        row.id,
+        latitude: Value<double?>(place.latitude),
+        longitude: Value<double?>(place.longitude),
+      );
+    }
   }
 }
 
