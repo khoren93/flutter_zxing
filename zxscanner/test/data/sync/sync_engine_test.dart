@@ -465,6 +465,23 @@ void main() {
         () => SyncChangeset.decode('{"format":"other"}'),
         throwsFormatException,
       );
+      // A file cut short is broken, which the engine skips.
+      const String badSeq =
+          '{"format":"zxscanner-sync","version":1,"device":"d","seq":"3",'
+          '"at":1,"rows":{}}';
+      for (final String broken in <String>[
+        '{"format":"zxscanner-sync","version":1,"rows":{}}',
+        badSeq,
+      ]) {
+        expect(() => SyncChangeset.decode(broken), throwsFormatException);
+      }
+      expect(
+        SyncChangeset.decode(
+          '{"format":"zxscanner-sync","version":1,"device":"d","seq":3,'
+          '"at":1,"platform":7,"rows":{}}',
+        ).platform,
+        'unknown',
+      );
     });
 
     test('the journal keeps its marks', () {
