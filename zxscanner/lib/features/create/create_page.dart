@@ -209,7 +209,7 @@ class _MyCodes extends StatelessWidget {
         children: <Widget>[
           for (int i = 0; i < codes.length; i++) ...<Widget>[
             Tappable(
-              onTap: () => context.push(resultPath(codes[i].$2.id)),
+              onTap: () => context.push(myCodePath(codes[i].$2.id)),
               semanticLabel: codes[i].$2.title,
               excludeChildSemantics: true,
               focusRadius: BorderRadius.circular(radiusLg),

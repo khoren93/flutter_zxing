@@ -2352,6 +2352,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not make the file'**
   String get createExportFailed;
+
+  /// Button of the My codes page.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from My codes'**
+  String get createRemoveFromMine;
+
+  /// Note under the remove button.
+  ///
+  /// In en, this message translates to:
+  /// **'The code stays in History.'**
+  String get createRemoveFromMineDetail;
+
+  /// Tooltip of the button that opens more actions.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get createMoreActions;
+
+  /// Screen reader label of the page dots of My codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {index} of {count}'**
+  String createCodeOf(int index, int count);
+
+  /// Button that opens the form of a made code.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get createEdit;
+
+  /// Note at the bottom of the My codes page.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness is up while this is open'**
+  String get createBrightnessUp;
+
+  /// Shown instead of a 2FA code, which is saved without its secret.
+  ///
+  /// In en, this message translates to:
+  /// **'This code keeps no secret, so it cannot be drawn again.'**
+  String get createCannotRedraw;
+
+  /// Button beside a Wi-Fi password.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the password'**
+  String get createCopyPassword;
+
+  /// Notice after the password is copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Password copied'**
+  String get createPasswordCopied;
+
+  /// Label of the list of what a code holds.
+  ///
+  /// In en, this message translates to:
+  /// **'In the code'**
+  String get createInTheCode;
 }
 
 class _AppLocalizationsDelegate

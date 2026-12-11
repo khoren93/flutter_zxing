@@ -375,5 +375,15 @@
   "createFileSaved": "Файл сохранён",
   "createImageCopied": "Картинка скопирована",
   "createSvgCopied": "SVG скопирован",
-  "createExportFailed": "Не удалось создать файл"
+  "createExportFailed": "Не удалось создать файл",
+  "createRemoveFromMine": "Убрать из «Моих кодов»",
+  "createRemoveFromMineDetail": "Код останется в Истории.",
+  "createMoreActions": "Ещё",
+  "createCodeOf": "Код {index} из {count}",
+  "createEdit": "Изменить",
+  "createBrightnessUp": "Яркость поднята, пока это открыто",
+  "createCannotRedraw": "Этот код не хранит секрет, поэтому его нельзя нарисовать снова.",
+  "createCopyPassword": "Скопировать пароль",
+  "createPasswordCopied": "Пароль скопирован",
+  "createInTheCode": "В коде"
 }

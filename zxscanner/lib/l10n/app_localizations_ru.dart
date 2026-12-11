@@ -1318,4 +1318,37 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get createExportFailed => 'Не удалось создать файл';
+
+  @override
+  String get createRemoveFromMine => 'Убрать из «Моих кодов»';
+
+  @override
+  String get createRemoveFromMineDetail => 'Код останется в Истории.';
+
+  @override
+  String get createMoreActions => 'Ещё';
+
+  @override
+  String createCodeOf(int index, int count) {
+    return 'Код $index из $count';
+  }
+
+  @override
+  String get createEdit => 'Изменить';
+
+  @override
+  String get createBrightnessUp => 'Яркость поднята, пока это открыто';
+
+  @override
+  String get createCannotRedraw =>
+      'Этот код не хранит секрет, поэтому его нельзя нарисовать снова.';
+
+  @override
+  String get createCopyPassword => 'Скопировать пароль';
+
+  @override
+  String get createPasswordCopied => 'Пароль скопирован';
+
+  @override
+  String get createInTheCode => 'В коде';
 }

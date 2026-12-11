@@ -1302,4 +1302,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createExportFailed => 'Could not make the file';
+
+  @override
+  String get createRemoveFromMine => 'Remove from My codes';
+
+  @override
+  String get createRemoveFromMineDetail => 'The code stays in History.';
+
+  @override
+  String get createMoreActions => 'More';
+
+  @override
+  String createCodeOf(int index, int count) {
+    return 'Code $index of $count';
+  }
+
+  @override
+  String get createEdit => 'Edit';
+
+  @override
+  String get createBrightnessUp => 'Brightness is up while this is open';
+
+  @override
+  String get createCannotRedraw =>
+      'This code keeps no secret, so it cannot be drawn again.';
+
+  @override
+  String get createCopyPassword => 'Copy the password';
+
+  @override
+  String get createPasswordCopied => 'Password copied';
+
+  @override
+  String get createInTheCode => 'In the code';
 }

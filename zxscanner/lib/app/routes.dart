@@ -22,6 +22,9 @@ const String settingsPath = '/settings';
 /// The result page of one code, wherever it was opened from.
 String resultPath(String id) => '/result/$id';
 
+/// One of My codes full screen, by its code's id.
+String myCodePath(String id) => '/mine/$id';
+
 /// Every component on one page; debug builds only.
 const String componentsPath = '/debug/components';
 
@@ -29,6 +32,14 @@ const String componentsPath = '/debug/components';
 const String createKindsPath = '/create/kinds';
 
 /// The form of a kind of code, by the name of its `CreateKind`; a link may
-/// name the service it opens.
-String createFormPath(String kind, {String? service}) =>
-    '/create/new/$kind${service == null ? '' : '?service=$service'}';
+/// name the service it opens, an edit the made code it starts from.
+String createFormPath(String kind, {String? service, String? from}) {
+  final Map<String, String> query = <String, String>{
+    'service': ?service,
+    'from': ?from,
+  };
+  return Uri(
+    path: '/create/new/$kind',
+    queryParameters: query.isEmpty ? null : query,
+  ).toString();
+}

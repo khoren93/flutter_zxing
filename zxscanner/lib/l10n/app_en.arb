@@ -1788,5 +1788,55 @@
   "createExportFailed": "Could not make the file",
   "@createExportFailed": {
     "description": "Notice when an export fails."
+  },
+  "createRemoveFromMine": "Remove from My codes",
+  "@createRemoveFromMine": {
+    "description": "Button of the My codes page."
+  },
+  "createRemoveFromMineDetail": "The code stays in History.",
+  "@createRemoveFromMineDetail": {
+    "description": "Note under the remove button."
+  },
+  "createMoreActions": "More",
+  "@createMoreActions": {
+    "description": "Tooltip of the button that opens more actions."
+  },
+  "createCodeOf": "Code {index} of {count}",
+  "@createCodeOf": {
+    "description": "Screen reader label of the page dots of My codes.",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "1"
+      },
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "createEdit": "Edit",
+  "@createEdit": {
+    "description": "Button that opens the form of a made code."
+  },
+  "createBrightnessUp": "Brightness is up while this is open",
+  "@createBrightnessUp": {
+    "description": "Note at the bottom of the My codes page."
+  },
+  "createCannotRedraw": "This code keeps no secret, so it cannot be drawn again.",
+  "@createCannotRedraw": {
+    "description": "Shown instead of a 2FA code, which is saved without its secret."
+  },
+  "createCopyPassword": "Copy the password",
+  "@createCopyPassword": {
+    "description": "Button beside a Wi-Fi password."
+  },
+  "createPasswordCopied": "Password copied",
+  "@createPasswordCopied": {
+    "description": "Notice after the password is copied."
+  },
+  "createInTheCode": "In the code",
+  "@createInTheCode": {
+    "description": "Label of the list of what a code holds."
   }
 }

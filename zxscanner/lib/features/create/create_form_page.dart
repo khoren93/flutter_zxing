@@ -36,12 +36,20 @@ import 'style_editor.dart';
 /// on top, the fields under it, checked as they are typed. While a field is
 /// wrong there is no code and nothing can be saved.
 class CreateFormPage extends ConsumerStatefulWidget {
-  const CreateFormPage({required this.kind, this.service, super.key});
+  const CreateFormPage({
+    required this.kind,
+    this.service,
+    this.from,
+    super.key,
+  });
 
   final CreateKind kind;
 
   /// For a link: the service it opens, picked in the list of kinds.
   final LinkService? service;
+
+  /// The id of a made code whose values and style the form starts with.
+  final String? from;
 
   @override
   ConsumerState<CreateFormPage> createState() => CreateFormPageState();
@@ -90,6 +98,35 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
           .withValue('service', service.name);
       _build = buildDraft(_draft);
     }
+    if (widget.from case final String id) {
+      unawaited(_startFrom(id));
+    }
+  }
+
+  /// Fills the form with a made code's values and style.
+  Future<void> _startFrom(String id) async {
+    final CodeRow? row = await ref.read(historyProvider).byId(id);
+    if (row == null || !mounted) {
+      return;
+    }
+    final SavedDesign saved = SavedDesign.decode(row.design);
+    if (saved.kind != widget.kind) {
+      return;
+    }
+    setState(() {
+      for (final MapEntry<String, String> e
+          in (saved.values ?? const <String, String>{}).entries) {
+        _draft = _draft.withValue(e.key, e.value);
+        _controllers[e.key]?.text = e.value;
+      }
+      final BarcodeFormat? format = formatNamed(row.format);
+      if (format != null && _draft.kind.formats.contains(format)) {
+        _draft = _draft.withFormat(format);
+      }
+      _build = buildDraft(_draft);
+      _design = saved.style;
+      _designPicked = true;
+    });
   }
 
   void _start(CreateKind kind) {

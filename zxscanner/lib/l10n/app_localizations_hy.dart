@@ -1304,4 +1304,38 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get createExportFailed => 'Չհաջողվեց ստեղծել ֆայլը';
+
+  @override
+  String get createRemoveFromMine => 'Հեռացնել «Իմ կոդերից»';
+
+  @override
+  String get createRemoveFromMineDetail => 'Կոդը կմնա Պատմության մեջ։';
+
+  @override
+  String get createMoreActions => 'Ավելին';
+
+  @override
+  String createCodeOf(int index, int count) {
+    return 'Կոդ $index՝ $count-ից';
+  }
+
+  @override
+  String get createEdit => 'Խմբագրել';
+
+  @override
+  String get createBrightnessUp =>
+      'Պայծառությունը բարձրացված է, քանի դեռ սա բաց է';
+
+  @override
+  String get createCannotRedraw =>
+      'Այս կոդը գաղտնիք չի պահում, ուստի այն չի կարող կրկին նկարվել։';
+
+  @override
+  String get createCopyPassword => 'Պատճենել գաղտնաբառը';
+
+  @override
+  String get createPasswordCopied => 'Գաղտնաբառը պատճենված է';
+
+  @override
+  String get createInTheCode => 'Կոդում';
 }

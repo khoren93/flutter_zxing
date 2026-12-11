@@ -11,6 +11,7 @@ import 'package:zxscanner/platform/code_maker.dart';
 import 'package:zxscanner/platform/code_readers.dart';
 import 'package:zxscanner/platform/import_sources.dart';
 import 'package:zxscanner/platform/scanners.dart';
+import 'package:zxscanner/platform/screen_brightness.dart';
 import 'package:zxscanner/platform/system_actions.dart';
 
 import '../data/support.dart';
@@ -19,6 +20,7 @@ import 'fake_code_files.dart';
 import 'fake_code_maker.dart';
 import 'fake_import.dart';
 import 'fake_scanners.dart';
+import 'fake_screen_brightness.dart';
 import 'fake_system_actions.dart';
 
 /// A phone window in logical pixels.
@@ -39,6 +41,7 @@ Future<ProviderContainer> pumpApp(
   ImportSources? sources,
   CodeMaker? maker,
   CodeFiles? files,
+  ScreenBrightness? brightness,
 }) async {
   tester.view
     ..physicalSize = size
@@ -58,6 +61,9 @@ Future<ProviderContainer> pumpApp(
       importSourcesProvider.overrideWithValue(sources ?? FakeImportSources()),
       codeMakerProvider.overrideWithValue(maker ?? FakeCodeMaker()),
       codeFilesProvider.overrideWithValue(files ?? FakeCodeFiles()),
+      screenBrightnessProvider.overrideWithValue(
+        brightness ?? FakeScreenBrightness(),
+      ),
     ],
   );
   await tester.pumpWidget(
