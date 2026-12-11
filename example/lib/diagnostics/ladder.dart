@@ -543,8 +543,10 @@ class LadderPageState extends State<LadderPage> {
   ScannerController _newScanner() {
     final ScannerController c = ScannerController();
     _samples = c.frameSamples.listen(
+      // On zx_camera the frame is read natively before Dart sees it, so
+      // the round trip is nearly zero and the read is the engine's time.
       (ScannerFrameSample s) => _onRead(
-        s.roundTripMicros,
+        math.max(s.roundTripMicros, s.engineMicros),
         engine: s.engineMicros,
         hit: s.found,
         lost: s.dropped,

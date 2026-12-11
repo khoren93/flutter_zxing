@@ -48,7 +48,10 @@ SOAK_STEPS = os.environ.get('SOAK_STEPS', 'L13').split(',')
 # The first minutes of the engine grow the memory to a plateau (on an
 # iPhone 17 Pro Max about 20 MB over 5 minutes, then flat at ~160 MB; the
 # camera plugin alone stays flat): the soak waits that out, then measures.
+# A Pixel 4a takes longer (about 12 MB more over the next 5 minutes, flat
+# after 15), so Android waits 10 minutes.
 SOAK_WARMUP, HEAP_EVERY, CYCLES = 300, 10, 10
+ANDROID_SOAK_WARMUP = 600
 
 # Memory budgets: no growth beyond noise. First estimates (2026-11-23), to
 # tighten with more runs. MB over the soak (last minute against the first),
@@ -61,25 +64,26 @@ MEMORY_BUDGETS = {
     'cyclesHeapFloorGrowthMb': 4,
 }
 
-# Budgets of R4-05 (2026-11-22), for the worst repeat. For iPhones the energy
-# of the process, as the CPU share doubles when iOS moves the work to its
-# efficiency cores; for Android, without energy counters, the CPU share.
+# Budgets of 5.0.0 (F1-04, 2026-12-11), the scanner on zx_camera, for the
+# worst repeat, about 20 % over what was measured. For iPhones the energy of
+# the process, as the CPU share doubles when iOS moves the work to its
+# efficiency cores; for Android, without energy counters, the CPU share. The
+# camera plugin (CAMERA=camera) gets the numbers only: it goes in 5.0.
 BUDGETS = {
-    'iPhone18,2': {  # iPhone 17 Pro Max
-        'A:L11:milliwatts': 95, 'A:L11:instructionsG': 1.9,
-        'B:L11:milliwatts': 70, 'B:L11:instructionsG': 1.4,
-        # The scan line (2026-11-23): within the template's budgets.
-        'A:L12:milliwatts': 95, 'A:L12:instructionsG': 1.9,
-        'B:L12:milliwatts': 70, 'B:L12:instructionsG': 1.4,
-        'pause:milliwatts': 15, 'pause:instructionsG': 0.35,
+    'iPhone18,2': {  # iPhone 17 Pro Max; measured A 31-33 mW, B 19 mW
+        'A:L11:milliwatts': 40, 'A:L11:instructionsG': 1.0,
+        'B:L11:milliwatts': 24, 'B:L11:instructionsG': 0.6,
+        'A:L12:milliwatts': 40, 'A:L12:instructionsG': 1.0,
+        'B:L12:milliwatts': 24, 'B:L12:instructionsG': 0.6,
+        'pause:milliwatts': 12, 'pause:instructionsG': 0.3,
         'L11:slowFramesPercent': 0.5, 'L12:slowFramesPercent': 0.5,
-        'readP95Ms': 12, 'rssMb': 200,
+        'readP95Ms': 10, 'rssMb': 180,
     },
-    'Pixel 4a': {
-        'A:L11:cpu': 180, 'B:L11:cpu': 180, 'pause:cpu': 40,
-        'A:L12:cpu': 180, 'B:L12:cpu': 180,
+    'Pixel 4a': {  # measured A 51-52 %, B 49 %, pause 27-31 %
+        'A:L11:cpu': 60, 'B:L11:cpu': 60, 'pause:cpu': 40,
+        'A:L12:cpu': 60, 'B:L12:cpu': 60,
         'L11:slowFramesPercent': 1, 'L12:slowFramesPercent': 1,
-        'readP95Ms': 25, 'rssMb': 400,
+        'readP95Ms': 12, 'rssMb': 350,
     },
 }
 
@@ -358,7 +362,11 @@ def main():
     device = sys.argv[1]
     scenes = sys.argv[2] if len(sys.argv) > 2 else ('AB' if QUICK else 'ABM')
     model = model_of(device)
-    budgets = BUDGETS.get(model)
+    budgets = BUDGETS.get(model) if CAMERA != 'camera' else None
+    if subprocess.run(['adb', '-s', device, 'get-state'], capture_output=True,
+                      stdin=subprocess.DEVNULL).returncode == 0:
+        global SOAK_WARMUP
+        SOAK_WARMUP = ANDROID_SOAK_WARMUP
     stamp = time.strftime('%Y%m%d-%H%M%S')
     out_dir = os.path.join(ROOT, 'build', 'perf')
     os.makedirs(out_dir, exist_ok=True)

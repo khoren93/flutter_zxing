@@ -122,6 +122,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
     // screen one after another:
     //   ext.diag.field?action=resolution&value=sd|hd|fullHd  reopens the camera
     //   ext.diag.field?action=window&value=square|wide|full  the scan window
+    //   ext.diag.field?action=zoom&value=2  zooms (until the camera reopens)
     //   ext.diag.field?action=defaults  every other setting back to default,
     //     so that a run does not depend on what was changed on the phone
     //   ext.diag.field?action=expect&format=qrCode&text=...&addOn=...
@@ -136,6 +137,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
         'resolution' => await _remoteResolution(params['value'] ?? ''),
         'window' => await _remoteWindow(params['value'] ?? ''),
         'defaults' => await _remoteDefaults(),
+        'zoom' => await _remoteZoom(params['value'] ?? ''),
         'expect' => await _remoteExpect(params),
         _ => <String, Object?>{'resolution': _a.resolution.name},
       };
@@ -285,6 +287,16 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
       onTimeout: () => throw TimeoutException('no frames after reopening'),
     );
     return <String, Object?>{'resolution': _a.resolution.name};
+  }
+
+  /// Zooms to [value], as a person would with the lens buttons.
+  Future<Map<String, Object?>> _remoteZoom(String value) async {
+    final double? zoom = double.tryParse(value);
+    if (zoom == null) {
+      return <String, Object?>{'error': 'unknown zoom $value'};
+    }
+    await _controller.setZoom(zoom);
+    return <String, Object?>{'zoom': _controller.value.zoom};
   }
 
   /// The default settings, keeping the camera's resolution and the window;
