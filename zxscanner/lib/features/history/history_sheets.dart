@@ -317,7 +317,8 @@ class _Snack extends StatelessWidget {
 // Acting on codes.
 
 /// Deletes the codes [ids] with their repeats and offers Undo; [title]
-/// names a single one in the snack bar.
+/// names a single one in the snack bar. A saved batch among them
+/// ([batchEntryId]) goes with its codes, as on its own page.
 Future<void> deleteWithUndo(
   BuildContext context,
   WidgetRef ref,
@@ -326,8 +327,18 @@ Future<void> deleteWithUndo(
 }) async {
   final HistoryRepository history = ref.read(historyProvider);
   final AppLocalizations l10n = context.l10n;
-  final List<String> all = await history.withRepeats(ids);
+  final List<String> batches = <String>[
+    for (final String id in ids) ?batchOfEntryId(id),
+  ];
+  final List<String> all = await history.withRepeats(<String>[
+    for (final String id in ids)
+      if (batchOfEntryId(id) == null) id,
+  ]);
   await history.delete(all);
+  final List<(String, List<String>)> gone = <(String, List<String>)>[
+    for (final String folder in batches)
+      (folder, await history.deleteBatch(folder)),
+  ];
   if (!context.mounted) {
     return;
   }
@@ -338,7 +349,12 @@ Future<void> deleteWithUndo(
         ? l10n.historyDeleted(title)
         : l10n.historyDeletedCount(count),
     action: l10n.historyUndo,
-    onAction: () => unawaited(history.restore(all)),
+    onAction: () => unawaited(() async {
+      for (final (String folder, List<String> codes) in gone) {
+        await history.restoreBatch(folder, codes);
+      }
+      await history.restore(all);
+    }()),
   );
 }
 

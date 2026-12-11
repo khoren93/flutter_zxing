@@ -296,15 +296,7 @@ class SyncEngine {
     this.keepPictures = true,
   }) : _tables = <_Table>[
          // Parents first, though foreign keys wait for the end anyway.
-         _Table(
-           'folders',
-           _db.folders,
-           (Map<String, dynamic> j) => FolderRow.fromJson(
-             j,
-             serializer: _serializer,
-           ).toCompanion(false),
-           _id,
-         ),
+         _Table('folders', _db.folders, _folderOf, _id),
          _Table(
            'tags',
            _db.tags,
@@ -384,6 +376,22 @@ class SyncEngine {
   /// any: its codes go out without the field, which leaves the pictures
   /// other devices have as they are.
   final bool keepPictures;
+
+  /// [json] of a folder as a companion. A folder without a `batch` field
+  /// (from a version before saved batches were marked) leaves the mark
+  /// here as it is; a new one is an ordinary folder.
+  static Insertable<FolderRow> _folderOf(Map<String, dynamic> json) {
+    if (json.containsKey('batch')) {
+      return FolderRow.fromJson(
+        json,
+        serializer: _serializer,
+      ).toCompanion(false);
+    }
+    return FolderRow.fromJson(
+      <String, dynamic>{...json, 'batch': false},
+      serializer: _serializer,
+    ).toCompanion(false).copyWith(batch: const Value<bool>.absent());
+  }
 
   /// [json] of a code as a companion. A code without a `picture` field
   /// (from a device that keeps none, or from a version before pictures)

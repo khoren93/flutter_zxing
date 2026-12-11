@@ -133,7 +133,8 @@ void main() {
       ]),
     );
     expect(
-      labels.where((String? l) => l?.startsWith('LOT-42') ?? false),
+      // The batch of LOT-42 and LOT-43 is one row.
+      labels.where((String? l) => l?.startsWith('Groceries, Batch') ?? false),
       hasLength(1),
     );
     await endApp(tester);

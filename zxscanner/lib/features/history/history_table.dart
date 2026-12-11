@@ -242,14 +242,26 @@ class _TableRow extends StatelessWidget {
     final ZxColors c = zx.colors;
     final AppLocalizations l10n = context.l10n;
     final CodeRow code = entry.code;
-    final String title = code.title.isEmpty
+    // A saved batch (board ZxsHistoryDesktop): "Shelf A · 9 codes", Batch,
+    // the format of its newest code with … when there are more, no folder.
+    final BatchSummary? batch = entry.batch;
+    final String title = batch != null
+        ? '${batch.name} · ${l10n.resultCodes(batch.codes)}'
+        : code.title.isEmpty
         ? formatLabel(code.format)
         : code.title;
-    final String kind = code.origin == CodeOrigin.created
+    final String kind = batch != null
+        ? l10n.scanModeBatch
+        : code.origin == CodeOrigin.created
         ? '${kindLabel(context, code.kind)} · ${l10n.historyCreated.toLowerCase()}'
         : kindLabel(context, code.kind);
-    final String format = formatLabel(code.format);
-    final String folder = entry.folderName ?? '—';
+    final String format = batch != null && batch.formats > 1
+        ? '${formatLabel(code.format)} …'
+        : formatLabel(code.format);
+    final String? folderName = batch != null ? null : entry.folderName;
+    final String folder = folderName ?? '—';
+    final bool repeats = batch == null && entry.repeats > 1;
+    final bool favourite = batch == null && entry.favourite;
     final Color mark = searchMark(c);
     return Tappable(
       onTap: onTap,
@@ -262,13 +274,13 @@ class _TableRow extends StatelessWidget {
         CustomSemanticsAction(label: l10n.historyActions): onMenu,
       },
       semanticLabel: <String>[
-        title,
-        if (entry.repeats > 1) l10n.historyRepeats(entry.repeats),
-        kind,
+        batch?.name ?? title,
+        if (repeats) l10n.historyRepeats(entry.repeats),
+        if (batch != null) batchLine(context, batch) else kind,
         format,
-        if (entry.folderName != null) entry.folderName!,
+        ?folderName,
         when,
-        if (entry.favourite) l10n.historyFavourite,
+        if (favourite) l10n.historyFavourite,
       ].join(', '),
       excludeChildSemantics: true,
       focusRadius: BorderRadius.circular(radiusMd),
@@ -292,7 +304,10 @@ class _TableRow extends StatelessWidget {
                 child: ExcludeSemantics(child: ZxCheck(value: selected)),
               ),
               const SizedBox(width: 14),
-              CodeThumbnail(code, size: 44),
+              if (batch != null)
+                const BatchThumbnail(size: 44)
+              else
+                CodeThumbnail(code, size: 44),
               const SizedBox(width: 14),
               Expanded(
                 flex: HistoryTable._flex[0],
@@ -310,11 +325,11 @@ class _TableRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (entry.repeats > 1) ...<Widget>[
+                    if (repeats) ...<Widget>[
                       const SizedBox(width: 6),
                       RepeatsMark(entry.repeats),
                     ],
-                    if (entry.favourite) ...<Widget>[
+                    if (favourite) ...<Widget>[
                       const SizedBox(width: 6),
                       const FavouriteStar(),
                     ],

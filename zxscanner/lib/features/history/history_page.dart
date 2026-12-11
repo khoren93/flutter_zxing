@@ -289,9 +289,13 @@ class HistoryPageState extends ConsumerState<HistoryPage> {
     ),
   ];
 
-  /// Opens the code of [entry].
-  void open(HistoryEntry entry) =>
-      unawaited(context.push(resultPath(entry.id, fromHistory: true)));
+  /// Opens the code of [entry], or the page of a saved batch.
+  void open(HistoryEntry entry) => unawaited(
+    context.push(switch (entry.batch) {
+      final BatchSummary b => batchPath(b.folderId, fromHistory: true),
+      null => resultPath(entry.id, fromHistory: true),
+    }),
+  );
 
   /// Marks [entry] a favourite, or not, with its repeats.
   Future<void> toggleFavourite(HistoryEntry entry) async {
@@ -306,12 +310,17 @@ class HistoryPageState extends ConsumerState<HistoryPage> {
   Future<void> delete(HistoryEntry entry) =>
       deleteWithUndo(context, ref, <String>[entry.id], title: _title(entry));
 
-  String _title(HistoryEntry e) =>
-      e.code.title.isEmpty ? formatLabel(e.code.format) : e.code.title;
+  String _title(HistoryEntry e) => switch (e.batch) {
+    final BatchSummary b => b.name,
+    null => e.code.title.isEmpty ? formatLabel(e.code.format) : e.code.title,
+  };
 
   /// The actions of one entry, for a long press or a right click.
   Future<void> showEntryMenu(HistoryEntry entry) {
     final AppLocalizations l10n = context.l10n;
+    if (entry.batch case final BatchSummary batch) {
+      return _showBatchMenu(entry, batch);
+    }
     return showMenuSheet(
       context,
       title: _title(entry),
@@ -333,6 +342,48 @@ class HistoryPageState extends ConsumerState<HistoryPage> {
         }),
         MenuAction(ZxIcons.tag, l10n.historyTag, () {
           unawaited(tagCodes(context, ref, <String>[entry.id]));
+        }),
+        if (!isWideLayout(context))
+          MenuAction(
+            ZxIcons.check,
+            l10n.historySelect,
+            () => startSelection(entry.id),
+          ),
+        MenuAction(
+          ZxIcons.trash,
+          l10n.historyDelete,
+          () => unawaited(delete(entry)),
+          danger: true,
+        ),
+      ],
+    );
+  }
+
+  /// The actions of a saved batch: export, rename, select, delete.
+  Future<void> _showBatchMenu(HistoryEntry entry, BatchSummary batch) {
+    final AppLocalizations l10n = context.l10n;
+    return showMenuSheet(
+      context,
+      title: batch.name,
+      actions: <MenuAction>[
+        MenuAction(
+          ZxIcons.download,
+          l10n.historyExport,
+          () => unawaited(
+            context.push(historyTransferPath(folder: batch.folderId)),
+          ),
+        ),
+        MenuAction(ZxIcons.text, l10n.historyRename, () async {
+          final HistoryRepository history = ref.read(historyProvider);
+          final String? name = await askName(
+            context,
+            title: l10n.historyRename,
+            confirm: l10n.historySave,
+            initial: batch.name,
+          );
+          if (name != null) {
+            await history.renameFolder(batch.folderId, name);
+          }
         }),
         if (!isWideLayout(context))
           MenuAction(
@@ -628,6 +679,11 @@ class HistoryPageState extends ConsumerState<HistoryPage> {
                 : () => unawaited(showEntryMenu(entry)),
             customActions: selecting
                 ? const <CustomSemanticsAction, VoidCallback>{}
+                : entry.batch != null
+                ? <CustomSemanticsAction, VoidCallback>{
+                    CustomSemanticsAction(label: l10n.historyDelete): () =>
+                        unawaited(delete(entry)),
+                  }
                 : <CustomSemanticsAction, VoidCallback>{
                     CustomSemanticsAction(label: l10n.historyDelete): () =>
                         unawaited(delete(entry)),
@@ -653,7 +709,9 @@ class HistoryPageState extends ConsumerState<HistoryPage> {
                   enabled: !selecting,
                   favourite: entry.favourite,
                   onDelete: () => unawaited(delete(entry)),
-                  onFavourite: () => unawaited(toggleFavourite(entry)),
+                  onFavourite: entry.batch != null
+                      ? null
+                      : () => unawaited(toggleFavourite(entry)),
                   child: row,
                 ),
               ),

@@ -222,6 +222,60 @@ void main() {
       );
     });
 
+    test('saved batches stay batches in JSON and backups', () async {
+      final HistoryRepository h = HistoryRepository(from);
+      final FolderRow batch = await h.addFolder('Shelf A', batch: true);
+      for (final String text in <String>['A-1', 'B-2']) {
+        await h.add(
+          NewCode(
+            origin: CodeOrigin.camera,
+            format: 'code128',
+            payload: text,
+            folderId: batch.id,
+          ),
+        );
+      }
+      Future<Map<String, bool>> marks(AppDatabase db) async => <String, bool>{
+        for (final FolderRow f in await db.select(db.folders).get())
+          f.name: f.batch,
+      };
+
+      final String backup = utf8.decode(await export(ExportFormat.backup));
+      expect(backup, contains('"batch": true'));
+      await TransferRepository(to).restore(readZxJson(backup) as Backup);
+      expect(await marks(to), <String, bool>{
+        'Work': false,
+        'Empty folder': false,
+        'Shelf A': true,
+      });
+
+      // A list of codes carries the mark too.
+      final AppDatabase other = testDatabase();
+      addTearDown(other.close);
+      await importInto(other, await export(ExportFormat.json));
+      expect(await marks(other), <String, bool>{
+        'Work': false,
+        'Shelf A': true,
+      });
+
+      // A folder that was there before stays as it is.
+      final AppDatabase third = testDatabase();
+      addTearDown(third.close);
+      await HistoryRepository(third).addFolder('Shelf A');
+      await importInto(third, await export(ExportFormat.json));
+      expect((await marks(third))['Shelf A'], isFalse);
+    });
+
+    test('a file from before batches reads its folders as ordinary', () async {
+      final Object read = readZxJson(
+        '{"app":"ZXScanner","type":"backup","version":1,"folders":["Batch"],'
+        '"codes":[{"text":"a","format":"qrCode","folder":"Batch"}]}',
+      );
+      expect((read as Backup).codes.single.batch, isFalse);
+      await TransferRepository(to).restore(read);
+      expect((await to.select(to.folders).get()).single.batch, isFalse);
+    });
+
     test('a file from before pictures reads without them', () {
       final Object read = readZxJson(
         '{"app":"ZXScanner","type":"codes","version":1,'

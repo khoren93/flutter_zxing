@@ -105,6 +105,10 @@ class Folders extends Table with Synced {
   TextColumn get name => text()();
 
   IntColumn get position => integer().withDefault(const Constant<int>(0))();
+
+  /// A saved batch: the codes of one batch scan, shown in History as one
+  /// row that opens the batch.
+  BoolColumn get batch => boolean().withDefault(const Constant<bool>(false))();
 }
 
 /// Tags: as many as wanted on a code.

@@ -211,13 +211,15 @@ Future<void> _folderMenu(
     context,
     title: f.folder.name,
     actions: <MenuAction>[
-      // Its codes as one batch: counts, export, the check-in list.
-      MenuAction(
-        ZxIcons.list,
-        l10n.historyOpenBatch,
-        () =>
-            unawaited(context.push(batchPath(f.folder.id, fromHistory: true))),
-      ),
+      // A saved batch opens as one: counts, export, the check-in list.
+      if (f.folder.batch)
+        MenuAction(
+          ZxIcons.list,
+          l10n.historyOpenBatch,
+          () => unawaited(
+            context.push(batchPath(f.folder.id, fromHistory: true)),
+          ),
+        ),
       MenuAction(ZxIcons.text, l10n.historyRename, () async {
         final String? name = await askName(
           context,

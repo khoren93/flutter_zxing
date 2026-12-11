@@ -73,18 +73,11 @@ final StreamProviderFamily<List<CodeRow>, String> _batchRowsProvider =
           ref.watch(historyProvider).watch(HistoryFilter(folderId: folderId)),
     );
 
-final StreamProviderFamily<String?, String> _folderNameProvider = StreamProvider
+final StreamProviderFamily<FolderRow?, String> _folderProvider = StreamProvider
     .autoDispose
-    .family<String?, String>(
-      (Ref ref, String folderId) => ref
-          .watch(historyProvider)
-          .watchFolders()
-          .map(
-            (List<FolderRow> folders) => <FolderRow?>[
-              ...folders,
-              null,
-            ].firstWhere((FolderRow? f) => f == null || f.id == folderId)?.name,
-          ),
+    .family<FolderRow?, String>(
+      (Ref ref, String folderId) =>
+          ref.watch(historyProvider).watchFolder(folderId),
     );
 
 /// A batch of codes, a folder of History, as one result (board
@@ -100,8 +93,12 @@ class BatchPage extends ConsumerWidget {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
     final AppLocalizations l10n = context.l10n;
-    final String? folder = ref.watch(_folderNameProvider(folderId)).value;
+    final FolderRow? row = ref.watch(_folderProvider(folderId)).value;
+    final String? folder = row?.name;
     final String name = folder ?? '';
+    // Any folder opens here from a code's Folder row; only a saved batch
+    // says so.
+    final bool batch = row?.batch ?? false;
     final List<BatchItem> items = batchItems(
       ref.watch(_batchRowsProvider(folderId)).value ?? const <CodeRow>[],
     );
@@ -168,17 +165,19 @@ class BatchPage extends ConsumerWidget {
                   space5,
                 ),
                 children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      ScannerIcon(ZxIcons.list, size: 16, color: c.inkMuted),
-                      const SizedBox(width: 6),
-                      Text(
-                        l10n.scanModeBatch.toUpperCase(),
-                        style: zx.text.caption.copyWith(color: c.inkMuted),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
+                  if (batch) ...<Widget>[
+                    Row(
+                      children: <Widget>[
+                        ScannerIcon(ZxIcons.list, size: 16, color: c.inkMuted),
+                        const SizedBox(width: 6),
+                        Text(
+                          l10n.scanModeBatch.toUpperCase(),
+                          style: zx.text.caption.copyWith(color: c.inkMuted),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                  ],
                   Semantics(
                     container: true,
                     header: true,

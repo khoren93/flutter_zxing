@@ -342,7 +342,10 @@ class _CameraScanState extends ConsumerState<CameraScan> {
         '${dates.formatMediumDate(now)}, '
         '${dates.formatTimeOfDay(TimeOfDay.fromDateTime(now), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))}';
     final HistoryRepository history = ref.read(historyProvider);
-    final FolderRow folder = await history.addFolder(l10n.batchFolder(when));
+    final FolderRow folder = await history.addFolder(
+      l10n.batchFolder(when),
+      batch: true,
+    );
     final List<NewCode> codes = <NewCode>[];
     for (int i = items.length - 1; i >= 0; i--) {
       final ui.Image? cutOut = cutOuts[i];

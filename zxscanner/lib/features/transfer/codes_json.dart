@@ -25,6 +25,7 @@ import '../../data/transfer.dart';
 ///     "origin": "camera",              // camera, image, pdf, screen, …
 ///     "favourite": true,
 ///     "note": "…", "folder": "Work", "tags": ["a", "b"],
+///     "batch": true,                   // the folder is a saved batch
 ///     "latitude": 40.18, "longitude": 44.51,
 ///     "bytes": "<base64>",             // binary codes
 ///     "source": "scan.pdf, page 2",
@@ -85,6 +86,7 @@ Map<String, Object?> _code(TransferCode c, {required bool id}) =>
       if (c.favourite) 'favourite': true,
       'note': ?c.note,
       'folder': ?c.folder,
+      if (c.batch && c.folder != null) 'batch': true,
       if (c.tags.isNotEmpty) 'tags': c.tags,
       'latitude': ?c.latitude,
       'longitude': ?c.longitude,
@@ -144,6 +146,7 @@ TransferCode? _readCode(Map<String, Object?> c) {
     favourite: c['favourite'] == true,
     note: c['note'] as String?,
     folder: c['folder'] as String?,
+    batch: c['batch'] == true,
     tags: _strings(c['tags']),
     latitude: (c['latitude'] as num?)?.toDouble(),
     longitude: (c['longitude'] as num?)?.toDouble(),

@@ -53,6 +53,7 @@ final class HistoryFilter {
     this.since,
     this.before,
     this.withNote = false,
+    this.batches = false,
   });
 
   /// Words to find in the title, the payload, the note and the tags; every
@@ -83,6 +84,10 @@ final class HistoryFilter {
   /// Only codes with a note.
   final bool withNote;
 
+  /// The codes of each saved batch as one entry of [HistoryRepository.entries]
+  /// (the History list with nothing narrowing it).
+  final bool batches;
+
   /// The words of [query], every one of which must be found.
   List<String> get words => query
       .trim()
@@ -101,7 +106,8 @@ final class HistoryFilter {
       setEquals(other.kinds, kinds) &&
       other.since == since &&
       other.before == before &&
-      other.withNote == withNote;
+      other.withNote == withNote &&
+      other.batches == batches;
 
   @override
   int get hashCode => Object.hash(
@@ -114,7 +120,33 @@ final class HistoryFilter {
     since,
     before,
     withNote,
+    batches,
   );
+}
+
+/// A saved batch as one entry of History: its folder, how many codes it
+/// holds (repeats once) and how many scans, and in how many formats.
+@immutable
+final class BatchSummary {
+  const BatchSummary({
+    required this.folderId,
+    required this.name,
+    required this.codes,
+    required this.scans,
+    required this.formats,
+  });
+
+  final String folderId;
+  final String name;
+
+  /// The codes, each scanned again counted once.
+  final int codes;
+
+  /// Every scan.
+  final int scans;
+
+  /// How many formats the codes are in.
+  final int formats;
 }
 
 /// One row of the History list: a code with its repeats folded in.
@@ -130,6 +162,7 @@ final class HistoryEntry {
     required this.note,
     required this.tags,
     required this.folderName,
+    this.batch,
   });
 
   /// The newest of the repeats: its id opens the result page and gets
@@ -151,9 +184,26 @@ final class HistoryEntry {
   /// The name of [code]'s folder.
   final String? folderName;
 
-  /// The id of [code].
-  String get id => code.id;
+  /// The saved batch this entry stands for, whose newest code is [code];
+  /// `null` for a code.
+  final BatchSummary? batch;
+
+  /// The id of [code], or for a [batch], [batchEntryId] of its folder:
+  /// what the selection holds.
+  String get id => switch (batch) {
+    final BatchSummary b => batchEntryId(b.folderId),
+    null => code.id,
+  };
 }
+
+const String _batchPrefix = 'batch:';
+
+/// The id of the entry of the batch [folderId] in the History list.
+String batchEntryId(String folderId) => '$_batchPrefix$folderId';
+
+/// The folder of the batch entry [id]; `null` for the id of a code.
+String? batchOfEntryId(String id) =>
+    id.startsWith(_batchPrefix) ? id.substring(_batchPrefix.length) : null;
 
 /// A folder with the number of codes in it.
 typedef FolderCount = ({FolderRow folder, int codes});
@@ -449,6 +499,11 @@ class HistoryRepository {
     if (filter.withNote) {
       where.add("trim(coalesce(c.note, '')) != ''");
     }
+    if (filter.batches) {
+      join =
+          '$join LEFT JOIN folders bf ON bf.id = c.folder_id '
+          'AND bf.batch = 1 AND bf.deleted_at IS NULL';
+    }
     return (join: join, sql: where.join(' AND '), args: args);
   }
 
@@ -461,6 +516,15 @@ class HistoryRepository {
       "c.format, CASE WHEN c.payload = '' OR c.origin = 'created' "
       'THEN c.id ELSE c.payload END';
 
+  /// What makes one entry of [filter]: the repeats of a code, or with
+  /// [HistoryFilter.batches] every code of a saved batch (the join `bf`).
+  static String _entryKey(HistoryFilter filter) => filter.batches
+      ? "CASE WHEN bf.id IS NULL THEN c.format ELSE '' END, "
+            'CASE WHEN bf.id IS NOT NULL THEN bf.id '
+            "WHEN c.payload = '' OR c.origin = 'created' "
+            'THEN c.id ELSE c.payload END'
+      : _repeatKey;
+
   /// The entries [filter] lets through, newest first: [limit] of them from
   /// [offset]. Repeats are folded within what [filter] lets through.
   Future<List<HistoryEntry>> entries(
@@ -469,18 +533,32 @@ class HistoryRepository {
     int limit = 50,
   }) async {
     final _Where w = _where(filter);
+    final String key = _entryKey(filter);
+    final String batch = filter.batches
+        ? 'bf.id AS batch_id, bf.name AS batch_name'
+        : 'NULL AS batch_id, NULL AS batch_name';
     final String sql =
         '''
       WITH m AS (
-        SELECT c.*, c.rowid AS rid,
-          row_number() OVER (PARTITION BY $_repeatKey
+        SELECT c.*, c.rowid AS rid, $batch,
+          row_number() OVER (PARTITION BY $key
             ORDER BY c.created_at DESC, c.rowid DESC) AS nth,
-          count(*) OVER (PARTITION BY $_repeatKey) AS repeats,
-          max(c.favourite) OVER (PARTITION BY $_repeatKey) AS any_favourite
+          count(*) OVER (PARTITION BY $key) AS repeats,
+          max(c.favourite) OVER (PARTITION BY $key) AS any_favourite
         FROM codes c ${w.join} WHERE ${w.sql}
       )
       SELECT m.*,
-        CASE WHEN m.repeats > 1 THEN coalesce(
+        CASE WHEN m.batch_id IS NULL THEN NULL ELSE (SELECT count(*) FROM
+          (SELECT 1 FROM codes b WHERE b.folder_id = m.batch_id
+            AND b.deleted_at IS NULL GROUP BY b.format,
+            CASE WHEN b.payload = '' OR b.origin = 'created'
+              THEN b.id ELSE b.payload END)) END AS batch_codes,
+        CASE WHEN m.batch_id IS NULL THEN NULL ELSE (SELECT
+          count(DISTINCT b.format) FROM codes b
+          WHERE b.folder_id = m.batch_id AND b.deleted_at IS NULL)
+          END AS batch_formats,
+        CASE WHEN m.batch_id IS NOT NULL THEN NULL
+          WHEN m.repeats > 1 THEN coalesce(
           (SELECT n.note FROM codes n WHERE n.format = m.format
             AND n.payload = m.payload AND n.origin != 'created'
             AND n.deleted_at IS NULL AND trim(coalesce(n.note, '')) != ''
@@ -510,6 +588,16 @@ class HistoryRepository {
       for (final QueryRow row in rows)
         HistoryEntry(
           code: _db.codes.map(row.data),
+          batch: switch (row.readNullable<String>('batch_id')) {
+            final String id => BatchSummary(
+              folderId: id,
+              name: row.read<String>('batch_name'),
+              codes: row.read<int>('batch_codes'),
+              scans: row.read<int>('repeats'),
+              formats: row.read<int>('batch_formats'),
+            ),
+            null => null,
+          },
           repeats: row.read<int>('repeats'),
           favourite: row.read<int>('any_favourite') != 0,
           note: row.readNullable<String>('entry_note'),
@@ -535,7 +623,7 @@ class HistoryRepository {
     return _db
         .customSelect(
           'SELECT count(*) AS n FROM (SELECT 1 FROM codes c ${w.join} '
-          'WHERE ${w.sql} GROUP BY $_repeatKey)',
+          'WHERE ${w.sql} GROUP BY ${_entryKey(filter)})',
           variables: w.args,
           readsFrom: _reads,
         )
@@ -548,7 +636,7 @@ class HistoryRepository {
     final List<QueryRow> rows = await _db
         .customSelect(
           'SELECT kind, count(*) AS n FROM (SELECT c.kind AS kind FROM codes c '
-          '${w.join} WHERE ${w.sql} GROUP BY $_repeatKey) '
+          '${w.join} WHERE ${w.sql} GROUP BY ${_entryKey(filter)}) '
           'GROUP BY kind ORDER BY n DESC, kind',
           variables: w.args,
           readsFrom: _reads,
@@ -561,15 +649,17 @@ class HistoryRepository {
   }
 
   /// The ids of every entry [filter] lets through, newest first: what
-  /// "Select all" selects.
+  /// "Select all" selects. A saved batch's is [batchEntryId].
   Future<List<String>> entryIds(HistoryFilter filter) async {
     final _Where w = _where(filter);
+    final String key = _entryKey(filter);
+    final String batch = filter.batches ? 'bf.id' : 'NULL';
     final List<QueryRow> rows = await _db
         .customSelect(
           '''
-          SELECT id FROM (
-            SELECT c.id, c.created_at, c.rowid AS rid,
-              row_number() OVER (PARTITION BY $_repeatKey
+          SELECT id, batch_id FROM (
+            SELECT c.id, c.created_at, c.rowid AS rid, $batch AS batch_id,
+              row_number() OVER (PARTITION BY $key
                 ORDER BY c.created_at DESC, c.rowid DESC) AS nth
             FROM codes c ${w.join} WHERE ${w.sql})
           WHERE nth = 1 ORDER BY created_at DESC, rid DESC''',
@@ -577,14 +667,29 @@ class HistoryRepository {
           readsFrom: _reads,
         )
         .get();
-    return <String>[for (final QueryRow row in rows) row.read<String>('id')];
+    return <String>[
+      for (final QueryRow row in rows)
+        switch (row.readNullable<String>('batch_id')) {
+          final String folder => batchEntryId(folder),
+          null => row.read<String>('id'),
+        },
+    ];
   }
 
   /// The live codes [ids] and every repeat of them: what an action on
-  /// entries of the list acts on.
+  /// entries of the list acts on. For the entry of a saved batch
+  /// ([batchEntryId]), the codes in it, without repeats elsewhere.
   Future<List<String>> withRepeats(Iterable<String> ids) async {
     final Set<String> out = <String>{};
-    for (final List<String> chunk in _chunks(ids)) {
+    final List<String> codes = <String>[];
+    for (final String id in ids) {
+      if (batchOfEntryId(id) case final String folder) {
+        out.addAll(await codesOf(folder));
+      } else {
+        codes.add(id);
+      }
+    }
+    for (final List<String> chunk in _chunks(codes)) {
       final String marks = List<String>.filled(chunk.length, '?').join(', ');
       final List<QueryRow> rows = await _db
           .customSelect(
@@ -606,6 +711,17 @@ class HistoryRepository {
     }
     return out.toList();
   }
+
+  /// The ids of the live codes in the folder [folderId].
+  Future<List<String>> codesOf(String folderId) async => <String>[
+    for (final CodeRow c
+        in await (_db.select(_db.codes)..where(
+              ($CodesTable c) =>
+                  c.folderId.equals(folderId) & c.deletedAt.isNull(),
+            ))
+            .get())
+      c.id,
+  ];
 
   /// Marks the codes [ids] favourites, or not.
   Future<void> setFavourite(Iterable<String> ids, bool favourite) =>
@@ -701,8 +817,9 @@ class HistoryRepository {
   // -------------------------------------------------------------------------
   // Folders.
 
-  /// A new folder at the end of the list.
-  Future<FolderRow> addFolder(String name) async {
+  /// A new folder at the end of the list; [batch] for the folder of a
+  /// batch scan.
+  Future<FolderRow> addFolder(String name, {bool batch = false}) async {
     final DateTime now = _db.now();
     final int last = await _last(_db.folders, _db.folders.position);
     return _db
@@ -714,9 +831,17 @@ class HistoryRepository {
             updatedAt: now,
             name: name,
             position: Value<int>(last + 1),
+            batch: Value<bool>(batch),
           ),
         );
   }
+
+  /// The live folder [id] as it changes; `null` when there is none.
+  Stream<FolderRow?> watchFolder(String id) =>
+      (_db.select(
+            _db.folders,
+          )..where(($FoldersTable f) => f.id.equals(id) & f.deletedAt.isNull()))
+          .watchSingleOrNull();
 
   /// The live folders in their order.
   Stream<List<FolderRow>> watchFolders() =>
@@ -799,14 +924,7 @@ class HistoryRepository {
   /// their folder so [restoreBatch] can bring both back. The ids of the
   /// codes deleted.
   Future<List<String>> deleteBatch(String id) => _db.transaction(() async {
-    final List<String> ids = <String>[
-      for (final CodeRow c
-          in await (_db.select(_db.codes)..where(
-                ($CodesTable c) => c.folderId.equals(id) & c.deletedAt.isNull(),
-              ))
-              .get())
-        c.id,
-    ];
+    final List<String> ids = await codesOf(id);
     if (ids.isNotEmpty) {
       await delete(ids);
     }

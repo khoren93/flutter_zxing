@@ -89,6 +89,38 @@ class CodeThumbnail extends StatelessWidget {
   }
 }
 
+/// The picture of a saved batch in History: a stack on the brand's mint
+/// (boards ZxsHistoryList, ZxsHistoryDesktop).
+class BatchThumbnail extends StatelessWidget {
+  const BatchThumbnail({this.size = 48, super.key});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxColors c = ZxTheme.of(context).colors;
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: c.lockSoft,
+          borderRadius: BorderRadius.circular(size * 0.21),
+        ),
+        child: ScannerIcon(ZxIcons.stack, size: size / 2, color: c.lockInk),
+      ),
+    );
+  }
+}
+
+/// What a saved batch holds in words: "Batch · 9 codes · 14 scans".
+String batchLine(BuildContext context, BatchSummary batch) {
+  final AppLocalizations l10n = context.l10n;
+  return '${l10n.scanModeBatch} · ${l10n.resultCodes(batch.codes)} · '
+      '${l10n.resultScans(batch.scans)}';
+}
+
 /// [text] with every part that matches a word of [words] marked, ignoring
 /// case: the matches of a search.
 TextSpan highlighted(
@@ -144,7 +176,8 @@ String kindAndFormat(BuildContext context, HistoryEntry entry) =>
 
 /// One entry of the phone list (board ZxsHistoryList): the picture, the
 /// title with ×N and the Created mark, the kind and format, the note, the
-/// time and the star; a check mark while selecting.
+/// time and the star; a check mark while selecting. A saved batch shows
+/// its name and what it holds.
 class HistoryRow extends StatelessWidget {
   const HistoryRow({
     required this.entry,
@@ -180,32 +213,42 @@ class HistoryRow extends StatelessWidget {
     final ZxColors c = zx.colors;
     final AppLocalizations l10n = context.l10n;
     final CodeRow code = entry.code;
-    final String title = code.title.isEmpty
+    final BatchSummary? batch = entry.batch;
+    final String title = batch != null
+        ? batch.name
+        : code.title.isEmpty
         ? formatLabel(code.format)
         : code.title;
-    final String sub = kindAndFormat(context, entry);
+    final String sub = batch != null
+        ? batchLine(context, batch)
+        : kindAndFormat(context, entry);
+    final bool repeats = batch == null && entry.repeats > 1;
+    final bool created = batch == null && code.origin == CodeOrigin.created;
+    final bool favourite = batch == null && entry.favourite;
     final Color mark = searchMark(c);
     // The note, or the tags when the search found the code by a tag.
-    final String? note = switch (entry.note?.trim()) {
-      final String n
-          when n.isNotEmpty && (words.isEmpty || matchesAny(n, words)) =>
-        n,
-      _
-          when words.isNotEmpty &&
-              entry.tags.any((String t) => matchesAny(t, words)) =>
-        entry.tags.map((String t) => '#$t').join(' '),
-      final String n when n.isNotEmpty => n,
-      _ => null,
-    };
+    final String? note = batch != null
+        ? null
+        : switch (entry.note?.trim()) {
+            final String n
+                when n.isNotEmpty && (words.isEmpty || matchesAny(n, words)) =>
+              n,
+            _
+                when words.isNotEmpty &&
+                    entry.tags.any((String t) => matchesAny(t, words)) =>
+              entry.tags.map((String t) => '#$t').join(' '),
+            final String n when n.isNotEmpty => n,
+            _ => null,
+          };
     final bool? on = selected;
     final String label = <String>[
       title,
-      if (entry.repeats > 1) l10n.historyRepeats(entry.repeats),
-      if (code.origin == CodeOrigin.created) l10n.historyCreated,
+      if (repeats) l10n.historyRepeats(entry.repeats),
+      if (created) l10n.historyCreated,
       sub,
       ?note,
       when,
-      if (entry.favourite) l10n.historyFavourite,
+      if (favourite) l10n.historyFavourite,
     ].join(', ');
     return Tappable(
       onTap: onTap,
@@ -235,7 +278,10 @@ class HistoryRow extends StatelessWidget {
                 ZxCheck(value: on),
                 const SizedBox(width: space3),
               ],
-              CodeThumbnail(code),
+              if (batch != null)
+                const BatchThumbnail()
+              else
+                CodeThumbnail(code),
               const SizedBox(width: space3),
               Expanded(
                 child: Column(
@@ -256,11 +302,11 @@ class HistoryRow extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (entry.repeats > 1) ...<Widget>[
+                        if (repeats) ...<Widget>[
                           const SizedBox(width: 6),
                           RepeatsMark(entry.repeats),
                         ],
-                        if (code.origin == CodeOrigin.created) ...<Widget>[
+                        if (created) ...<Widget>[
                           const SizedBox(width: 6),
                           const CreatedMark(),
                         ],
@@ -308,7 +354,7 @@ class HistoryRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (entry.favourite) ...<Widget>[
+                  if (favourite) ...<Widget>[
                     const SizedBox(height: space1),
                     const FavouriteStar(),
                   ],
@@ -432,8 +478,8 @@ class SwipeRow extends StatefulWidget {
   const SwipeRow({
     required this.child,
     required this.onDelete,
-    required this.onFavourite,
     required this.favourite,
+    this.onFavourite,
     this.enabled = true,
     super.key,
   });
@@ -443,8 +489,9 @@ class SwipeRow extends StatefulWidget {
   /// Called once the row has slid out to the left.
   final VoidCallback onDelete;
 
-  /// Called when the row is let go far enough to the right.
-  final VoidCallback onFavourite;
+  /// Called when the row is let go far enough to the right; without it
+  /// the row slides left only (a saved batch).
+  final VoidCallback? onFavourite;
 
   /// Whether the code is a favourite now: the right side says the opposite.
   final bool favourite;
@@ -479,7 +526,7 @@ class _SwipeRowState extends State<SwipeRow>
     }
     _slide.value = (_slide.value + d.primaryDelta!).clamp(
       -_width,
-      _width * 0.4,
+      widget.onFavourite == null ? 0.0 : _width * 0.4,
     );
   }
 
@@ -497,9 +544,9 @@ class _SwipeRowState extends State<SwipeRow>
       widget.onDelete();
       return;
     }
-    if (x > _width * 0.22) {
+    if (x > _width * 0.22 && widget.onFavourite != null) {
       unawaited(HapticFeedback.selectionClick());
-      widget.onFavourite();
+      widget.onFavourite!();
     }
     // Let go between: rest open on the delete button, or close.
     await _slide.animateTo(
