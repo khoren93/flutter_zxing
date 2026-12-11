@@ -99,6 +99,7 @@ final class ScannerIconSet with Diagnosticable {
     ScannerIconData? cameraError,
     ScannerIconData? scan,
     ScannerIconData? focusLock,
+    ScannerIconData? settings,
   }) : _close = close,
        _torchOn = torchOn,
        _torchOff = torchOff,
@@ -116,7 +117,8 @@ final class ScannerIconSet with Diagnosticable {
        _cameraOff = cameraOff,
        _cameraError = cameraError,
        _scan = scan,
-       _focusLock = focusLock;
+       _focusLock = focusLock,
+       _settings = settings;
 
   final ScannerIconData? _close;
   final ScannerIconData? _torchOn;
@@ -136,6 +138,7 @@ final class ScannerIconSet with Diagnosticable {
   final ScannerIconData? _cameraError;
   final ScannerIconData? _scan;
   final ScannerIconData? _focusLock;
+  final ScannerIconData? _settings;
 
   /// Closes the scanner (`ScannerCloseButton`), a sheet, or a photo back to
   /// the camera. Default [ScannerIcons.close].
@@ -200,6 +203,10 @@ final class ScannerIconSet with Diagnosticable {
   /// the lock on the preview. Default [ScannerIcons.lock].
   ScannerIconData get focusLock => _focusLock ?? ScannerIcons.lock;
 
+  /// Opens the app's settings (`ScannerSettingsButton`). Default
+  /// [ScannerIcons.settings].
+  ScannerIconData get settings => _settings ?? ScannerIcons.settings;
+
   List<ScannerIconData?> get _all => <ScannerIconData?>[
     _close,
     _torchOn,
@@ -219,6 +226,7 @@ final class ScannerIconSet with Diagnosticable {
     _cameraError,
     _scan,
     _focusLock,
+    _settings,
   ];
 
   /// This set with the icons [other] gives on top.
@@ -245,6 +253,7 @@ final class ScannerIconSet with Diagnosticable {
       cameraError: other._cameraError ?? _cameraError,
       scan: other._scan ?? _scan,
       focusLock: other._focusLock ?? _focusLock,
+      settings: other._settings ?? _settings,
     );
   }
 
@@ -568,6 +577,14 @@ abstract final class ScannerIcons {
     stroke:
         'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2 '
         'M8 20H6a2 2 0 0 1-2-2v-2M8 9v6M11 9v6M14 9v6M17 9v6',
+  );
+
+  /// Two sliders: settings.
+  static const ScannerIconData settings = ScannerIconData(
+    stroke:
+        'M4 7h9M17 7h3M4 17h3M11 17h9 '
+        'M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0z '
+        'M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0z',
   );
 
   /// A camera, crossed out: no camera permission.

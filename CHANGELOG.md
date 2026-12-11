@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+* With VoiceOver or TalkBack on, the scanner templates say how to aim the
+  camera, at most every 2 seconds, and after a find move to the result's
+  title, read as "Code found"; the viewfinder has a name of its own.
+* The text of the buttons over the camera stops growing at 135 %; with
+  larger text, holding a button shows its label large (as a tooltip on
+  Android).
+* With increase contrast the scanner's glass is solid, without blur, and
+  the window's brackets get a dark edge; `ScannerTheme.highContrast`
+  turns this on or off for your app.
+* With reduce motion the brackets no longer fly to a code: they change
+  colour where they are, and the result sheet appears without sliding in.
+* The keyboard focus ring stands a little apart from each control, and the
+  viewfinder can take the focus too.
+* `ScannerSettingsButton`, a glass button labelled "Settings", and
+  `BarcodeThumbnail.semanticLabel` for a thumbnail that stands alone.
 * The app's licence page lists zxing-cpp and zint, the engine built into
   the app, once the engine is first used.
 * EPC payment codes (GiroCode) in ISO 8859-2, -4, -5, -7, -10 and -15 are

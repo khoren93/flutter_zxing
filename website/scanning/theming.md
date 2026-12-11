@@ -34,6 +34,7 @@ defaults.
 | `buttonShape` | `ScannerButtonShape.circle` | Round buttons, or `roundedSquare` for brands with sharper shapes |
 | `blur` | on, off when the device is too slow | Whether the glass blurs the camera behind it. Left unset, the scanner stops blurring for good when, in its first three seconds, the device has no room for it (one frame in ten over 8 ms, or five over 16 ms); `true` blurs always, `false` never |
 | `scrimBlur` | on, off when the device is too slow | Whether the dimmed camera around the window is blurred too; it is computed again for every frame. Unset, `true` and `false` work as for `blur` |
+| `highContrast` | the platform's increase contrast setting | Solid glass, sheets and scrim without blur, outlined panels, brackets with a dark edge, darker quiet text and a wider focus ring. It also stands in for reduce transparency, which Flutter does not report |
 | `fontFamily` | the app's | Font of the scanner's text |
 | `monoFontFamily` | a monospaced system font | Font of barcode data |
 | `warning` | amber | A code that needs a look (`ScanVerdict.warn`) |

@@ -1034,6 +1034,36 @@ abstract class ScannerLocalizations {
   /// In en, this message translates to:
   /// **'Lock focus on the window'**
   String get lockFocusOnWindow;
+
+  /// Label of the glass button over the camera that opens the app's settings (ScannerSettingsButton).
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// Name of the camera's view for screen readers; the scanner's current guidance follows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewfinder'**
+  String get viewfinder;
+
+  /// Spoken to screen reader users: which way to move the phone (or tablet) so that the code comes to the middle of the scan window. upLeft means up and to the left, and so on.
+  ///
+  /// In en, this message translates to:
+  /// **'{direction, select, up{Move up} down{Move down} left{Move left} right{Move right} upLeft{Move up and to the left} upRight{Move up and to the right} downLeft{Move down and to the left} downRight{Move down and to the right} other{Move the camera}}'**
+  String guideMove(String direction);
+
+  /// Spoken to screen reader users while a code in view is being checked: keep the camera still.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold still'**
+  String get guideHoldStill;
+
+  /// Read by screen readers when focus moves to the title of the sheet of a code just found. {code} is its kind and title, such as "Wi‑Fi network, Studio 5G".
+  ///
+  /// In en, this message translates to:
+  /// **'Code found: {code}'**
+  String codeFound(String code);
 }
 
 class _ScannerLocalizationsDelegate

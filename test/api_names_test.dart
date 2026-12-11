@@ -79,6 +79,7 @@ const List<Type> _types = <Type>[
   ScannerHint,
   ScannerSheet, ScannerActionButton, ScannerChip, ScannerCloseButton,
   PickImageButton,
+  ScannerSettingsButton,
   ZoomButtons,
   ZoomControl,
   ZoomDial,

@@ -12,6 +12,7 @@ import '../l10n/scanner_localizations.dart';
 import '../l10n/scanner_localizations_lookup.dart';
 import 'barcode_label.dart';
 import 'glass.dart';
+import 'guidance.dart';
 import 'pressable.dart';
 import 'scan_verdict.dart';
 import 'scanner_icons.dart';
@@ -173,7 +174,10 @@ class BarcodeResultSheet extends StatelessWidget {
             ? scanAgain
             : null);
 
-    final Widget heading = Column(
+    // In a scanner, the sheet of the code just found: its title says so
+    // and takes a screen reader's focus.
+    final FoundCodeScope? found = FoundCodeScope.maybeOf(context);
+    Widget heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -190,10 +194,20 @@ class BarcodeResultSheet extends StatelessWidget {
         ),
       ],
     );
+    if (found != null) {
+      heading = Semantics(
+        key: found.titleKey,
+        container: true,
+        header: true,
+        label: texts.codeFound('$kind, ${summary.title}'),
+        child: ExcludeSemantics(child: heading),
+      );
+    }
     return ScannerSheet(
       label: '$kind: ${summary.title}',
-      // Screen readers announce the code found.
-      liveRegion: true,
+      // Screen readers announce the code found, unless their focus moves
+      // to its title.
+      liveRegion: found == null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,

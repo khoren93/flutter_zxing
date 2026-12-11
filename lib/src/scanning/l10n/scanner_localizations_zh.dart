@@ -566,4 +566,34 @@ class ScannerLocalizationsZh extends ScannerLocalizations {
 
   @override
   String get lockFocusOnWindow => '将对焦锁定在扫描框';
+
+  @override
+  String get settings => '设置';
+
+  @override
+  String get viewfinder => '取景框';
+
+  @override
+  String guideMove(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'up': '向上移动',
+      'down': '向下移动',
+      'left': '向左移动',
+      'right': '向右移动',
+      'upLeft': '向左上方移动',
+      'upRight': '向右上方移动',
+      'downLeft': '向左下方移动',
+      'downRight': '向右下方移动',
+      'other': '移动相机',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get guideHoldStill => '保持不动';
+
+  @override
+  String codeFound(String code) {
+    return '已找到条码：$code';
+  }
 }

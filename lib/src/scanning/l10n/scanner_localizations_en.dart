@@ -573,4 +573,34 @@ class ScannerLocalizationsEn extends ScannerLocalizations {
 
   @override
   String get lockFocusOnWindow => 'Lock focus on the window';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get viewfinder => 'Viewfinder';
+
+  @override
+  String guideMove(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'up': 'Move up',
+      'down': 'Move down',
+      'left': 'Move left',
+      'right': 'Move right',
+      'upLeft': 'Move up and to the left',
+      'upRight': 'Move up and to the right',
+      'downLeft': 'Move down and to the left',
+      'downRight': 'Move down and to the right',
+      'other': 'Move the camera',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get guideHoldStill => 'Hold still';
+
+  @override
+  String codeFound(String code) {
+    return 'Code found: $code';
+  }
 }

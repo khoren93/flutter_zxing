@@ -160,5 +160,10 @@
   "titleSignIn": "Leia para entrar",
   "focusLocked": "Foco bloqueado",
   "unlockFocus": "Foco e exposição bloqueados. Desbloquear",
-  "lockFocusOnWindow": "Bloquear o foco na janela"
+  "lockFocusOnWindow": "Bloquear o foco na janela",
+  "settings": "Ajustes",
+  "viewfinder": "Visor",
+  "guideMove": "{direction, select, up{Mova o aparelho para cima} down{Mova o aparelho para baixo} left{Mova o aparelho para a esquerda} right{Mova o aparelho para a direita} upLeft{Mova o aparelho para cima e para a esquerda} upRight{Mova o aparelho para cima e para a direita} downLeft{Mova o aparelho para baixo e para a esquerda} downRight{Mova o aparelho para baixo e para a direita} other{Mova o aparelho}}",
+  "guideHoldStill": "Mantenha o aparelho parado",
+  "codeFound": "Código encontrado: {code}"
 }

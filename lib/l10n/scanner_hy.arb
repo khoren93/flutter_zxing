@@ -160,5 +160,10 @@
   "titleSignIn": "Սկանավորեք՝ մուտք գործելու համար",
   "focusLocked": "Ֆոկուսը կողպված է",
   "unlockFocus": "Ֆոկուսը և լուսակայումը կողպված են։ Ապակողպել",
-  "lockFocusOnWindow": "Կողպել ֆոկուսը պատուհանի վրա"
+  "lockFocusOnWindow": "Կողպել ֆոկուսը պատուհանի վրա",
+  "settings": "Կարգավորումներ",
+  "viewfinder": "Դիտանի",
+  "guideMove": "{direction, select, up{Շարժեք վերև} down{Շարժեք ներքև} left{Շարժեք ձախ} right{Շարժեք աջ} upLeft{Շարժեք վերև և ձախ} upRight{Շարժեք վերև և աջ} downLeft{Շարժեք ներքև և ձախ} downRight{Շարժեք ներքև և աջ} other{Շարժեք տեսախցիկը}}",
+  "guideHoldStill": "Պահեք անշարժ",
+  "codeFound": "Կոդը գտնվեց՝ {code}"
 }

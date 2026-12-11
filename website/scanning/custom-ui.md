@@ -82,7 +82,7 @@ scanner's theme:
 |---|---|
 | `ScannerOverlay` | The scan window, the dimmed camera around it and the outlines of the codes |
 | `ScanWindowOverlay`, `BarcodeOutlines` | The window alone, the outlines alone |
-| `TorchButton`, `SwitchCameraButton`, `ZoomButtons`, `PickImageButton`, `ScannerCloseButton` | The buttons |
+| `TorchButton`, `SwitchCameraButton`, `ZoomButtons`, `PickImageButton`, `ScannerCloseButton`, `ScannerSettingsButton` | The buttons |
 | `ScannerButton`, `ScannerHint`, `ScannerChip`, `ScannerGlass` | Glass buttons, hints, chips and panels of your own |
 | `ScannerSheet`, `BarcodeResultSheet`, `BarcodeListSheet` | Sheets for a result or a list of codes |
 | `ScannerPlaceholder`, `ScannerErrorView` | What shows while the camera starts, and when it cannot be used |

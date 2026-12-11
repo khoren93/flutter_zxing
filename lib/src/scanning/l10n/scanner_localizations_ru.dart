@@ -579,4 +579,34 @@ class ScannerLocalizationsRu extends ScannerLocalizations {
 
   @override
   String get lockFocusOnWindow => 'Зафиксировать фокус на окне';
+
+  @override
+  String get settings => 'Настройки';
+
+  @override
+  String get viewfinder => 'Видоискатель';
+
+  @override
+  String guideMove(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'up': 'Сдвиньте камеру вверх',
+      'down': 'Сдвиньте камеру вниз',
+      'left': 'Сдвиньте камеру влево',
+      'right': 'Сдвиньте камеру вправо',
+      'upLeft': 'Сдвиньте камеру вверх и влево',
+      'upRight': 'Сдвиньте камеру вверх и вправо',
+      'downLeft': 'Сдвиньте камеру вниз и влево',
+      'downRight': 'Сдвиньте камеру вниз и вправо',
+      'other': 'Сдвиньте камеру',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get guideHoldStill => 'Держите неподвижно';
+
+  @override
+  String codeFound(String code) {
+    return 'Код найден: $code';
+  }
 }

@@ -66,8 +66,10 @@ class ScannerOverlay extends StatelessWidget {
 /// theme's [ScannerTheme.scanLine] runs across the window. When one barcode
 /// is in view they close in on it in the accent color ([lockOn]); with
 /// several, they stay on the window. The window takes the theme's
-/// [ScannerTheme.windowShape]. Animations follow the platform's reduce
-/// motion setting.
+/// [ScannerTheme.windowShape]. With the platform's reduce motion setting
+/// nothing moves: the brackets stay on the window and only turn to the
+/// accent color on a code. With [ScannerTheme.highContrast] they get a
+/// dark edge, to show on white paper too.
 class ScanWindowOverlay extends StatefulWidget {
   /// Creates the overlay.
   const ScanWindowOverlay(
@@ -151,9 +153,15 @@ class _ScanWindowOverlayState extends State<ScanWindowOverlay>
     super.dispose();
   }
 
+  /// Whether the brackets are on one code in view.
+  bool get _onCode =>
+      widget.lockOn && !widget.settled && widget.layout.barcodes.length == 1;
+
   Rect? _target() {
     final List<VisibleBarcode> barcodes = widget.layout.barcodes;
-    if (!widget.lockOn || widget.settled || barcodes.length != 1) {
+    // Reduce motion: the brackets do not fly to the code, they only turn
+    // to the accent color where they are.
+    if (!_onCode || _reduceMotion) {
       return null;
     }
     final Rect bounds = barcodes.single.bounds;
@@ -203,7 +211,7 @@ class _ScanWindowOverlayState extends State<ScanWindowOverlay>
       line: _lineOn,
     );
 
-    final double lock = target == null && !widget.settled ? 0 : 1;
+    final double lock = _onCode || widget.settled ? 1 : 0;
     final double tight = target == null ? 0 : 1;
     if (initial) {
       _from = _to = target;
@@ -305,6 +313,9 @@ class _ScanWindowOverlayState extends State<ScanWindowOverlay>
                 circle: shape == ScannerWindowShape.circle,
                 color: theme.windowColor,
                 lockColor: theme.lockColor,
+                edgeColor: theme.resolvedHighContrast
+                    ? theme.bracketEdgeColor
+                    : null,
                 strokeWidth: theme.resolvedBracketWidth,
                 armLength: theme.bracketLength,
                 version: Object.hash(layout.scanWindow, _version),
@@ -700,8 +711,13 @@ class BracketsPainter extends CustomPainter {
     this.strokeWidth = 5,
     this.armLength,
     this.opacity,
+    this.edgeColor,
     this.version = 0,
   }) : super(repaint: repaint);
+
+  /// A dark edge around the brackets, so that they show on white paper
+  /// too; `null` for none.
+  final Color? edgeColor;
 
   /// Repaints when it changes: the inputs of [rect] changed.
   final Object version;
@@ -769,6 +785,17 @@ class BracketsPainter extends CustomPainter {
             ..strokeCap = StrokeCap.round
             ..color = lockColor.withValues(alpha: 0.65 * lock * alpha)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+        );
+      }
+      if (edgeColor case final Color edge) {
+        canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = strokeWidth + 3
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round
+            ..color = edge.withValues(alpha: edge.a * alpha),
         );
       }
       canvas.drawPath(
@@ -867,7 +894,8 @@ class BracketsPainter extends CustomPainter {
       old.color != color ||
       old.lockColor != lockColor ||
       old.strokeWidth != strokeWidth ||
-      old.armLength != armLength;
+      old.armLength != armLength ||
+      old.edgeColor != edgeColor;
 }
 
 /// Outlines the barcodes in [ScannerLayout.barcodes] in the theme's
