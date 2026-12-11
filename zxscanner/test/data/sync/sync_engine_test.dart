@@ -505,6 +505,79 @@ void main() {
     });
   });
 
+  group('saved batches', () {
+    Future<FolderRow> folder(_Device d, String id) => (d.db.select(
+      d.db.folders,
+    )..where(($FoldersTable f) => f.id.equals(id))).getSingle();
+
+    /// [row] in a file of a version before batches were marked.
+    Future<void> fromOld(Map<String, Object?> row) => store.write(
+      const SyncFileName(
+        device: 'old',
+        seq: 1,
+        full: false,
+        platform: 'ios',
+      ).name,
+      SyncChangeset(
+        device: 'old',
+        platform: 'ios',
+        seq: 1,
+        full: false,
+        at: clock.time,
+        rows: <String, List<Map<String, Object?>>>{
+          'folders': <Map<String, Object?>>[row],
+        },
+      ).encode(),
+    );
+
+    test('travel marked, and ordinary folders stay ordinary', () async {
+      final FolderRow batch = await a.history.addFolder(
+        'Batch, 12 Dec',
+        batch: true,
+      );
+      final FolderRow work = await a.history.addFolder('Work');
+      await converge();
+      expect((await folder(b, batch.id)).batch, isTrue);
+      expect((await folder(b, work.id)).batch, isFalse);
+      expect(store.files.values.first.$1, contains('"batch":true'));
+    });
+
+    test('a folder from an older version leaves the mark here', () async {
+      final FolderRow batch = await a.history.addFolder(
+        'Batch, 12 Dec',
+        batch: true,
+      );
+      await a.sync(store);
+      await fromOld(
+        <String, Object?>{
+          ...(await folder(a, batch.id)).toJson(serializer: const _Epoch()),
+          'name': 'Shelf A',
+          'updatedAt': clock.time
+              .add(const Duration(hours: 1))
+              .millisecondsSinceEpoch,
+        }..remove('batch'),
+      );
+      await a.sync(store);
+      final FolderRow onA = await folder(a, batch.id);
+      expect(onA.name, 'Shelf A');
+      expect(onA.batch, isTrue);
+    });
+
+    test('a new folder from an older version is an ordinary one', () async {
+      final int at = clock.time.millisecondsSinceEpoch;
+      await fromOld(<String, Object?>{
+        'id': 'old-1',
+        'createdAt': at,
+        'updatedAt': at,
+        'deletedAt': null,
+        'name': 'Home',
+        'position': 0,
+      });
+      await a.sync(store);
+      expect((await folder(a, 'old-1')).batch, isFalse);
+    });
+  });
+
   group('incomingWins', () {
     Map<String, Object?> row(int at, {int? deleted, String title = ''}) =>
         <String, Object?>{

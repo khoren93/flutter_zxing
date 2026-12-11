@@ -380,6 +380,19 @@ class $FoldersTable extends Folders with TableInfo<$FoldersTable, FolderRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant<int>(0),
   );
+  static const VerificationMeta _batchMeta = const VerificationMeta('batch');
+  @override
+  late final GeneratedColumn<bool> batch = GeneratedColumn<bool>(
+    'batch',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("batch" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -388,6 +401,7 @@ class $FoldersTable extends Folders with TableInfo<$FoldersTable, FolderRow> {
     deletedAt,
     name,
     position,
+    batch,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -418,6 +432,12 @@ class $FoldersTable extends Folders with TableInfo<$FoldersTable, FolderRow> {
       context.handle(
         _positionMeta,
         position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    if (data.containsKey('batch')) {
+      context.handle(
+        _batchMeta,
+        batch.isAcceptableOrUnknown(data['batch']!, _batchMeta),
       );
     }
     return context;
@@ -459,6 +479,10 @@ class $FoldersTable extends Folders with TableInfo<$FoldersTable, FolderRow> {
         DriftSqlType.int,
         data['${effectivePrefix}position'],
       )!,
+      batch: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}batch'],
+      )!,
     );
   }
 
@@ -483,6 +507,10 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
   final DateTime? deletedAt;
   final String name;
   final int position;
+
+  /// A saved batch: the codes of one batch scan, shown in History as one
+  /// row that opens the batch.
+  final bool batch;
   const FolderRow({
     required this.id,
     required this.createdAt,
@@ -490,6 +518,7 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
     this.deletedAt,
     required this.name,
     required this.position,
+    required this.batch,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -512,6 +541,7 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
     }
     map['name'] = Variable<String>(name);
     map['position'] = Variable<int>(position);
+    map['batch'] = Variable<bool>(batch);
     return map;
   }
 
@@ -525,6 +555,7 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
           : Value(deletedAt),
       name: Value(name),
       position: Value(position),
+      batch: Value(batch),
     );
   }
 
@@ -540,6 +571,7 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       name: serializer.fromJson<String>(json['name']),
       position: serializer.fromJson<int>(json['position']),
+      batch: serializer.fromJson<bool>(json['batch']),
     );
   }
   @override
@@ -552,6 +584,7 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'name': serializer.toJson<String>(name),
       'position': serializer.toJson<int>(position),
+      'batch': serializer.toJson<bool>(batch),
     };
   }
 
@@ -562,6 +595,7 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
     Value<DateTime?> deletedAt = const Value.absent(),
     String? name,
     int? position,
+    bool? batch,
   }) => FolderRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -569,6 +603,7 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     name: name ?? this.name,
     position: position ?? this.position,
+    batch: batch ?? this.batch,
   );
   FolderRow copyWithCompanion(FoldersCompanion data) {
     return FolderRow(
@@ -578,6 +613,7 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       name: data.name.present ? data.name.value : this.name,
       position: data.position.present ? data.position.value : this.position,
+      batch: data.batch.present ? data.batch.value : this.batch,
     );
   }
 
@@ -589,14 +625,15 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('name: $name, ')
-          ..write('position: $position')
+          ..write('position: $position, ')
+          ..write('batch: $batch')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, createdAt, updatedAt, deletedAt, name, position);
+      Object.hash(id, createdAt, updatedAt, deletedAt, name, position, batch);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -606,7 +643,8 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
           other.name == this.name &&
-          other.position == this.position);
+          other.position == this.position &&
+          other.batch == this.batch);
 }
 
 class FoldersCompanion extends UpdateCompanion<FolderRow> {
@@ -616,6 +654,7 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
   final Value<DateTime?> deletedAt;
   final Value<String> name;
   final Value<int> position;
+  final Value<bool> batch;
   final Value<int> rowid;
   const FoldersCompanion({
     this.id = const Value.absent(),
@@ -624,6 +663,7 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
     this.deletedAt = const Value.absent(),
     this.name = const Value.absent(),
     this.position = const Value.absent(),
+    this.batch = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FoldersCompanion.insert({
@@ -633,6 +673,7 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
     this.deletedAt = const Value.absent(),
     required String name,
     this.position = const Value.absent(),
+    this.batch = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -645,6 +686,7 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
     Expression<int>? deletedAt,
     Expression<String>? name,
     Expression<int>? position,
+    Expression<bool>? batch,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -654,6 +696,7 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (name != null) 'name': name,
       if (position != null) 'position': position,
+      if (batch != null) 'batch': batch,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -665,6 +708,7 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
     Value<DateTime?>? deletedAt,
     Value<String>? name,
     Value<int>? position,
+    Value<bool>? batch,
     Value<int>? rowid,
   }) {
     return FoldersCompanion(
@@ -674,6 +718,7 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
       deletedAt: deletedAt ?? this.deletedAt,
       name: name ?? this.name,
       position: position ?? this.position,
+      batch: batch ?? this.batch,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -705,6 +750,9 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
     if (position.present) {
       map['position'] = Variable<int>(position.value);
     }
+    if (batch.present) {
+      map['batch'] = Variable<bool>(batch.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -720,6 +768,7 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
           ..write('deletedAt: $deletedAt, ')
           ..write('name: $name, ')
           ..write('position: $position, ')
+          ..write('batch: $batch, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4736,6 +4785,7 @@ typedef $$FoldersTableCreateCompanionBuilder = FoldersCompanion Function({
   Value<DateTime?> deletedAt,
   required String name,
   Value<int> position,
+  Value<bool> batch,
   Value<int> rowid,
 });
 typedef $$FoldersTableUpdateCompanionBuilder = FoldersCompanion Function({
@@ -4745,6 +4795,7 @@ typedef $$FoldersTableUpdateCompanionBuilder = FoldersCompanion Function({
   Value<DateTime?> deletedAt,
   Value<String> name,
   Value<int> position,
+  Value<bool> batch,
   Value<int> rowid,
 });
 
@@ -4829,6 +4880,11 @@ class $$FoldersTableFilterComposer
 
   ColumnFilters<int> get position => $composableBuilder(
     column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get batch => $composableBuilder(
+    column: $table.batch,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4921,6 +4977,11 @@ class $$FoldersTableOrderingComposer
     column: $table.position,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get batch => $composableBuilder(
+    column: $table.batch,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FoldersTableAnnotationComposer
@@ -4949,6 +5010,9 @@ class $$FoldersTableAnnotationComposer
 
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<bool> get batch =>
+      $composableBuilder(column: $table.batch, builder: (column) => column);
 
   Expression<T> codesRefs<T extends Object>(
     Expression<T> Function($$CodesTableAnnotationComposer a) f,
@@ -5035,6 +5099,7 @@ class $$FoldersTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<int> position = const Value.absent(),
+                Value<bool> batch = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FoldersCompanion(
                 id: id,
@@ -5043,6 +5108,7 @@ class $$FoldersTableTableManager
                 deletedAt: deletedAt,
                 name: name,
                 position: position,
+                batch: batch,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5053,6 +5119,7 @@ class $$FoldersTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 required String name,
                 Value<int> position = const Value.absent(),
+                Value<bool> batch = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FoldersCompanion.insert(
                 id: id,
@@ -5061,6 +5128,7 @@ class $$FoldersTableTableManager
                 deletedAt: deletedAt,
                 name: name,
                 position: position,
+                batch: batch,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

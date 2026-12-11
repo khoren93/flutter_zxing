@@ -8,6 +8,29 @@ export 'tables.dart';
 
 part 'database.g.dart';
 
+/// Marks the folders that batch scans made, for databases from before
+/// folders had the mark (schema 6).
+///
+/// A batch scan makes its folder, then puts all its codes in at once from
+/// the camera, a moment later. A folder is taken for a batch when camera
+/// codes came into it within ten minutes of its making, and either it
+/// still has the name a batch gets ("Batch, …" in English, Russian or
+/// Armenian) or at least two of those codes came in within one second,
+/// as one save. A batch renamed and saved with one code, or one whose
+/// codes all went elsewhere, stays an ordinary folder.
+const String markBatchesSql = '''
+UPDATE folders SET batch = 1 WHERE id IN (
+  SELECT f.id FROM folders f
+    INNER JOIN codes c ON c.folder_id = f.id
+  WHERE c.origin = 'camera'
+    AND c.created_at >= f.created_at
+    AND c.created_at <= f.created_at + 600000
+  GROUP BY f.id
+  HAVING f.name GLOB 'Batch, *' OR f.name GLOB 'Пакет, *'
+    OR f.name GLOB 'Փաթեթ, *'
+    OR (count(*) >= 2 AND max(c.created_at) - min(c.created_at) <= 1000)
+)''';
+
 /// The app's database: History, folders, tags, styles, My codes, the
 /// settings, check-ins and the answers of online services.
 ///
@@ -71,7 +94,7 @@ class AppDatabase extends _$AppDatabase {
   String newId() => _newId();
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -87,6 +110,11 @@ class AppDatabase extends _$AppDatabase {
       // 5: the picture of each code as it was scanned.
       from4To5: (Migrator m, Schema5 schema) =>
           m.addColumn(schema.codes, schema.codes.picture),
+      // 6: saved batches told from other folders.
+      from5To6: (Migrator m, Schema6 schema) async {
+        await m.addColumn(schema.folders, schema.folders.batch);
+        await customStatement(markBatchesSql);
+      },
     ),
     beforeOpen: (OpeningDetails details) async {
       await customStatement('PRAGMA foreign_keys = ON');

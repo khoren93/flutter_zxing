@@ -36,7 +36,7 @@ Future<void> _end(WidgetTester tester) async {
 Future<String> _batch(WidgetTester tester, ProviderContainer c) async =>
     (await tester.runAsync(() async {
       final HistoryRepository h = c.read(historyProvider);
-      final FolderRow folder = await h.addFolder('Shelf A');
+      final FolderRow folder = await h.addFolder('Shelf A', batch: true);
       for (final String text in <String>['A-1', 'B-2', 'A-1', 'C-3']) {
         await h.add(
           NewCode(
@@ -175,6 +175,41 @@ void main() {
     expect(c.read(routerProvider).state.uri.path, batchPath(id));
     expect(find.text('Shelf A'), findsOneWidget);
     expect(find.text('2 codes · 3 scans'), findsOneWidget);
+    expect(find.text('BATCH'), findsOneWidget);
+    await _end(tester);
+  });
+
+  testWidgets('an ordinary folder is no batch', (WidgetTester tester) async {
+    final ProviderContainer c = await pumpApp(tester);
+    final String id = (await tester.runAsync(() async {
+      final HistoryRepository h = c.read(historyProvider);
+      final FolderRow folder = await h.addFolder('Work');
+      await h.add(
+        NewCode(
+          origin: CodeOrigin.camera,
+          format: 'code128',
+          payload: 'W-1',
+          folderId: folder.id,
+        ),
+      );
+      return folder.id;
+    }))!;
+    c.read(routerProvider).go(historyFoldersPath);
+    await _settle(tester);
+
+    await tester.longPress(find.text('Work'));
+    await _settle(tester);
+    expect(find.text('Open as a batch'), findsNothing);
+    expect(find.text('Rename'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await _settle(tester);
+
+    // From a code's Folder row it still lists its codes, without BATCH.
+    unawaited(c.read(routerProvider).push(batchPath(id)));
+    await _settle(tester);
+    expect(find.byType(BatchPage), findsOneWidget);
+    expect(find.text('1 code · 1 scan'), findsOneWidget);
+    expect(find.text('BATCH'), findsNothing);
     await _end(tester);
   });
 }

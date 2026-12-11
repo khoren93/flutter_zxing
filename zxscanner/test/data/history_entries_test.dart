@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/history.dart';
 import 'package:zxscanner/data/library.dart';
+import 'package:zxscanner/features/history/history_state.dart';
 
 import 'support.dart';
 
@@ -262,6 +263,122 @@ void main() {
       final CodeRow now = (await history.byId(code.id))!;
       expect(now.latitude, isNull);
       expect(now.longitude, isNull);
+    });
+  });
+
+  group('saved batches', () {
+    /// A batch "Shelf A": A-1 twice and B-2 as EAN-13 and Code 128, saved
+    /// between "before" and "after", with A-1 also outside it.
+    Future<FolderRow> seed() async {
+      await add('before');
+      await add('A-1');
+      final FolderRow shelf = await history.addFolder('Shelf A', batch: true);
+      await history.addAll(<NewCode>[
+        for (final (String text, String format) in <(String, String)>[
+          ('A-1', 'ean13'),
+          ('B-2', 'code128'),
+          ('A-1', 'ean13'),
+        ])
+          NewCode(
+            origin: CodeOrigin.camera,
+            format: format,
+            payload: text,
+            title: text,
+            folderId: shelf.id,
+          ),
+      ]);
+      await add('after');
+      return shelf;
+    }
+
+    const HistoryFilter list = HistoryFilter(batches: true);
+
+    test('are one entry, at the time of their newest code', () async {
+      final FolderRow shelf = await seed();
+      final List<HistoryEntry> entries = await history.entries(list);
+      expect(
+        <String>[
+          for (final HistoryEntry e in entries) e.batch?.name ?? e.code.title,
+        ],
+        <String>['after', 'Shelf A', 'A-1', 'before'],
+      );
+      final HistoryEntry batch = entries[1];
+      expect(batch.id, batchEntryId(shelf.id));
+      expect(batchOfEntryId(batch.id), shelf.id);
+      expect(batch.batch!.codes, 2);
+      expect(batch.batch!.scans, 3);
+      expect(batch.batch!.formats, 2);
+      expect(batch.code.folderId, shelf.id);
+      // A-1 outside the batch is not folded with the scans in it.
+      expect(entries[2].repeats, 1);
+      expect(await history.countEntries(list), 4);
+      expect(await history.entryIds(list), <String>[
+        for (final HistoryEntry e in entries) e.id,
+      ]);
+    });
+
+    test('without the list, their codes are entries of their own', () async {
+      await seed();
+      // A-1 of the batch folded twice, then B-2, then A-1 as a QR code.
+      expect(await titles(), <String>['after', 'A-1', 'B-2', 'A-1', 'before']);
+      expect(
+        (await history.entries(const HistoryFilter()))
+            .where((HistoryEntry e) => e.batch != null),
+        isEmpty,
+      );
+    });
+
+    test('a search finds the codes in them one by one', () async {
+      await seed();
+      // History lists batches as one only while nothing narrows it.
+      final DateTime now = DateTime(2026, 12, 12);
+      expect(const HistoryQuery().filter(now).batches, isTrue);
+      expect(const HistoryQuery(text: 'B-2').filter(now).batches, isFalse);
+      expect(
+        const HistoryQuery(favouritesOnly: true).filter(now).batches,
+        isFalse,
+      );
+      expect(
+        await titles(const HistoryQuery(text: 'B-2').filter(now)),
+        <String>['B-2'],
+      );
+      expect(
+        await titles(const HistoryFilter(kinds: <String>{'text'})),
+        <String>['after', 'A-1', 'B-2', 'A-1', 'before'],
+      );
+    });
+
+    test('an ordinary folder is no batch', () async {
+      final FolderRow work = await history.addFolder('Work');
+      await history.add(
+        NewCode(
+          origin: CodeOrigin.camera,
+          format: 'qrCode',
+          payload: 'w',
+          title: 'w',
+          folderId: work.id,
+        ),
+      );
+      final HistoryEntry only = (await history.entries(list)).single;
+      expect(only.batch, isNull);
+      expect(only.folderName, 'Work');
+    });
+
+    test('acting on the entry acts on its codes only', () async {
+      final FolderRow shelf = await seed();
+      final List<String> ids = await history.withRepeats(<String>[
+        batchEntryId(shelf.id),
+      ]);
+      expect(ids, unorderedEquals(await history.codesOf(shelf.id)));
+      expect(ids, hasLength(3));
+    });
+
+    test('a deleted batch shows its codes no more', () async {
+      final FolderRow shelf = await seed();
+      final List<String> gone = await history.deleteBatch(shelf.id);
+      expect(await titles(list), <String>['after', 'A-1', 'before']);
+      await history.restoreBatch(shelf.id, gone);
+      expect(await history.countEntries(list), 4);
     });
   });
 

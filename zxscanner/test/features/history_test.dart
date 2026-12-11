@@ -92,6 +92,24 @@ Future<void> _sample(HistoryRepository h) async {
   );
 }
 
+/// A saved batch "Shelf A" of A-1 (twice) and B-2, and pub.dev outside
+/// it; the batch's folder.
+Future<FolderRow> _batch(HistoryRepository h) async {
+  await h.add(_code('https://pub.dev', kind: 'url', title: 'pub.dev'));
+  final FolderRow shelf = await h.addFolder('Shelf A', batch: true);
+  await h.addAll(<NewCode>[
+    for (final String text in <String>['A-1', 'B-2', 'A-1'])
+      NewCode(
+        origin: CodeOrigin.camera,
+        format: 'code128',
+        payload: text,
+        title: text,
+        folderId: shelf.id,
+      ),
+  ]);
+  return shelf;
+}
+
 Finder _row(String title) =>
     find.ancestor(of: find.text(title), matching: find.byType(HistoryRow));
 
@@ -360,6 +378,99 @@ void main() {
       expect(find.text('The selected ones'), findsOneWidget);
       expect(find.text('1 code'), findsOneWidget);
       expect(find.text('6 codes'), findsOneWidget);
+      await _end(tester);
+    });
+  });
+
+  group('saved batches', () {
+    testWidgets('a batch is one row that opens the batch', (
+      WidgetTester tester,
+    ) async {
+      late FolderRow shelf;
+      final ProviderContainer container = await _history(
+        tester,
+        seed: (HistoryRepository h) async => shelf = await _batch(h),
+      );
+      expect(find.byType(HistoryRow), findsNWidgets(2));
+      expect(find.text('Shelf A'), findsOneWidget);
+      expect(find.text('Batch · 2 codes · 3 scans'), findsOneWidget);
+      expect(find.byType(BatchThumbnail), findsOneWidget);
+      expect(find.text('B-2'), findsNothing);
+
+      await tester.tap(find.text('Shelf A'));
+      await _settle(tester);
+      final Uri at = container.read(routerProvider).state.uri;
+      expect(at.path, batchPath(shelf.id));
+      expect(openedFromHistory(at), isTrue);
+      await _end(tester);
+    });
+
+    testWidgets('a search and a filter find the codes in it', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer container = await _history(tester, seed: _batch);
+      await tester.enterText(find.byType(EditableText), 'B-2');
+      await tester.pump(const Duration(milliseconds: 200));
+      await _settle(tester);
+      expect(find.byType(HistoryRow), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(HistoryRow),
+          matching: find.text('B-2', findRichText: true),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Shelf A'), findsNothing);
+
+      await tester.tap(find.text('Cancel'));
+      await _settle(tester);
+      expect(find.text('Shelf A'), findsOneWidget);
+
+      container
+          .read(historyQueryProvider.notifier)
+          .update((HistoryQuery q) => q.toggleKind('text'));
+      await _settle(tester);
+      expect(find.text('Shelf A'), findsNothing);
+      expect(find.byType(HistoryRow), findsNWidgets(2));
+      expect(find.text('A-1'), findsOneWidget);
+      expect(find.text('B-2'), findsOneWidget);
+      await _end(tester);
+    });
+
+    testWidgets('selected and deleted, it goes with its codes; Undo', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer container = await _history(tester, seed: _batch);
+      await tester.tap(find.text('Select'));
+      await _settle(tester);
+      await tester.tap(find.text('Shelf A'));
+      await tester.pump();
+      expect(find.text('1 selected'), findsOneWidget);
+      await tester.tap(find.text('Delete'));
+      await _settle(tester);
+      expect(find.text('Shelf A'), findsNothing);
+      final HistoryRepository h = container.read(historyProvider);
+      expect(
+        (await tester.runAsync(h.list))!.map((CodeRow c) => c.title),
+        <String>['pub.dev'],
+      );
+      expect(await tester.runAsync(() => h.watchFolders().first), isEmpty);
+
+      await tester.tap(find.text('Undo'));
+      await _settle(tester);
+      expect(find.text('Shelf A'), findsOneWidget);
+      expect(await tester.runAsync(h.list), hasLength(4));
+      await _end(tester);
+    });
+
+    testWidgets('the desktop table shows it as one row', (
+      WidgetTester tester,
+    ) async {
+      await _history(tester, size: desktopSize, seed: _batch);
+      expect(find.text('Shelf A · 2 codes'), findsOneWidget);
+      expect(find.text('Batch'), findsOneWidget);
+      expect(find.text('Code 128'), findsOneWidget);
+      expect(find.text('B-2'), findsNothing);
       await _end(tester);
     });
   });

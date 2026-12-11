@@ -19,6 +19,7 @@ final class TransferCode {
     this.favourite = false,
     this.note,
     this.folder,
+    this.batch = false,
     this.tags = const <String>[],
     this.latitude,
     this.longitude,
@@ -43,6 +44,9 @@ final class TransferCode {
   final bool favourite;
   final String? note;
   final String? folder;
+
+  /// Whether [folder] is a saved batch.
+  final bool batch;
   final List<String> tags;
   final double? latitude;
   final double? longitude;
@@ -70,6 +74,7 @@ final class TransferCode {
     favourite: favourite,
     note: withNotes ? note : null,
     folder: withNotes ? folder : null,
+    batch: withNotes && batch,
     tags: withNotes ? tags : const <String>[],
     latitude: withPlaces ? latitude : null,
     longitude: withPlaces ? longitude : null,
@@ -92,6 +97,7 @@ final class TransferCode {
       other.favourite == favourite &&
       other.note == note &&
       other.folder == folder &&
+      other.batch == batch &&
       listEquals(other.tags, tags) &&
       other.latitude == latitude &&
       other.longitude == longitude &&
@@ -111,6 +117,7 @@ final class TransferCode {
     favourite,
     note,
     folder,
+    batch,
     Object.hashAll(tags),
     latitude,
     longitude,
@@ -168,11 +175,11 @@ class TransferRepository {
   /// The live codes [ids], or every live code when `null`, newest first,
   /// with their folders and tags.
   Future<List<TransferCode>> codes([Iterable<String>? ids]) async {
-    final Map<String, String> folders = <String, String>{
+    final Map<String, FolderRow> folders = <String, FolderRow>{
       for (final FolderRow f in await (_db.select(
         _db.folders,
       )..where(($FoldersTable f) => f.deletedAt.isNull())).get())
-        f.id: f.name,
+        f.id: f,
     };
     final Map<String, List<String>> tags = <String, List<String>>{};
     for (final QueryRow row
@@ -215,7 +222,8 @@ class TransferRepository {
           bytes: c.bytes,
           favourite: c.favourite,
           note: c.note,
-          folder: folders[c.folderId],
+          folder: folders[c.folderId]?.name,
+          batch: folders[c.folderId]?.batch ?? false,
           tags: tags[c.id] ?? const <String>[],
           latitude: c.latitude,
           longitude: c.longitude,
@@ -447,6 +455,10 @@ class _Import {
   final Map<String, String> _folders;
   int _lastFolder;
 
+  /// The folders this import made, and those of them marked batches.
+  final Set<String> _made = <String>{};
+  final Set<String> _batches = <String>{};
+
   /// Tag ids by their names in lower case.
   final Map<String, String> _tags = <String, String>{};
 
@@ -456,14 +468,22 @@ class _Import {
   int added = 0;
   int skipped = 0;
 
-  /// The folder called [name], ignoring case; made when there is none.
-  Future<String?> folder(String? name) async {
+  /// The folder called [name], ignoring case; made when there is none,
+  /// as a saved batch when [batch]. A folder this import made becomes a
+  /// batch once a code of a batch goes into it; one there before stays as
+  /// it is.
+  Future<String?> folder(String? name, {bool batch = false}) async {
     final String clean = name?.trim() ?? '';
     if (clean.isEmpty) {
       return null;
     }
     final String key = clean.toLowerCase();
     if (_folders[key] case final String id) {
+      if (batch && _made.contains(id) && _batches.add(id)) {
+        await (_db.update(_db.folders)
+              ..where(($FoldersTable f) => f.id.equals(id)))
+            .write(const FoldersCompanion(batch: Value<bool>(true)));
+      }
       return id;
     }
     final DateTime now = _db.now();
@@ -477,8 +497,13 @@ class _Import {
             updatedAt: now,
             name: clean,
             position: Value<int>(++_lastFolder),
+            batch: Value<bool>(batch),
           ),
         );
+    _made.add(id);
+    if (batch) {
+      _batches.add(id);
+    }
     return _folders[key] = id;
   }
 
@@ -519,7 +544,9 @@ class _Import {
             title: Value<String>(code.title),
             favourite: Value<bool>(code.favourite),
             note: Value<String?>(code.note),
-            folderId: Value<String?>(await folder(code.folder)),
+            folderId: Value<String?>(
+              await folder(code.folder, batch: code.batch),
+            ),
             sourceDetail: Value<String?>(code.sourceDetail),
             latitude: Value<double?>(code.latitude),
             longitude: Value<double?>(code.longitude),

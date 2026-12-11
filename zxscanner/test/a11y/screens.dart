@@ -133,11 +133,12 @@ final Map<String, NewCode> resultSamples = <String, NewCode>{
 Future<void> _go(ProviderContainer app, String path) async =>
     app.read(routerProvider).go(path);
 
-/// Codes of three kinds, one in a folder.
+/// Codes of three kinds, two in a saved batch: History shows it as one
+/// row.
 Future<String> _fill(WidgetTester tester, ProviderContainer app) =>
     db(tester, () async {
       final HistoryRepository h = app.read(historyProvider);
-      final FolderRow folder = await h.addFolder('Groceries');
+      final FolderRow folder = await h.addFolder('Groceries', batch: true);
       await h.add(resultSamples['link']!);
       await h.add(resultSamples['wifi']!);
       await h.add(_code('LOT-42', kind: 'text', folderId: folder.id));

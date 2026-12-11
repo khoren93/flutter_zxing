@@ -83,6 +83,9 @@ final class HistoryQuery {
   HistoryQuery get withoutText => copyWith(text: '');
 
   /// The repository's filter, with times counted from [now] in local time.
+  /// With nothing narrowing History a saved batch is one entry (boards
+  /// ZxsHistoryList, ZxsHistoryDesktop); a search or a filter lists the
+  /// codes it finds in batches one by one, as any other (ZxsHistorySearch).
   HistoryFilter filter(DateTime now) {
     final DateTime today = DateTime(now.year, now.month, now.day);
     final DateTimeRange? days = when == HistoryWhen.range ? range : null;
@@ -106,6 +109,7 @@ final class HistoryQuery {
       tagId: tagId,
       favouritesOnly: favouritesOnly,
       withNote: withNote,
+      batches: !narrowed,
     );
   }
 
