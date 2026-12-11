@@ -741,5 +741,14 @@
   "createCannotRedraw": "Этот код не хранит секрет, поэтому его нельзя нарисовать снова.",
   "createCopyPassword": "Скопировать пароль",
   "createPasswordCopied": "Пароль скопирован",
-  "createInTheCode": "В коде"
+  "createInTheCode": "В коде",
+  "actionNoAppCopied": "Здесь нет приложения, которое это откроет, поэтому оно скопировано",
+  "actionOtpKeyCopied": "Здесь нет приложения-аутентификатора: ключ настройки скопирован",
+  "actionDirections": "Маршрут",
+  "actionAddEsim": "Добавить eSIM",
+  "actionEsimPaste": "Код активации скопирован: на экране eSIM выберите ввод кода и вставьте его",
+  "actionWifiSaved": "Сохранено",
+  "actionWifiSavedTo": "{network} сохранена: разрешите в уведомлении, и телефон подключится",
+  "actionSavedToPhotos": "Сохранено в Фото",
+  "actionPhotosDenied": "Приложению не разрешено добавлять в Фото: разрешите это в Настройках"
 }

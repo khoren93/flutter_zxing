@@ -10,6 +10,9 @@ class FakeCodeFiles implements CodeFiles {
   /// The picture [pickLogo] gives.
   Uint8List? logo;
 
+  /// What [saveToPhotos] answers: saved, refused, or the share sheet.
+  bool? photosSaved = true;
+
   /// Every file handed on, as (how, name).
   final List<(String, String)> sent = <(String, String)>[];
 
@@ -36,9 +39,10 @@ class FakeCodeFiles implements CodeFiles {
   }
 
   @override
-  Future<void> saveToPhotos(Uint8List png, String name) async {
+  Future<bool?> saveToPhotos(Uint8List png, String name) async {
     sent.add(('photos', name));
     last = png;
+    return photosSaved;
   }
 
   @override

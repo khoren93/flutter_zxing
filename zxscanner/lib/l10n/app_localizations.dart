@@ -4548,6 +4548,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In the code'**
   String get createInTheCode;
+
+  /// Notice when no app on this system opens a link, a contact or an event: what it holds is put on the clipboard instead.
+  ///
+  /// In en, this message translates to:
+  /// **'No app here opens it, so it is copied'**
+  String get actionNoAppCopied;
+
+  /// Notice when no authenticator app takes a two-factor code: its secret key is put on the clipboard to paste into one.
+  ///
+  /// In en, this message translates to:
+  /// **'No authenticator app here: the setup key is copied'**
+  String get actionOtpKeyCopied;
+
+  /// Button on a place: opens the route to it in a maps app.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get actionDirections;
+
+  /// Main button on an eSIM code: hands it to the system's eSIM setup.
+  ///
+  /// In en, this message translates to:
+  /// **'Add eSIM'**
+  String get actionAddEsim;
+
+  /// Notice on Android after the eSIM settings open: the code is on the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'The activation code is copied: in the eSIM screen, choose to enter a code and paste it'**
+  String get actionEsimPaste;
+
+  /// Disabled main button after a Wi-Fi network is saved, to be joined once the user allows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get actionWifiSaved;
+
+  /// Check after a Wi-Fi network is saved on Android 10: the system asks in a notification first.
+  ///
+  /// In en, this message translates to:
+  /// **'{network} is saved: allow it in the notification and the phone joins it'**
+  String actionWifiSavedTo(String network);
+
+  /// Notice after a code image is put into the photo library.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Photos'**
+  String get actionSavedToPhotos;
+
+  /// Notice when the user keeps the photo library closed to the app.
+  ///
+  /// In en, this message translates to:
+  /// **'The app may not add to Photos: allow it in Settings'**
+  String get actionPhotosDenied;
 }
 
 class _AppLocalizationsDelegate

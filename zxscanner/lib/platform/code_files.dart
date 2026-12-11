@@ -7,6 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'host/host.dart' as host;
+import 'system_channel.dart';
+
 /// A file picked to put into a code.
 @immutable
 final class PickedFile {
@@ -33,24 +36,42 @@ abstract interface class CodeFiles {
   /// Asks where to save a file; `false` when the user cancels.
   Future<bool> save(Uint8List bytes, String name, String mimeType);
 
-  /// Puts a PNG into the photo library.
-  Future<void> saveToPhotos(Uint8List png, String name);
+  /// Puts a PNG into the photo library: `true` when saved, `false` when
+  /// the user keeps the library closed to the app, `null` when it went to
+  /// the share sheet instead (an older Android).
+  Future<bool?> saveToPhotos(Uint8List png, String name);
 
-  /// Prints a PDF.
+  /// Prints a PDF: the system's print dialog on phones and Macs; the PDF
+  /// opened in the default app (Windows, Linux) or a browser tab, which
+  /// print it. Throws when nothing took it.
   Future<void> printPdf(Uint8List pdf, String name);
 
   /// Puts a PNG on the clipboard; `false` where the system cannot.
   Future<bool> copyImage(Uint8List png);
 }
 
-/// The system's [CodeFiles].
-///
-/// Saving to Photos and printing go through the share sheet for now: it
-/// offers "Save Image" and "Print" on iOS, iPadOS and macOS. A photo
-/// library and a print dialog of their own need packages the app does
-/// not have yet.
+/// The system's [CodeFiles]. The photo library and the print dialog come
+/// from the runners over [systemChannel].
 class SystemCodeFiles implements CodeFiles {
-  const SystemCodeFiles();
+  const SystemCodeFiles({
+    this._platform,
+    this._isWeb = kIsWeb,
+    this._channel = systemChannel,
+    this._handFile = host.handFile,
+  });
+
+  final TargetPlatform? _platform;
+  final bool _isWeb;
+  final MethodChannel _channel;
+  final Future<bool> Function(
+    Uint8List bytes,
+    String name,
+    String mimeType, {
+    bool view,
+  })
+  _handFile;
+
+  TargetPlatform get _system => _platform ?? defaultTargetPlatform;
 
   @override
   Future<PickedFile?> pickFile() async {
@@ -117,12 +138,43 @@ class SystemCodeFiles implements CodeFiles {
   }
 
   @override
-  Future<void> saveToPhotos(Uint8List png, String name) =>
-      share(png, name, 'image/png');
+  Future<bool?> saveToPhotos(Uint8List png, String name) async {
+    final String? answer = await _channel.invokeMethod<String>(
+      'saveToPhotos',
+      <String, Object?>{'bytes': png, 'name': name},
+    );
+    switch (answer) {
+      case 'done':
+        return true;
+      case 'denied':
+        return false;
+      default:
+        await share(png, name, 'image/png');
+        return null;
+    }
+  }
 
   @override
-  Future<void> printPdf(Uint8List pdf, String name) =>
-      share(pdf, name, 'application/pdf');
+  Future<void> printPdf(Uint8List pdf, String name) async {
+    final bool dialog =
+        !_isWeb &&
+        (_system == TargetPlatform.android ||
+            _system == TargetPlatform.iOS ||
+            _system == TargetPlatform.macOS);
+    if (dialog) {
+      final String? answer = await _channel.invokeMethod<String>(
+        'printPdf',
+        <String, Object?>{'bytes': pdf, 'name': name},
+      );
+      if (answer == 'failed') {
+        throw StateError('This device does not print');
+      }
+      return;
+    }
+    if (!await _handFile(pdf, name, 'application/pdf', view: true)) {
+      throw StateError('No app opens a PDF here');
+    }
+  }
 
   @override
   Future<bool> copyImage(Uint8List png) async {

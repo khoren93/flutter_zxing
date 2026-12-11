@@ -85,6 +85,19 @@ void main() {
         'www.openstreetmap.org',
       );
     });
+
+    test('directions lead to the place in the maps of each system', () {
+      const GeoContent geo = GeoContent(latitude: 40.1772, longitude: 44.5035);
+      final Uri apple = directionsUri(geo, _on(TargetPlatform.macOS));
+      expect(apple.host, 'maps.apple.com');
+      expect(apple.queryParameters['daddr'], '40.1772,44.5035');
+      final Uri android = directionsUri(geo, _on(TargetPlatform.android));
+      expect(android.path, '/maps/dir/');
+      expect(android.queryParameters['destination'], '40.1772,44.5035');
+      final Uri other = directionsUri(geo, _on(TargetPlatform.linux));
+      expect(other.host, 'www.openstreetmap.org');
+      expect(other.queryParameters['to'], '40.1772,44.5035');
+    });
   });
 
   group('codes from History', () {

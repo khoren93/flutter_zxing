@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_zxing/scanner.dart';
 
 import '../../app/l10n.dart';
+import '../../platform/system_actions.dart' show wifiJoinable;
 import '../../ui/icons.dart';
 import 'link_check.dart';
 import 'result_card.dart';
@@ -27,9 +28,15 @@ final class ResultCards {
   /// Today, for expiry dates.
   final DateTime now;
 
-  /// The card of [code]. [joined]: its Wi‑Fi network was joined;
-  /// [revealed]: the hidden fields of a driver's license are shown.
-  ResultCard of(ResultCode code, {bool joined = false, bool revealed = false}) {
+  /// The card of [code]. [joined]: its Wi‑Fi network was joined; [saved]:
+  /// it was saved, to be joined once the user allows it; [revealed]: the
+  /// hidden fields of a driver's license are shown.
+  ResultCard of(
+    ResultCode code, {
+    bool joined = false,
+    bool saved = false,
+    bool revealed = false,
+  }) {
     final Barcode barcode = code.barcode;
     final BarcodeContent content = code.content;
     if (code.otpWithoutSecret) {
@@ -39,7 +46,7 @@ final class ResultCards {
       case final UrlContent url:
         return _url(url, barcode);
       case final WifiContent wifi:
-        return _wifi(wifi, barcode, joined: joined);
+        return _wifi(wifi, barcode, joined: joined, saved: saved);
       case final ContactContent contact:
         return _contact(contact, barcode);
       case final EventContent event:
@@ -161,7 +168,7 @@ final class ResultCards {
       service == null
           ? l10n.resultOpen
           : l10n.resultOpenIn(service.displayName),
-      OpenIntent(open),
+      OpenIntent(open, orCopy: address),
       icon: ZxIcons.open,
     );
     return ResultCard(
@@ -177,7 +184,10 @@ final class ResultCards {
       primary: deceptive ? _copy(address, l10n.resultCopyAddress) : openAction,
       primaryInk: deceptive,
       secondary: deceptive
-          ? ResultAction(l10n.resultOpenAnyway, OpenIntent(open))
+          ? ResultAction(
+              l10n.resultOpenAnyway,
+              OpenIntent(open, orCopy: address),
+            )
           : _copy(address),
       chips: <ResultAction>[?_share(address), _showCode],
       asRead: barcode.text,
@@ -304,7 +314,13 @@ final class ResultCards {
   // -------------------------------------------------------------------------
   // Wi‑Fi.
 
-  ResultCard _wifi(WifiContent wifi, Barcode barcode, {required bool joined}) {
+  ResultCard _wifi(
+    WifiContent wifi,
+    Barcode barcode, {
+    required bool joined,
+    required bool saved,
+  }) {
+    final bool canJoin = where.canJoinWifi && wifiJoinable(wifi);
     final String? password = wifi.password == null || wifi.password!.isEmpty
         ? null
         : wifi.password;
@@ -320,7 +336,10 @@ final class ResultCards {
         icon: ZxIcons.check,
       );
       secondary = copyPassword;
-    } else if (where.canJoinWifi) {
+    } else if (saved) {
+      primary = ResultAction(l10n.actionWifiSaved, null, icon: ZxIcons.check);
+      secondary = copyPassword;
+    } else if (canJoin) {
       primary = ResultAction(
         l10n.resultWifiJoin,
         JoinWifiIntent(wifi),
@@ -335,11 +354,13 @@ final class ResultCards {
       icon: ZxIcons.wifi,
       kind: _kind(wifi),
       title: wifi.ssid,
-      check: joined
+      check: joined || saved
           ? ResultCheck(
               tone: ResultTone.ok,
               icon: ZxIcons.okcircle,
-              title: l10n.resultWifiConnectedTo(wifi.ssid),
+              title: joined
+                  ? l10n.resultWifiConnectedTo(wifi.ssid)
+                  : l10n.actionWifiSavedTo(wifi.ssid),
             )
           : null,
       primary: primary,
@@ -363,7 +384,7 @@ final class ResultCards {
         ),
       ],
       notes: <ResultNote>[
-        if (!where.canJoinWifi && !joined)
+        if (!canJoin && !joined && !saved)
           ResultNote(
             ZxIcons.info,
             where.isWeb ? l10n.resultWifiWeb : l10n.resultWifiManual,
@@ -392,10 +413,10 @@ final class ResultCards {
         (barcode.text.trim().toUpperCase().startsWith('BEGIN:VCARD')
             ? barcode.text
             : '');
-    final ResultAction add = where.canShare && vCard.isNotEmpty
+    final ResultAction add = vCard.isNotEmpty
         ? ResultAction(
             l10n.resultAddContact,
-            AddContactIntent(vCard),
+            AddContactIntent(c, vCard),
             icon: ZxIcons.user,
           )
         : _copy(barcode.text);
@@ -409,25 +430,34 @@ final class ResultCards {
         if (c.phones.isNotEmpty) ...<ResultAction>[
           ResultAction(
             l10n.resultCall,
-            OpenIntent(Uri(scheme: 'tel', path: _dialable(c.phones.first))),
+            OpenIntent(
+              Uri(scheme: 'tel', path: _dialable(c.phones.first)),
+              orCopy: c.phones.first,
+            ),
             icon: ZxIcons.phone,
           ),
           ResultAction(
             l10n.resultMessage,
-            OpenIntent(Uri(scheme: 'sms', path: _dialable(c.phones.first))),
+            OpenIntent(
+              Uri(scheme: 'sms', path: _dialable(c.phones.first)),
+              orCopy: c.phones.first,
+            ),
             icon: ZxIcons.msg,
           ),
         ],
         if (c.emails.isNotEmpty)
           ResultAction(
             texts.email,
-            OpenIntent(Uri(scheme: 'mailto', path: c.emails.first)),
+            OpenIntent(
+              Uri(scheme: 'mailto', path: c.emails.first),
+              orCopy: c.emails.first,
+            ),
             icon: ZxIcons.mail,
           ),
         if (c.urls.isNotEmpty)
           ResultAction(
             texts.website,
-            OpenIntent(c.urls.first),
+            OpenIntent(c.urls.first, orCopy: '${c.urls.first}'),
             icon: ZxIcons.globe,
           ),
       ],
@@ -467,14 +497,12 @@ final class ResultCards {
       kind: _kind(e),
       title: e.summary.isEmpty ? texts.event : e.summary,
       subtitle: <String>[when, ?e.location].join(' · '),
-      primary: where.canShare
-          ? ResultAction(
-              l10n.resultAddEvent,
-              AddEventIntent(ics),
-              icon: ZxIcons.calendar,
-            )
-          : _copy(barcode.text),
-      secondary: where.canShare ? _copy(barcode.text) : null,
+      primary: ResultAction(
+        l10n.resultAddEvent,
+        AddEventIntent(e, ics),
+        icon: ZxIcons.calendar,
+      ),
+      secondary: _copy(barcode.text),
       fields: <ResultField>[
         ResultField(
           texts.eventStart,
@@ -508,7 +536,7 @@ final class ResultCards {
           ? _copy(e.address)
           : ResultAction(
               l10n.resultWriteEmail,
-              OpenIntent(uri),
+              OpenIntent(uri, orCopy: e.address),
               icon: ZxIcons.mail,
             ),
       secondary: uri == null || e.address.isEmpty ? null : _copy(e.address),
@@ -531,9 +559,19 @@ final class ResultCards {
       title: p.number,
       primary: uri == null
           ? _copy(p.number)
-          : ResultAction(l10n.resultCall, OpenIntent(uri), icon: ZxIcons.phone),
-      secondary: where.canShare && vCard.isNotEmpty
-          ? ResultAction(l10n.resultAddContact, AddContactIntent(vCard))
+          : ResultAction(
+              l10n.resultCall,
+              OpenIntent(uri, orCopy: p.number),
+              icon: ZxIcons.phone,
+            ),
+      secondary: vCard.isNotEmpty
+          ? ResultAction(
+              l10n.resultAddContact,
+              AddContactIntent(
+                ContactContent(phones: <String>[p.number]),
+                vCard,
+              ),
+            )
           : null,
       chips: <ResultAction>[if (uri != null) _copy(p.number)],
       copyText: p.number,
@@ -551,7 +589,7 @@ final class ResultCards {
           ? _copy(s.number)
           : ResultAction(
               l10n.resultWriteMessage,
-              OpenIntent(uri),
+              OpenIntent(uri, orCopy: s.number),
               icon: ZxIcons.msg,
             ),
       secondary: uri == null ? null : _copy(s.number),
@@ -573,10 +611,17 @@ final class ResultCards {
       subtitle: g.query,
       primary: ResultAction(
         l10n.resultOpenMaps,
-        OpenIntent(mapsUri(g, where)),
+        OpenIntent(mapsUri(g, where), orCopy: point),
         icon: ZxIcons.pin,
       ),
       secondary: _copy(point),
+      chips: <ResultAction>[
+        ResultAction(
+          l10n.actionDirections,
+          OpenIntent(directionsUri(g, where), orCopy: point),
+          icon: ZxIcons.open,
+        ),
+      ],
       fields: <ResultField>[
         ResultField(l10n.resultLatitude, '${g.latitude}', mono: true),
         ResultField(l10n.resultLongitude, '${g.longitude}', mono: true),
@@ -707,7 +752,7 @@ final class ResultCards {
         if (where.android && uri != null) {
           primary = ResultAction(
             l10n.resultPayUpi,
-            OpenIntent(uri),
+            OpenIntent(uri, orCopy: upi.address),
             icon: ZxIcons.wallet,
           );
           secondary = copyId;
@@ -868,7 +913,11 @@ final class ResultCards {
           ? null
           : ResultAction(
               l10n.resultAddAuthenticator,
-              OpenIntent(uri),
+              OpenIntent(
+                uri,
+                orCopy: otp.secret,
+                copiedNote: l10n.actionOtpKeyCopied,
+              ),
               icon: ZxIcons.key,
             ),
       fields: <ResultField>[
@@ -906,7 +955,16 @@ final class ResultCards {
     kind: _kind(esim),
     title: esim.smdpAddress,
     titleMono: true,
-    primary: _copy(barcode.text.trim(), l10n.resultCopyCode),
+    primary: where.canAddEsim
+        ? ResultAction(
+            l10n.actionAddEsim,
+            AddEsimIntent(barcode.text.trim()),
+            icon: ZxIcons.sim,
+          )
+        : _copy(barcode.text.trim(), l10n.resultCopyCode),
+    secondary: where.canAddEsim
+        ? _copy(barcode.text.trim(), l10n.resultCopyCode)
+        : null,
     fields: <ResultField>[
       ResultField(l10n.resultSmdp, esim.smdpAddress, mono: true),
       if (esim.matchingId case final String id)
@@ -914,8 +972,10 @@ final class ResultCards {
       if (esim.confirmationCodeRequired)
         ResultField(texts.confirmationCode, texts.needed),
     ],
-    // Adding it needs the system (C2-02): until then, the code to paste.
-    notes: <ResultNote>[ResultNote(ZxIcons.info, l10n.resultEsimNote)],
+    // Where the system cannot add it, the code to paste in its settings.
+    notes: <ResultNote>[
+      if (!where.canAddEsim) ResultNote(ZxIcons.info, l10n.resultEsimNote),
+    ],
     asRead: barcode.text,
     asReadLabel: l10n.resultActivationCode,
     copyText: barcode.text.trim(),
@@ -941,7 +1001,7 @@ final class ResultCards {
           ? _copy(c.address, l10n.resultCopyAddress)
           : ResultAction(
               l10n.resultOpenWallet,
-              OpenIntent(uri),
+              OpenIntent(uri, orCopy: c.address),
               icon: ZxIcons.wallet,
             ),
       secondary: uri == null ? null : _copy(c.address, l10n.resultCopyAddress),

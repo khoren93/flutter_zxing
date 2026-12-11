@@ -4,17 +4,44 @@ import 'package:zxscanner/platform/system_actions.dart';
 
 /// [SystemActions] that only record what was asked.
 class FakeSystemActions implements SystemActions {
-  FakeSystemActions({this.canJoinWifi = false, this.wifiJoins = true});
+  FakeSystemActions({
+    this.canJoinWifi = false,
+    this.wifiJoins = true,
+    this.wifiJoin,
+    this.canAddEsim = false,
+    this.esimAdd = EsimAdd.opened,
+    this.opens = true,
+    this.adds = SystemOutcome.done,
+  });
 
   /// Whether joining a network is offered.
   @override
   bool canJoinWifi;
 
-  /// What [joinWifi] answers.
+  /// Whether [joinWifi] joins; [wifiJoin] says more when set.
   bool wifiJoins;
+
+  /// What [joinWifi] answers, over [wifiJoins].
+  WifiJoin? wifiJoin;
+
+  /// Whether adding an eSIM is offered.
+  @override
+  bool canAddEsim;
+
+  /// What [addEsim] answers.
+  EsimAdd esimAdd;
+
+  /// Whether [openLink] finds an app.
+  bool opens;
+
+  /// What [addContact] and [addEvent] answer.
+  SystemOutcome adds;
 
   /// The networks joined.
   final List<WifiContent> joined = <WifiContent>[];
+
+  /// The eSIM activation codes added.
+  final List<String> esims = <String>[];
 
   /// The files shared, by name.
   final Map<String, Uint8List> files = <String, Uint8List>{};
@@ -28,7 +55,7 @@ class FakeSystemActions implements SystemActions {
   /// The texts put on the clipboard.
   final List<String> copied = <String>[];
 
-  /// The links opened.
+  /// The links opened, or tried where [opens] is false.
   final List<Uri> opened = <Uri>[];
 
   /// The texts shared.
@@ -38,10 +65,16 @@ class FakeSystemActions implements SystemActions {
   final List<bool> sounds = <bool>[];
 
   @override
+  Future<void> prepare() async {}
+
+  @override
   Future<void> copy(String text) async => copied.add(text);
 
   @override
-  Future<void> openLink(Uri url) async => opened.add(url);
+  Future<bool> openLink(Uri url) async {
+    opened.add(url);
+    return opens;
+  }
 
   @override
   Future<void> share(String text) async => shared.add(text);
@@ -54,15 +87,27 @@ class FakeSystemActions implements SystemActions {
   }) async => files[name] = bytes;
 
   @override
-  Future<void> addContact(String vCard) async => contacts.add(vCard);
+  Future<SystemOutcome> addContact(ContactContent contact, String vCard) async {
+    contacts.add(vCard);
+    return adds;
+  }
 
   @override
-  Future<void> addEvent(String iCalendar) async => events.add(iCalendar);
+  Future<SystemOutcome> addEvent(EventContent event, String iCalendar) async {
+    events.add(iCalendar);
+    return adds;
+  }
 
   @override
-  Future<bool> joinWifi(WifiContent wifi) async {
+  Future<WifiJoin> joinWifi(WifiContent wifi) async {
     joined.add(wifi);
-    return wifiJoins;
+    return wifiJoin ?? (wifiJoins ? WifiJoin.joined : WifiJoin.failed);
+  }
+
+  @override
+  Future<EsimAdd> addEsim(String activationCode) async {
+    esims.add(activationCode);
+    return esimAdd;
   }
 
   @override

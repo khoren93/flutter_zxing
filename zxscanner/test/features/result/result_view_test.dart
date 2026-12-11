@@ -1,8 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
+import 'package:material_ui/material_ui.dart' show SnackBar;
 import 'package:zxscanner/features/result/result_code.dart';
 import 'package:zxscanner/features/result/result_view.dart';
+import 'package:zxscanner/platform/system_actions.dart';
 
 import '../../support/fake_capabilities.dart';
 import '../../support/fake_system_actions.dart';
@@ -504,7 +506,7 @@ void main() {
     expect(system.files['code.bin'], <int>[0x00, 0x9F, 0xFF]);
   });
 
-  testWidgets('without sharing, a contact is copied instead', (
+  testWidgets('without a share sheet, a contact still goes to the system', (
     WidgetTester tester,
   ) async {
     final FakeSystemActions system = FakeSystemActions();
@@ -514,9 +516,178 @@ void main() {
       system: system,
       capabilities: FakeCapabilities(canShare: false),
     );
-    expect(button('Add to contacts'), findsNothing);
-    await tapButton(tester, 'Copy');
+    await tapButton(tester, 'Add to contacts');
+    expect(system.contacts.single, contains('Ann Lee'));
+    expect(system.copied, isEmpty);
+  });
+
+  testWidgets('a contact no app takes is copied instead', (
+    WidgetTester tester,
+  ) async {
+    final FakeSystemActions system = FakeSystemActions(
+      adds: SystemOutcome.failed,
+    );
+    await pumpResult(
+      tester,
+      ResultCode.read(code('BEGIN:VCARD\nVERSION:3.0\nFN:Ann Lee\nEND:VCARD')),
+      system: system,
+    );
+    await tapButton(tester, 'Add to contacts');
     expect(system.copied.single, contains('Ann Lee'));
+    expect(find.textContaining('No app here opens it'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('a closed new-event screen says nothing', (
+    WidgetTester tester,
+  ) async {
+    final FakeSystemActions system = FakeSystemActions(
+      adds: SystemOutcome.cancelled,
+    );
+    await pumpResult(
+      tester,
+      ResultCode.read(
+        code(
+          'BEGIN:VEVENT\nSUMMARY:Launch\nDTSTART:20261220T100000\nEND:VEVENT',
+        ),
+      ),
+      system: system,
+    );
+    await tapButton(tester, 'Add to calendar');
+    expect(system.events, hasLength(1));
+    expect(system.copied, isEmpty);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a phone number with no app to call is copied', (
+    WidgetTester tester,
+  ) async {
+    final FakeSystemActions system = FakeSystemActions(opens: false);
+    await pumpResult(
+      tester,
+      ResultCode.read(code('tel:+15551234567')),
+      system: system,
+    );
+    await tapButton(tester, 'Call');
+    expect(system.opened.single.scheme, 'tel');
+    expect(system.copied, <String>['+15551234567']);
+    expect(find.textContaining('No app here opens it'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('without an authenticator the setup key is copied', (
+    WidgetTester tester,
+  ) async {
+    final FakeSystemActions system = FakeSystemActions(opens: false);
+    await pumpResult(
+      tester,
+      ResultCode.read(
+        code(
+          'otpauth://totp/Example:ann@example.com?secret=JBSWY3DPEHPK3PXP'
+          '&issuer=Example',
+        ),
+      ),
+      system: system,
+    );
+    await tapButton(tester, 'Add to authenticator');
+    expect(system.copied, <String>['JBSWY3DPEHPK3PXP']);
+    expect(find.textContaining('No authenticator app here'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('a place opens directions too', (WidgetTester tester) async {
+    final FakeSystemActions system = FakeSystemActions();
+    await pumpResult(
+      tester,
+      ResultCode.read(code('geo:40.1772,44.5035')),
+      system: system,
+    );
+    final Finder chip = find.text('Directions');
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(system.opened.single.toString(), contains('40.1772'));
+    expect(system.opened.single.scheme, 'https');
+  });
+
+  testWidgets('an eSIM goes to the system where it can take it', (
+    WidgetTester tester,
+  ) async {
+    final FakeSystemActions system = FakeSystemActions(canAddEsim: true);
+    const String lpa = r'LPA:1$rsp.example.com$QRF-BETTERROAMING';
+    await pumpResult(tester, ResultCode.read(code(lpa)), system: system);
+    expect(button('Copy code'), findsOneWidget);
+    expect(
+      find.textContaining('open the eSIM settings of the phone'),
+      findsNothing,
+    );
+    await tapButton(tester, 'Add eSIM');
+    expect(system.esims, <String>[lpa]);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('on Android the eSIM code is pasted in the settings', (
+    WidgetTester tester,
+  ) async {
+    final FakeSystemActions system = FakeSystemActions(
+      canAddEsim: true,
+      esimAdd: EsimAdd.pasteCode,
+    );
+    await pumpResult(
+      tester,
+      ResultCode.read(code(r'LPA:1$rsp.example.com$QRF-BETTERROAMING')),
+      system: system,
+    );
+    await tapButton(tester, 'Add eSIM');
+    expect(
+      find.textContaining('The activation code is copied'),
+      findsOneWidget,
+    );
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('a network saved for later says the phone joins it', (
+    WidgetTester tester,
+  ) async {
+    final FakeSystemActions system = FakeSystemActions(
+      canJoinWifi: true,
+      wifiJoin: WifiJoin.saved,
+    );
+    await pumpResult(
+      tester,
+      ResultCode.read(code('WIFI:S:Home;T:WPA;P:secret123;;')),
+      system: system,
+    );
+    await tapButton(tester, 'Join network');
+    expect(find.textContaining('Home is saved'), findsOneWidget);
+    expect(button('Saved'), findsOneWidget);
+  });
+
+  testWidgets('a refused join says nothing', (WidgetTester tester) async {
+    final FakeSystemActions system = FakeSystemActions(
+      canJoinWifi: true,
+      wifiJoin: WifiJoin.cancelled,
+    );
+    await pumpResult(
+      tester,
+      ResultCode.read(code('WIFI:S:Home;T:WPA;P:secret123;;')),
+      system: system,
+    );
+    await tapButton(tester, 'Join network');
+    expect(button('Join network'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('an enterprise network is not joined from a code', (
+    WidgetTester tester,
+  ) async {
+    await pumpResult(
+      tester,
+      ResultCode.read(code('WIFI:S:Office;T:WPA2-EAP;P:secret123;;')),
+      system: FakeSystemActions(canJoinWifi: true),
+    );
+    expect(button('Join network'), findsNothing);
+    expect(button('Copy password'), findsOneWidget);
   });
 
   testWidgets('Return does the main action', (WidgetTester tester) async {

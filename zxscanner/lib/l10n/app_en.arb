@@ -3584,5 +3584,47 @@
   "createInTheCode": "In the code",
   "@createInTheCode": {
     "description": "Label of the list of what a code holds."
+  },
+  "actionNoAppCopied": "No app here opens it, so it is copied",
+  "@actionNoAppCopied": {
+    "description": "Notice when no app on this system opens a link, a contact or an event: what it holds is put on the clipboard instead."
+  },
+  "actionOtpKeyCopied": "No authenticator app here: the setup key is copied",
+  "@actionOtpKeyCopied": {
+    "description": "Notice when no authenticator app takes a two-factor code: its secret key is put on the clipboard to paste into one."
+  },
+  "actionDirections": "Directions",
+  "@actionDirections": {
+    "description": "Button on a place: opens the route to it in a maps app."
+  },
+  "actionAddEsim": "Add eSIM",
+  "@actionAddEsim": {
+    "description": "Main button on an eSIM code: hands it to the system's eSIM setup."
+  },
+  "actionEsimPaste": "The activation code is copied: in the eSIM screen, choose to enter a code and paste it",
+  "@actionEsimPaste": {
+    "description": "Notice on Android after the eSIM settings open: the code is on the clipboard."
+  },
+  "actionWifiSaved": "Saved",
+  "@actionWifiSaved": {
+    "description": "Disabled main button after a Wi-Fi network is saved, to be joined once the user allows it."
+  },
+  "actionWifiSavedTo": "{network} is saved: allow it in the notification and the phone joins it",
+  "@actionWifiSavedTo": {
+    "description": "Check after a Wi-Fi network is saved on Android 10: the system asks in a notification first.",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Studio 5G"
+      }
+    }
+  },
+  "actionSavedToPhotos": "Saved to Photos",
+  "@actionSavedToPhotos": {
+    "description": "Notice after a code image is put into the photo library."
+  },
+  "actionPhotosDenied": "The app may not add to Photos: allow it in Settings",
+  "@actionPhotosDenied": {
+    "description": "Notice when the user keeps the photo library closed to the app."
   }
 }

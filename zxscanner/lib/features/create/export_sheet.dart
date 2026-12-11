@@ -527,9 +527,13 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
             ZxIcons.image,
             () => unawaited(
               _run((Uint8List b, String n, String m) async {
-                await files.saveToPhotos(b, n);
-                return null;
-              }),
+                final bool? saved = await files.saveToPhotos(b, n);
+                if (saved == false && context.mounted) {
+                  showCreateNotice(context, l.actionPhotosDenied);
+                }
+                // The notice only when it is in the library.
+                return saved ?? false;
+              }, done: l.actionSavedToPhotos),
             ),
           )
         else
