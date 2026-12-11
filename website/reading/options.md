@@ -35,6 +35,14 @@ const pure = BarcodeReader(
 final ReaderOptions dark = const ReaderOptions.camera().copyWith(tryInvert: true);
 ```
 
+::: warning returnErrors and maxBarcodes
+A code that was found but could not be decoded counts toward `maxBarcodes`
+like a decoded one. With `maxBarcodes: 1`, the default of the scanner, such
+a candidate can take the place of the real code in the same image, and the
+read returns only the error. With `returnErrors: true`, leave a higher limit
+or none, and skip the codes whose `error` is set.
+:::
+
 ## Binarizer
 
 | `Binarizer` | For |

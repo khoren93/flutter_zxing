@@ -64,6 +64,12 @@ final class ReaderOptions {
 
   /// Also return barcodes that were found but failed to decode, with
   /// `Barcode.error` set.
+  ///
+  /// A failed candidate counts toward the `maxBarcodes` limit of the reader
+  /// and the scanner like a decoded code. With `maxBarcodes: 1` it can take
+  /// the place of a real code in the same image, so the read returns only
+  /// the error. Leave a higher limit (or none) when you turn this on and
+  /// skip the barcodes whose `error` is set.
   final bool returnErrors;
 
   /// Check optional checksums (Code 39, ITF) and reject codes that fail.
