@@ -1958,5 +1958,395 @@
   "historySwipeHint": "Swipe left to delete, right to add to favourites",
   "@historySwipeHint": {
     "description": "Hint for screen readers on a row of History."
+  },
+  "settingsCodesToRead": "Codes to read",
+  "@settingsCodesToRead": {
+    "description": "Opens the kinds of code the camera reads."
+  },
+  "settingsCodesAll": "All {count}",
+  "@settingsCodesAll": {
+    "description": "The value of settingsCodesToRead when every kind is read.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "17"
+      }
+    }
+  },
+  "settingsCodesSome": "{count} of {total}",
+  "@settingsCodesSome": {
+    "description": "How many kinds of code are read, of all of them.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "13"
+      },
+      "total": {
+        "type": "int",
+        "example": "17"
+      }
+    }
+  },
+  "settingsTheme": "Theme",
+  "@settingsTheme": {
+    "description": "The theme picker in Appearance."
+  },
+  "settingsThemeSystem": "System",
+  "@settingsThemeSystem": {
+    "description": "The theme follows the system."
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "The light theme."
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "The dark theme."
+  },
+  "settingsAccent": "Accent",
+  "@settingsAccent": {
+    "description": "The accent colour picker in Appearance."
+  },
+  "settingsAccentMint": "Mint",
+  "@settingsAccentMint": {
+    "description": "An accent colour, read by screen readers."
+  },
+  "settingsAccentBlue": "Blue",
+  "@settingsAccentBlue": {
+    "description": "An accent colour, read by screen readers."
+  },
+  "settingsAccentViolet": "Violet",
+  "@settingsAccentViolet": {
+    "description": "An accent colour, read by screen readers."
+  },
+  "settingsAccentCoral": "Coral",
+  "@settingsAccentCoral": {
+    "description": "An accent colour, read by screen readers."
+  },
+  "settingsAccentPink": "Pink",
+  "@settingsAccentPink": {
+    "description": "An accent colour, read by screen readers."
+  },
+  "settingsPrivacyData": "Privacy and data",
+  "@settingsPrivacyData": {
+    "description": "Section label in Settings: online features and privacy."
+  },
+  "settingsOnline": "Online features",
+  "@settingsOnline": {
+    "description": "The page and row of the features that use the internet."
+  },
+  "settingsOnlineAllOff": "All off",
+  "@settingsOnlineAllOff": {
+    "description": "The value of settingsOnline when no online feature is on."
+  },
+  "settingsOnlineSomeOn": "{count} on",
+  "@settingsOnlineSomeOn": {
+    "description": "The value of settingsOnline: how many online features are on.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "settingsPrivacy": "Privacy",
+  "@settingsPrivacy": {
+    "description": "The page and row of what History keeps. Becomes 'Privacy and lock' with the History lock (C3-04)."
+  },
+  "settingsAboutApp": "About",
+  "@settingsAboutApp": {
+    "description": "Section label and the title of the About page."
+  },
+  "settingsAboutVersionLine": "{version} · free and open source",
+  "@settingsAboutVersionLine": {
+    "description": "Under the app's name in Settings. Placeholder text, final in R-02.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "2.0.0"
+      }
+    }
+  },
+  "settingsMadeWith": "Made with flutter_zxing",
+  "@settingsMadeWith": {
+    "description": "Opens flutter_zxing on pub.dev. Placeholder text, final in R-02."
+  },
+  "settingsMadeWithDetail": "The open-source package that reads and makes the codes",
+  "@settingsMadeWithDetail": {
+    "description": "Under settingsMadeWith in Settings. Placeholder text, final in R-02."
+  },
+  "settingsFormatsWhich": "Which codes",
+  "@settingsFormatsWhich": {
+    "description": "Screen reader label of the All / Only these switch."
+  },
+  "settingsFormatsAll": "All",
+  "@settingsFormatsAll": {
+    "description": "Read every kind of code."
+  },
+  "settingsFormatsOnly": "Only these",
+  "@settingsFormatsOnly": {
+    "description": "Read only the chosen kinds of code."
+  },
+  "settingsFormats2d": "2D codes",
+  "@settingsFormats2d": {
+    "description": "Label of the 2D code kinds."
+  },
+  "settingsFormats1d": "Barcodes",
+  "@settingsFormats1d": {
+    "description": "Label of the linear barcode kinds."
+  },
+  "settingsFormatsAlso": "Also",
+  "@settingsFormatsAlso": {
+    "description": "Label of more reading options."
+  },
+  "settingsFormatsInverted": "Light codes on dark",
+  "@settingsFormatsInverted": {
+    "description": "Reads codes printed light on a dark ground."
+  },
+  "settingsFormatsInvertedDetail": "Reads codes printed in reverse colours",
+  "@settingsFormatsInvertedDetail": {
+    "description": "Under settingsFormatsInverted."
+  },
+  "settingsFormatsMirrored": "Mirrored codes",
+  "@settingsFormatsMirrored": {
+    "description": "Reads codes seen in a mirror."
+  },
+  "settingsFormatsMirroredDetail": "Seen through glass or in a mirror",
+  "@settingsFormatsMirroredDetail": {
+    "description": "Under settingsFormatsMirrored."
+  },
+  "settingsFormatsNote": "Fewer kinds read a little faster and give fewer false reads from printed text. Photos and files always try every kind.",
+  "@settingsFormatsNote": {
+    "description": "Note at the end of Codes to read."
+  },
+  "settingsOnlineHeadline": "Off until you turn them on",
+  "@settingsOnlineHeadline": {
+    "description": "Heading of the Online features page."
+  },
+  "settingsOnlineIntro": "With one off, its result page shows a button that asks once. ZXScanner has no servers of its own.",
+  "@settingsOnlineIntro": {
+    "description": "Under settingsOnlineHeadline."
+  },
+  "settingsOnlineLinks": "Links",
+  "@settingsOnlineLinks": {
+    "description": "Label of the online checks of links."
+  },
+  "settingsOnlineSafeBrowsing": "Check with Safe Browsing",
+  "@settingsOnlineSafeBrowsing": {
+    "description": "Checks a link with Google Safe Browsing."
+  },
+  "settingsOnlineSafeBrowsingDetail": "Sends the link to Google before you open it",
+  "@settingsOnlineSafeBrowsingDetail": {
+    "description": "Under settingsOnlineSafeBrowsing: what goes where."
+  },
+  "settingsOnlineShortLinks": "See where short links lead",
+  "@settingsOnlineShortLinks": {
+    "description": "Follows short links."
+  },
+  "settingsOnlineShortLinksDetail": "Follows bit.ly and similar links without opening them",
+  "@settingsOnlineShortLinksDetail": {
+    "description": "Under settingsOnlineShortLinks: what goes where."
+  },
+  "settingsOnlineFacts": "Facts by number",
+  "@settingsOnlineFacts": {
+    "description": "Label of the online facts about products, books and vehicles."
+  },
+  "settingsOnlineProducts": "Products",
+  "@settingsOnlineProducts": {
+    "description": "Product facts by barcode."
+  },
+  "settingsOnlineProductsDetail": "Open Food Facts, by barcode",
+  "@settingsOnlineProductsDetail": {
+    "description": "Under settingsOnlineProducts: the service."
+  },
+  "settingsOnlineBooks": "Books",
+  "@settingsOnlineBooks": {
+    "description": "Book facts by ISBN."
+  },
+  "settingsOnlineBooksDetail": "Open Library, by ISBN",
+  "@settingsOnlineBooksDetail": {
+    "description": "Under settingsOnlineBooks: the service."
+  },
+  "settingsOnlineVehicles": "Vehicles",
+  "@settingsOnlineVehicles": {
+    "description": "Vehicle facts by VIN."
+  },
+  "settingsOnlineVehiclesDetail": "NHTSA vPIC, by VIN",
+  "@settingsOnlineVehiclesDetail": {
+    "description": "Under settingsOnlineVehicles: the service."
+  },
+  "settingsOnlineFoot": "Scanning, History and Create never need the internet.",
+  "@settingsOnlineFoot": {
+    "description": "At the end of the Online features page."
+  },
+  "settingsPrivacyKeeps": "What History keeps",
+  "@settingsPrivacyKeeps": {
+    "description": "Label of what History keeps."
+  },
+  "settingsKeep": "Keep codes",
+  "@settingsKeep": {
+    "description": "How long History keeps codes."
+  },
+  "settingsKeepDetail": "Older codes go; favourites and My codes stay",
+  "@settingsKeepDetail": {
+    "description": "Under settingsKeep."
+  },
+  "settingsKeepForever": "Forever",
+  "@settingsKeepForever": {
+    "description": "History keeps codes forever."
+  },
+  "settingsKeepYear": "1 year",
+  "@settingsKeepYear": {
+    "description": "History keeps codes for a year."
+  },
+  "settingsKeepMonths3": "3 months",
+  "@settingsKeepMonths3": {
+    "description": "History keeps codes for 3 months."
+  },
+  "settingsKeepMonth": "1 month",
+  "@settingsKeepMonth": {
+    "description": "History keeps codes for a month."
+  },
+  "settingsKeepWeek": "1 week",
+  "@settingsKeepWeek": {
+    "description": "History keeps codes for a week."
+  },
+  "settingsImages": "Pictures of the codes",
+  "@settingsImages": {
+    "description": "Keeps a picture of each code with it."
+  },
+  "settingsPlace": "Save the place",
+  "@settingsPlace": {
+    "description": "Keeps where each code was scanned."
+  },
+  "settingsPlaceDetail": "Asks for your location only when on",
+  "@settingsPlaceDetail": {
+    "description": "Under settingsPlace."
+  },
+  "settingsClear": "Clear History",
+  "@settingsClear": {
+    "description": "Deletes every code in History."
+  },
+  "settingsClearTitle": "Clear History?",
+  "@settingsClearTitle": {
+    "description": "Title of the confirmation before clearing History."
+  },
+  "settingsClearBody": "Every scanned and created code goes from History on this device.",
+  "@settingsClearBody": {
+    "description": "Body of the confirmation before clearing History."
+  },
+  "settingsClearConfirm": "Clear",
+  "@settingsClearConfirm": {
+    "description": "Confirms clearing History."
+  },
+  "settingsCancel": "Cancel",
+  "@settingsCancel": {
+    "description": "Closes a confirmation without doing anything."
+  },
+  "settingsCleared": "History is clear",
+  "@settingsCleared": {
+    "description": "Shown after History was cleared."
+  },
+  "settingsPrivacyNote": "No accounts, no ads, no tracking. Nothing leaves this device unless you turn on an online feature or sync.",
+  "@settingsPrivacyNote": {
+    "description": "Note at the end of the Privacy page."
+  },
+  "settingsAboutDescription": "Scan and make codes. Free, without ads, accounts or tracking. Open source.",
+  "@settingsAboutDescription": {
+    "description": "Under the app's name on the About page. Placeholder text, final in R-02."
+  },
+  "settingsMadeWithAbout": "The open-source Flutter package that reads and makes every code here",
+  "@settingsMadeWithAbout": {
+    "description": "Under settingsMadeWith on the About page. Placeholder text, final in R-02."
+  },
+  "settingsSourceCode": "Source code",
+  "@settingsSourceCode": {
+    "description": "Opens the app's source code. Placeholder text, final in R-02."
+  },
+  "settingsSourceCodeDetail": "GitHub",
+  "@settingsSourceCodeDetail": {
+    "description": "Under settingsSourceCode: where the code is."
+  },
+  "settingsLicences": "Open-source licences",
+  "@settingsLicences": {
+    "description": "Opens the licences of the app's packages and fonts."
+  },
+  "settingsOnboardingSkip": "Skip",
+  "@settingsOnboardingSkip": {
+    "description": "Skips the first-run pages."
+  },
+  "settingsOnboardingContinue": "Continue",
+  "@settingsOnboardingContinue": {
+    "description": "Goes to the next first-run page."
+  },
+  "settingsOnboardingStart": "Start",
+  "@settingsOnboardingStart": {
+    "description": "Ends the first-run pages where there is no camera step."
+  },
+  "settingsOnboardingStep": "Step {step} of {total}",
+  "@settingsOnboardingStep": {
+    "description": "Screen reader text of the step dots.",
+    "placeholders": {
+      "step": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "settingsOnboardingWelcome": "Scan and make any code",
+  "@settingsOnboardingWelcome": {
+    "description": "Title of the first first-run page. Placeholder text, final in R-02."
+  },
+  "settingsOnboardingWelcomeBody": "QR, barcodes, tickets, payments and Wi‑Fi. Free, without ads or an account.",
+  "@settingsOnboardingWelcomeBody": {
+    "description": "Under settingsOnboardingWelcome. Placeholder text, final in R-02."
+  },
+  "settingsOnboardingPrivate": "Your codes are yours",
+  "@settingsOnboardingPrivate": {
+    "description": "Title of the second first-run page. Placeholder text, final in R-02."
+  },
+  "settingsOnboardingPrivateBody": "What you scan and make stays with you.",
+  "@settingsOnboardingPrivateBody": {
+    "description": "Under settingsOnboardingPrivate. Placeholder text, final in R-02."
+  },
+  "settingsOnboardingDevice": "History stays on this device",
+  "@settingsOnboardingDevice": {
+    "description": "A promise on the second first-run page."
+  },
+  "settingsOnboardingDeviceDetail": "Sync only to your own iCloud or Google Drive, if you want",
+  "@settingsOnboardingDeviceDetail": {
+    "description": "Under settingsOnboardingDevice."
+  },
+  "settingsOnboardingOffline": "Offline unless you say so",
+  "@settingsOnboardingOffline": {
+    "description": "A promise on the second first-run page."
+  },
+  "settingsOnboardingOfflineDetail": "Each online check is off until you turn it on",
+  "@settingsOnboardingOfflineDetail": {
+    "description": "Under settingsOnboardingOffline."
+  },
+  "settingsOnboardingTracking": "Nothing is tracked",
+  "@settingsOnboardingTracking": {
+    "description": "A promise on the second first-run page."
+  },
+  "settingsOnboardingTrackingDetail": "No accounts, no ads, no analytics",
+  "@settingsOnboardingTrackingDetail": {
+    "description": "Under settingsOnboardingTracking."
+  },
+  "settingsOnboardingCamera": "Allow the camera",
+  "@settingsOnboardingCamera": {
+    "description": "Title of the camera first-run page, and its button."
+  },
+  "settingsOnboardingCameraBody": "Only to read codes. Nothing is recorded or saved unless you keep a picture with a code.",
+  "@settingsOnboardingCameraBody": {
+    "description": "Under settingsOnboardingCamera. Placeholder text, final in R-02."
+  },
+  "settingsOnboardingNotNow": "Not now: use photos and files",
+  "@settingsOnboardingNotNow": {
+    "description": "Ends the first-run pages without the camera and offers photos and files."
   }
 }

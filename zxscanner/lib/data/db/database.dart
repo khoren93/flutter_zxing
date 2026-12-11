@@ -1,19 +1,29 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'database.steps.dart';
 import 'tables.dart';
 
 export 'tables.dart';
 
 part 'database.g.dart';
 
-/// The app's database: History, folders, tags, styles and My codes.
+/// The app's database: History, folders, tags, styles, My codes and the
+/// settings.
 ///
 /// Every synced row keeps a UUID, `createdAt`, `updatedAt` and a deletion
 /// mark; deleting marks the row and keeps it, so a later sync can carry the
 /// deletion to other devices.
 @DriftDatabase(
-  tables: <Type>[Codes, Folders, Tags, CodeTags, StylePresets, MyCodes],
+  tables: <Type>[
+    Codes,
+    Folders,
+    Tags,
+    CodeTags,
+    StylePresets,
+    MyCodes,
+    SettingsEntries,
+  ],
   include: <String>{'search.drift'},
 )
 class AppDatabase extends _$AppDatabase {
@@ -38,11 +48,15 @@ class AppDatabase extends _$AppDatabase {
   String newId() => _newId();
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) => m.createAll(),
+    onUpgrade: stepByStep(
+      // 2: the settings, kept between launches.
+      from1To2: (Migrator m, Schema2 schema) => m.createTable(schema.settings),
+    ),
     beforeOpen: (OpeningDetails details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,38 +9,55 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/l10n.dart';
 import '../../app/preferences.dart';
 import '../../app/routes.dart';
+import '../../app/version.dart';
 import '../../platform/capabilities.dart';
+import '../../platform/system_actions.dart';
 import '../../ui/controls.dart';
 import '../../ui/dropdown.dart';
 import '../../ui/icons.dart';
+import '../../ui/mark.dart';
 import '../../ui/surfaces.dart';
+import '../../ui/tappable.dart';
+import '../../ui/theme.dart';
+import '../../ui/tokens.dart';
+import '../scan/code_formats.dart';
 import '../scan/scan_behaviour.dart';
+import 'online.dart';
+import 'privacy.dart';
+import 'settings_scaffold.dart';
 
-/// Settings (board ZxsSettingsMain). Built in C3; the language is here
-/// from C0-05, scanning from C1-05.
+/// Settings, one page (board ZxsSettingsMain): what changes often is right
+/// here, the rest one step deeper.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.settings)),
-    body: ListView(
-      padding: const EdgeInsets.all(20),
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    return SettingsScaffold(
+      title: l10n.settings,
+      gap: 0,
       children: <Widget>[
-        ZxSectionLabel(context.l10n.settingsScanning),
+        ZxSectionLabel(l10n.settingsScanning),
         const ScanningGroup(),
-        const SizedBox(height: 24),
-        ZxSectionLabel(context.l10n.settingsAppearance),
-        const ZxGroup(children: <Widget>[LanguageRow()]),
+        const SizedBox(height: space4),
+        ZxSectionLabel(l10n.settingsAppearance),
+        const AppearanceGroup(),
+        const SizedBox(height: space4),
+        ZxSectionLabel(l10n.settingsPrivacyData),
+        const PrivacyDataGroup(),
+        const SizedBox(height: space4),
+        ZxSectionLabel(l10n.settingsAboutApp),
+        const AboutGroup(),
         if (kDebugMode) ...<Widget>[
-          const SizedBox(height: 24),
-          ZxSectionLabel(context.l10n.settingsDebug),
+          const SizedBox(height: space4),
+          ZxSectionLabel(l10n.settingsDebug),
           ZxGroup(
             children: <Widget>[
               ZxRow(
                 leading: const ZxIconTile(ZxIcons.stack),
-                title: context.l10n.settingsComponents,
-                detail: context.l10n.settingsComponentsDetail,
+                title: l10n.settingsComponents,
+                detail: l10n.settingsComponentsDetail,
                 chevron: true,
                 onTap: () => context.push(componentsPath),
               ),
@@ -45,12 +65,30 @@ class SettingsPage extends StatelessWidget {
           ),
         ],
       ],
-    ),
-  );
+    );
+  }
+}
+
+/// A row value in muted ink, as the end of a row that opens a page.
+class _Value extends StatelessWidget {
+  const _Value(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    return Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: zx.text.row.copyWith(color: zx.colors.inkMuted),
+    );
+  }
 }
 
 /// Sound, vibration, what follows a scan, how long the same code is
-/// skipped, and copying each code.
+/// skipped, copying each code, and the codes to read.
 class ScanningGroup extends ConsumerWidget {
   const ScanningGroup({super.key});
 
@@ -58,6 +96,7 @@ class ScanningGroup extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
     final ScanBehaviour b = ref.watch(scanBehaviourProvider);
+    final ReadFormats formats = ref.watch(readFormatsProvider);
     final bool canVibrate = ref.watch(capabilitiesProvider).canVibrate;
     void update(ScanBehaviour Function(ScanBehaviour) change) =>
         ref.read(scanBehaviourProvider.notifier).update(change);
@@ -140,9 +179,157 @@ class ScanningGroup extends ConsumerWidget {
                 update((ScanBehaviour b) => b.copyWith(copy: on)),
           ),
         ),
+        ZxRow(
+          leading: const ZxIconTile(ZxIcons.qr),
+          title: l10n.settingsCodesToRead,
+          trailing: _Value(
+            formats.all
+                ? l10n.settingsCodesAll(CodeFamily.values.length)
+                : l10n.settingsCodesSome(
+                    formats.chosen.length,
+                    CodeFamily.values.length,
+                  ),
+          ),
+          chevron: true,
+          onTap: () => context.push(settingsFormatsPath),
+        ),
       ],
     );
   }
+}
+
+/// The language, the theme and the accent.
+class AppearanceGroup extends ConsumerWidget {
+  const AppearanceGroup({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+    final ZxTheme zx = ZxTheme.of(context);
+    final TextStyle heading = zx.text.row.copyWith(
+      color: zx.colors.ink,
+      fontWeight: FontWeight.w600,
+    );
+    final ZxAccent accent = ref.watch(accentProvider);
+    return ZxGroup(
+      children: <Widget>[
+        const LanguageRow(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(space4, 14, space4, space4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              ExcludeSemantics(child: Text(l10n.settingsTheme, style: heading)),
+              const SizedBox(height: 10),
+              ZxSegmented<ThemeMode>(
+                expand: true,
+                semanticLabel: l10n.settingsTheme,
+                segments: <ZxSegment<ThemeMode>>[
+                  ZxSegment<ThemeMode>(
+                    ThemeMode.system,
+                    l10n.settingsThemeSystem,
+                  ),
+                  ZxSegment<ThemeMode>(
+                    ThemeMode.light,
+                    l10n.settingsThemeLight,
+                  ),
+                  ZxSegment<ThemeMode>(ThemeMode.dark, l10n.settingsThemeDark),
+                ],
+                value: ref.watch(themeModeProvider),
+                onChanged: ref.read(themeModeProvider.notifier).choose,
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(space4, 14, space4, space4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              ExcludeSemantics(
+                child: Text(l10n.settingsAccent, style: heading),
+              ),
+              const SizedBox(height: 10),
+              Semantics(
+                role: SemanticsRole.radioGroup,
+                label: l10n.settingsAccent,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    for (final ZxAccent a in ZxAccent.values)
+                      AccentSwatch(
+                        accent: a,
+                        selected: a == accent,
+                        label: accentName(l10n, a),
+                        onTap: () =>
+                            ref.read(accentProvider.notifier).choose(a),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The name of [accent] in the app's language.
+String accentName(AppLocalizations l10n, ZxAccent accent) => switch (accent) {
+  ZxAccent.mint => l10n.settingsAccentMint,
+  ZxAccent.blue => l10n.settingsAccentBlue,
+  ZxAccent.violet => l10n.settingsAccentViolet,
+  ZxAccent.coral => l10n.settingsAccentCoral,
+  ZxAccent.pink => l10n.settingsAccentPink,
+};
+
+/// One accent: a round swatch, ringed when chosen.
+class AccentSwatch extends StatelessWidget {
+  const AccentSwatch({
+    required this.accent,
+    required this.selected,
+    required this.label,
+    required this.onTap,
+    super.key,
+  });
+
+  final ZxAccent accent;
+  final bool selected;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tappable(
+    onTap: onTap,
+    selected: selected,
+    semanticLabel: label,
+    excludeChildSemantics: true,
+    builder: (BuildContext context, TapState state) => PressFade(
+      state: state,
+      child: Container(
+        width: 44,
+        height: 44,
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: selected ? accent.fill : const Color(0x00000000),
+            width: 2,
+          ),
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: accent.fill,
+            shape: BoxShape.circle,
+            // A thin edge keeps a light swatch apart from a light card.
+            border: Border.all(color: const Color(0x14000000)),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Picks the app's language; it changes at once. Every language is named
@@ -164,7 +351,7 @@ class LanguageRow extends ConsumerWidget {
             ),
     ).endonym;
     return ZxRow(
-      leading: const ZxIconTile(ZxIcons.globe),
+      leading: const ZxIconTile(ZxIcons.lang),
       title: context.l10n.settingsLanguage,
       trailing: ZxDropdown<AppLanguage>(
         inline: true,
@@ -181,6 +368,77 @@ class LanguageRow extends ConsumerWidget {
         ],
         onChanged: ref.read(languageProvider.notifier).choose,
       ),
+    );
+  }
+}
+
+/// Online features and privacy, each a page of its own.
+class PrivacyDataGroup extends ConsumerWidget {
+  const PrivacyDataGroup({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+    final int on = ref.watch(onlineFeaturesProvider).on.length;
+    final Retention keep = ref.watch(privacyProvider).keep;
+    return ZxGroup(
+      children: <Widget>[
+        ZxRow(
+          leading: const ZxIconTile(ZxIcons.globe),
+          title: l10n.settingsOnline,
+          trailing: _Value(
+            on == 0 ? l10n.settingsOnlineAllOff : l10n.settingsOnlineSomeOn(on),
+          ),
+          chevron: true,
+          onTap: () => context.push(settingsOnlinePath),
+        ),
+        ZxRow(
+          leading: const ZxIconTile(ZxIcons.lock),
+          title: l10n.settingsPrivacy,
+          trailing: _Value(retentionLabel(l10n, keep)),
+          chevron: true,
+          onTap: () => context.push(settingsPrivacyPath),
+        ),
+      ],
+    );
+  }
+}
+
+/// How long History keeps codes, in words.
+String retentionLabel(AppLocalizations l10n, Retention keep) => switch (keep) {
+  Retention.forever => l10n.settingsKeepForever,
+  Retention.year => l10n.settingsKeepYear,
+  Retention.months3 => l10n.settingsKeepMonths3,
+  Retention.month => l10n.settingsKeepMonth,
+  Retention.week => l10n.settingsKeepWeek,
+};
+
+/// The app with its version, and the library it is made with.
+class AboutGroup extends ConsumerWidget {
+  const AboutGroup({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+    return ZxGroup(
+      children: <Widget>[
+        ZxRow(
+          leading: const ZxMark(size: 32),
+          title: 'ZXScanner',
+          detail: l10n.settingsAboutVersionLine(appVersion),
+          chevron: true,
+          onTap: () => context.push(settingsAboutPath),
+        ),
+        ZxRow(
+          leading: const ZxIconTile(ZxIcons.heart),
+          title: l10n.settingsMadeWith,
+          detail: l10n.settingsMadeWithDetail,
+          trailing: const ExternalMark(),
+          onTap: () => unawaited(
+            ref.read(systemActionsProvider).openLink(flutterZxingUrl),
+          ),
+        ),
+      ],
     );
   }
 }

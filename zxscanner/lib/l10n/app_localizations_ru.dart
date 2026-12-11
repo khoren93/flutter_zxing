@@ -1449,4 +1449,297 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get historySwipeHint =>
       'Смахните влево, чтобы удалить, вправо — чтобы добавить в избранное';
+
+  @override
+  String get settingsCodesToRead => 'Какие коды читать';
+
+  @override
+  String settingsCodesAll(int count) {
+    return 'Все $count';
+  }
+
+  @override
+  String settingsCodesSome(int count, int total) {
+    return '$count из $total';
+  }
+
+  @override
+  String get settingsTheme => 'Тема';
+
+  @override
+  String get settingsThemeSystem => 'Системная';
+
+  @override
+  String get settingsThemeLight => 'Светлая';
+
+  @override
+  String get settingsThemeDark => 'Тёмная';
+
+  @override
+  String get settingsAccent => 'Акцент';
+
+  @override
+  String get settingsAccentMint => 'Мятный';
+
+  @override
+  String get settingsAccentBlue => 'Синий';
+
+  @override
+  String get settingsAccentViolet => 'Фиолетовый';
+
+  @override
+  String get settingsAccentCoral => 'Коралловый';
+
+  @override
+  String get settingsAccentPink => 'Розовый';
+
+  @override
+  String get settingsPrivacyData => 'Конфиденциальность и данные';
+
+  @override
+  String get settingsOnline => 'Онлайн-функции';
+
+  @override
+  String get settingsOnlineAllOff => 'Все выключены';
+
+  @override
+  String settingsOnlineSomeOn(int count) {
+    return 'Включено: $count';
+  }
+
+  @override
+  String get settingsPrivacy => 'Конфиденциальность';
+
+  @override
+  String get settingsAboutApp => 'О приложении';
+
+  @override
+  String settingsAboutVersionLine(String version) {
+    return '$version · бесплатно и с открытым кодом';
+  }
+
+  @override
+  String get settingsMadeWith => 'Сделано на flutter_zxing';
+
+  @override
+  String get settingsMadeWithDetail =>
+      'Пакет с открытым кодом, который читает и создаёт коды';
+
+  @override
+  String get settingsFormatsWhich => 'Какие коды';
+
+  @override
+  String get settingsFormatsAll => 'Все';
+
+  @override
+  String get settingsFormatsOnly => 'Только эти';
+
+  @override
+  String get settingsFormats2d => '2D-коды';
+
+  @override
+  String get settingsFormats1d => 'Штрихкоды';
+
+  @override
+  String get settingsFormatsAlso => 'Ещё';
+
+  @override
+  String get settingsFormatsInverted => 'Светлые коды на тёмном';
+
+  @override
+  String get settingsFormatsInvertedDetail => 'Читает коды в обратных цветах';
+
+  @override
+  String get settingsFormatsMirrored => 'Зеркальные коды';
+
+  @override
+  String get settingsFormatsMirroredDetail => 'Через стекло или в зеркале';
+
+  @override
+  String get settingsFormatsNote =>
+      'Меньше видов — чуть быстрее и меньше ложных срабатываний на печатном тексте. Фото и файлы всегда проверяются на все виды.';
+
+  @override
+  String get settingsOnlineHeadline => 'Выключены, пока вы их не включите';
+
+  @override
+  String get settingsOnlineIntro =>
+      'Если функция выключена, на странице результата есть кнопка, которая спросит один раз. У ZXScanner нет своих серверов.';
+
+  @override
+  String get settingsOnlineLinks => 'Ссылки';
+
+  @override
+  String get settingsOnlineSafeBrowsing => 'Проверять через Safe Browsing';
+
+  @override
+  String get settingsOnlineSafeBrowsingDetail =>
+      'Отправляет ссылку в Google, прежде чем вы её откроете';
+
+  @override
+  String get settingsOnlineShortLinks =>
+      'Показывать, куда ведут короткие ссылки';
+
+  @override
+  String get settingsOnlineShortLinksDetail =>
+      'Переходит по bit.ly и похожим ссылкам, не открывая их';
+
+  @override
+  String get settingsOnlineFacts => 'Сведения по номеру';
+
+  @override
+  String get settingsOnlineProducts => 'Товары';
+
+  @override
+  String get settingsOnlineProductsDetail => 'Open Food Facts, по штрихкоду';
+
+  @override
+  String get settingsOnlineBooks => 'Книги';
+
+  @override
+  String get settingsOnlineBooksDetail => 'Open Library, по ISBN';
+
+  @override
+  String get settingsOnlineVehicles => 'Автомобили';
+
+  @override
+  String get settingsOnlineVehiclesDetail => 'NHTSA vPIC, по VIN';
+
+  @override
+  String get settingsOnlineFoot =>
+      'Сканированию, Истории и Созданию интернет не нужен.';
+
+  @override
+  String get settingsPrivacyKeeps => 'Что хранит История';
+
+  @override
+  String get settingsKeep => 'Хранить коды';
+
+  @override
+  String get settingsKeepDetail =>
+      'Более старые удаляются; избранное и Мои коды остаются';
+
+  @override
+  String get settingsKeepForever => 'Всегда';
+
+  @override
+  String get settingsKeepYear => '1 год';
+
+  @override
+  String get settingsKeepMonths3 => '3 месяца';
+
+  @override
+  String get settingsKeepMonth => '1 месяц';
+
+  @override
+  String get settingsKeepWeek => '1 неделя';
+
+  @override
+  String get settingsImages => 'Картинки кодов';
+
+  @override
+  String get settingsPlace => 'Сохранять место';
+
+  @override
+  String get settingsPlaceDetail =>
+      'Запрашивает местоположение, только когда включено';
+
+  @override
+  String get settingsClear => 'Очистить историю';
+
+  @override
+  String get settingsClearTitle => 'Очистить историю?';
+
+  @override
+  String get settingsClearBody =>
+      'Все отсканированные и созданные коды будут удалены из Истории на этом устройстве.';
+
+  @override
+  String get settingsClearConfirm => 'Очистить';
+
+  @override
+  String get settingsCancel => 'Отмена';
+
+  @override
+  String get settingsCleared => 'История очищена';
+
+  @override
+  String get settingsPrivacyNote =>
+      'Без аккаунтов, рекламы и слежки. Ничего не покидает устройство, пока вы не включите онлайн-функцию или синхронизацию.';
+
+  @override
+  String get settingsAboutDescription =>
+      'Сканируйте и создавайте коды. Бесплатно, без рекламы, аккаунтов и слежки. Открытый код.';
+
+  @override
+  String get settingsMadeWithAbout =>
+      'Flutter-пакет с открытым кодом, который читает и создаёт здесь каждый код';
+
+  @override
+  String get settingsSourceCode => 'Исходный код';
+
+  @override
+  String get settingsSourceCodeDetail => 'GitHub';
+
+  @override
+  String get settingsLicences => 'Лицензии открытого ПО';
+
+  @override
+  String get settingsOnboardingSkip => 'Пропустить';
+
+  @override
+  String get settingsOnboardingContinue => 'Продолжить';
+
+  @override
+  String get settingsOnboardingStart => 'Начать';
+
+  @override
+  String settingsOnboardingStep(int step, int total) {
+    return 'Шаг $step из $total';
+  }
+
+  @override
+  String get settingsOnboardingWelcome => 'Сканируйте и создавайте любые коды';
+
+  @override
+  String get settingsOnboardingWelcomeBody =>
+      'QR, штрихкоды, билеты, платежи и Wi‑Fi. Бесплатно, без рекламы и аккаунта.';
+
+  @override
+  String get settingsOnboardingPrivate => 'Ваши коды — ваши';
+
+  @override
+  String get settingsOnboardingPrivateBody =>
+      'То, что вы сканируете и создаёте, остаётся у вас.';
+
+  @override
+  String get settingsOnboardingDevice => 'История остаётся на этом устройстве';
+
+  @override
+  String get settingsOnboardingDeviceDetail =>
+      'Синхронизация — только в ваш iCloud или Google Drive, если хотите';
+
+  @override
+  String get settingsOnboardingOffline => 'Офлайн, пока вы не решите иначе';
+
+  @override
+  String get settingsOnboardingOfflineDetail =>
+      'Каждая онлайн-проверка выключена, пока вы её не включите';
+
+  @override
+  String get settingsOnboardingTracking => 'Никакой слежки';
+
+  @override
+  String get settingsOnboardingTrackingDetail =>
+      'Без аккаунтов, рекламы и аналитики';
+
+  @override
+  String get settingsOnboardingCamera => 'Разрешите камеру';
+
+  @override
+  String get settingsOnboardingCameraBody =>
+      'Только чтобы читать коды. Ничего не записывается и не сохраняется, если вы сами не сохраните картинку с кодом.';
+
+  @override
+  String get settingsOnboardingNotNow => 'Не сейчас: фото и файлы';
 }

@@ -1,17 +1,43 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Light, dark or as the system. Kept between launches in C3 (Settings).
+import '../data/settings.dart';
+import '../ui/tokens.dart';
+
+/// Light, dark or as the system. Kept between launches.
 final NotifierProvider<ThemeModeNotifier, ThemeMode> themeModeProvider =
     NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
 
 /// Holds the app's [ThemeMode].
-class ThemeModeNotifier extends Notifier<ThemeMode> {
+class ThemeModeNotifier extends StoredNotifier<ThemeMode> {
+  ThemeModeNotifier() : super('theme', ThemeMode.system);
+
   @override
-  ThemeMode build() => ThemeMode.system;
+  ThemeMode decode(Object json) => enumByName(ThemeMode.values, json);
+
+  @override
+  Object encode(ThemeMode value) => value.name;
 
   /// Switches to [mode].
-  void choose(ThemeMode mode) => state = mode;
+  void choose(ThemeMode mode) => save(mode);
+}
+
+/// The accent of the app (mint by default). Kept between launches.
+final NotifierProvider<AccentNotifier, ZxAccent> accentProvider =
+    NotifierProvider<AccentNotifier, ZxAccent>(AccentNotifier.new);
+
+/// Holds the app's [ZxAccent].
+class AccentNotifier extends StoredNotifier<ZxAccent> {
+  AccentNotifier() : super('accent', ZxAccent.mint);
+
+  @override
+  ZxAccent decode(Object json) => enumByName(ZxAccent.values, json);
+
+  @override
+  Object encode(ZxAccent value) => value.name;
+
+  /// Switches to [accent].
+  void choose(ZxAccent accent) => save(accent);
 }
 
 /// A language of the app, or the system's.
@@ -45,17 +71,41 @@ enum AppLanguage {
 }
 
 /// The app's language. Changes at once, without a restart; kept between
-/// launches in C3 (Settings).
+/// launches.
 final NotifierProvider<LanguageNotifier, AppLanguage> languageProvider =
     NotifierProvider<LanguageNotifier, AppLanguage>(LanguageNotifier.new);
 
 /// Holds the app's [AppLanguage].
-class LanguageNotifier extends Notifier<AppLanguage> {
+class LanguageNotifier extends StoredNotifier<AppLanguage> {
+  LanguageNotifier() : super('language', AppLanguage.system);
+
   @override
-  AppLanguage build() => AppLanguage.system;
+  AppLanguage decode(Object json) => enumByName(AppLanguage.values, json);
+
+  @override
+  Object encode(AppLanguage value) => value.name;
 
   /// Switches to [language].
-  void choose(AppLanguage language) => state = language;
+  void choose(AppLanguage language) => save(language);
+}
+
+/// Whether the first-run pages (board ZxsOnboarding) were seen or skipped:
+/// they show once.
+final NotifierProvider<OnboardedNotifier, bool> onboardedProvider =
+    NotifierProvider<OnboardedNotifier, bool>(OnboardedNotifier.new);
+
+/// Holds whether onboarding is done.
+class OnboardedNotifier extends StoredNotifier<bool> {
+  OnboardedNotifier() : super('onboarded', false);
+
+  @override
+  bool decode(Object json) => json as bool;
+
+  @override
+  Object encode(bool value) => value;
+
+  /// Onboarding was finished or skipped.
+  void finish() => save(true);
 }
 
 /// Whether the place of each scan is kept (Place in Settings): off until

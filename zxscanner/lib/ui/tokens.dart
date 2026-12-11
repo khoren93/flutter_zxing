@@ -203,6 +203,57 @@ final class ZxColors {
     onPrimaryFill: onLockColor,
   );
 
+  /// These colours with [accent] in place of mint, for a theme that is
+  /// [dark] and has Increase Contrast on or not ([highContrast]).
+  ZxColors withAccent(
+    ZxAccent accent, {
+    required bool dark,
+    required bool highContrast,
+  }) {
+    if (accent == ZxAccent.mint) {
+      return this;
+    }
+    final (Color fill, Color onFill, Color accentInk) = switch ((
+      dark,
+      highContrast,
+    )) {
+      (false, false) => (accent.fill, accent.onFill, accent.inkLight),
+      (true, false) => (accent.fill, accent.onFill, accent.inkDark),
+      (false, true) => (
+        accent.inkLightHighContrast,
+        const Color(0xFFFFFFFF),
+        accent.inkLightHighContrast,
+      ),
+      (true, true) => (
+        accent.fillDarkHighContrast,
+        accent.onFill,
+        accent.inkDarkHighContrast,
+      ),
+    };
+    return ZxColors._(
+      surface: surface,
+      raised: raised,
+      line: line,
+      ink: ink,
+      inkMuted: inkMuted,
+      // The soft tint keeps the alpha of the mint one.
+      lockSoft: (highContrast && !dark ? accentInk : accent.fill).withAlpha(
+        (lockSoft.a * 255).round(),
+      ),
+      lockInk: accentInk,
+      signalInk: signalInk,
+      warnSoft: warnSoft,
+      danger: danger,
+      dangerSoft: dangerSoft,
+      made: made,
+      madeInk: madeInk,
+      focus: focus,
+      shadow: shadow,
+      primaryFill: fill,
+      onPrimaryFill: onFill,
+    );
+  }
+
   /// Page background of screens without a camera.
   final Color surface;
 
@@ -253,6 +304,92 @@ final class ZxColors {
 
   /// Text and icons on [primaryFill].
   final Color onPrimaryFill;
+}
+
+// ---------------------------------------------------------------------------
+// Accents.
+
+/// The accents Settings offers (board ZxsSettingsMain): the colour of the
+/// main button, the switches, the current item and brand text. Mint is the
+/// brand's and the default; the app's mark stays mint whatever is chosen.
+enum ZxAccent {
+  mint(
+    fill: lockColor,
+    onFill: onLockColor,
+    inkLight: Color(0xFF00735D),
+    inkDark: Color(0xFF4FF0C4),
+    inkLightHighContrast: Color(0xFF005443),
+    fillDarkHighContrast: lockColor,
+    inkDarkHighContrast: Color(0xFF7DFAD8),
+  ),
+  blue(
+    fill: Color(0xFF4F8CFF),
+    onFill: Color(0xFF020A1F),
+    inkLight: Color(0xFF1D4ED8),
+    inkDark: Color(0xFF8AB4FF),
+    inkLightHighContrast: Color(0xFF1E3A8A),
+    fillDarkHighContrast: Color(0xFF8AB4FF),
+    inkDarkHighContrast: Color(0xFFBCD4FF),
+  ),
+  violet(
+    fill: Color(0xFF9B7BFF),
+    onFill: Color(0xFF12062E),
+    inkLight: Color(0xFF6D28D9),
+    inkDark: Color(0xFFBFA9FF),
+    inkLightHighContrast: Color(0xFF4C1D95),
+    fillDarkHighContrast: Color(0xFFBFA9FF),
+    inkDarkHighContrast: Color(0xFFDDD3FF),
+  ),
+  coral(
+    fill: Color(0xFFFF7A59),
+    onFill: Color(0xFF2B0A00),
+    inkLight: Color(0xFFB3361A),
+    inkDark: Color(0xFFFF9F86),
+    inkLightHighContrast: Color(0xFF7A2210),
+    fillDarkHighContrast: Color(0xFFFF9F86),
+    inkDarkHighContrast: Color(0xFFFFC9B9),
+  ),
+  pink(
+    fill: Color(0xFFF472B6),
+    onFill: Color(0xFF2E0418),
+    inkLight: Color(0xFFBE185D),
+    inkDark: Color(0xFFF79BCB),
+    inkLightHighContrast: Color(0xFF831843),
+    fillDarkHighContrast: Color(0xFFF79BCB),
+    inkDarkHighContrast: Color(0xFFFBCFE8),
+  );
+
+  const ZxAccent({
+    required this.fill,
+    required this.onFill,
+    required this.inkLight,
+    required this.inkDark,
+    required this.inkLightHighContrast,
+    required this.fillDarkHighContrast,
+    required this.inkDarkHighContrast,
+  });
+
+  /// The swatch, the main button and the switches; the scanner's accent.
+  final Color fill;
+
+  /// Text and icons on [fill].
+  final Color onFill;
+
+  /// The accent as text in the light theme.
+  final Color inkLight;
+
+  /// The accent as text in the dark theme.
+  final Color inkDark;
+
+  /// The accent as text, and the main button with white text, in the light
+  /// theme with Increase Contrast.
+  final Color inkLightHighContrast;
+
+  /// The main button in the dark theme with Increase Contrast.
+  final Color fillDarkHighContrast;
+
+  /// The accent as text in the dark theme with Increase Contrast.
+  final Color inkDarkHighContrast;
 }
 
 // ---------------------------------------------------------------------------

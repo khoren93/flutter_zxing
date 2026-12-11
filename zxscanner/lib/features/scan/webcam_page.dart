@@ -20,6 +20,8 @@ import '../../ui/icons.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import 'camera_choice.dart';
+import 'code_formats.dart';
 import 'scan_behaviour.dart';
 import 'scanner_look.dart';
 import 'webcam_session.dart';
@@ -45,8 +47,17 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
     closeButton: false,
     torchButton: false,
   );
-  late final ScannerController _controller = ScannerController.fromTemplate(
-    _template,
+  // The webcam, its mirror, the kinds of code and the reader options come
+  // from the settings.
+  late final ScannerController _controller = ScannerController(
+    formats: ref.read(readFormatsProvider).formats,
+    options: ref.read(readFormatsProvider).cameraOptions,
+    detection: _template.detection,
+    scanWindow: _template.scanWindow,
+    maxBarcodes: _template.maxBarcodes,
+    repeatAfter: _template.repeatAfter,
+    camera: ref.read(cameraChoiceProvider).webcam,
+    mirror: ref.read(cameraChoiceProvider).mirror,
   );
   List<ScannerCamera> _cameras = const <ScannerCamera>[];
 
@@ -110,7 +121,11 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
     final ZxTheme zx = ZxTheme.of(context);
     final Capabilities capabilities = ref.watch(capabilitiesProvider);
     final ScanBehaviour behaviour = ref.watch(scanBehaviourProvider);
-    _controller.repeatAfter = behaviour.repeatGap;
+    final ReadFormats formats = ref.watch(readFormatsProvider);
+    _controller
+      ..repeatAfter = behaviour.repeatGap
+      ..formats = formats.formats
+      ..options = formats.cameraOptions;
     final bool wide = isWideLayout(context);
     final Widget camera = ClipRRect(
       borderRadius: BorderRadius.circular(radiusXl),
@@ -147,22 +162,27 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
                 ),
             ],
             camera: state.camera?.id ?? _controller.cameraId,
-            onCamera: (String id) => unawaited(
-              _controller.selectCamera(
-                _cameras.firstWhere((ScannerCamera c) => c.id == id),
-              ),
-            ),
+            onCamera: (String id) {
+              ref.read(cameraChoiceProvider.notifier).chooseWebcam(id);
+              unawaited(
+                _controller.selectCamera(
+                  _cameras.firstWhere((ScannerCamera c) => c.id == id),
+                ),
+              );
+            },
             mirrored: switch (_controller.mirror) {
               PreviewMirror.on => true,
               PreviewMirror.off => false,
               PreviewMirror.auto => state.mirrored,
             },
             // The controller says nothing while its camera is closed.
-            onMirror: (bool on) => setState(
-              () => _controller.mirror = on
+            onMirror: (bool on) {
+              final PreviewMirror mirror = on
                   ? PreviewMirror.on
-                  : PreviewMirror.off,
-            ),
+                  : PreviewMirror.off;
+              ref.read(cameraChoiceProvider.notifier).setMirror(mirror);
+              setState(() => _controller.mirror = mirror);
+            },
           ),
     );
     final EdgeInsets pad = wide

@@ -1,7 +1,9 @@
 import 'dart:ui' show SemanticsRole;
 
+import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'icons.dart';
 import 'tappable.dart';
 import 'theme.dart';
 import 'tokens.dart';
@@ -91,6 +93,8 @@ class ZxSegmented<T> extends StatelessWidget {
     required this.segments,
     required this.value,
     required this.onChanged,
+    this.expand = false,
+    this.semanticLabel,
     super.key,
   });
 
@@ -98,12 +102,19 @@ class ZxSegmented<T> extends StatelessWidget {
   final T value;
   final ValueChanged<T> onChanged;
 
+  /// Takes the whole width, the choices sharing it equally.
+  final bool expand;
+
+  /// What is chosen, for screen readers.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
     return Semantics(
       role: SemanticsRole.radioGroup,
+      label: semanticLabel,
       child: Container(
         padding: const EdgeInsets.all(4),
         decoration: ShapeDecoration(
@@ -113,10 +124,11 @@ class ZxSegmented<T> extends StatelessWidget {
           ),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
           children: <Widget>[
             for (final ZxSegment<T> s in segments)
               Flexible(
+                fit: expand ? FlexFit.tight : FlexFit.loose,
                 child: Tappable(
                   onTap: () => onChanged(s.value),
                   selected: s.value == value,
@@ -165,6 +177,7 @@ class ZxChip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.count,
+    this.checkWhenSelected = false,
     super.key,
   });
 
@@ -172,6 +185,9 @@ class ZxChip extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
   final int? count;
+
+  /// A tick before the label while selected: chips that turn things on.
+  final bool checkWhenSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -202,6 +218,10 @@ class ZxChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
+                if (checkWhenSelected && selected) ...<Widget>[
+                  ScannerIcon(ZxIcons.check, size: 16, color: ink),
+                  const SizedBox(width: 6),
+                ],
                 Text(
                   label,
                   style: zx.text.label.copyWith(letterSpacing: 0, color: ink),

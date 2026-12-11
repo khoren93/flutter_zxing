@@ -25,6 +25,21 @@ const String historyFoldersPath = '/history/folders';
 /// Settings, opened from every section.
 const String settingsPath = '/settings';
 
+/// Settings › Codes to read.
+const String settingsFormatsPath = '/settings/formats';
+
+/// Settings › Online features.
+const String settingsOnlinePath = '/settings/online';
+
+/// Settings › Privacy.
+const String settingsPrivacyPath = '/settings/privacy';
+
+/// Settings › About.
+const String settingsAboutPath = '/settings/about';
+
+/// The first-run pages, shown once.
+const String welcomePath = '/welcome';
+
 /// The result page of one code, wherever it was opened from.
 String resultPath(String id) => '/result/$id';
 

@@ -144,3 +144,18 @@ class MyCodes extends Table with Synced {
 
   IntColumn get position => integer().withDefault(const Constant<int>(0))();
 }
+
+/// The app's settings on this device, one row a setting: its key and its
+/// value as JSON. Settings stay with the device, so rows are not synced.
+@DataClassName('SettingRow')
+class SettingsEntries extends Table {
+  @override
+  String get tableName => 'settings';
+
+  TextColumn get key => text()();
+
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{key};
+}

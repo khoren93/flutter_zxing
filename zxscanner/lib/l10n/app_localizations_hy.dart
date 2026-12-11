@@ -1420,4 +1420,299 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get historySwipeHint =>
       'Սահեցրեք ձախ՝ ջնջելու, աջ՝ ընտրյալներին ավելացնելու համար';
+
+  @override
+  String get settingsCodesToRead => 'Ինչ կոդեր կարդալ';
+
+  @override
+  String settingsCodesAll(int count) {
+    return 'Բոլոր $count-ը';
+  }
+
+  @override
+  String settingsCodesSome(int count, int total) {
+    return '$count-ը $total-ից';
+  }
+
+  @override
+  String get settingsTheme => 'Թեմա';
+
+  @override
+  String get settingsThemeSystem => 'Համակարգային';
+
+  @override
+  String get settingsThemeLight => 'Բաց';
+
+  @override
+  String get settingsThemeDark => 'Մուգ';
+
+  @override
+  String get settingsAccent => 'Շեշտագույն';
+
+  @override
+  String get settingsAccentMint => 'Անանուխ';
+
+  @override
+  String get settingsAccentBlue => 'Կապույտ';
+
+  @override
+  String get settingsAccentViolet => 'Մանուշակագույն';
+
+  @override
+  String get settingsAccentCoral => 'Մարջանագույն';
+
+  @override
+  String get settingsAccentPink => 'Վարդագույն';
+
+  @override
+  String get settingsPrivacyData => 'Գաղտնիություն և տվյալներ';
+
+  @override
+  String get settingsOnline => 'Առցանց գործառույթներ';
+
+  @override
+  String get settingsOnlineAllOff => 'Բոլորն անջատված են';
+
+  @override
+  String settingsOnlineSomeOn(int count) {
+    return 'Միացված է՝ $count';
+  }
+
+  @override
+  String get settingsPrivacy => 'Գաղտնիություն';
+
+  @override
+  String get settingsAboutApp => 'Հավելվածի մասին';
+
+  @override
+  String settingsAboutVersionLine(String version) {
+    return '$version · անվճար և բաց կոդով';
+  }
+
+  @override
+  String get settingsMadeWith => 'Ստեղծված է flutter_zxing-ով';
+
+  @override
+  String get settingsMadeWithDetail =>
+      'Բաց կոդով փաթեթ, որը կարդում և ստեղծում է կոդերը';
+
+  @override
+  String get settingsFormatsWhich => 'Որ կոդերը';
+
+  @override
+  String get settingsFormatsAll => 'Բոլորը';
+
+  @override
+  String get settingsFormatsOnly => 'Միայն սրանք';
+
+  @override
+  String get settingsFormats2d => '2D կոդեր';
+
+  @override
+  String get settingsFormats1d => 'Գծիկավոր կոդեր';
+
+  @override
+  String get settingsFormatsAlso => 'Նաև';
+
+  @override
+  String get settingsFormatsInverted => 'Բաց կոդեր մուգ ֆոնի վրա';
+
+  @override
+  String get settingsFormatsInvertedDetail =>
+      'Կարդում է հակառակ գույներով տպված կոդերը';
+
+  @override
+  String get settingsFormatsMirrored => 'Հայելային կոդեր';
+
+  @override
+  String get settingsFormatsMirroredDetail => 'Ապակու միջով կամ հայելում';
+
+  @override
+  String get settingsFormatsNote =>
+      'Ավելի քիչ տեսակները կարդացվում են մի փոքր ավելի արագ և ավելի քիչ սխալ են տալիս տպագիր տեքստից։ Լուսանկարներն ու ֆայլերը միշտ ստուգվում են բոլոր տեսակներով։';
+
+  @override
+  String get settingsOnlineHeadline => 'Անջատված են, մինչև դուք չմիացնեք';
+
+  @override
+  String get settingsOnlineIntro =>
+      'Եթե գործառույթն անջատված է, արդյունքի էջում կա կոճակ, որը կհարցնի մեկ անգամ։ ZXScanner-ը սեփական սերվերներ չունի։';
+
+  @override
+  String get settingsOnlineLinks => 'Հղումներ';
+
+  @override
+  String get settingsOnlineSafeBrowsing => 'Ստուգել Safe Browsing-ով';
+
+  @override
+  String get settingsOnlineSafeBrowsingDetail =>
+      'Ուղարկում է հղումը Google-ին՝ նախքան այն բացելը';
+
+  @override
+  String get settingsOnlineShortLinks =>
+      'Ցույց տալ, թե ուր են տանում կարճ հղումները';
+
+  @override
+  String get settingsOnlineShortLinksDetail =>
+      'Հետևում է bit.ly և նմանատիպ հղումներին՝ առանց դրանք բացելու';
+
+  @override
+  String get settingsOnlineFacts => 'Տեղեկություններ ըստ համարի';
+
+  @override
+  String get settingsOnlineProducts => 'Ապրանքներ';
+
+  @override
+  String get settingsOnlineProductsDetail =>
+      'Open Food Facts, ըստ գծիկավոր կոդի';
+
+  @override
+  String get settingsOnlineBooks => 'Գրքեր';
+
+  @override
+  String get settingsOnlineBooksDetail => 'Open Library, ըստ ISBN-ի';
+
+  @override
+  String get settingsOnlineVehicles => 'Մեքենաներ';
+
+  @override
+  String get settingsOnlineVehiclesDetail => 'NHTSA vPIC, ըստ VIN-ի';
+
+  @override
+  String get settingsOnlineFoot =>
+      'Սկանավորմանը, Պատմությանը և Ստեղծմանը ինտերնետ պետք չէ։';
+
+  @override
+  String get settingsPrivacyKeeps => 'Ինչ է պահում Պատմությունը';
+
+  @override
+  String get settingsKeep => 'Պահել կոդերը';
+
+  @override
+  String get settingsKeepDetail =>
+      'Ավելի հինները ջնջվում են, ընտրյալներն ու Իմ կոդերը մնում են';
+
+  @override
+  String get settingsKeepForever => 'Միշտ';
+
+  @override
+  String get settingsKeepYear => '1 տարի';
+
+  @override
+  String get settingsKeepMonths3 => '3 ամիս';
+
+  @override
+  String get settingsKeepMonth => '1 ամիս';
+
+  @override
+  String get settingsKeepWeek => '1 շաբաթ';
+
+  @override
+  String get settingsImages => 'Կոդերի նկարները';
+
+  @override
+  String get settingsPlace => 'Պահպանել վայրը';
+
+  @override
+  String get settingsPlaceDetail =>
+      'Տեղադրությունը հարցնում է միայն միացված լինելու դեպքում';
+
+  @override
+  String get settingsClear => 'Մաքրել պատմությունը';
+
+  @override
+  String get settingsClearTitle => 'Մաքրե՞լ պատմությունը';
+
+  @override
+  String get settingsClearBody =>
+      'Բոլոր սկանավորված և ստեղծված կոդերը կջնջվեն այս սարքի Պատմությունից։';
+
+  @override
+  String get settingsClearConfirm => 'Մաքրել';
+
+  @override
+  String get settingsCancel => 'Չեղարկել';
+
+  @override
+  String get settingsCleared => 'Պատմությունը մաքրված է';
+
+  @override
+  String get settingsPrivacyNote =>
+      'Առանց հաշիվների, գովազդի և հետևման։ Ոչինչ չի լքում այս սարքը, քանի դեռ չեք միացրել առցանց գործառույթ կամ համաժամեցում։';
+
+  @override
+  String get settingsAboutDescription =>
+      'Սկանավորեք և ստեղծեք կոդեր։ Անվճար, առանց գովազդի, հաշիվների և հետևման։ Բաց կոդ։';
+
+  @override
+  String get settingsMadeWithAbout =>
+      'Բաց կոդով Flutter փաթեթ, որը կարդում և ստեղծում է այստեղ յուրաքանչյուր կոդ';
+
+  @override
+  String get settingsSourceCode => 'Ելակետային կոդ';
+
+  @override
+  String get settingsSourceCodeDetail => 'GitHub';
+
+  @override
+  String get settingsLicences => 'Բաց կոդի լիցենզիաներ';
+
+  @override
+  String get settingsOnboardingSkip => 'Բաց թողնել';
+
+  @override
+  String get settingsOnboardingContinue => 'Շարունակել';
+
+  @override
+  String get settingsOnboardingStart => 'Սկսել';
+
+  @override
+  String settingsOnboardingStep(int step, int total) {
+    return 'Քայլ $step՝ $total-ից';
+  }
+
+  @override
+  String get settingsOnboardingWelcome => 'Սկանավորեք և ստեղծեք ցանկացած կոդ';
+
+  @override
+  String get settingsOnboardingWelcomeBody =>
+      'QR, գծիկավոր կոդեր, տոմսեր, վճարումներ և Wi‑Fi։ Անվճար, առանց գովազդի և հաշվի։';
+
+  @override
+  String get settingsOnboardingPrivate => 'Ձեր կոդերը ձերն են';
+
+  @override
+  String get settingsOnboardingPrivateBody =>
+      'Այն, ինչ սկանավորում և ստեղծում եք, մնում է ձեզ մոտ։';
+
+  @override
+  String get settingsOnboardingDevice => 'Պատմությունը մնում է այս սարքում';
+
+  @override
+  String get settingsOnboardingDeviceDetail =>
+      'Համաժամեցում՝ միայն ձեր iCloud-ին կամ Google Drive-ին, եթե ցանկանաք';
+
+  @override
+  String get settingsOnboardingOffline => 'Անցանց, քանի դեռ այլ բան չեք ասել';
+
+  @override
+  String get settingsOnboardingOfflineDetail =>
+      'Յուրաքանչյուր առցանց ստուգում անջատված է, մինչև այն միացնեք';
+
+  @override
+  String get settingsOnboardingTracking => 'Ոչինչ չի հետևվում';
+
+  @override
+  String get settingsOnboardingTrackingDetail =>
+      'Առանց հաշիվների, գովազդի և վերլուծության';
+
+  @override
+  String get settingsOnboardingCamera => 'Թույլատրեք տեսախցիկը';
+
+  @override
+  String get settingsOnboardingCameraBody =>
+      'Միայն կոդեր կարդալու համար։ Ոչինչ չի ձայնագրվում կամ պահվում, եթե դուք չպահեք նկարը կոդի հետ։';
+
+  @override
+  String get settingsOnboardingNotNow => 'Ոչ հիմա․ լուսանկարներ և ֆայլեր';
 }

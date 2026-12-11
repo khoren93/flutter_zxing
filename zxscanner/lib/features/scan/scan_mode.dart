@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/settings.dart';
+
 /// What the camera does with the codes it finds. Check-in comes with the
 /// folders of History (C3).
 enum ScanMode {
@@ -10,15 +12,20 @@ enum ScanMode {
   batch,
 }
 
-/// The camera's mode. Kept between launches in C3 (Settings).
+/// The camera's mode. Kept between launches.
 final NotifierProvider<ScanModeNotifier, ScanMode> scanModeProvider =
     NotifierProvider<ScanModeNotifier, ScanMode>(ScanModeNotifier.new);
 
 /// Holds the camera's [ScanMode].
-class ScanModeNotifier extends Notifier<ScanMode> {
+class ScanModeNotifier extends StoredNotifier<ScanMode> {
+  ScanModeNotifier() : super('scan.mode', ScanMode.single);
+
   @override
-  ScanMode build() => ScanMode.single;
+  ScanMode decode(Object json) => enumByName(ScanMode.values, json);
+
+  @override
+  Object encode(ScanMode value) => value.name;
 
   /// Switches to [mode].
-  void choose(ScanMode mode) => state = mode;
+  void choose(ScanMode mode) => save(mode);
 }

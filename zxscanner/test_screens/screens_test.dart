@@ -18,9 +18,13 @@ import 'package:zxscanner/app/app.dart';
 import 'package:zxscanner/app/preferences.dart';
 import 'package:zxscanner/app/router.dart';
 import 'package:zxscanner/app/routes.dart';
+import 'package:zxscanner/data/db/database.dart';
+import 'package:zxscanner/data/providers.dart';
+import 'package:zxscanner/features/onboarding/onboarding_page.dart';
 import 'package:zxscanner/platform/capabilities.dart';
 import 'package:zxscanner/ui/dropdown.dart';
 
+import '../test/data/support.dart';
 import '../test/support/fake_capabilities.dart';
 
 Future<void> _loadFonts() async {
@@ -48,6 +52,7 @@ Future<void> _shot(
   bool highContrast = false,
   bool camera = true,
   AppLanguage language = AppLanguage.en,
+  bool onboarded = true,
   Future<void> Function()? then,
 }) async {
   tester.view
@@ -57,8 +62,11 @@ Future<void> _shot(
       FakeAccessibilityFeatures(highContrast: highContrast);
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  final AppDatabase db = testDatabase();
+  addTearDown(db.close);
   final ProviderContainer container = ProviderContainer(
     overrides: <Override>[
+      databaseProvider.overrideWithValue(db),
       capabilitiesProvider.overrideWithValue(
         FakeCapabilities(startsOnCamera: camera, canScanScreenArea: !camera),
       ),
@@ -67,6 +75,9 @@ Future<void> _shot(
   addTearDown(container.dispose);
   container.read(themeModeProvider.notifier).choose(mode);
   container.read(languageProvider.notifier).choose(language);
+  if (onboarded) {
+    container.read(onboardedProvider.notifier).finish();
+  }
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
@@ -154,6 +165,47 @@ void main() {
       },
     ),
   );
+  for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+    final String m = mode.name;
+    for (final (String name, String location, double height)
+        in <(String, String, double)>[
+          ('settings', settingsPath, 1300),
+          ('settings-formats', settingsFormatsPath, 844),
+          ('settings-online', settingsOnlinePath, 844),
+          ('settings-privacy', settingsPrivacyPath, 844),
+          ('settings-about', settingsAboutPath, 844),
+        ]) {
+      testWidgets(
+        '$name $m',
+        (WidgetTester t) => _shot(
+          t,
+          '$name-$m',
+          size: Size(390, height),
+          mode: mode,
+          location: location,
+        ),
+      );
+    }
+    for (final OnboardingStep step in OnboardingStep.values) {
+      testWidgets(
+        'onboarding ${step.name} $m',
+        (WidgetTester t) => _shot(
+          t,
+          'onboarding-${step.name}-$m',
+          size: phone,
+          mode: mode,
+          location: welcomePath,
+          onboarded: false,
+          then: () async {
+            for (int i = 0; i < step.index; i++) {
+              await t.tap(find.text('Continue'));
+              await t.pumpAndSettle();
+            }
+          },
+        ),
+      );
+    }
+  }
   for (final AppLanguage l in <AppLanguage>[AppLanguage.ru, AppLanguage.hy]) {
     testWidgets(
       'settings ${l.name}',
