@@ -1,0 +1,16 @@
+/* What to say to Siri for the App Shortcuts (AppShortcuts.swift). */
+
+"Scan a code with ${applicationName}" = "Scan a code with ${applicationName}";
+"Scan with ${applicationName}" = "Scan with ${applicationName}";
+"${applicationName} scan" = "${applicationName} scan";
+"Scan a photo with ${applicationName}" = "Scan a photo with ${applicationName}";
+"Read a code in photos with ${applicationName}" = "Read a code in photos with ${applicationName}";
+"Read the clipboard with ${applicationName}" = "Read the clipboard with ${applicationName}";
+"Paste into ${applicationName}" = "Paste into ${applicationName}";
+"Open History in ${applicationName}" = "Open History in ${applicationName}";
+"Show my scans in ${applicationName}" = "Show my scans in ${applicationName}";
+"Create a code with ${applicationName}" = "Create a code with ${applicationName}";
+"Create a ${kind} code with ${applicationName}" = "Create a ${kind} code with ${applicationName}";
+"Make a ${kind} code in ${applicationName}" = "Make a ${kind} code in ${applicationName}";
+"Open My codes in ${applicationName}" = "Open My codes in ${applicationName}";
+"Show my code in ${applicationName}" = "Show my code in ${applicationName}";

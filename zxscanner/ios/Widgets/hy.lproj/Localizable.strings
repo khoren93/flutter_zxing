@@ -1,0 +1,18 @@
+/* The texts of the widgets and the Scan control. */
+
+"Scan a code" = "Սկանավորել կոդ";
+"Opens ZXScanner on the camera." = "Բացում է ZXScanner-ը տեսախցիկով։";
+"Scan" = "Սկան";
+"Opens the camera" = "Բացում է տեսախցիկը";
+"Opens the camera to scan a code." = "Բացում է տեսախցիկը՝ կոդ սկանավորելու համար։";
+"Photos" = "Լուսանկարներ";
+"Paste" = "Տեղադրել";
+"History" = "Պատմություն";
+"Create" = "Ստեղծել";
+"My code" = "Իմ կոդը";
+"My codes" = "Իմ կոդերը";
+"The first of My codes, ready to be scanned." = "Իմ կոդերից առաջինը՝ սկանավորման համար պատրաստ։";
+"Two of My codes, ready to be scanned." = "Իմ կոդերից երկուսը՝ սկանավորման համար պատրաստ։";
+"Tap to show the code" = "Հպեք՝ կոդը ցույց տալու համար";
+"Opens the code full screen" = "Բացում է կոդը ամբողջ էկրանով";
+"Open My codes" = "Բացել իմ կոդերը";

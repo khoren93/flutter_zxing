@@ -1,0 +1,32 @@
+/* The texts of the app's intents (EntryIntents.swift, ScanIntent.swift, AppShortcuts.swift). */
+
+"Scan a code" = "Сканировать код";
+"Opens ZXScanner on the camera." = "Открывает ZXScanner с камерой.";
+"Scan from photos" = "Сканировать из фото";
+"Opens ZXScanner and picks photos to read codes in." = "Открывает ZXScanner и выбор фото, чтобы прочитать на них коды.";
+"Read the clipboard" = "Прочитать буфер обмена";
+"Opens ZXScanner and reads the code in the copied picture or text." = "Открывает ZXScanner и читает код в скопированной картинке или тексте.";
+"Open History" = "Открыть историю";
+"Opens the codes you scanned and made, searching for words if you give them." = "Открывает отсканированные и созданные коды и ищет слова, если они заданы.";
+"Search for" = "Искать";
+"Open History searching for ${search}" = "Открыть историю с поиском ${search}";
+"Create a code" = "Создать код";
+"Opens the form of a kind of code, or every kind when none is given." = "Открывает форму выбранного вида кода или все виды, если вид не задан.";
+"Kind" = "Вид";
+"Create a ${kind} code" = "Создать код: ${kind}";
+"Open My codes" = "Открыть мои коды";
+"Opens your own codes, such as your Wi‑Fi or your card, to show them." = "Открывает ваши коды, например Wi‑Fi или визитку, чтобы их показать.";
+"Kind of code" = "Вид кода";
+"Link" = "Ссылка";
+"Text" = "Текст";
+"Wi‑Fi" = "Wi‑Fi";
+"Contact" = "Контакт";
+"Email" = "Почта";
+"Phone call" = "Звонок";
+"Message" = "Сообщение";
+"Location" = "Место";
+"Event" = "Событие";
+"Product" = "Товар";
+"Scan" = "Скан";
+"History" = "История";
+"My codes" = "Мои коды";

@@ -1,0 +1,32 @@
+/* The texts of the app's intents (EntryIntents.swift, ScanIntent.swift, AppShortcuts.swift). */
+
+"Scan a code" = "Scan a code";
+"Opens ZXScanner on the camera." = "Opens ZXScanner on the camera.";
+"Scan from photos" = "Scan from photos";
+"Opens ZXScanner and picks photos to read codes in." = "Opens ZXScanner and picks photos to read codes in.";
+"Read the clipboard" = "Read the clipboard";
+"Opens ZXScanner and reads the code in the copied picture or text." = "Opens ZXScanner and reads the code in the copied picture or text.";
+"Open History" = "Open History";
+"Opens the codes you scanned and made, searching for words if you give them." = "Opens the codes you scanned and made, searching for words if you give them.";
+"Search for" = "Search for";
+"Open History searching for ${search}" = "Open History searching for ${search}";
+"Create a code" = "Create a code";
+"Opens the form of a kind of code, or every kind when none is given." = "Opens the form of a kind of code, or every kind when none is given.";
+"Kind" = "Kind";
+"Create a ${kind} code" = "Create a ${kind} code";
+"Open My codes" = "Open My codes";
+"Opens your own codes, such as your Wi‑Fi or your card, to show them." = "Opens your own codes, such as your Wi‑Fi or your card, to show them.";
+"Kind of code" = "Kind of code";
+"Link" = "Link";
+"Text" = "Text";
+"Wi‑Fi" = "Wi‑Fi";
+"Contact" = "Contact";
+"Email" = "Email";
+"Phone call" = "Phone call";
+"Message" = "Message";
+"Location" = "Location";
+"Event" = "Event";
+"Product" = "Product";
+"Scan" = "Scan";
+"History" = "History";
+"My codes" = "My codes";

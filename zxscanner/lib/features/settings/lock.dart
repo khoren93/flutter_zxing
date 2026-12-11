@@ -46,9 +46,8 @@ final class LockSettings {
 /// The lock of History; kept between launches.
 ///
 /// Whatever shows History outside its own pages must leave it out while
-/// [LockSettings.on]: the menu bar's recent codes do (DesktopMenuHost);
-/// search in the system (Spotlight, App Search), widgets and shortcuts must
-/// check it too when they come.
+/// [LockSettings.on]: the menu bar's recent codes do (DesktopMenuHost), and
+/// so do Spotlight and the widgets (SystemSurfacesHost).
 final NotifierProvider<LockSettingsNotifier, LockSettings>
 lockSettingsProvider = NotifierProvider<LockSettingsNotifier, LockSettings>(
   LockSettingsNotifier.new,
