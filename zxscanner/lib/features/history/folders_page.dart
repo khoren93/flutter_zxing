@@ -54,6 +54,7 @@ class FoldersPage extends ConsumerWidget {
                   const SizedBox(width: space3),
                   Expanded(
                     child: Semantics(
+                      container: true,
                       header: true,
                       child: Text(
                         l10n.historyFoldersAndTags,
@@ -283,9 +284,10 @@ class _FolderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
+    // The long press is the row's own, so screen readers offer it there.
     return GestureDetector(
-      onLongPress: onMenu,
       onSecondaryTap: onMenu,
+      excludeFromSemantics: true,
       child: ZxRow(
         leading: FolderIcon(folder.folder),
         title: folder.folder.name,
@@ -301,6 +303,7 @@ class _FolderRow extends StatelessWidget {
         ),
         chevron: true,
         onTap: onTap,
+        onLongPress: onMenu,
       ),
     );
   }
@@ -319,13 +322,14 @@ class _TagCountChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-    onLongPress: onMenu,
     onSecondaryTap: onMenu,
+    excludeFromSemantics: true,
     child: ZxChip(
       label: '#${tag.tag.name}',
       count: tag.codes,
       selected: false,
       onTap: onTap,
+      onLongPress: onMenu,
     ),
   );
 }
@@ -354,6 +358,7 @@ class HistorySideFolders extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 16, 12, 6),
           child: Semantics(
+            container: true,
             header: true,
             child: Text(
               l10n.historyFolders.toUpperCase(),

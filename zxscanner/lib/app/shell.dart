@@ -15,6 +15,7 @@ import '../platform/capabilities.dart';
 import '../ui/buttons.dart';
 import '../ui/glass.dart';
 import '../ui/icons.dart';
+import '../ui/large_content.dart';
 import '../ui/tappable.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
@@ -83,8 +84,13 @@ class AppShell extends ConsumerWidget {
     return ImportDropTarget(
       child: CallbackShortcuts(
         bindings: keys,
-        // Keeps keyboard shortcuts working when nothing else has focus.
-        child: Focus(autofocus: true, child: BackdropGroup(child: body)),
+        // Keeps keyboard shortcuts working when nothing else has focus; not
+        // a Tab stop, it shows nothing.
+        child: Focus(
+          autofocus: true,
+          skipTraversal: true,
+          child: BackdropGroup(child: body),
+        ),
       ),
     );
   }
@@ -100,8 +106,14 @@ class _PhoneShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final MediaQueryData media = MediaQuery.of(context);
     final ZxColors c = ZxTheme.of(context).colors;
+    // Glass only over the camera itself: a page pushed over it (Import) and
+    // a Scan page without a camera are light, and so is the bar there.
     final bool overCamera =
-        AppSection.values[shell.currentIndex] == AppSection.scan;
+        AppSection.values[shell.currentIndex] == AppSection.scan &&
+        ProviderScope.containerOf(context)
+            .read(capabilitiesProvider)
+            .startsOnCamera &&
+        GoRouter.of(context).state.uri.path == AppSection.scan.path;
     final double bottom = media.padding.bottom > 0
         ? media.padding.bottom
         : tabBarMargin;
@@ -245,35 +257,40 @@ class _Tab extends StatelessWidget {
     final Color? fill = current
         ? (overCamera ? const Color(0x292EE6B5) : c.lockSoft)
         : null;
-    return Tappable(
-      onTap: onTap,
-      role: SemanticsRole.tab,
-      selected: current,
-      semanticLabel: sectionLabel(context, section),
-      excludeChildSemantics: true,
-      builder: (BuildContext context, TapState state) => AnimatedContainer(
-        duration: motion(context, motionFast),
-        curve: easeStandard,
-        decoration: ShapeDecoration(
-          color: fill,
-          shape: StadiumBorder(
-            side: current && zx.highContrast && !overCamera
-                ? BorderSide(color: c.lockInk, width: 2)
-                : BorderSide.none,
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            ScannerIcon(sectionIcon(section), color: ink),
-            const SizedBox(height: 2),
-            Text(
-              sectionLabel(context, section),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: zx.text.tab.copyWith(color: ink),
+    // Tab labels grow to 135 % only; a long press shows one large.
+    return CappedText(
+      label: sectionLabel(context, section),
+      icon: sectionIcon(section),
+      child: Tappable(
+        onTap: onTap,
+        role: SemanticsRole.tab,
+        selected: current,
+        semanticLabel: sectionLabel(context, section),
+        excludeChildSemantics: true,
+        builder: (BuildContext context, TapState state) => AnimatedContainer(
+          duration: motion(context, motionFast),
+          curve: easeStandard,
+          decoration: ShapeDecoration(
+            color: fill,
+            shape: StadiumBorder(
+              side: current && zx.highContrast && !overCamera
+                  ? BorderSide(color: c.lockInk, width: 2)
+                  : BorderSide.none,
             ),
-          ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              ScannerIcon(sectionIcon(section), color: ink),
+              const SizedBox(height: 2),
+              Text(
+                sectionLabel(context, section),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: zx.text.tab.copyWith(color: ink),
+              ),
+            ],
+          ),
         ),
       ),
     );

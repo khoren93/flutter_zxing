@@ -158,11 +158,14 @@ class _KindsPageState extends State<KindsPage> {
           padding: const EdgeInsets.only(left: space1, bottom: space2),
           child: Row(
             children: <Widget>[
-              Semantics(
-                header: true,
-                child: Text(
-                  title.toUpperCase(),
-                  style: zx.text.caption.copyWith(color: zx.colors.inkMuted),
+              Flexible(
+                child: Semantics(
+                  container: true,
+                  header: true,
+                  child: Text(
+                    title.toUpperCase(),
+                    style: zx.text.caption.copyWith(color: zx.colors.inkMuted),
+                  ),
                 ),
               ),
               const SizedBox(width: space2),

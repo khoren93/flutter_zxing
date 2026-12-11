@@ -20,6 +20,7 @@ import '../../platform/code_maker.dart';
 import '../../ui/buttons.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_content.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
@@ -488,7 +489,10 @@ class _Formats extends StatelessWidget {
       label: l10n.transferFormat,
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints box) {
-          final double width = (box.maxWidth - space2) / 2;
+          // One in a row with large text: the words stay whole.
+          final double width = isLargeText(context) && box.maxWidth < 600
+              ? box.maxWidth
+              : (box.maxWidth - space2) / 2;
           return Wrap(
             spacing: space2,
             runSpacing: space2,

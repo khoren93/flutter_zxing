@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_zxing/content.dart';
 import 'package:flutter_zxing/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/scanned.dart';
 import '../../platform/code_maker.dart';
 
 /// Symbols made lately, so lists and the preview do not encode the same
@@ -126,11 +128,19 @@ class _CodeImageState extends ConsumerState<CodeImage> {
     final BarcodeStyle style = _styleOf?.logo == widget.style.logo
         ? widget.style
         : (_styleOf ?? widget.style);
+    // Says what the code holds, not only that there is one.
+    final String? payload = widget.spec.payload;
+    final String holds = payload == null || payload.isEmpty
+        ? widget.spec.format.displayName
+        : '${widget.spec.format.displayName}: '
+              '${contentTitle(BarcodeContent.parseText(payload), payload)}';
     return BarcodeView.symbol(
       symbol,
       style: style,
       width: widget.size,
-      semanticLabel: widget.semanticLabel,
+      semanticLabel: widget.semanticLabel == null
+          ? holds
+          : '${widget.semanticLabel}. $holds',
     );
   }
 }

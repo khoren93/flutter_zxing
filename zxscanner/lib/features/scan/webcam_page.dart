@@ -195,6 +195,8 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
       },
       child: Focus(
         autofocus: true,
+        // For the shortcuts only: not a Tab stop.
+        skipTraversal: true,
         child: Scaffold(
           body: SafeArea(
             child: LayoutBuilder(
@@ -292,6 +294,7 @@ class _Header extends StatelessWidget {
               const SizedBox(width: space2),
             ],
             Semantics(
+              container: true,
               header: true,
               child: Text(
                 context.l10n.webcamTitle,

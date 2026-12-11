@@ -1021,6 +1021,7 @@ class _StylePageState extends ConsumerState<StylePage> {
                   const SizedBox(width: space3),
                   Expanded(
                     child: Semantics(
+                      container: true,
                       header: true,
                       child: Text(
                         l.createStyle,

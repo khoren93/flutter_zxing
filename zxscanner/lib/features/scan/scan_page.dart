@@ -22,6 +22,7 @@ import '../../ui/buttons.dart';
 import '../../ui/dropdown.dart';
 import '../../ui/glass.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_content.dart';
 import '../../ui/page.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
@@ -388,28 +389,37 @@ class _CameraScanState extends ConsumerState<CameraScan> {
                         left: safe.left + 80,
                         right: safe.right + 80,
                         top: safe.top + 14,
+                        // The mode's text grows to 135 % only, as the
+                        // scanner's own buttons do; a long press shows it.
                         child: Center(
-                          child: ZxDropdown<ScanMode>(
-                            overCamera: true,
-                            items: <ZxDropdownItem<ScanMode>>[
-                              ZxDropdownItem<ScanMode>(
-                                ScanMode.single,
-                                context.l10n.scanModeSingle,
-                              ),
-                              ZxDropdownItem<ScanMode>(
-                                ScanMode.batch,
-                                context.l10n.scanModeBatch,
-                              ),
-                              ZxDropdownItem<ScanMode>(
-                                ScanMode.checkIn,
-                                context.l10n.scanModeCheckIn,
-                              ),
-                            ],
-                            value: mode,
-                            onChanged: ref
-                                .read(scanModeProvider.notifier)
-                                .choose,
-                            semanticLabel: context.l10n.scanMode,
+                          child: CappedText(
+                            label: switch (mode) {
+                              ScanMode.single => context.l10n.scanModeSingle,
+                              ScanMode.batch => context.l10n.scanModeBatch,
+                              ScanMode.checkIn => context.l10n.scanModeCheckIn,
+                            },
+                            child: ZxDropdown<ScanMode>(
+                              overCamera: true,
+                              items: <ZxDropdownItem<ScanMode>>[
+                                ZxDropdownItem<ScanMode>(
+                                  ScanMode.single,
+                                  context.l10n.scanModeSingle,
+                                ),
+                                ZxDropdownItem<ScanMode>(
+                                  ScanMode.batch,
+                                  context.l10n.scanModeBatch,
+                                ),
+                                ZxDropdownItem<ScanMode>(
+                                  ScanMode.checkIn,
+                                  context.l10n.scanModeCheckIn,
+                                ),
+                              ],
+                              value: mode,
+                              onChanged: ref
+                                  .read(scanModeProvider.notifier)
+                                  .choose,
+                              semanticLabel: context.l10n.scanMode,
+                            ),
                           ),
                         ),
                       ),

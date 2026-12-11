@@ -594,5 +594,53 @@ void main() {
       expect(find.text('1 code'), findsOneWidget);
       expect(find.text('Saved to History.'), findsOneWidget);
     });
+
+    testWidgets('Escape skips a locked PDF, as Skip does', (
+      WidgetTester tester,
+    ) async {
+      final FakeImportSources sources = FakeImportSources()
+        ..nextFiles = <ImportFile>[fakeFile('locked.pdf')];
+      final ProviderContainer container = await openSources(
+        tester,
+        sources,
+        FakeCodeReaders(
+          pdfs: <String, List<List<Barcode>>>{
+            'locked.pdf': <List<Barcode>>[
+              <Barcode>[qr('A')],
+            ],
+          },
+          passwords: <String, String>{'locked.pdf': 'right'},
+        ),
+      );
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Files'));
+        await tester.pump();
+        while (container.read(importSessionProvider).password == null) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('locked.pdf has a password'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('locked.pdf has a password'), findsNothing);
+      for (
+        int i = 0;
+        i < 100 &&
+            container.read(importSessionProvider).phase != ImportPhase.done;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(container.read(importSessionProvider).phase, ImportPhase.done);
+      expect(container.read(importSessionProvider).password, isNull);
+      await tester.pumpAndSettle();
+    });
   });
 }

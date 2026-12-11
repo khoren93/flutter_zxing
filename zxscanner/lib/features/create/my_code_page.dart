@@ -180,6 +180,7 @@ class _MyCodePageState extends ConsumerState<MyCodePage> {
                   ),
                   Expanded(
                     child: Semantics(
+                      container: true,
                       header: true,
                       child: Text(
                         l.createMyCodes,
@@ -218,7 +219,10 @@ class _MyCodePageState extends ConsumerState<MyCodePage> {
                   children: <Widget>[
                     for (int i = 0; i < codes.length; i++)
                       AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
+                        duration: motion(
+                          context,
+                          const Duration(milliseconds: 200),
+                        ),
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         width: i == index ? 18 : 6,
                         height: 6,

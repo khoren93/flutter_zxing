@@ -99,6 +99,7 @@ class HistorySheet extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: Semantics(
+                        container: true,
                         header: true,
                         child: Text(
                           title,
@@ -167,6 +168,7 @@ class SheetLabel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(space1, 0, space1, 10),
       child: Semantics(
+        container: true,
         header: true,
         child: Text(
           text.toUpperCase(),
@@ -611,6 +613,7 @@ class _NameDialogState extends State<_NameDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Semantics(
+                container: true,
                 header: true,
                 child: Text(
                   widget.title,

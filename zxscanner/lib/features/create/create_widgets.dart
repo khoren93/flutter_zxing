@@ -6,6 +6,7 @@ import '../../app/l10n.dart';
 import '../../app/layout.dart';
 import '../../ui/buttons.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_content.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
@@ -47,6 +48,7 @@ class CreateHeader extends StatelessWidget {
           ],
           Expanded(
             child: Semantics(
+              container: true,
               header: true,
               child: Text(
                 title,
@@ -82,15 +84,17 @@ class CreateSection extends StatelessWidget {
     final ZxTheme zx = ZxTheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(left: space1, top: space2),
-      child: Row(
+      // The link goes under the title when large text leaves no room.
+      child: OverflowBar(
+        alignment: MainAxisAlignment.spaceBetween,
+        overflowAlignment: OverflowBarAlignment.end,
         children: <Widget>[
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                title.toUpperCase(),
-                style: zx.text.caption.copyWith(color: zx.colors.inkMuted),
-              ),
+          Semantics(
+            container: true,
+            header: true,
+            child: Text(
+              title.toUpperCase(),
+              style: zx.text.caption.copyWith(color: zx.colors.inkMuted),
             ),
           ),
           if (link != null)
@@ -167,9 +171,17 @@ class TileGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints box) {
-      // More columns on wide windows, never tiles narrower than 76.
-      final int n = (box.maxWidth / 96).floor().clamp(2, columns * 2);
-      final int cols = box.maxWidth >= 600 ? n : columns;
+      // More columns on wide windows, never tiles narrower than 76; with
+      // large text, wider tiles keep their words whole.
+      final double grow = isLargeText(context)
+          ? MediaQuery.textScalerOf(context).scale(1)
+          : 1;
+      final int n = (box.maxWidth / (96 * grow)).floor().clamp(2, columns * 2);
+      final int cols = box.maxWidth >= 600
+          ? n
+          : grow > 1
+          ? (box.maxWidth / (76 * grow)).floor().clamp(2, columns)
+          : columns;
       final double w = (box.maxWidth - (cols - 1) * space2) / cols;
       return Wrap(
         spacing: space2,
@@ -341,6 +353,7 @@ class CreateSheet extends StatelessWidget {
                     children: <Widget>[
                       Expanded(
                         child: Semantics(
+                          container: true,
                           header: true,
                           child: Text(
                             title,
@@ -390,6 +403,7 @@ class CreateConfirm extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Semantics(
+                container: true,
                 header: true,
                 child: Text(
                   title,

@@ -1,7 +1,10 @@
 import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'controls.dart';
+import 'dropdown.dart';
 import 'icons.dart';
+import 'large_content.dart';
 import 'tappable.dart';
 import 'theme.dart';
 import 'tokens.dart';
@@ -89,6 +92,7 @@ class ZxRow extends StatelessWidget {
     this.onTap,
     this.chevron = false,
     this.semanticLabel,
+    this.onLongPress,
     super.key,
   });
 
@@ -105,6 +109,9 @@ class ZxRow extends StatelessWidget {
 
   final String? semanticLabel;
 
+  /// A menu on a long press, also offered to screen readers.
+  final VoidCallback? onLongPress;
+
   @override
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
@@ -116,41 +123,61 @@ class ZxRow extends StatelessWidget {
           : null,
       padding: const EdgeInsets.symmetric(horizontal: space4, vertical: space2),
       child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints box) => Row(
-          children: <Widget>[
-            if (leading != null) ...<Widget>[
-              leading!,
-              const SizedBox(width: space3),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(title, style: zx.text.row.copyWith(color: c.ink)),
-                  if (detail != null)
-                    Text(
-                      detail!,
-                      style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+        builder: (BuildContext context, BoxConstraints box) {
+          // With large text on a phone the control goes under the title,
+          // which then keeps whole words.
+          final bool stacked =
+              trailing != null && box.maxWidth < 600 && isLargeText(context);
+          return Row(
+            children: <Widget>[
+              if (leading != null) ...<Widget>[
+                leading!,
+                const SizedBox(width: space3),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    // A switch or a menu at the end is labelled with the
+                    // title already: merged, the title was read twice.
+                    ExcludeSemantics(
+                      excluding:
+                          onTap == null &&
+                          (trailing is ZxSwitch || trailing is ZxDropdown),
+                      child: Text(
+                        title,
+                        style: zx.text.row.copyWith(color: c.ink),
+                      ),
                     ),
-                ],
+                    if (detail != null)
+                      Text(
+                        detail!,
+                        style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+                      ),
+                    if (stacked) ...<Widget>[
+                      const SizedBox(height: space1),
+                      trailing!,
+                    ],
+                  ],
+                ),
               ),
-            ),
-            if (trailing != null) ...<Widget>[
-              const SizedBox(width: space3),
-              // A long value, such as a language with the system's, gives
-              // way to the title and ends with an ellipsis.
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: box.maxWidth * 0.6),
-                child: trailing,
-              ),
+              if (trailing != null && !stacked) ...<Widget>[
+                const SizedBox(width: space3),
+                // A long value, such as a language with the system's, gives
+                // way to the title and ends with an ellipsis.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * 0.6),
+                  child: trailing,
+                ),
+              ],
+              if (chevron) ...<Widget>[
+                const SizedBox(width: space2),
+                ScannerIcon(ZxIcons.chev, size: 20, color: c.inkMuted),
+              ],
             ],
-            if (chevron) ...<Widget>[
-              const SizedBox(width: space2),
-              ScannerIcon(ZxIcons.chev, size: 20, color: c.inkMuted),
-            ],
-          ],
-        ),
+          );
+        },
       ),
     );
     if (onTap == null) {
@@ -158,6 +185,7 @@ class ZxRow extends StatelessWidget {
     }
     return Tappable(
       onTap: onTap,
+      onLongPress: onLongPress,
       semanticLabel: semanticLabel,
       focusRadius: BorderRadius.circular(radiusMd),
       builder: (BuildContext context, TapState state) => row(state),
@@ -220,6 +248,7 @@ class ZxSectionLabel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(space3, space3, space3, space1),
       child: Semantics(
+        container: true,
         header: true,
         child: Text(
           text.toUpperCase(),

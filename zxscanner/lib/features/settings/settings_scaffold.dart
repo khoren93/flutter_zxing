@@ -55,6 +55,7 @@ class SettingsScaffold extends StatelessWidget {
                       ],
                       Expanded(
                         child: Semantics(
+                          container: true,
                           header: true,
                           child: Text(
                             title,
@@ -134,7 +135,8 @@ class SettingsNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: ShapeDecoration(
-        color: c.raised.withValues(alpha: 0.6),
+        // Solid with Increase Contrast: nothing shows through.
+        color: zx.highContrast ? c.raised : c.raised.withValues(alpha: 0.6),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusMd),
           side: BorderSide(color: c.line, width: zx.edgeWidth),

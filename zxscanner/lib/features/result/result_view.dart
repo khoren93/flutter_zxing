@@ -16,6 +16,7 @@ import '../../platform/online_facts.dart';
 import '../../platform/system_actions.dart';
 import '../../ui/buttons.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_content.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
@@ -201,8 +202,9 @@ class _ResultViewState extends ConsumerState<ResultView> {
       bindings: <ShortcutActivator, VoidCallback>{
         // Return does the main action, ⌘C (Ctrl+C) copies (board
         // ZxsResultDesktop).
-        const SingleActivator(LogicalKeyboardKey.enter): () =>
-            unawaited(_run(card.primary?.intent)),
+        const SingleActivator(LogicalKeyboardKey.enter): pressFocusedOr(
+          () => unawaited(_run(card.primary?.intent)),
+        ),
         if (card.copyText case final String text)
           SingleActivator(
             LogicalKeyboardKey.keyC,
@@ -213,6 +215,8 @@ class _ResultViewState extends ConsumerState<ResultView> {
       },
       child: Focus(
         autofocus: true,
+        // For the shortcuts only: not a Tab stop.
+        skipTraversal: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -404,21 +408,28 @@ class _Hero extends StatelessWidget {
     final Widget text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            ScannerIcon(card.icon, size: 16, color: c.inkMuted),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                card.kind.toUpperCase(),
-                style: zx.text.caption.copyWith(color: c.inkMuted),
+        // Read with the title as one heading: "Wi‑Fi, Studio 5G" (board
+        // ZxsA11yVoice); the capitals would be spelt out.
+        ExcludeSemantics(
+          child: Row(
+            children: <Widget>[
+              ScannerIcon(card.icon, size: 16, color: c.inkMuted),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  card.kind.toUpperCase(),
+                  style: zx.text.caption.copyWith(color: c.inkMuted),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 6),
         Semantics(
+          container: true,
           header: true,
+          label: '${card.kind}, ${card.title}',
+          excludeSemantics: true,
           child: Text(
             card.title,
             style: card.titleMono
@@ -461,7 +472,7 @@ class _Hero extends StatelessWidget {
       ],
     );
     // From 150 % text the picture goes above the title (board ZxsA11yText).
-    final bool large = MediaQuery.textScalerOf(context).scale(10) >= 15;
+    final bool large = isLargeText(context);
     final Widget picture = BarcodeThumbnail(code.barcode, size: 96);
     if (large) {
       return Column(
@@ -572,6 +583,7 @@ class _CheckPanel extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Semantics(
+                    container: true,
                     header: true,
                     child: Text(
                       check.title,
@@ -675,9 +687,11 @@ class OnlineBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
     final Color ink = zx.colors.focus;
+    // Grows and wraps with large text; always in a Wrap, so its width is
+    // bounded.
     return Container(
-      height: 20,
-      padding: const EdgeInsets.symmetric(horizontal: 7),
+      constraints: const BoxConstraints(minHeight: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
       decoration: BoxDecoration(
         color: ink.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(6),
@@ -688,12 +702,14 @@ class OnlineBadge extends StatelessWidget {
         children: <Widget>[
           ScannerIcon(ZxIcons.globe, size: 11, color: ink),
           const SizedBox(width: space1),
-          Text(
-            (label ?? context.l10n.resultOnline).toUpperCase(),
-            style: zx.text.caption.copyWith(
-              color: ink,
-              fontSize: 10,
-              height: 14 / 10,
+          Flexible(
+            child: Text(
+              (label ?? context.l10n.resultOnline).toUpperCase(),
+              style: zx.text.caption.copyWith(
+                color: ink,
+                fontSize: 10,
+                height: 14 / 10,
+              ),
             ),
           ),
         ],
@@ -754,7 +770,7 @@ class _Actions extends StatelessWidget {
         ),
     ];
     // Side by side; under each other with large text (board ZxsA11yText).
-    if (MediaQuery.textScalerOf(context).scale(10) >= 15) {
+    if (isLargeText(context)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -788,50 +804,57 @@ class _Quick extends StatelessWidget {
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
-    return Row(
-      children: <Widget>[
-        for (int i = 0; i < actions.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(width: space2),
-          Expanded(
-            child: Tappable(
-              onTap: () => onRun(actions[i].intent),
-              semanticLabel: actions[i].label,
-              excludeChildSemantics: true,
-              focusRadius: BorderRadius.circular(18),
-              builder: (BuildContext context, TapState state) => PressFade(
-                state: state,
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 64),
-                  padding: const EdgeInsets.symmetric(vertical: space2),
-                  decoration: BoxDecoration(
-                    color: state.hovered
-                        ? Color.alphaBlend(
-                            c.ink.withValues(alpha: 0.04),
-                            c.raised,
-                          )
-                        : c.raised,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: c.line, width: zx.edgeWidth),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      if (actions[i].icon case final ScannerIconData icon)
-                        ScannerIcon(icon, size: 22, color: c.lockInk),
-                      const SizedBox(height: space1),
-                      Text(
-                        actions[i].label,
-                        textAlign: TextAlign.center,
-                        style: zx.text.tab.copyWith(color: c.lockInk),
-                      ),
-                    ],
+    // Two in a row with large text, so the names keep whole words.
+    final int perRow = isLargeText(context) && actions.length > 2
+        ? 2
+        : actions.length;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) => Wrap(
+        spacing: space2,
+        runSpacing: space2,
+        children: <Widget>[
+          for (int i = 0; i < actions.length; i++)
+            SizedBox(
+              width: (box.maxWidth - (perRow - 1) * space2) / perRow,
+              child: Tappable(
+                onTap: () => onRun(actions[i].intent),
+                semanticLabel: actions[i].label,
+                excludeChildSemantics: true,
+                focusRadius: BorderRadius.circular(18),
+                builder: (BuildContext context, TapState state) => PressFade(
+                  state: state,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 64),
+                    padding: const EdgeInsets.symmetric(vertical: space2),
+                    decoration: BoxDecoration(
+                      color: state.hovered
+                          ? Color.alphaBlend(
+                              c.ink.withValues(alpha: 0.04),
+                              c.raised,
+                            )
+                          : c.raised,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: c.line, width: zx.edgeWidth),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        if (actions[i].icon case final ScannerIconData icon)
+                          ScannerIcon(icon, size: 22, color: c.lockInk),
+                        const SizedBox(height: space1),
+                        Text(
+                          actions[i].label,
+                          textAlign: TextAlign.center,
+                          style: zx.text.tab.copyWith(color: c.lockInk),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
         ],
-      ],
+      ),
     );
   }
 }
@@ -934,13 +957,17 @@ class _OnlinePanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(
+            // The badge goes under the label when large text leaves no
+            // room beside it.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: space2,
+              runSpacing: space1,
               children: <Widget>[
-                Expanded(
-                  child: Text(
-                    online.label.toUpperCase(),
-                    style: zx.text.caption.copyWith(color: c.inkMuted),
-                  ),
+                Text(
+                  online.label.toUpperCase(),
+                  style: zx.text.caption.copyWith(color: c.inkMuted),
                 ),
                 OnlineBadge(label: online.service),
               ],
@@ -1024,7 +1051,7 @@ class _FieldRowState extends State<_FieldRow> {
       children: <Widget>[
         Semantics(
           // A hidden password is read as hidden, not as its dots.
-          label: hidden ? '${f.label}, ${texts.hide}' : null,
+          label: hidden ? context.l10n.resultValueHidden : null,
           excludeSemantics: hidden,
           child: hidden
               ? Text('•' * 12, style: valueStyle)
@@ -1055,24 +1082,40 @@ class _FieldRowState extends State<_FieldRow> {
           )
         : null;
     // With large text the label goes above the value (board ZxsA11yText).
-    final bool large = MediaQuery.textScalerOf(context).scale(10) >= 15;
+    final bool large = isLargeText(context);
+    // Label and value are one item for screen readers: "Network, Studio
+    // 5G"; the row's button stays an item of its own.
     return Container(
       constraints: const BoxConstraints(minHeight: 52),
-      padding: const EdgeInsets.fromLTRB(space4, 6, space2, 6),
+      padding: const EdgeInsets.fromLTRB(space4, 0, space2, 0),
       child: Row(
         children: <Widget>[
-          if (large)
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[label, const SizedBox(height: 2), value],
+          Expanded(
+            child: MergeSemantics(
+              // The padding is inside: the item is the row's full height.
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 52),
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                alignment: AlignmentDirectional.centerStart,
+                child: large
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          label,
+                          const SizedBox(height: 2),
+                          value,
+                        ],
+                      )
+                    : Row(
+                        children: <Widget>[
+                          SizedBox(width: 104, child: label),
+                          const SizedBox(width: space3),
+                          Expanded(child: value),
+                        ],
+                      ),
               ),
-            )
-          else ...<Widget>[
-            SizedBox(width: 104, child: label),
-            const SizedBox(width: space3),
-            Expanded(child: value),
-          ],
+            ),
+          ),
           if (trailing != null) trailing else const SizedBox(width: space2),
         ],
       ),
@@ -1428,6 +1471,7 @@ class ResultDetailsView extends ConsumerWidget {
                         ),
                         const SizedBox(height: 6),
                         Semantics(
+                          container: true,
                           header: true,
                           child: Text(
                             b.format == BarcodeFormat.unknown

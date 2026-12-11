@@ -800,8 +800,9 @@ class _Preview extends StatelessWidget {
     final ZxColors c = zx.colors;
     final CodeSpec? spec = this.spec;
     final List<BarcodeFormat> formats = draft.kind.formats;
+    // At least the code's place; taller with large text.
     Widget blocked(String title, String detail) => Container(
-      height: 200,
+      constraints: const BoxConstraints(minHeight: 200),
       alignment: Alignment.center,
       padding: const EdgeInsets.all(space4),
       decoration: BoxDecoration(

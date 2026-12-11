@@ -114,13 +114,17 @@ class OnlineFactsPanel extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(
+            // The badge goes under the label when large text leaves no
+            // room beside it.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: space2,
+              runSpacing: space1,
               children: <Widget>[
-                Expanded(
-                  child: Text(
-                    online.label.toUpperCase(),
-                    style: zx.text.caption.copyWith(color: c.inkMuted),
-                  ),
+                Text(
+                  online.label.toUpperCase(),
+                  style: zx.text.caption.copyWith(color: c.inkMuted),
                 ),
                 OnlineBadge(label: found?.source ?? online.service),
               ],
@@ -182,6 +186,7 @@ class OnlineAskDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Semantics(
+                container: true,
                 header: true,
                 child: Text(
                   title,

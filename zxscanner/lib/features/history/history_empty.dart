@@ -158,6 +158,7 @@ class _Title extends StatelessWidget {
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
     return Semantics(
+      container: true,
       header: true,
       liveRegion: true,
       child: Text(

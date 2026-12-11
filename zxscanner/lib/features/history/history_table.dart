@@ -69,6 +69,7 @@ class HistoryTable extends ConsumerWidget {
                   children: <Widget>[
                     Expanded(
                       child: Semantics(
+                        container: true,
                         header: true,
                         child: Text(
                           l10n.sectionHistory,
@@ -250,120 +251,116 @@ class _TableRow extends StatelessWidget {
     final String format = formatLabel(code.format);
     final String folder = entry.folderName ?? '—';
     final Color mark = searchMark(c);
-    return Semantics(
-      customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+    return Tappable(
+      onTap: onTap,
+      selected: selected,
+      // On the row's own node: a Semantics above it gave them to the list.
+      customActions: <CustomSemanticsAction, VoidCallback>{
         CustomSemanticsAction(
           label: selected ? l10n.historyClearSelection : l10n.historySelect,
         ): onCheck,
         CustomSemanticsAction(label: l10n.historyActions): onMenu,
       },
-      child: Tappable(
-        onTap: onTap,
-        selected: selected,
-        semanticLabel: <String>[
-          title,
-          if (entry.repeats > 1) l10n.historyRepeats(entry.repeats),
-          kind,
-          format,
-          if (entry.folderName != null) entry.folderName!,
-          when,
-          if (entry.favourite) l10n.historyFavourite,
-        ].join(', '),
-        excludeChildSemantics: true,
-        focusRadius: BorderRadius.circular(radiusMd),
-        builder: (BuildContext context, TapState state) => GestureDetector(
-          onSecondaryTap: onMenu,
-          onLongPress: onMenu,
-          child: Container(
-            margin: const EdgeInsets.only(bottom: 2),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: selected
-                  ? c.lockSoft
-                  : (state.hovered ? c.ink.withValues(alpha: 0.04) : null),
-              borderRadius: BorderRadius.circular(radiusMd),
-            ),
-            child: Row(
-              children: <Widget>[
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onCheck,
-                  child: ExcludeSemantics(child: ZxCheck(value: selected)),
-                ),
-                const SizedBox(width: 14),
-                CodeThumbnail(code, size: 44),
-                const SizedBox(width: 14),
-                Expanded(
-                  flex: HistoryTable._flex[0],
-                  child: Row(
-                    children: <Widget>[
-                      Flexible(
-                        child: Text.rich(
-                          highlighted(
-                            title,
-                            words,
-                            zx.text.row.copyWith(color: c.ink),
-                            mark,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+      semanticLabel: <String>[
+        title,
+        if (entry.repeats > 1) l10n.historyRepeats(entry.repeats),
+        kind,
+        format,
+        if (entry.folderName != null) entry.folderName!,
+        when,
+        if (entry.favourite) l10n.historyFavourite,
+      ].join(', '),
+      excludeChildSemantics: true,
+      focusRadius: BorderRadius.circular(radiusMd),
+      builder: (BuildContext context, TapState state) => GestureDetector(
+        onSecondaryTap: onMenu,
+        onLongPress: onMenu,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: selected
+                ? c.lockSoft
+                : (state.hovered ? c.ink.withValues(alpha: 0.04) : null),
+            borderRadius: BorderRadius.circular(radiusMd),
+          ),
+          child: Row(
+            children: <Widget>[
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onCheck,
+                child: ExcludeSemantics(child: ZxCheck(value: selected)),
+              ),
+              const SizedBox(width: 14),
+              CodeThumbnail(code, size: 44),
+              const SizedBox(width: 14),
+              Expanded(
+                flex: HistoryTable._flex[0],
+                child: Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Text.rich(
+                        highlighted(
+                          title,
+                          words,
+                          zx.text.row.copyWith(color: c.ink),
+                          mark,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      if (entry.repeats > 1) ...<Widget>[
-                        const SizedBox(width: 6),
-                        RepeatsMark(entry.repeats),
-                      ],
-                      if (entry.favourite) ...<Widget>[
-                        const SizedBox(width: 6),
-                        const FavouriteStar(),
-                      ],
+                    ),
+                    if (entry.repeats > 1) ...<Widget>[
+                      const SizedBox(width: 6),
+                      RepeatsMark(entry.repeats),
                     ],
+                    if (entry.favourite) ...<Widget>[
+                      const SizedBox(width: 6),
+                      const FavouriteStar(),
+                    ],
+                  ],
+                ),
+              ),
+              Expanded(
+                flex: HistoryTable._flex[1],
+                child: Text(
+                  kind,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: zx.text.body.copyWith(fontSize: 14, color: c.ink),
+                ),
+              ),
+              Expanded(
+                flex: HistoryTable._flex[2],
+                child: Text(
+                  format,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: zx.text.mono.copyWith(
+                    fontSize: 13,
+                    letterSpacing: 0,
+                    color: c.inkMuted,
                   ),
                 ),
-                Expanded(
-                  flex: HistoryTable._flex[1],
-                  child: Text(
-                    kind,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: zx.text.body.copyWith(fontSize: 14, color: c.ink),
-                  ),
+              ),
+              Expanded(
+                flex: HistoryTable._flex[3],
+                child: Text(
+                  folder,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: zx.text.body.copyWith(fontSize: 14, color: c.inkMuted),
                 ),
-                Expanded(
-                  flex: HistoryTable._flex[2],
-                  child: Text(
-                    format,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: zx.text.mono.copyWith(
-                      fontSize: 13,
-                      letterSpacing: 0,
-                      color: c.inkMuted,
-                    ),
-                  ),
+              ),
+              SizedBox(
+                width: 96,
+                child: Text(
+                  when,
+                  textAlign: TextAlign.right,
+                  style: zx.text.rowDetail.copyWith(color: c.inkMuted),
                 ),
-                Expanded(
-                  flex: HistoryTable._flex[3],
-                  child: Text(
-                    folder,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: zx.text.body.copyWith(
-                      fontSize: 14,
-                      color: c.inkMuted,
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 96,
-                  child: Text(
-                    when,
-                    textAlign: TextAlign.right,
-                    style: zx.text.rowDetail.copyWith(color: c.inkMuted),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
