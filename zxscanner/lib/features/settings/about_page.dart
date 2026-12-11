@@ -15,9 +15,15 @@ import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import 'settings_scaffold.dart';
 
+/// The app's privacy policy. It lives with the source code until the
+/// project's site publishes it.
+final Uri privacyPolicyUrl = Uri.parse(
+  'https://github.com/khoren93/flutter_zxing/blob/main/zxscanner/PRIVACY_POLICY.md',
+);
+
 /// Settings › About (board ZxsSettingsAbout): the mark, the version, what
-/// the app is made with, the source code and the licences. The texts are
-/// placeholders until R-02.
+/// the app is, what it is made with, the source code with its licence, the
+/// privacy policy and the licences of what it uses.
 class AboutPage extends ConsumerWidget {
   const AboutPage({super.key});
 
@@ -67,6 +73,13 @@ class AboutPage extends ConsumerWidget {
               detail: l10n.settingsSourceCodeDetail,
               trailing: const ExternalMark(),
               onTap: () => unawaited(system.openLink(sourceCodeUrl)),
+            ),
+            ZxRow(
+              leading: const ZxIconTile(ZxIcons.shield),
+              title: l10n.settingsPrivacyPolicy,
+              detail: l10n.settingsPrivacyPolicyDetail,
+              trailing: const ExternalMark(),
+              onTap: () => unawaited(system.openLink(privacyPolicyUrl)),
             ),
             ZxRow(
               leading: const ZxIconTile(ZxIcons.book),

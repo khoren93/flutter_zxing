@@ -1,0 +1,43 @@
+ZXScanner reads and makes barcodes and QR codes. It is free and open source, with no ads, no account and no tracking. Scanning, History and Create work without the internet.
+
+SCAN
+- 17 kinds of codes: QR, Micro QR, rMQR, Data Matrix, Aztec, PDF417, MicroPDF417, MaxiCode, EAN and UPC, Code 128, Code 39, Code 93, Codabar, ITF, DataBar, Telepen and DX Film Edge.
+- With the camera, one code at a time, or many in a row in Batch mode.
+- From photos, pictures and PDFs (every page, with a password too), and from the clipboard.
+- On a computer: with the webcam, from any area of the screen, or from files dropped on the window.
+- Light codes on dark ground, and mirrored codes.
+- Check-in mode: scan tickets against a guest list and see at once who is already in.
+
+WHAT A CODE HOLDS
+- Links, checked for look-alike letters and unencrypted addresses before you open them.
+- Wi-Fi networks to join, contacts and events to add, e-mail, phone numbers, SMS and places.
+- Payments: SEPA, Swiss QR-bill, UPI, PIX and EMV, SPAYD and GOST.
+- 2FA accounts, eSIMs, crypto addresses, boarding passes, driver's licences, Matter and HomeKit setup codes, VINs, ISBNs and product barcodes with their check digits.
+
+HISTORY
+- Every code stays on your device. Search it, sort it into folders, add tags, notes and favourites, and filter by kind, source and date.
+- Lock History with your face, fingerprint or passcode.
+- Choose how long codes are kept.
+- Export to CSV, Excel, JSON or PDF, or make a full backup. Import ZXScanner files, or CSV and Excel files from other scanner apps.
+- Sync between your devices through your own Google Drive, with no server of ours in between.
+
+CREATE
+- More than 20 kinds: link, text, Wi-Fi, Wi-Fi Easy Connect, contact, e-mail, phone, SMS, location, event, payments, 2FA account, eSIM, crypto address, product, GS1 with data, VIN, text in any format, or a file.
+- Your style: shape, colours, a logo and a frame. ZXScanner checks that the code still reads, its contrast and the smallest size it prints at.
+- Save as PNG, SVG or PDF, print it, or print sheets of labels: numbered, from a list or from a CSV file.
+- My codes: show your Wi-Fi or your card full screen in one tap, or from a widget.
+
+ALWAYS AT HAND
+- Widgets and shortcuts to scan, and to show one of My codes.
+- On a computer: scan an area of the screen or read the clipboard with a keyboard shortcut, from the menu bar or the system tray.
+- Share pictures and PDFs to ZXScanner from other apps to read their codes.
+- In a web browser: install it as an app; it works offline.
+
+PRIVATE
+- No ads, no account, no analytics, no tracking.
+- Online features are off until you turn them on: Google Safe Browsing for links, where short links lead, and facts about products (Open Food Facts), books (Open Library) and vehicles (NHTSA). Each sends only the link or the number it looks up.
+- Privacy policy: https://github.com/khoren93/flutter_zxing/blob/main/zxscanner/PRIVACY_POLICY.md
+
+In English, Russian and Armenian. Light and dark themes, screen readers, larger text and the keyboard are supported.
+
+ZXScanner is built on flutter_zxing and the zxing-cpp engine. Its source code is open under the MIT License: https://github.com/khoren93/flutter_zxing

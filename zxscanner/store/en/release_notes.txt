@@ -1,0 +1,7 @@
+ZXScanner 2.0 is rebuilt from the ground up.
+- Reads 17 kinds of codes from the camera, photos, PDFs and the clipboard, one at a time or in batches.
+- Understands links, Wi-Fi, contacts, events, payments, 2FA, eSIMs and more.
+- History with search, folders, tags, notes, a lock, export and import.
+- Makes more than 20 kinds of codes in your own style, with print and labels.
+- Widgets, shortcuts and sync through your own Google Drive.
+Still free, with no ads, no account and no tracking.

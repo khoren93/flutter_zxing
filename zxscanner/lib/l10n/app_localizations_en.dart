@@ -1496,7 +1496,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMadeWithDetail =>
-      'The open-source package that reads and makes the codes';
+      'Reads and makes the codes, on the zxing-cpp engine';
 
   @override
   String get settingsFormatsWhich => 'Which codes';
@@ -1644,17 +1644,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutDescription =>
-      'Scan and make codes. Free, without ads, accounts or tracking. Open source.';
+      'A free barcode and QR code scanner and generator. No ads, no account, no tracking.';
 
   @override
   String get settingsMadeWithAbout =>
-      'The open-source Flutter package that reads and makes every code here';
+      'The open-source Flutter package that reads and makes every code here, built on the zxing-cpp engine';
 
   @override
   String get settingsSourceCode => 'Source code';
 
   @override
-  String get settingsSourceCodeDetail => 'GitHub';
+  String get settingsSourceCodeDetail => 'Open source on GitHub, MIT License';
+
+  @override
+  String get settingsPrivacyPolicy => 'Privacy policy';
+
+  @override
+  String get settingsPrivacyPolicyDetail =>
+      'What stays on your device and what leaves it';
 
   @override
   String get settingsLicences => 'Open-source licences';
@@ -1713,7 +1720,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsOnboardingCameraBody =>
-      'Only to read codes. Nothing is recorded or saved unless you keep a picture with a code.';
+      'Only to read codes. The camera picture is not recorded, kept or sent.';
 
   @override
   String get settingsOnboardingNotNow => 'Not now: use photos and files';

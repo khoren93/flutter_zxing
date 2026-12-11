@@ -2485,22 +2485,22 @@ abstract class AppLocalizations {
   /// **'About'**
   String get settingsAboutApp;
 
-  /// Under the app's name in Settings. Placeholder text, final in R-02.
+  /// Under the app's name in Settings.
   ///
   /// In en, this message translates to:
   /// **'{version} · free and open source'**
   String settingsAboutVersionLine(String version);
 
-  /// Opens flutter_zxing on pub.dev. Placeholder text, final in R-02.
+  /// Opens flutter_zxing on pub.dev.
   ///
   /// In en, this message translates to:
   /// **'Made with flutter_zxing'**
   String get settingsMadeWith;
 
-  /// Under settingsMadeWith in Settings. Placeholder text, final in R-02.
+  /// Under settingsMadeWith in Settings.
   ///
   /// In en, this message translates to:
-  /// **'The open-source package that reads and makes the codes'**
+  /// **'Reads and makes the codes, on the zxing-cpp engine'**
   String get settingsMadeWithDetail;
 
   /// Screen reader label of the All / Only these switch.
@@ -2767,19 +2767,19 @@ abstract class AppLocalizations {
   /// **'No accounts, no ads, no tracking. Nothing leaves this device unless you turn on an online feature or sync.'**
   String get settingsPrivacyNote;
 
-  /// Under the app's name on the About page. Placeholder text, final in R-02.
+  /// Under the app's name on the About page.
   ///
   /// In en, this message translates to:
-  /// **'Scan and make codes. Free, without ads, accounts or tracking. Open source.'**
+  /// **'A free barcode and QR code scanner and generator. No ads, no account, no tracking.'**
   String get settingsAboutDescription;
 
-  /// Under settingsMadeWith on the About page. Placeholder text, final in R-02.
+  /// Under settingsMadeWith on the About page.
   ///
   /// In en, this message translates to:
-  /// **'The open-source Flutter package that reads and makes every code here'**
+  /// **'The open-source Flutter package that reads and makes every code here, built on the zxing-cpp engine'**
   String get settingsMadeWithAbout;
 
-  /// Opens the app's source code. Placeholder text, final in R-02.
+  /// Opens the app's source code.
   ///
   /// In en, this message translates to:
   /// **'Source code'**
@@ -2788,8 +2788,20 @@ abstract class AppLocalizations {
   /// Under settingsSourceCode: where the code is.
   ///
   /// In en, this message translates to:
-  /// **'GitHub'**
+  /// **'Open source on GitHub, MIT License'**
   String get settingsSourceCodeDetail;
+
+  /// Opens the privacy policy on the About page.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacyPolicy;
+
+  /// Under settingsPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'What stays on your device and what leaves it'**
+  String get settingsPrivacyPolicyDetail;
 
   /// Opens the licences of the app's packages and fonts.
   ///
@@ -2821,25 +2833,25 @@ abstract class AppLocalizations {
   /// **'Step {step} of {total}'**
   String settingsOnboardingStep(int step, int total);
 
-  /// Title of the first first-run page. Placeholder text, final in R-02.
+  /// Title of the first first-run page.
   ///
   /// In en, this message translates to:
   /// **'Scan and make any code'**
   String get settingsOnboardingWelcome;
 
-  /// Under settingsOnboardingWelcome. Placeholder text, final in R-02.
+  /// Under settingsOnboardingWelcome.
   ///
   /// In en, this message translates to:
   /// **'QR, barcodes, tickets, payments and Wi‑Fi. Free, without ads or an account.'**
   String get settingsOnboardingWelcomeBody;
 
-  /// Title of the second first-run page. Placeholder text, final in R-02.
+  /// Title of the second first-run page.
   ///
   /// In en, this message translates to:
   /// **'Your codes are yours'**
   String get settingsOnboardingPrivate;
 
-  /// Under settingsOnboardingPrivate. Placeholder text, final in R-02.
+  /// Under settingsOnboardingPrivate.
   ///
   /// In en, this message translates to:
   /// **'What you scan and make stays with you.'**
@@ -2887,10 +2899,10 @@ abstract class AppLocalizations {
   /// **'Allow the camera'**
   String get settingsOnboardingCamera;
 
-  /// Under settingsOnboardingCamera. Placeholder text, final in R-02.
+  /// Under settingsOnboardingCamera.
   ///
   /// In en, this message translates to:
-  /// **'Only to read codes. Nothing is recorded or saved unless you keep a picture with a code.'**
+  /// **'Only to read codes. The camera picture is not recorded, kept or sent.'**
   String get settingsOnboardingCameraBody;
 
   /// Ends the first-run pages without the camera and offers photos and files.

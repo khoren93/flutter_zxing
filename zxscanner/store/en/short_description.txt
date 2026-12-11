@@ -1,0 +1,1 @@
+Scan and make QR codes and barcodes. Offline, no ads, no account, open source.
