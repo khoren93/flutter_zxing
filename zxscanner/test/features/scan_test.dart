@@ -11,11 +11,14 @@ import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/scan/scan_mode.dart';
 import 'package:zxscanner/features/scan/webcam_session.dart';
+import 'package:zxscanner/features/settings/privacy.dart';
+import 'package:zxscanner/platform/location.dart';
 import 'package:zxscanner/ui/tokens.dart';
 
 import '../support/app.dart';
 import '../support/codes.dart';
 import '../support/fake_capabilities.dart';
+import '../support/fake_location.dart';
 import '../support/fake_scanners.dart';
 
 String path(ProviderContainer container) =>
@@ -160,6 +163,102 @@ void main() {
         container.read(routerProvider).state.uri.path,
         batchPath(folders.single.id),
       );
+      await tester.pumpWidget(const SizedBox());
+      for (int i = 0; i < 4; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+    });
+  });
+
+  group('the place of a scan', () {
+    testWidgets('refused since, Save the place goes off and says so', (
+      WidgetTester tester,
+    ) async {
+      final FakeScanners scanners = FakeScanners();
+      final FakeLocation location = FakeLocation(const Place(40.18, 44.51))
+        ..allowed = LocationAccess.deniedForever;
+      final ProviderContainer container = await pumpApp(
+        tester,
+        scanners: scanners,
+        location: location,
+      );
+      container.read(privacyProvider.notifier).setPlace(true);
+      await tester.pumpAndSettle();
+
+      final AppDatabase db = container.read(databaseProvider);
+      await tester.runAsync(() async {
+        await scanners.template!.check!(qr('LOT-42'));
+        while (container.read(privacyProvider).place) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        find.text(
+          'Save the place is off: ZXScanner may no longer use your location',
+        ),
+        findsOneWidget,
+      );
+      expect(location.questions, 0, reason: 'a scan never asks');
+      final List<CodeRow> codes =
+          await tester.runAsync(() => db.select(db.codes).get()) ?? <CodeRow>[];
+      expect(codes.single.latitude, isNull);
+
+      await tester.tap(find.text('Open Settings'));
+      await tester.pump();
+      expect(location.settingsOpened, <LocationAccess>[
+        LocationAccess.deniedForever,
+      ]);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpWidget(const SizedBox());
+      for (int i = 0; i < 4; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+    });
+
+    testWidgets('a batch gets the place with its codes', (
+      WidgetTester tester,
+    ) async {
+      final FakeScanners scanners = FakeScanners();
+      final FakeLocation location = FakeLocation(const Place(40.18, 44.51));
+      final ProviderContainer container = await pumpApp(
+        tester,
+        scanners: scanners,
+        location: location,
+      );
+      container.read(privacyProvider.notifier).setPlace(true);
+      container.read(scanModeProvider.notifier).choose(ScanMode.batch);
+      await tester.pumpAndSettle();
+
+      final AppDatabase db = container.read(databaseProvider);
+      final List<CodeRow> codes =
+          await tester.runAsync(() async {
+            scanners.template!.onDone!(<CollectedBarcode>[
+              CollectedBarcode(qr('https://pub.dev'), 1),
+              CollectedBarcode(qr('LOT-42'), 3),
+            ]);
+            while (true) {
+              final List<CodeRow> rows = await db.select(db.codes).get();
+              if (rows.length == 2 &&
+                  rows.every((CodeRow c) => c.latitude != null)) {
+                return rows;
+              }
+              await Future<void>.delayed(const Duration(milliseconds: 10));
+            }
+          }) ??
+          <CodeRow>[];
+      expect(
+        codes.map((CodeRow c) => (c.latitude, c.longitude)).toSet(),
+        <(double?, double?)>{(40.18, 44.51)},
+      );
+      expect(location.asked, 1);
       await tester.pumpWidget(const SizedBox());
       for (int i = 0; i < 4; i++) {
         await tester.runAsync(

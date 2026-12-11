@@ -13,6 +13,12 @@ DEVICE ?=
 MODE ?= debug
 ARGS ?=
 
+# Location is asked only While In Use: this leaves out of geolocator's Swift
+# package the request for Always, which App Store Connect warns about when
+# the Info.plist has no purpose string for it. Archives made by hand need it
+# in their environment too.
+export BYPASS_PERMISSION_LOCATION_ALWAYS := 1
+
 # The files made by `flutter gen-l10n` and build_runner, kept in git.
 GENERATED = lib/l10n/app_localizations*.dart lib/data/db/*.g.dart
 

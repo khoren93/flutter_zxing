@@ -967,6 +967,9 @@ class AppLocalizationsHy extends AppLocalizations {
   String get resultTags => 'Պիտակներ';
 
   @override
+  String get resultPlace => 'Որտեղ է սկանավորվել';
+
+  @override
   String get resultDetails => 'Տեխնիկական մանրամասներ';
 
   @override
@@ -1669,6 +1672,27 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get settingsPlaceDetail =>
       'Տեղադրությունը հարցնում է միայն միացված լինելու դեպքում';
+
+  @override
+  String get placeDeniedTitle => 'Տեղադրության թույլտվություն չկա';
+
+  @override
+  String get placeDeniedBody =>
+      'ZXScanner-ը չի կարող իմանալ ձեր տեղադրությունը, ուստի «Պահպանել վայրը» մնում է անջատված։ Կարող եք թույլատրել Կարգավորումներում՝ միայն հավելվածն օգտագործելու ընթացքում։';
+
+  @override
+  String get placeServiceOffTitle => 'Տեղորոշման ծառայություններն անջատված են';
+
+  @override
+  String get placeServiceOffBody =>
+      'Միացրեք տեղորոշման ծառայությունները Կարգավորումներում, որպեսզի պահպանվի յուրաքանչյուր սկանավորման վայրը։';
+
+  @override
+  String get placeUnavailable => 'Այս սարքը չի կարող որոշել իր տեղադրությունը';
+
+  @override
+  String get placeTurnedOff =>
+      '«Պահպանել վայրը» անջատված է. ZXScanner-ն այլևս չի կարող իմանալ ձեր տեղադրությունը';
 
   @override
   String get settingsClear => 'Մաքրել պատմությունը';

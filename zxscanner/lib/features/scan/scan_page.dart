@@ -19,6 +19,7 @@ import '../../data/history.dart';
 import '../../data/providers.dart';
 import '../../data/scanned.dart';
 import '../../platform/capabilities.dart';
+import '../../platform/location.dart';
 import '../../platform/scanners.dart';
 import '../../platform/system_actions.dart';
 import '../../ui/buttons.dart';
@@ -33,6 +34,7 @@ import '../../ui/tokens.dart';
 import '../history/history_sheets.dart';
 import '../import/import_start.dart';
 import '../import/sources_sheet.dart';
+import '../settings/place.dart';
 import 'camera_choice.dart';
 import 'check_in.dart';
 import 'check_in_sheet.dart';
@@ -236,9 +238,17 @@ class _CameraScanState extends ConsumerState<CameraScan> {
             barcode,
             CodeOrigin.camera,
             cutOut: _captures.cutOutOf(barcode),
+            onPlaceOff: _placeOff,
           ),
     );
     return null;
+  }
+
+  /// Says that Save the place went off: the location is no longer allowed.
+  void _placeOff(LocationAccess why) {
+    if (mounted) {
+      showPlaceTurnedOff(context, ref, why);
+    }
   }
 
   /// Checks a guest against the list: let in when on it for the first
@@ -357,7 +367,12 @@ class _CameraScanState extends ConsumerState<CameraScan> {
         codes.add(code);
       }
     }
-    await history.addAll(codes);
+    final List<CodeRow> rows = await history.addAll(codes);
+    unawaited(
+      ref.read(scanActionsProvider).place(<String>[
+        for (final CodeRow r in rows) r.id,
+      ], onPlaceOff: _placeOff),
+    );
     if (!mounted) {
       return;
     }

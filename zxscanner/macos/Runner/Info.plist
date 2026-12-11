@@ -63,6 +63,10 @@
 	<string>$(ZXS_ICLOUD_CONTAINER)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>ZXScanner reads codes with the camera on this device. The picture is never stored or sent.</string>
+	<key>NSLocationUsageDescription</key>
+	<string>ZXScanner keeps where you scan each code with it in History, only while Save the place is on.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>ZXScanner keeps where you scan each code with it in History, only while Save the place is on.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>$(PRODUCT_COPYRIGHT)</string>
 	<key>NSMainNibFile</key>

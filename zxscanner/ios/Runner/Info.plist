@@ -55,6 +55,8 @@
 	<string>ZXScanner opens your History with Face ID when you lock it.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>ZXScanner adds the contacts you scan when you tap Add.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>ZXScanner keeps where you scan each code with it in History, only while Save the place is on.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>ZXScanner saves the codes you make to your photos when you ask.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

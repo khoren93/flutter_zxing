@@ -967,6 +967,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultTags => 'Tags';
 
   @override
+  String get resultPlace => 'Where it was scanned';
+
+  @override
   String get resultDetails => 'Technical details';
 
   @override
@@ -1671,6 +1674,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPlaceDetail => 'Asks for your location only when on';
+
+  @override
+  String get placeDeniedTitle => 'Location is not allowed';
+
+  @override
+  String get placeDeniedBody =>
+      'ZXScanner may not use your location, so Save the place stays off. You can allow it in Settings, only while the app is in use.';
+
+  @override
+  String get placeServiceOffTitle => 'Location services are off';
+
+  @override
+  String get placeServiceOffBody =>
+      'Turn on location services in Settings to save the place of each scan.';
+
+  @override
+  String get placeUnavailable => 'This device cannot tell where it is';
+
+  @override
+  String get placeTurnedOff =>
+      'Save the place is off: ZXScanner may no longer use your location';
 
   @override
   String get settingsClear => 'Clear History';

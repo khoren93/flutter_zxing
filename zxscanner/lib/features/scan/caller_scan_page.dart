@@ -116,7 +116,9 @@ class _CallerScanPageState extends ConsumerState<CallerScanPage> {
       if (scannedCode(barcode, CodeOrigin.camera, picture: picture)
           case final NewCode code) {
         final HistoryRepository history = ref.read(historyProvider);
-        await history.add(code);
+        final CodeRow row = await history.add(code);
+        // The place comes after the reply, if it comes.
+        unawaited(ref.read(scanActionsProvider).place(<String>[row.id]));
       }
     }
     await _caller.reply(ScanReply.of(barcode));

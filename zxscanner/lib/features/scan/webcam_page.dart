@@ -11,6 +11,7 @@ import '../../app/layout.dart';
 import '../../data/db/tables.dart';
 import '../../data/scanned.dart';
 import '../../platform/capabilities.dart';
+import '../../platform/location.dart';
 import '../../platform/scanners.dart';
 import '../../platform/system_actions.dart';
 import '../../ui/buttons.dart';
@@ -20,6 +21,7 @@ import '../../ui/icons.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../settings/place.dart';
 import 'camera_choice.dart';
 import 'code_formats.dart';
 import 'recent_captures.dart';
@@ -114,12 +116,20 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
             barcode,
             CodeOrigin.camera,
             cutOut: _captures.cutOutOf(barcode),
+            onPlaceOff: _placeOff,
           ),
     );
     return ScanVerdict.accept(
       title: codeTitle(barcode),
       message: context.l10n.webcamAdded,
     );
+  }
+
+  /// Says that Save the place went off: the location is no longer allowed.
+  void _placeOff(LocationAccess why) {
+    if (mounted) {
+      showPlaceTurnedOff(context, ref, why);
+    }
   }
 
   String _cameraName(ScannerCamera camera, int index) =>

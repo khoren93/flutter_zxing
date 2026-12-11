@@ -79,6 +79,10 @@ dependencies:
   path_provider: ^2.1.6
   # The pictures History keeps of codes: grayscale PNGs, made in Dart.
   image: ^4.3.0
+  # The place of each scan (off by default): Core Location, the fused
+  # provider of Google Play services, the browser, Windows and GeoClue on
+  # Linux; asked only When In Use.
+  geolocator: ^14.2.0
 
 dev_dependencies:
   flutter_test:
@@ -145,5 +149,6 @@ msix_config:
   # launch (windows/runner/single_instance.cpp).
   protocol_activation: zxscanner
   file_extension: .png, .jpg, .jpeg, .webp, .gif, .bmp, .pdf
-  # Online facts, link previews and sync; the webcam.
-  capabilities: internetClient, webcam
+  # Online facts, link previews and sync; the webcam; the place of a scan,
+  # when Save the place is on.
+  capabilities: internetClient, webcam, location
