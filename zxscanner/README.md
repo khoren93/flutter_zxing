@@ -4,6 +4,12 @@ A free barcode and QR code scanner and generator for iOS, iPadOS, Android, macOS
 
 Version 2.0 is being rebuilt from scratch.
 
+## Privacy
+
+ZXScanner has no servers, accounts, ads, analytics or crash reporting. History stays on the device; it leaves only through sync to the user's own Google Drive or iCloud, or an export the user makes. The online features (Safe Browsing, short links, product, book and vehicle facts) are off until turned on, and each sends only the link or number it looks up. The full policy, with every service and permission, is in [PRIVACY_POLICY.md](PRIVACY_POLICY.md); the About page links to it. A change that sends anything new must update the policy first.
+
+The store listings (name, subtitle, descriptions, keywords, release notes) are in `store/<language>/`; `tool/check_store_texts.py` checks their length limits and runs in `make check`.
+
 ## Architecture
 
 - **State:** Riverpod 3, providers written by hand (no code generation), checked by `riverpod_lint`.
@@ -30,7 +36,7 @@ Version 2.0 is being rebuilt from scratch.
 The app has no CI: run the checks here before a commit. From this folder (or `make zxscanner-<target>` from the root of the repository):
 
 ```sh
-make check         # the locked packages, format, generated code up to date, analysis, tests
+make check         # the store texts, the locked packages, format, generated code up to date, analysis, tests
 make screens       # renders the screens into build/screens/ to compare with the canvas
 make generate      # after changing lib/l10n/*.arb or the database tables
 make migrations    # after raising schemaVersion

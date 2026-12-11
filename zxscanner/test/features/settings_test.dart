@@ -12,6 +12,7 @@ import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/history.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/scan/code_formats.dart';
+import 'package:zxscanner/features/settings/about_page.dart';
 import 'package:zxscanner/features/settings/online.dart';
 import 'package:zxscanner/features/settings/privacy.dart';
 import 'package:zxscanner/features/settings/settings_page.dart';
@@ -205,11 +206,13 @@ void main() {
     expect(find.text('$appVersion ($appBuild)'), findsOneWidget);
     await tester.tap(find.text('Source code'));
     await tester.tap(find.text('Made with flutter_zxing'));
+    await tester.tap(find.text('Privacy policy'));
     await tester.pumpAndSettle();
     expect(system.opened, <Uri>[
       flutterZxingUrl,
       sourceCodeUrl,
       flutterZxingUrl,
+      privacyPolicyUrl,
     ]);
 
     await tester.tap(find.text('Open-source licences'));

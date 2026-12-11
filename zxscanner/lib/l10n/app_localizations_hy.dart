@@ -1493,7 +1493,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get settingsMadeWithDetail =>
-      'Բաց կոդով փաթեթ, որը կարդում և ստեղծում է կոդերը';
+      'Կարդում և ստեղծում է կոդերը zxing-cpp շարժիչով';
 
   @override
   String get settingsFormatsWhich => 'Որ կոդերը';
@@ -1642,17 +1642,24 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get settingsAboutDescription =>
-      'Սկանավորեք և ստեղծեք կոդեր։ Անվճար, առանց գովազդի, հաշիվների և հետևման։ Բաց կոդ։';
+      'Անվճար սկաներ և գեներատոր գծիկավոր և QR կոդերի համար։ Առանց գովազդի, հաշվի և հետևման։';
 
   @override
   String get settingsMadeWithAbout =>
-      'Բաց կոդով Flutter փաթեթ, որը կարդում և ստեղծում է այստեղ յուրաքանչյուր կոդ';
+      'Բաց կոդով Flutter փաթեթ, որը կարդում և ստեղծում է այստեղ յուրաքանչյուր կոդ՝ zxing-cpp շարժիչով';
 
   @override
   String get settingsSourceCode => 'Ելակետային կոդ';
 
   @override
-  String get settingsSourceCodeDetail => 'GitHub';
+  String get settingsSourceCodeDetail => 'Բաց կոդ GitHub-ում, MIT լիցենզիա';
+
+  @override
+  String get settingsPrivacyPolicy => 'Գաղտնիության քաղաքականություն';
+
+  @override
+  String get settingsPrivacyPolicyDetail =>
+      'Ինչն է մնում սարքում և ինչն է այն լքում';
 
   @override
   String get settingsLicences => 'Բաց կոդի լիցենզիաներ';
@@ -1711,7 +1718,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get settingsOnboardingCameraBody =>
-      'Միայն կոդեր կարդալու համար։ Ոչինչ չի ձայնագրվում կամ պահվում, եթե դուք չպահեք նկարը կոդի հետ։';
+      'Միայն կոդեր կարդալու համար։ Տեսախցիկի պատկերը չի տեսագրվում, չի պահվում և չի ուղարկվում։';
 
   @override
   String get settingsOnboardingNotNow => 'Ոչ հիմա․ լուսանկարներ և ֆայլեր';

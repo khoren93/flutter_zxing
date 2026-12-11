@@ -1,0 +1,1 @@
+գծիկավոր,սկաներ,բարկոդ,wifi,pdf417,datamatrix,ean,isbn,2fa,vcard,barcode

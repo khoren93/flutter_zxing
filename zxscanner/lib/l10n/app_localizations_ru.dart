@@ -1522,7 +1522,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsMadeWithDetail =>
-      'Пакет с открытым кодом, который читает и создаёт коды';
+      'Читает и создаёт коды на движке zxing-cpp';
 
   @override
   String get settingsFormatsWhich => 'Какие коды';
@@ -1670,17 +1670,24 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsAboutDescription =>
-      'Сканируйте и создавайте коды. Бесплатно, без рекламы, аккаунтов и слежки. Открытый код.';
+      'Бесплатный сканер и генератор штрихкодов и QR-кодов. Без рекламы, аккаунта и слежки.';
 
   @override
   String get settingsMadeWithAbout =>
-      'Flutter-пакет с открытым кодом, который читает и создаёт здесь каждый код';
+      'Flutter-пакет с открытым кодом, который читает и создаёт здесь каждый код, на движке zxing-cpp';
 
   @override
   String get settingsSourceCode => 'Исходный код';
 
   @override
-  String get settingsSourceCodeDetail => 'GitHub';
+  String get settingsSourceCodeDetail => 'Открытый код на GitHub, лицензия MIT';
+
+  @override
+  String get settingsPrivacyPolicy => 'Политика конфиденциальности';
+
+  @override
+  String get settingsPrivacyPolicyDetail =>
+      'Что остаётся на устройстве и что его покидает';
 
   @override
   String get settingsLicences => 'Лицензии открытого ПО';
@@ -1739,7 +1746,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsOnboardingCameraBody =>
-      'Только чтобы читать коды. Ничего не записывается и не сохраняется, если вы сами не сохраните картинку с кодом.';
+      'Только чтобы читать коды. Изображение с камеры не записывается, не хранится и не отправляется.';
 
   @override
   String get settingsOnboardingNotNow => 'Не сейчас: фото и файлы';

@@ -2059,7 +2059,7 @@
   },
   "settingsAboutVersionLine": "{version} · free and open source",
   "@settingsAboutVersionLine": {
-    "description": "Under the app's name in Settings. Placeholder text, final in R-02.",
+    "description": "Under the app's name in Settings.",
     "placeholders": {
       "version": {
         "type": "String",
@@ -2069,11 +2069,11 @@
   },
   "settingsMadeWith": "Made with flutter_zxing",
   "@settingsMadeWith": {
-    "description": "Opens flutter_zxing on pub.dev. Placeholder text, final in R-02."
+    "description": "Opens flutter_zxing on pub.dev."
   },
-  "settingsMadeWithDetail": "The open-source package that reads and makes the codes",
+  "settingsMadeWithDetail": "Reads and makes the codes, on the zxing-cpp engine",
   "@settingsMadeWithDetail": {
-    "description": "Under settingsMadeWith in Settings. Placeholder text, final in R-02."
+    "description": "Under settingsMadeWith in Settings."
   },
   "settingsFormatsWhich": "Which codes",
   "@settingsFormatsWhich": {
@@ -2251,21 +2251,29 @@
   "@settingsPrivacyNote": {
     "description": "Note at the end of the Privacy page."
   },
-  "settingsAboutDescription": "Scan and make codes. Free, without ads, accounts or tracking. Open source.",
+  "settingsAboutDescription": "A free barcode and QR code scanner and generator. No ads, no account, no tracking.",
   "@settingsAboutDescription": {
-    "description": "Under the app's name on the About page. Placeholder text, final in R-02."
+    "description": "Under the app's name on the About page."
   },
-  "settingsMadeWithAbout": "The open-source Flutter package that reads and makes every code here",
+  "settingsMadeWithAbout": "The open-source Flutter package that reads and makes every code here, built on the zxing-cpp engine",
   "@settingsMadeWithAbout": {
-    "description": "Under settingsMadeWith on the About page. Placeholder text, final in R-02."
+    "description": "Under settingsMadeWith on the About page."
   },
   "settingsSourceCode": "Source code",
   "@settingsSourceCode": {
-    "description": "Opens the app's source code. Placeholder text, final in R-02."
+    "description": "Opens the app's source code."
   },
-  "settingsSourceCodeDetail": "GitHub",
+  "settingsSourceCodeDetail": "Open source on GitHub, MIT License",
   "@settingsSourceCodeDetail": {
     "description": "Under settingsSourceCode: where the code is."
+  },
+  "settingsPrivacyPolicy": "Privacy policy",
+  "@settingsPrivacyPolicy": {
+    "description": "Opens the privacy policy on the About page."
+  },
+  "settingsPrivacyPolicyDetail": "What stays on your device and what leaves it",
+  "@settingsPrivacyPolicyDetail": {
+    "description": "Under settingsPrivacyPolicy."
   },
   "settingsLicences": "Open-source licences",
   "@settingsLicences": {
@@ -2299,19 +2307,19 @@
   },
   "settingsOnboardingWelcome": "Scan and make any code",
   "@settingsOnboardingWelcome": {
-    "description": "Title of the first first-run page. Placeholder text, final in R-02."
+    "description": "Title of the first first-run page."
   },
   "settingsOnboardingWelcomeBody": "QR, barcodes, tickets, payments and Wi‑Fi. Free, without ads or an account.",
   "@settingsOnboardingWelcomeBody": {
-    "description": "Under settingsOnboardingWelcome. Placeholder text, final in R-02."
+    "description": "Under settingsOnboardingWelcome."
   },
   "settingsOnboardingPrivate": "Your codes are yours",
   "@settingsOnboardingPrivate": {
-    "description": "Title of the second first-run page. Placeholder text, final in R-02."
+    "description": "Title of the second first-run page."
   },
   "settingsOnboardingPrivateBody": "What you scan and make stays with you.",
   "@settingsOnboardingPrivateBody": {
-    "description": "Under settingsOnboardingPrivate. Placeholder text, final in R-02."
+    "description": "Under settingsOnboardingPrivate."
   },
   "settingsOnboardingDevice": "History stays on this device",
   "@settingsOnboardingDevice": {
@@ -2341,9 +2349,9 @@
   "@settingsOnboardingCamera": {
     "description": "Title of the camera first-run page, and its button."
   },
-  "settingsOnboardingCameraBody": "Only to read codes. Nothing is recorded or saved unless you keep a picture with a code.",
+  "settingsOnboardingCameraBody": "Only to read codes. The camera picture is not recorded, kept or sent.",
   "@settingsOnboardingCameraBody": {
-    "description": "Under settingsOnboardingCamera. Placeholder text, final in R-02."
+    "description": "Under settingsOnboardingCamera."
   },
   "settingsOnboardingNotNow": "Not now: use photos and files",
   "@settingsOnboardingNotNow": {

@@ -1,0 +1,1 @@
+barcode,reader,generator,wifi,datamatrix,pdf417,ean,isbn,batch,label,inventory,vcard,2fa,offline
