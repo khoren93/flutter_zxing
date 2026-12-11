@@ -11,6 +11,10 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
+// The camera plugin switch is outside the public API.
+// ignore: implementation_imports
+import 'package:flutter_zxing/src/scanning/scanner_controller.dart'
+    show ScannerCameraPlugin, ScannerControllerDebug;
 
 import '../diagnostics/diagnostics_stub.dart'
     if (dart.library.ffi) '../diagnostics/diagnostics_page.dart';
@@ -142,10 +146,35 @@ class _ScanPageState extends State<ScanPage> {
     orElse: () => DemoTemplate.minimal,
   );
   late ScannerTemplate _template = _build(_picked);
-  late final ScannerController _controller = ScannerController.fromTemplate(
-    _template,
-  );
+
+  /// The camera the scanner reads with: zx_camera, or the camera plugin to
+  /// compare the two. The diagnostics page sets the switch for its own
+  /// scanner, so it is set again before each controller of this page.
+  ScannerCameraPlugin _plugin = ScannerControllerDebug.cameraPlugin;
+  late ScannerController _controller = _newController();
   bool _menu = false;
+
+  ScannerController _newController() {
+    ScannerControllerDebug.cameraPlugin = _plugin;
+    return ScannerController.fromTemplate(_template);
+  }
+
+  /// A camera plugin needs a new controller: the old one closes its camera
+  /// first.
+  Future<void> _usePlugin(ScannerCameraPlugin plugin) async {
+    setState(() => _menu = false);
+    if (plugin == _plugin) {
+      return;
+    }
+    _plugin = plugin;
+    final ScannerController old = _controller;
+    await old.stop();
+    if (!mounted || _controller != old) {
+      return;
+    }
+    old.dispose();
+    setState(() => _controller = _newController());
+  }
 
   @override
   void dispose() {
@@ -391,6 +420,7 @@ class _ScanPageState extends State<ScanPage> {
                                     top: top.top + 8,
                                     child: _Picker(
                                       picked: _picked,
+                                      plugin: _plugin,
                                       open: _menu,
                                       onTap: () =>
                                           setState(() => _menu = !_menu),
@@ -430,6 +460,8 @@ class _ScanPageState extends State<ScanPage> {
                 child: _Menu(
                   picked: _picked,
                   onPick: _pick,
+                  plugin: _plugin,
+                  onPlugin: (ScannerCameraPlugin p) => unawaited(_usePlugin(p)),
                   onForm: () {
                     setState(() => _menu = false);
                     unawaited(
@@ -454,19 +486,25 @@ class _ScanPageState extends State<ScanPage> {
 class _Picker extends StatelessWidget {
   const _Picker({
     required this.picked,
+    required this.plugin,
     required this.open,
     required this.onTap,
   });
 
   final DemoTemplate picked;
+
+  /// Named after the template when it is the camera plugin.
+  final ScannerCameraPlugin plugin;
   final bool open;
+
+  String get _camera => plugin == ScannerCameraPlugin.camera ? ' · camera' : '';
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     expanded: open,
-    label: 'Scanner template: ${picked.label}',
+    label: 'Scanner template: ${picked.label}$_camera',
     excludeSemantics: true,
     child: GestureDetector(
       onTap: onTap,
@@ -493,7 +531,7 @@ class _Picker extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Text(
-                picked.label,
+                '${picked.label}$_camera',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -520,11 +558,15 @@ class _Menu extends StatelessWidget {
   const _Menu({
     required this.picked,
     required this.onPick,
+    required this.plugin,
+    required this.onPlugin,
     required this.onForm,
   });
 
   final DemoTemplate picked;
   final ValueChanged<DemoTemplate> onPick;
+  final ScannerCameraPlugin plugin;
+  final ValueChanged<ScannerCameraPlugin> onPlugin;
   final VoidCallback onForm;
 
   @override
@@ -671,6 +713,49 @@ class _Menu extends StatelessWidget {
                           api: t.api,
                           selected: t == picked,
                           onTap: () => onPick(t),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+          if (!kIsWeb) ...<Widget>[
+            label('Camera'),
+            LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints c) {
+                final double w = (c.maxWidth - 4) / 2;
+                return Wrap(
+                  spacing: 4,
+                  children: <Widget>[
+                    for (final (
+                          ScannerCameraPlugin p,
+                          IconData icon,
+                          String title,
+                          String api,
+                        )
+                        in <(ScannerCameraPlugin, IconData, String, String)>[
+                          (
+                            ScannerCameraPlugin.zxCamera,
+                            Icons.camera_rounded,
+                            'zx_camera',
+                            'default',
+                          ),
+                          (
+                            ScannerCameraPlugin.camera,
+                            Icons.photo_camera_outlined,
+                            'camera',
+                            'package:camera',
+                          ),
+                        ])
+                      SizedBox(
+                        width: w,
+                        child: row(
+                          icon: icon,
+                          title: title,
+                          api: api,
+                          selected: p == plugin,
+                          onTap: () => onPlugin(p),
                         ),
                       ),
                   ],

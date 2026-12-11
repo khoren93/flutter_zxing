@@ -11,7 +11,7 @@ import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:flutter_zxing/src/scanning/frame_geometry.dart';
 // ignore: implementation_imports
 import 'package:flutter_zxing/src/scanning/scanner_controller.dart'
-    show ScannerControllerDebug;
+    show ScannerCameraPlugin, ScannerControllerDebug;
 import 'package:flutter_zxing_example/demo/history.dart';
 import 'package:flutter_zxing_example/demo/scan_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -50,6 +50,7 @@ void main() {
   tearDown(() {
     ScannerControllerDebug.cameraFactory = null;
     ScannerControllerDebug.clock = null;
+    ScannerControllerDebug.cameraPlugin = ScannerCameraPlugin.zxCamera;
   });
 
   Future<void> open(WidgetTester tester) async {
@@ -100,6 +101,27 @@ void main() {
     expect(camera.opened.last, CameraFacing.front);
     await pick(tester, 'Minimal');
     expect(camera.opened.last, CameraFacing.back);
+    await close(tester);
+  });
+
+  testWidgets('the menu changes the camera plugin, with a new camera', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+    final int opened = camera.opened.length;
+    await pick(tester, 'camera');
+    expect(ScannerControllerDebug.cameraPlugin, ScannerCameraPlugin.camera);
+    expect(camera.opened.length, greaterThan(opened));
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Scanner template: .* · camera$')),
+      findsOneWidget,
+    );
+    await pick(tester, 'zx_camera');
+    expect(ScannerControllerDebug.cameraPlugin, ScannerCameraPlugin.zxCamera);
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Scanner template: Minimal$')),
+      findsOneWidget,
+    );
     await close(tester);
   });
 
