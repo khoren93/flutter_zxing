@@ -16,6 +16,9 @@ const String webcamPath = '/scan/webcam';
 /// The files being read and the codes found in them.
 const String importPath = '/scan/import';
 
+/// The folders and tags of History.
+const String historyFoldersPath = '/history/folders';
+
 /// Settings, opened from every section.
 const String settingsPath = '/settings';
 
