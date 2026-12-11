@@ -1,6 +1,7 @@
 package com.markosyan.zxscanner
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -15,6 +16,7 @@ class MainActivity : FlutterFragmentActivity() {
   private val shared = SharedFiles(this)
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    calm(intent)
     // A restored activity's share was read before.
     if (savedInstanceState == null) shared.add(intent)
     super.onCreate(savedInstanceState)
@@ -34,6 +36,7 @@ class MainActivity : FlutterFragmentActivity() {
     !shared.isShare(intent) && super.shouldHandleDeeplinking()
 
   override fun onNewIntent(intent: Intent) {
+    calm(intent)
     // Flutter asks shouldHandleDeeplinking() about the new intent, so it is the current one.
     setIntent(intent)
     super.onNewIntent(intent)
@@ -45,5 +48,20 @@ class MainActivity : FlutterFragmentActivity() {
   override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
     super.onActivityResult(requestCode, resultCode, data)
     system?.onActivityResult(requestCode, resultCode, data)
+  }
+
+  /// A web page can open the app's links, but not start what a link asks
+  /// for: a link from a browser (CATEGORY_BROWSABLE) to an action of Scan,
+  /// such as zxscanner://scan/paste or zxscanner://scan/photo, only opens
+  /// Scan. The app's shortcuts, widgets and other apps are not browsers.
+  private fun calm(intent: Intent?) {
+    val link = intent?.data ?: return
+    if (intent.action != Intent.ACTION_VIEW ||
+      !intent.hasCategory(Intent.CATEGORY_BROWSABLE) ||
+      link.scheme?.lowercase() != "zxscanner" ||
+      link.host?.lowercase() != "scan" ||
+      link.pathSegments.none { it.isNotEmpty() }
+    ) return
+    intent.data = Uri.parse("zxscanner://scan")
   }
 }
