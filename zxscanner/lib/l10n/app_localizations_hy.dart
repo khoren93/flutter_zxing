@@ -2722,4 +2722,410 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get factsVehicles => 'մեքենաներ';
+
+  @override
+  String get labelsEntry => 'Համարակալված, ցուցակ կամ CSV';
+
+  @override
+  String get labelsEntryDetail => 'Պիտակների թերթեր ցանկացած թղթի վրա';
+
+  @override
+  String get labelsManyTitle => 'Շատ կոդեր';
+
+  @override
+  String get labelsSourceLabel => 'Կոդերի աղբյուրը';
+
+  @override
+  String get labelsNumbered => 'Համարակալված';
+
+  @override
+  String get labelsList => 'Ցուցակ';
+
+  @override
+  String get labelsFormat => 'Ձևաչափ';
+
+  @override
+  String labelsFirstOf(String count) {
+    return '$count-ից առաջինը';
+  }
+
+  @override
+  String get labelsChecking => 'Ստուգում ենք…';
+
+  @override
+  String labelsAllFit(String count) {
+    return 'Բոլոր $count-ը տեղավորվում են';
+  }
+
+  @override
+  String labelsItemNotFit(String item) {
+    return '«$item»-ը չի տեղավորվում';
+  }
+
+  @override
+  String get labelsPattern => 'Նմուշ';
+
+  @override
+  String labelsPatternHelp(String example) {
+    return '$example-ը 6 նիշանոց համարն է, շրջապատող տեքստը մնում է։';
+  }
+
+  @override
+  String labelsPatternProblem(String n, String padded) {
+    return 'Դրեք $n կամ $padded մեկ անգամ այնտեղ, որտեղ համարն է';
+  }
+
+  @override
+  String get labelsStart => 'Սկիզբ';
+
+  @override
+  String get labelsStep => 'Քայլ';
+
+  @override
+  String get labelsCount => 'Քանակ';
+
+  @override
+  String get labelsStartProblem => 'Ամբողջ թիվ՝ 0-ից';
+
+  @override
+  String get labelsStepProblem => '0-ից տարբեր ամբողջ թիվ';
+
+  @override
+  String get labelsCountProblem =>
+      '1-ից, և համարները չեն կարող 0-ից ցածր իջնել';
+
+  @override
+  String labelsTooMany(String max) {
+    return 'Առավելագույնը $max';
+  }
+
+  @override
+  String get labelsCheckDigit => 'Ստուգիչ թվանշան';
+
+  @override
+  String get labelsCheckDigitNone => 'Չկա';
+
+  @override
+  String get labelsCheckDigitProblem =>
+      'Ստուգիչ թվանշանի համար նմուշը պետք է լինի միայն թվանշաններից';
+
+  @override
+  String get labelsOnePerLine => 'Մեկ կոդ ամեն տողում';
+
+  @override
+  String labelsCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count կոդ',
+      one: '$count կոդ',
+      zero: 'Կոդեր դեռ չկան',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsEmptyLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count դատարկ տող բաց է թողնված',
+      one: '$count դատարկ տող բաց է թողնված',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsTwice(String item) {
+    return '«$item»-ը կա երկու անգամ';
+  }
+
+  @override
+  String labelsRepeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count տող կրկնում են վերևի կոդերը',
+      one: '$count տող կրկնում է վերևի կոդը',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelsTwiceDetail => 'Թողնել երկուսն էլ, թե՞ մեկ պիտակ անել';
+
+  @override
+  String get labelsKeepBoth => 'Թողնել երկուսն էլ';
+
+  @override
+  String get labelsOneLabel => 'Մեկ պիտակ';
+
+  @override
+  String get labelsCaption => 'Տեքստ ամեն կոդի տակ';
+
+  @override
+  String get labelsCaptionDetail => 'Տողն ինքը';
+
+  @override
+  String labelsItemProblem(String item, String problem) {
+    return '«$item»՝ $problem';
+  }
+
+  @override
+  String labelsRowProblem(int row, String item, String problem) {
+    return 'Տող $row, «$item»՝ $problem';
+  }
+
+  @override
+  String labelsNotFit(String format) {
+    return 'չի համապատասխանում $format-ին';
+  }
+
+  @override
+  String labelsLikeIt(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Եվս $count նման',
+      one: 'Եվս $count նման',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsLeaveOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Բաց թողնել $count կոդ',
+      one: 'Բաց թողնել $count կոդ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelsUseCode128 => 'Օգտագործել Code 128';
+
+  @override
+  String get labelsCsvPick => 'Ընտրել CSV ֆայլ';
+
+  @override
+  String get labelsCsvPickDetail =>
+      'Այն պահում են Excel-ը, Numbers-ը և Google Sheets-ը';
+
+  @override
+  String get labelsCsvEmpty => 'Այս ֆայլում տողեր չկան';
+
+  @override
+  String labelsRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count տող',
+      one: '$count տող',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsSeparatedBy(String separator) {
+    return 'բաժանիչը՝ $separator';
+  }
+
+  @override
+  String get labelsReplace => 'Փոխարինել';
+
+  @override
+  String get labelsColumn => 'Կոդերով սյունակ';
+
+  @override
+  String get labelsHeaderRow => 'Վերնագրի տող';
+
+  @override
+  String get labelsSheet => 'Պիտակների թերթ';
+
+  @override
+  String get labelsNoCodes =>
+      'Թերթի համար դեռ կոդեր չկան․ ստեղծեք դրանք «Շատ կոդեր» բաժնում։';
+
+  @override
+  String get labelsChange => 'Փոխել';
+
+  @override
+  String labelsChangePaper(String name) {
+    return 'Թուղթ՝ $name։ Փոխել';
+  }
+
+  @override
+  String get labelsAuto => 'Ավտո';
+
+  @override
+  String get labelsOrder => 'Հերթականություն';
+
+  @override
+  String get labelsOrderRows => 'Տողերով';
+
+  @override
+  String get labelsOrderColumns => 'Սյունակներով';
+
+  @override
+  String get labelsActualSize =>
+      'Տպեք 100 %-ով (իրական չափ), ոչ թե «ըստ էջի», այլապես կոդերը չեն ընկնի պիտակների վրա։';
+
+  @override
+  String labelsPdfPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PDF · $count էջ',
+      one: 'PDF · $count էջ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsMaking(int percent) {
+    return 'Պատրաստում ենք… $percent %';
+  }
+
+  @override
+  String get labelsItemFailed =>
+      'Կոդը չհաջողվեց ստեղծել․ ստուգեք կոդերը «Շատ կոդեր» բաժնում';
+
+  @override
+  String get labelsNoRoom => 'Պիտակների վրա կոդի համար տեղ չի մնում';
+
+  @override
+  String get labelsPreviousPage => 'Նախորդ էջ';
+
+  @override
+  String get labelsNextPage => 'Հաջորդ էջ';
+
+  @override
+  String labelsPageOf(int page, int pages) {
+    return 'Էջ $page՝ $pages-ից';
+  }
+
+  @override
+  String labelsPerSheet(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count պիտակ',
+      one: '$count պիտակ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelsMm => 'մմ';
+
+  @override
+  String get labelsPaper => 'Թուղթ';
+
+  @override
+  String get labelsPaperSearch => 'Համարը տուփի վրա՝ L7160, 5160, 4360';
+
+  @override
+  String get labelsClearSearch => 'Մաքրել որոնումը';
+
+  @override
+  String get labelsFilterAll => 'Բոլորը';
+
+  @override
+  String get labelsFilterMine => 'Իմը';
+
+  @override
+  String get labelsPaperSize => 'Թղթի չափ';
+
+  @override
+  String get labelsUsedBefore => 'Արդեն օգտագործված';
+
+  @override
+  String labelsSheets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count տեսակ',
+      one: '$count տեսակ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Գտնվել է $count',
+      one: 'Գտնվել է $count',
+      zero: 'Ոչինչ չի գտնվել',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelsNoPaper =>
+      'Այստեղ թուղթ չկա։ Որոնեք տուփի համարով կամ ավելացրեք ձերը ներքևում։';
+
+  @override
+  String labelsAlso(String numbers) {
+    return 'Նաև $numbers';
+  }
+
+  @override
+  String get labelsOwnPaper => 'Իմ թուղթը';
+
+  @override
+  String get labelsOwnPaperDetail =>
+      'Սյունակներ, տողեր, պիտակի չափ և լուսանցքներ';
+
+  @override
+  String get labelsOwnPaperName => 'Իմ պիտակները';
+
+  @override
+  String get labelsPaperName => 'Անուն';
+
+  @override
+  String get labelsPage => 'Թերթ';
+
+  @override
+  String get labelsAcross => 'Լայնքով';
+
+  @override
+  String get labelsDown => 'Բարձրությամբ';
+
+  @override
+  String get labelsLabelWidth => 'Պիտակի լայնություն';
+
+  @override
+  String get labelsLabelHeight => 'Պիտակի բարձրություն';
+
+  @override
+  String get labelsTopMargin => 'Վերևի լուսանցք';
+
+  @override
+  String get labelsLeftMargin => 'Ձախ լուսանցք';
+
+  @override
+  String get labelsGapAcross => 'Միջակայք լայնքով';
+
+  @override
+  String get labelsGapDown => 'Միջակայք բարձրությամբ';
+
+  @override
+  String get labelsFillIn => 'Լրացրեք բոլոր չափերը';
+
+  @override
+  String labelsFits(String page, String used, String size) {
+    return 'Տեղավորվում է $page-ում՝ $used $size-ից';
+  }
+
+  @override
+  String labelsTooBig(String page, String used, String size) {
+    return 'Չի տեղավորվում $page-ում՝ $used $size-ից';
+  }
+
+  @override
+  String get labelsSavePaper => 'Պահել թուղթը';
 }

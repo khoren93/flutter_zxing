@@ -66,6 +66,22 @@ abstract interface class CodeMaker {
 
   /// The code in a picture, or `null`.
   Future<Barcode?> read(Uint8List png);
+
+  /// The first of [items] that [writer] cannot encode, or `null` when all
+  /// can.
+  Future<BarcodeItemIssue?> checkItems(
+    BarcodeWriter writer,
+    List<String> items,
+  );
+
+  /// [items] on a sheet of labels as one PDF; [onProgress] after each
+  /// page. Throws `BarcodeWriteException` for an item that cannot be
+  /// encoded and `ArgumentError` when the labels leave no room.
+  Future<Uint8List> labelSheetPdf(
+    BarcodeLabelSheet sheet,
+    List<String> items, {
+    void Function(int done, int total)? onProgress,
+  });
 }
 
 /// [CodeMaker] with the library.
@@ -98,6 +114,19 @@ class LibraryCodeMaker implements CodeMaker {
 
   @override
   Future<Barcode?> read(Uint8List png) => const BarcodeReader().read(png);
+
+  @override
+  Future<BarcodeItemIssue?> checkItems(
+    BarcodeWriter writer,
+    List<String> items,
+  ) => writer.checkItems(items);
+
+  @override
+  Future<Uint8List> labelSheetPdf(
+    BarcodeLabelSheet sheet,
+    List<String> items, {
+    void Function(int done, int total)? onProgress,
+  }) => sheet.pdf(items, onProgress: onProgress);
 }
 
 /// The app's [CodeMaker]; tests override it.
