@@ -133,6 +133,18 @@ abstract class AppLocalizations {
   /// **'Drop, paste, open files or webcam'**
   String get scanDesktopHintNoScreen;
 
+  /// The button that lets the user select an area of the screen and reads the codes in it; also the name of that picture in the import.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen area'**
+  String get scanScreenArea;
+
+  /// Shown on Linux when no screenshot tool that can select an area is installed.
+  ///
+  /// In en, this message translates to:
+  /// **'To read an area of the screen, install a screenshot tool: grim and slurp, Spectacle, GNOME Screenshot, Flameshot, maim or scrot.'**
+  String get scanScreenAreaUnavailable;
+
   /// The camera picker on the webcam page, for screen readers.
   ///
   /// In en, this message translates to:

@@ -12,6 +12,13 @@ enum ImportKind {
 
   /// Text copied to the clipboard: read as the content of a code.
   text,
+
+  /// A picture of an area of the screen: read as a picture, saved with the
+  /// screen as where the codes came from.
+  screen;
+
+  /// Whether it is read as a picture.
+  bool get isPicture => this == image || this == screen;
 }
 
 /// The kind of a file by its name, `null` for one that is neither a
@@ -210,7 +217,7 @@ final class ImportState {
   FileOutcome? get croppable =>
       found.isEmpty &&
           files.length == 1 &&
-          files.single.kind == ImportKind.image &&
+          files.single.kind.isPicture &&
           files.single.bytes != null
       ? files.single
       : null;

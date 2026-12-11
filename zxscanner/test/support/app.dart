@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'package:zxscanner/platform/capabilities.dart';
 import 'package:zxscanner/platform/code_readers.dart';
 import 'package:zxscanner/platform/import_sources.dart';
 import 'package:zxscanner/platform/scanners.dart';
+import 'package:zxscanner/platform/screen_area.dart';
 import 'package:zxscanner/platform/shared_files.dart';
 import 'package:zxscanner/platform/system_actions.dart';
 
@@ -36,6 +39,7 @@ Future<ProviderContainer> pumpApp(
   CodeReaders? readers,
   ImportSources? sources,
   TakeShared? shared,
+  ScreenArea? screenArea,
 }) async {
   tester.view
     ..physicalSize = size
@@ -53,6 +57,7 @@ Future<ProviderContainer> pumpApp(
       systemActionsProvider.overrideWithValue(system ?? FakeSystemActions()),
       codeReadersProvider.overrideWithValue(readers ?? FakeCodeReaders()),
       importSourcesProvider.overrideWithValue(sources ?? FakeImportSources()),
+      screenAreaProvider.overrideWithValue(screenArea ?? FakeScreenArea()),
       sharedFilesProvider.overrideWithValue(
         shared ?? () async => const <ImportFile>[],
       ),
@@ -66,4 +71,25 @@ Future<ProviderContainer> pumpApp(
   );
   await tester.pumpAndSettle();
   return container;
+}
+
+/// A [ScreenArea] that gives [next], or throws [ScreenAreaUnavailable]
+/// when [available] is off.
+class FakeScreenArea implements ScreenArea {
+  FakeScreenArea({this.next, this.available = true});
+
+  Uint8List? next;
+  bool available;
+
+  /// How many times an area was asked for.
+  int picks = 0;
+
+  @override
+  Future<Uint8List?> pick() async {
+    picks++;
+    if (!available) {
+      throw const ScreenAreaUnavailable();
+    }
+    return next;
+  }
 }

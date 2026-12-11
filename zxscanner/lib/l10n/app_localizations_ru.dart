@@ -30,6 +30,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Перетащите, вставьте, откройте файл или веб-камеру';
 
   @override
+  String get scanScreenArea => 'Область экрана';
+
+  @override
+  String get scanScreenAreaUnavailable =>
+      'Чтобы читать область экрана, установите программу для снимков экрана: grim и slurp, Spectacle, GNOME Screenshot, Flameshot, maim или scrot.';
+
+  @override
   String get scanCamera => 'Камера';
 
   @override

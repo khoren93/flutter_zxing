@@ -185,7 +185,7 @@ class _ImportPageState extends ConsumerState<ImportPage> {
         body = _Reading(state, onStop: _session.stop);
       case ImportPhase.done when state.found.isEmpty:
         final bool photo = state.files.every(
-          (FileOutcome f) => f.kind == ImportKind.image && f.problem == null,
+          (FileOutcome f) => f.kind.isPicture && f.problem == null,
         );
         title = state.croppable != null
             ? l10n.importPhoto

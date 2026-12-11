@@ -29,6 +29,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanDesktopHintNoScreen => 'Drop, paste, open files or webcam';
 
   @override
+  String get scanScreenArea => 'Screen area';
+
+  @override
+  String get scanScreenAreaUnavailable =>
+      'To read an area of the screen, install a screenshot tool: grim and slurp, Spectacle, GNOME Screenshot, Flameshot, maim or scrot.';
+
+  @override
   String get scanCamera => 'Camera';
 
   @override

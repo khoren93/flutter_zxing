@@ -1,12 +1,16 @@
+import 'dart:async';
 import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/import/drop_target.dart';
+import '../features/import/import_start.dart';
+import '../platform/capabilities.dart';
 import '../ui/buttons.dart';
 import '../ui/glass.dart';
 import '../ui/icons.dart';
@@ -25,8 +29,9 @@ const double _tabBarMargin = 16;
 const double sideBarWidth = 240;
 
 /// Tabs on a phone, a side bar from [wideLayoutMinWidth]; ⌘1–3 (Ctrl on
-/// other systems) open the sections and ⌘, opens Settings.
-class AppShell extends StatelessWidget {
+/// other systems) open the sections, ⌘, opens Settings and ⇧⌘A reads an
+/// area of the screen where the system can.
+class AppShell extends ConsumerWidget {
   const AppShell({required this.shell, super.key});
 
   /// The open section and the stacks of all three.
@@ -36,7 +41,7 @@ class AppShell extends StatelessWidget {
       shell.goBranch(index, initialLocation: index == shell.currentIndex);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final bool apple =
         defaultTargetPlatform == TargetPlatform.macOS ||
         defaultTargetPlatform == TargetPlatform.iOS;
@@ -59,6 +64,14 @@ class AppShell extends StatelessWidget {
             control: !apple,
           ): () =>
               context.push(settingsPath),
+          if (ref.watch(capabilitiesProvider).canScanScreenArea)
+            SingleActivator(
+              LogicalKeyboardKey.keyA,
+              shift: true,
+              meta: apple,
+              control: !apple,
+            ): () =>
+                unawaited(screenAreaImport(context, ref)),
         };
     final Widget body = isWideLayout(context)
         ? _WideShell(shell: shell, onOpen: _open, apple: apple)

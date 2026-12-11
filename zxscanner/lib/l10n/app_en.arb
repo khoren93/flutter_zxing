@@ -24,6 +24,14 @@
   "@scanDesktopHintNoScreen": {
     "description": "The ways to scan on a computer without the screen area."
   },
+  "scanScreenArea": "Screen area",
+  "@scanScreenArea": {
+    "description": "The button that lets the user select an area of the screen and reads the codes in it; also the name of that picture in the import."
+  },
+  "scanScreenAreaUnavailable": "To read an area of the screen, install a screenshot tool: grim and slurp, Spectacle, GNOME Screenshot, Flameshot, maim or scrot.",
+  "@scanScreenAreaUnavailable": {
+    "description": "Shown on Linux when no screenshot tool that can select an area is installed."
+  },
   "scanCamera": "Camera",
   "@scanCamera": {
     "description": "The camera picker on the webcam page, for screen readers."

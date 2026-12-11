@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/l10n.dart';
 import '../../app/routes.dart';
 import '../../platform/import_sources.dart';
+import '../../platform/screen_area.dart';
 import 'import_models.dart';
 import 'import_session.dart';
 
@@ -78,6 +80,26 @@ Future<void> filesImport(BuildContext context, WidgetRef ref) async {
   final List<ImportFile> files = await ref.read(importSourcesProvider).files();
   if (context.mounted) {
     startImport(context, ref, files);
+  }
+}
+
+/// Lets the user select an area of the screen and reads it; says so where
+/// the system cannot select one.
+Future<void> screenAreaImport(BuildContext context, WidgetRef ref) async {
+  final String name = context.l10n.scanScreenArea;
+  final Uint8List? picture;
+  try {
+    picture = await ref.read(screenAreaProvider).pick();
+  } on ScreenAreaUnavailable {
+    if (context.mounted) {
+      showNotice(context, context.l10n.scanScreenAreaUnavailable);
+    }
+    return;
+  }
+  if (picture != null && context.mounted) {
+    startImport(context, ref, <ImportFile>[
+      ImportFile.data(name: name, kind: ImportKind.screen, bytes: picture),
+    ]);
   }
 }
 

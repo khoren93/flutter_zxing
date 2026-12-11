@@ -6,6 +6,8 @@
   "settings": "Настройки",
   "scanDesktopHint": "Перетащите, вставьте, откройте файл, область экрана или веб-камеру",
   "scanDesktopHintNoScreen": "Перетащите, вставьте, откройте файл или веб-камеру",
+  "scanScreenArea": "Область экрана",
+  "scanScreenAreaUnavailable": "Чтобы читать область экрана, установите программу для снимков экрана: grim и slurp, Spectacle, GNOME Screenshot, Flameshot, maim или scrot.",
   "scanCamera": "Камера",
   "scanWithWebcam": "Сканировать веб-камерой",
   "webcamTitle": "Веб-камера",

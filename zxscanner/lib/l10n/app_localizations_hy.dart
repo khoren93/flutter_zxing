@@ -30,6 +30,13 @@ class AppLocalizationsHy extends AppLocalizations {
       'Քաշեք, տեղադրեք, բացեք ֆայլ կամ վեբ-տեսախցիկ';
 
   @override
+  String get scanScreenArea => 'Էկրանի հատված';
+
+  @override
+  String get scanScreenAreaUnavailable =>
+      'Էկրանի հատվածը կարդալու համար տեղադրեք էկրանի նկարահանման ծրագիր՝ grim և slurp, Spectacle, GNOME Screenshot, Flameshot, maim կամ scrot։';
+
+  @override
   String get scanCamera => 'Տեսախցիկ';
 
   @override

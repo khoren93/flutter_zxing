@@ -70,7 +70,7 @@ class ImportSession extends Notifier<ImportState> {
       );
       final FileOutcome outcome = switch (file.kind) {
         ImportKind.text => _text(file),
-        ImportKind.image => await _image(readers, file),
+        ImportKind.image || ImportKind.screen => await _image(readers, file),
         ImportKind.pdf => await _pdf(readers, file, run, () {
           pagesRead++;
           return clock.elapsed ~/ pagesRead;
@@ -260,6 +260,7 @@ class ImportSession extends Notifier<ImportState> {
         switch (_kindOf(code.file)) {
           ImportKind.pdf => CodeOrigin.pdf,
           ImportKind.text => CodeOrigin.shared,
+          ImportKind.screen => CodeOrigin.screen,
           _ => CodeOrigin.image,
         },
         folderId: folder,

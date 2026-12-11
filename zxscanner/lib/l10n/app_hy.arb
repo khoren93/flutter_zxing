@@ -6,6 +6,8 @@
   "settings": "Կարգավորումներ",
   "scanDesktopHint": "Քաշեք, տեղադրեք, բացեք ֆայլ, էկրանի հատված կամ վեբ-տեսախցիկ",
   "scanDesktopHintNoScreen": "Քաշեք, տեղադրեք, բացեք ֆայլ կամ վեբ-տեսախցիկ",
+  "scanScreenArea": "Էկրանի հատված",
+  "scanScreenAreaUnavailable": "Էկրանի հատվածը կարդալու համար տեղադրեք էկրանի նկարահանման ծրագիր՝ grim և slurp, Spectacle, GNOME Screenshot, Flameshot, maim կամ scrot։",
   "scanCamera": "Տեսախցիկ",
   "scanWithWebcam": "Սկանավորել վեբ-տեսախցիկով",
   "webcamTitle": "Վեբ-տեսախցիկ",

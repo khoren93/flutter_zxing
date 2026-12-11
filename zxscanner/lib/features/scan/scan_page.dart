@@ -76,6 +76,14 @@ class ScanPage extends ConsumerWidget {
                     shortcut: _pasteKeys,
                     onPressed: () => unawaited(pasteImport(context, ref)),
                   ),
+                  if (capabilities.canScanScreenArea)
+                    ZxButton(
+                      label: context.l10n.scanScreenArea,
+                      icon: ZxIcons.area,
+                      shortcut: screenAreaKeys,
+                      onPressed: () =>
+                          unawaited(screenAreaImport(context, ref)),
+                    ),
                   ZxButton(
                     label: context.l10n.scanWithWebcam,
                     icon: ZxIcons.webcam,
@@ -90,6 +98,11 @@ class ScanPage extends ConsumerWidget {
     );
   }
 }
+
+/// The app's key for the screen area: ⇧⌘A on a Mac, Ctrl+Shift+A
+/// elsewhere (`AppShell`).
+String get screenAreaKeys =>
+    defaultTargetPlatform == TargetPlatform.macOS ? '⇧⌘A' : 'Ctrl+Shift+A';
 
 /// ⌘V on Apple systems, Ctrl+V elsewhere.
 String get _pasteKeys =>
