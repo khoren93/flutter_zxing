@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,7 +38,10 @@ class FakeDesktopMenu implements DesktopMenu {
   Stream<String> get opened => openedIn.stream;
 
   @override
-  Future<void> show(DesktopMenuTexts texts) async => this.texts = texts;
+  Future<DesktopMenuStatus> show(DesktopMenuTexts texts) async {
+    this.texts = texts;
+    return const DesktopMenuStatus(tray: true, keys: true);
+  }
 
   @override
   Future<void> setRecent(List<RecentCode> codes) async => recent = codes;
@@ -100,27 +103,35 @@ void main() {
 
   Uint8List bytes(String name) => Uint8List.fromList(utf8.encode(name));
 
-  testWidgets('the menu shows in the app language and lists recent codes', (
-    WidgetTester tester,
-  ) async {
-    final ProviderContainer c = await app(tester, FakeScreenArea());
-    expect(menu.texts?.scanArea, 'Scan Screen Area');
-    await tester.runAsync(
-      () => c
-          .read(historyProvider)
-          .add(
-            const NewCode(
-              origin: CodeOrigin.camera,
-              format: 'qrCode',
-              title: 'pub.dev',
-              payload: 'https://pub.dev',
-            ),
-          ),
-    );
-    await until(tester, () => menu.recent.isNotEmpty);
-    expect(menu.recent.single.text, 'https://pub.dev');
-    await closeApp(tester);
-  });
+  testWidgets(
+    'the macOS menu shows in the app language and lists recent codes',
+    (WidgetTester tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        final ProviderContainer c = await app(tester, FakeScreenArea());
+        expect(menu.texts?.scanArea, 'Scan Screen Area');
+        expect(menu.texts?.settings, 'Settings…');
+        expect(menu.texts?.scanAreaKeys, isNull);
+        await tester.runAsync(
+          () => c
+              .read(historyProvider)
+              .add(
+                const NewCode(
+                  origin: CodeOrigin.camera,
+                  format: 'qrCode',
+                  title: 'pub.dev',
+                  payload: 'https://pub.dev',
+                ),
+              ),
+        );
+        await until(tester, () => menu.recent.isNotEmpty);
+        expect(menu.recent.single.text, 'https://pub.dev');
+        await closeApp(tester);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    },
+  );
 
   testWidgets('Scan Screen Area reads into History, copies and notifies', (
     WidgetTester tester,
@@ -147,6 +158,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.read(routerProvider).state.uri.path, '/result/$id');
     await closeApp(tester);
+  });
+
+  testWidgets('Settings in the menu opens the settings', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await app(tester, FakeScreenArea());
+    menu.commandsIn.add(DesktopCommand.settings);
+    await tester.pumpAndSettle();
+    expect(c.read(routerProvider).state.uri.path, '/settings');
+    await closeApp(tester);
+  });
+
+  testWidgets('the tray of Windows gets its texts and the Ctrl+Alt keys', (
+    WidgetTester tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      await app(tester, FakeScreenArea());
+      expect(menu.texts?.scanArea, 'Scan an area of the screen');
+      expect(menu.texts?.recent, 'Recent · click to copy');
+      expect(menu.texts?.quit, 'Quit');
+      expect(menu.texts?.scanAreaKeys, 'Ctrl+Alt+S');
+      expect(menu.texts?.clipboardKeys, 'Ctrl+Alt+V');
+      await closeApp(tester);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 
   testWidgets('nothing found says so', (WidgetTester tester) async {

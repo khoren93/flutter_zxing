@@ -27,6 +27,8 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   system_channel_ = std::make_unique<SystemChannel>(
       flutter_controller_->engine()->messenger(), GetHandle());
+  desktop_menu_ = std::make_unique<DesktopMenu>(
+      flutter_controller_->engine()->messenger(), GetHandle());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -42,6 +44,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  desktop_menu_ = nullptr;
   system_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
@@ -56,6 +59,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               LPARAM const lparam) noexcept {
   if (system_channel_ &&
       system_channel_->HandleMessage(message, wparam, lparam)) {
+    return 0;
+  }
+  if (desktop_menu_ && desktop_menu_->HandleMessage(message, wparam, lparam)) {
     return 0;
   }
   // Give Flutter, including plugins, an opportunity to handle window messages.

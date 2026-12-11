@@ -3156,4 +3156,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get actionPhotosDenied =>
       'The app may not add to Photos: allow it in Settings';
+
+  @override
+  String get trayScanArea => 'Scan an area of the screen';
+
+  @override
+  String get trayReadClipboard => 'Read the clipboard';
+
+  @override
+  String get trayWebcam => 'Scan with the webcam';
+
+  @override
+  String get trayRecent => 'Recent · click to copy';
+
+  @override
+  String get trayQuit => 'Quit';
+
+  @override
+  String get trayNoKeys =>
+      'Ctrl+Alt+S and Ctrl+Alt+V work only in an X11 session';
 }

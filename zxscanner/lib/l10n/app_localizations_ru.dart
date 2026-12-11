@@ -3210,4 +3210,23 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get actionPhotosDenied =>
       'Приложению не разрешено добавлять в Фото: разрешите это в Настройках';
+
+  @override
+  String get trayScanArea => 'Сканировать область экрана';
+
+  @override
+  String get trayReadClipboard => 'Прочитать буфер обмена';
+
+  @override
+  String get trayWebcam => 'Сканировать веб-камерой';
+
+  @override
+  String get trayRecent => 'Недавние · нажмите, чтобы скопировать';
+
+  @override
+  String get trayQuit => 'Выйти';
+
+  @override
+  String get trayNoKeys =>
+      'Ctrl+Alt+S и Ctrl+Alt+V работают только в сеансе X11';
 }

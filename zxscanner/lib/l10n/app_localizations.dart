@@ -5346,6 +5346,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The app may not add to Photos: allow it in Settings'**
   String get actionPhotosDenied;
+
+  /// Tray menu item (Windows, Linux): select an area of the screen and read its codes. Sentence case, as these menus write.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan an area of the screen'**
+  String get trayScanArea;
+
+  /// Tray menu item: read the codes in the picture on the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the clipboard'**
+  String get trayReadClipboard;
+
+  /// Tray menu item: open the webcam page.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with the webcam'**
+  String get trayWebcam;
+
+  /// Heading over the last three codes in the menu bar item and the tray menu; a click on one copies it.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent · click to copy'**
+  String get trayRecent;
+
+  /// Tray menu item: quit the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get trayQuit;
+
+  /// Disabled line in the tray menu on Linux under Wayland, where an app cannot take system-wide keys.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl+Alt+S and Ctrl+Alt+V work only in an X11 session'**
+  String get trayNoKeys;
 }
 
 class _AppLocalizationsDelegate

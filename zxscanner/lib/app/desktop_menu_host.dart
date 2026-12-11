@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +16,7 @@ import 'l10n.dart';
 import 'router.dart';
 import 'routes.dart';
 
-/// Runs the menu bar item: shows it in the app's language, keeps its
+/// Runs the menu bar item (macOS) or the tray icon (Windows, Linux): shows it in the app's language, keeps its
 /// recent codes, and does what it asks, also while the window is hidden:
 /// a screen area or the clipboard is read straight into History, the first
 /// code copied, and a notification tells what was found.
@@ -71,20 +72,36 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
     final Locale locale = Localizations.localeOf(context);
     if (_menu.supported && locale != _shownIn) {
       _shownIn = locale;
-      final AppLocalizations l10n = context.l10n;
-      unawaited(
-        _menu.show(
-          DesktopMenuTexts(
-            scanArea: l10n.menuScanArea,
-            readClipboard: l10n.menuReadClipboard,
-            webcam: l10n.menuWebcam,
-            open: l10n.menuOpen,
-            quit: l10n.menuQuit,
-          ),
-        ),
-      );
+      unawaited(_menu.show(_texts(context.l10n)));
     }
   }
+
+  /// macOS draws the keys ⌥⌘S and ⌥⌘V itself and writes its menus in
+  /// title case; the tray of Windows and Linux gets the board's sentence
+  /// case and the keys Ctrl+Alt+S and Ctrl+Alt+V as text.
+  DesktopMenuTexts _texts(AppLocalizations l10n) =>
+      defaultTargetPlatform == TargetPlatform.macOS
+      ? DesktopMenuTexts(
+          scanArea: l10n.menuScanArea,
+          readClipboard: l10n.menuReadClipboard,
+          webcam: l10n.menuWebcam,
+          recent: l10n.trayRecent,
+          open: l10n.menuOpen,
+          settings: '${l10n.settings}…',
+          quit: l10n.menuQuit,
+        )
+      : DesktopMenuTexts(
+          scanArea: l10n.trayScanArea,
+          readClipboard: l10n.trayReadClipboard,
+          webcam: l10n.trayWebcam,
+          recent: l10n.trayRecent,
+          open: l10n.menuOpen,
+          settings: l10n.settings,
+          quit: l10n.trayQuit,
+          scanAreaKeys: 'Ctrl+Alt+S',
+          clipboardKeys: 'Ctrl+Alt+V',
+          noKeys: l10n.trayNoKeys,
+        );
 
   @override
   void dispose() {
@@ -98,6 +115,8 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
     switch (command) {
       case DesktopCommand.webcam:
         unawaited(ref.read(routerProvider).push(webcamPath));
+      case DesktopCommand.settings:
+        unawaited(ref.read(routerProvider).push(settingsPath));
       case DesktopCommand.screenArea:
         final Uint8List? picture;
         try {

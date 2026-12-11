@@ -56,6 +56,12 @@ What a result does goes through `SystemActions` (`lib/platform/system_actions.da
 - **eSIM** opens Apple's eSIM setup on iPhones with iOS 17.4 or later; Android opens its eSIM settings with the code copied. Elsewhere the code is shown to copy.
 - **Made codes:** the photo library on phones (Android 9 and older through the share sheet), the system's print dialog on phones and Macs, the PDF opened in its default app on Windows and Linux and in a new tab in browsers. The screen is at full brightness on phones while My codes is open.
 
+## Menu bar and tray
+
+On computers the app has an item in the menu bar (macOS) or the tray (Windows, Linux): scan an area of the screen, read the clipboard, open the webcam, copy one of the last three codes. The system-wide keys are ⌥⌘S and ⌥⌘V on macOS, Ctrl+Alt+S and Ctrl+Alt+V on Windows and Linux. A notification tells what a scan found; a click opens the code. `DesktopMenu` (`lib/platform/desktop_menu.dart`) talks to the runners over the channel `zxscanner/desktop`: `macos/Runner/MainFlutterWindow.swift`, `windows/runner/desktop_menu.cpp`, `linux/runner/desktop_menu.cc`.
+
+On Linux the tray icon needs AppIndicator when the app is built (`libayatana-appindicator3-dev`, or the older `libappindicator3-dev`); without it the app builds and runs with no tray icon. The keys work only in an X11 session: Wayland lets no app take keys over other apps, and the menu says so. Notifications go over D-Bus to the desktop's notification service.
+
 ## App icon
 
 The icon is drawn by `tool/icons.py` from the mark of the design canvas, so every platform gets the same shape. To redraw it after a change, run `make icons` from this folder (needs Google Chrome and Pillow).
