@@ -1,2 +1,3 @@
 #include "Generated.xcconfig"
+#include "AppGroup.xcconfig"
 #include "Hotspot.xcconfig"

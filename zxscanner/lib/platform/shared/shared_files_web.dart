@@ -51,3 +51,12 @@ Future<List<ImportFile>> takeSharedFiles() async {
   }
   return files;
 }
+
+/// Browsers give no paths: everything shared comes through
+/// [takeSharedFiles].
+Future<ImportFile?> readSharedFile(
+  String path, {
+  String? name,
+  String? mime,
+  bool temporary = false,
+}) async => null;

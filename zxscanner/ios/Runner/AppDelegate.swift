@@ -30,7 +30,8 @@ import UIKit
 /// The system's own screens for what the app does with a code, over the
 /// channel `zxscanner/system` (lib/platform/system_actions.dart): the
 /// new-contact and new-event screens, joining Wi‑Fi, the photo library, the
-/// print dialog and the screen's brightness. Answers are "done",
+/// print dialog and the screen's brightness; and the files the share
+/// extension left ([SharedInbox]). Answers are "done",
 /// "cancelled" or "failed" (Wi‑Fi: "joined", "cancelled", "failed").
 final class SystemChannel: NSObject, CNContactViewControllerDelegate,
   EKEventEditViewDelegate
@@ -77,6 +78,8 @@ final class SystemChannel: NSObject, CNContactViewControllerDelegate,
       saveToPhotos(args, result)
     case "printPdf":
       printPdf(args, result)
+    case "takeShared":
+      result(SharedInbox.take())
     default:
       result(FlutterMethodNotImplemented)
     }

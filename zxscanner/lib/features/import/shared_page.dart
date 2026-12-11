@@ -10,9 +10,10 @@ import 'import_models.dart';
 import 'import_session.dart';
 import 'import_start.dart';
 
-/// Where the installed web app lands after a share to it: takes what was
-/// shared and reads it like any import, in place of this page; with
-/// nothing shared, the camera.
+/// Where the app lands after a share to it or an "Open with" (the web app's
+/// share target, `zxscanner://shared` elsewhere): takes what was shared and
+/// reads it like any import, in place of this page; with nothing shared,
+/// the camera.
 class SharedPage extends ConsumerStatefulWidget {
   const SharedPage({super.key});
 
