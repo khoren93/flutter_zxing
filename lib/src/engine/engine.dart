@@ -11,6 +11,7 @@ import '../barcode/barcode.dart';
 
 import '../errors.dart';
 import '../reading/pixel_buffer.dart';
+import 'engine_licenses.dart';
 import 'engine_protocol.dart';
 import 'engine_stub.dart'
     if (dart.library.js_interop) 'engine_web.dart'
@@ -89,8 +90,12 @@ final class BarcodeEngine {
   // was replaced does not reset its successor.
   int _generation = 0;
 
-  /// The running backend, started if necessary.
-  Future<EngineBackend> get backend => _backend ??= _start(++_generation);
+  /// The running backend, started if necessary. The first start also puts
+  /// the engine's licences on the app's licence page.
+  Future<EngineBackend> get backend {
+    registerEngineLicenses();
+    return _backend ??= _start(++_generation);
+  }
 
   Future<EngineBackend> _start(int generation) async {
     try {

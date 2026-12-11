@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* The app's licence page lists zxing-cpp and zint, the engine built into
+  the app, once the engine is first used.
 * The scanner speaks Portuguese and Japanese.
 * While zooming, the templates show a dial in place of the zoom buttons:
   during a pinch, and when the buttons are dragged sideways for a smooth
