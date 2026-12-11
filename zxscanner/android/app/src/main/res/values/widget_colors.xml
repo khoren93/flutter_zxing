@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets' colours before Android 12: the board's mint palette.
+     values-v31 takes the wallpaper's (dynamic colour); values-night* the
+     dark ones. Codes are always drawn dark on white, so they scan. -->
+<resources>
+    <color name="widget_surface">#F3FBF7</color>
+    <color name="widget_on_surface">#10201B</color>
+    <color name="widget_on_surface_muted">#3F4945</color>
+    <color name="widget_row">#E3EEE9</color>
+    <color name="widget_container">#D3EBE2</color>
+    <color name="widget_on_container">#10201B</color>
+    <color name="widget_primary">#006C55</color>
+    <color name="widget_on_primary">#FFFFFF</color>
+    <color name="widget_code_card">#FFFFFF</color>
+    <color name="widget_code_ink">#0E1218</color>
+</resources>

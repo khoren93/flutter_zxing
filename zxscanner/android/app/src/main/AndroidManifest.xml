@@ -95,6 +95,79 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE"/>
             </intent-filter>
         </service>
+        <!-- The home-screen widgets (widgets/HomeWidgets.kt): Scan bar, Scan,
+             My code, My codes and Recent. -->
+        <receiver
+            android:name=".widgets.ScanBarWidget"
+            android:exported="false"
+            android:label="@string/widget_scan_bar_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_scan_bar_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.ScanWidget"
+            android:exported="false"
+            android:label="@string/widget_scan_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_scan_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.MyCodeWidget"
+            android:exported="false"
+            android:label="@string/widget_my_code_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_my_code_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.MyCodesWidget"
+            android:exported="false"
+            android:label="@string/widget_my_codes_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_my_codes_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.RecentWidget"
+            android:exported="false"
+            android:label="@string/widget_recent_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_recent_info" />
+        </receiver>
+        <!-- The rows of My codes and Recent. -->
+        <service
+            android:name=".widgets.WidgetListService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <!-- Picks the code of a My code widget; the launcher starts it. -->
+        <activity
+            android:name=".widgets.MyCodeConfigureActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/WidgetConfigureTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

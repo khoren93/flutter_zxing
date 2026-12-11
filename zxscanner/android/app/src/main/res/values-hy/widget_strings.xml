@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_scan_bar_label">Սկանավորման վահանակ</string>
+    <string name="widget_scan_bar_description">Բացում է տեսախցիկը, իսկ կոճակները կարդում են լուսանկարը կամ սեղմատախտակը։</string>
+    <string name="widget_scan_label">Սկանավորել</string>
+    <string name="widget_scan_description">Բացում է տեսախցիկը մեկ հպումով։</string>
+    <string name="widget_my_code_label">Իմ կոդը</string>
+    <string name="widget_my_code_description">Իմ կոդերից մեկը՝ այնքան մեծ, որ հնարավոր լինի սկանավորել էկրանից։</string>
+    <string name="widget_my_codes_label">Իմ կոդերը</string>
+    <string name="widget_my_codes_description">Ձեր կոդերը՝ ըստ անվան։ Հպումը բացում է կոդը ամբողջ էկրանով։</string>
+    <string name="widget_recent_label">Վերջինները</string>
+    <string name="widget_recent_description">Պատմության վերջին կոդերը և Սկանավորել կոճակը։ Թաքցված են, քանի դեռ պատմությունը կողպված է։</string>
+
+    <string name="widget_paste">Կարդալ սեղմատախտակը</string>
+    <string name="widget_locked">Պատմությունը կողպված է</string>
+    <string name="widget_locked_detail">Բացեք հավելվածը՝ ձեր կոդերը տեսնելու համար</string>
+    <string name="widget_recent_empty">Այստեղ կհայտնվեն ձեր սկանավորած կոդերը</string>
+    <string name="widget_mine_empty">Պահեք կոդը Իմ կոդերում, և այն կհայտնվի այստեղ</string>
+    <string name="widget_yesterday">Երեկ</string>
+    <string name="widget_choose_code">Ընտրեք կոդը</string>
+
+    <string name="widget_sample_wifi">Տան Wi‑Fi</string>
+    <string name="widget_sample_card">Իմ քարտը</string>
+    <string name="widget_sample_kind_wifi">Wi‑Fi ցանց</string>
+    <string name="widget_sample_kind_contact">Կոնտակտ</string>
+    <string name="widget_sample_kind_link">Հղում</string>
+</resources>

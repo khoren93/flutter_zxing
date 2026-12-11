@@ -27,6 +27,7 @@ import android.provider.MediaStore
 import android.provider.Settings
 import android.telephony.euicc.EuiccManager
 import android.view.WindowManager
+import com.markosyan.zxscanner.widgets.WidgetStore
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -37,8 +38,9 @@ import java.util.concurrent.Executors
  * The system's own screens for what the app does with a code, over the
  * channel `zxscanner/system`: the new-contact and new-event screens, joining
  * Wi‑Fi, the eSIM settings, the print dialog, the photo library, the
- * window's brightness, and the phone's biometric sensors; and the files
- * shared to the app ([SharedFiles]). Answers are "done", "cancelled" or
+ * window's brightness, and the phone's biometric sensors; the files
+ * shared to the app ([SharedFiles]); and what the home-screen widgets show
+ * ([WidgetStore]). Answers are "done", "cancelled" or
  * "failed" (Wi‑Fi: "joined", "saved", "cancelled", "failed").
  */
 class SystemChannel(
@@ -78,6 +80,7 @@ class SystemChannel(
         printPdf(call.argument<ByteArray>("bytes") ?: ByteArray(0), call.argument<String>("name") ?: "code.pdf"),
       )
       "takeShared" -> if (shared != null) shared.take(result) else result.success(emptyList<Any>())
+      "updateWidgets" -> WidgetStore.save(activity, call.arguments) { result.success(null) }
       else -> result.notImplemented()
     }
   }

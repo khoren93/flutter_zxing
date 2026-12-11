@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The corners of a widget; Android 12 gives the launcher's own. -->
+    <dimen name="widget_radius">28dp</dimen>
+    <dimen name="widget_inner_radius">16dp</dimen>
+</resources>

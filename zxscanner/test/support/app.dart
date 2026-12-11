@@ -16,6 +16,7 @@ import 'package:zxscanner/platform/code_readers.dart';
 import 'package:zxscanner/platform/desktop_menu.dart';
 import 'package:zxscanner/platform/device_lock.dart';
 import 'package:zxscanner/platform/entry_links.dart';
+import 'package:zxscanner/platform/home_widgets.dart';
 import 'package:zxscanner/platform/import_sources.dart';
 import 'package:zxscanner/platform/location.dart';
 import 'package:zxscanner/platform/scan_caller.dart';
@@ -66,6 +67,7 @@ Future<ProviderContainer> pumpApp(
   ScanCaller? caller,
   DeviceLock? deviceLock,
   SyncServices? sync,
+  HomeWidgets? homeWidgets,
 }) async {
   tester.view
     ..physicalSize = size
@@ -100,6 +102,9 @@ Future<ProviderContainer> pumpApp(
       scanCallerProvider.overrideWithValue(caller ?? const NoScanCaller()),
       deviceLockProvider.overrideWithValue(deviceLock ?? FakeDeviceLock()),
       if (sync != null) syncServicesProvider.overrideWithValue(sync),
+      homeWidgetsProvider.overrideWithValue(
+        homeWidgets ?? const NoHomeWidgets(),
+      ),
     ],
   );
   if (onboarded) {
