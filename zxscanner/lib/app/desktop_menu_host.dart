@@ -49,8 +49,10 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
       ..add(_menu.commands.listen(_run))
       ..add(
         _menu.opened.listen(
-          (String id) =>
-              unawaited(ref.read(routerProvider).push(resultPath(id))),
+          // A notification may be old: the code locks with History.
+          (String id) => unawaited(
+            ref.read(routerProvider).push(resultPath(id, fromHistory: true)),
+          ),
         ),
       )
       ..add(

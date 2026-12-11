@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:zxscanner/app/router.dart';
+import 'package:zxscanner/app/routes.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/history.dart';
 import 'package:zxscanner/data/providers.dart';
@@ -193,6 +194,8 @@ void main() {
     menu.openedIn.add(id!);
     await tester.pumpAndSettle();
     expect(c.read(routerProvider).state.uri.path, '/result/$id');
+    // An old notification is a way into History: it locks with it.
+    expect(openedFromHistory(c.read(routerProvider).state.uri), isTrue);
     await closeApp(tester);
   });
 
