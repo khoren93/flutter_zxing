@@ -3,116 +3,205 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../data/db/database.dart';
+import '../data/history.dart';
 import '../data/library.dart';
-import '../platform/system_widgets.dart';
+import '../platform/home_widgets.dart';
+import 'code_labels.dart';
 
-/// Draws a code of My codes as a PNG for the widgets, as the app draws it;
-/// `null` for one that cannot be drawn.
+/// Draws a code as a PNG for the widgets, as the app draws it; `null` for
+/// one that cannot be drawn.
 typedef CodePicture = Future<Uint8List?> Function(CodeRow row);
 
-/// Keeps the widgets' data in step with My codes while the History lock is
-/// off: the first [count] of My codes, the first [drawn] of them drawn.
-/// When the lock turns on, the widgets get nothing and show a way into the
-/// app instead.
+/// Keeps the home-screen widgets in step with the app: My codes, the
+/// newest entries of History, the lock ([setLocked]) and the language
+/// ([setLabels]) go into one [WidgetSnapshot], which [HomeWidgets] turns
+/// into what its system reads. How much it reads and draws is what the
+/// widgets need ([HomeWidgets.needs]).
+///
+/// While History is locked the snapshot holds no History, as the rule of
+/// SystemSurfacesHost says; My codes stay.
 class WidgetFeed {
   WidgetFeed({
-    required this._library,
+    required LibraryRepository library,
+    required this._history,
     required this._widgets,
     required this._picture,
-    this.count = 4,
-    this.drawn = 2,
-  });
-
-  final LibraryRepository _library;
-  final SystemWidgets _widgets;
-  final CodePicture _picture;
-
-  /// How many of My codes the widgets get.
-  final int count;
-
-  /// How many of them are drawn: the small widget shows one, the medium
-  /// two.
-  final int drawn;
-
-  bool? _on;
-  StreamSubscription<List<(MyCodeRow, CodeRow)>>? _mine;
-
-  /// What the widgets were given last, to skip writing the same again.
-  List<Object>? _given;
-
-  /// The writes, one after the other, so the lock's clear lands last.
-  Future<void> _queue = Future<void>.value();
-
-  /// Feeds the widgets while [on], and empties them otherwise; the first
-  /// call empties them even when off already.
-  Future<void> setOn(bool on) {
-    if (on == _on) {
-      return _queue;
+    required this._labels,
+    this.delay = const Duration(milliseconds: 400),
+  }) {
+    _subscriptions.add(
+      library.watchMyCodes().listen((List<(MyCodeRow, CodeRow)> mine) {
+        _mine = mine;
+        _schedule();
+      }),
+    );
+    if (_widgets.needs.recent > 0) {
+      _subscriptions.add(_history.watchChanges().listen((_) => _schedule()));
     }
-    _on = on;
-    _given = null;
-    if (on) {
-      _mine ??= _library.watchMyCodes().listen(
-        (List<(MyCodeRow, CodeRow)> rows) =>
-            unawaited(_enqueue(() => _feed(rows))),
-      );
-      return _queue;
-    }
-    unawaited(_mine?.cancel());
-    _mine = null;
-    return _enqueue(_widgets.clear);
   }
 
-  Future<void> _enqueue(Future<void> Function() step) =>
-      _queue = _queue.then((_) => step()).catchError((Object _) {});
+  final HistoryRepository _history;
+  final HomeWidgets _widgets;
+  final CodePicture _picture;
+  CodeLabels _labels;
 
-  Future<void> _feed(List<(MyCodeRow, CodeRow)> rows) async {
-    if (_on != true) {
+  /// How long changes gather before the widgets get them: a batch scan
+  /// changes History many times.
+  final Duration delay;
+
+  final List<StreamSubscription<Object?>> _subscriptions =
+      <StreamSubscription<Object?>>[];
+
+  /// My codes as last read; `null` until read, so nothing goes out before.
+  List<(MyCodeRow, CodeRow)>? _mine;
+
+  /// Whether History is locked; `null` until told, so nothing goes out
+  /// before.
+  bool? _locked;
+
+  Timer? _soon;
+  bool _sending = false;
+  bool _again = false;
+  bool _disposed = false;
+
+  /// Pictures drawn before, by code and version, so a change elsewhere
+  /// does not draw every code again.
+  final Map<String, Uint8List?> _images = <String, Uint8List?>{};
+
+  /// Follows the History lock. Turning it on sends at once, so Recent
+  /// empties without waiting for [delay].
+  void setLocked(bool locked) {
+    if (locked == _locked) {
       return;
     }
-    final List<CodeRow> codes = <CodeRow>[
-      for (final (MyCodeRow _, CodeRow code) in rows.take(count)) code,
+    _locked = locked;
+    _schedule(now: locked);
+  }
+
+  /// Names kinds and formats in the language of [labels] from now on.
+  void setLabels(CodeLabels labels) {
+    if (labels == _labels) {
+      return;
+    }
+    _labels = labels;
+    _schedule();
+  }
+
+  /// Sends once changes settle.
+  void _schedule({bool now = false}) {
+    if (_disposed) {
+      return;
+    }
+    _soon?.cancel();
+    _soon = Timer(now ? Duration.zero : delay, () => unawaited(_send()));
+  }
+
+  /// One send at a time, the last state last: a slow send made before the
+  /// lock was turned on never lands after the one that withholds History.
+  Future<void> _send() async {
+    if (_sending) {
+      _again = true;
+      return;
+    }
+    _sending = true;
+    try {
+      do {
+        _again = false;
+        final WidgetSnapshot? snapshot = await _snapshot();
+        if (snapshot == null || _disposed) {
+          return;
+        }
+        // The lock turned on while it was drawn: History must not go out.
+        if (snapshot.historyLocked != _locked) {
+          _again = true;
+          continue;
+        }
+        await _widgets.update(snapshot);
+      } while (_again && !_disposed);
+    } finally {
+      _sending = false;
+    }
+  }
+
+  Future<WidgetSnapshot?> _snapshot() async {
+    final bool? locked = _locked;
+    final List<(MyCodeRow, CodeRow)>? all = _mine;
+    if (locked == null || all == null) {
+      return null;
+    }
+    final WidgetNeeds needs = _widgets.needs;
+    final List<HistoryEntry> entries = locked || needs.recent == 0
+        ? const <HistoryEntry>[]
+        : await _history.entries(const HistoryFilter(), limit: needs.recent);
+    final List<CodeRow> mine = <CodeRow>[
+      for (final (MyCodeRow _, CodeRow row) in all.take(
+        needs.mine ?? all.length,
+      ))
+        row,
     ];
-    // The same codes as last time, unchanged: nothing to draw again.
-    final List<Object> key = <Object>[
-      for (final CodeRow c in codes) (c.id, c.updatedAt),
+    final Set<String> used = <String>{};
+    final int drawn = needs.drawn ?? mine.length;
+    final List<WidgetCode> mineCodes = <WidgetCode>[
+      for (int i = 0; i < mine.length; i++)
+        await _code(mine[i], used: used, drawn: i < drawn),
     ];
-    if (listEquals(_given, key)) {
-      return;
+    final List<WidgetCode> recent = <WidgetCode>[
+      for (final HistoryEntry entry in entries)
+        await _code(entry.code, used: used, repeats: entry.repeats, time: true),
+    ];
+    _images.removeWhere((String key, _) => !used.contains(key));
+    return WidgetSnapshot(
+      mine: mineCodes,
+      recent: recent,
+      historyLocked: locked,
+    );
+  }
+
+  Future<WidgetCode> _code(
+    CodeRow row, {
+    required Set<String> used,
+    bool drawn = true,
+    int repeats = 1,
+    bool time = false,
+  }) async {
+    Uint8List? image;
+    if (drawn) {
+      final String key = '${row.id}@${row.updatedAt.millisecondsSinceEpoch}';
+      used.add(key);
+      image = _images.containsKey(key)
+          ? _images[key]
+          : _images[key] = await _draw(row);
     }
-    final List<WidgetCode> mine = <WidgetCode>[];
-    for (int i = 0; i < codes.length; i++) {
-      final CodeRow c = codes[i];
-      mine.add(
-        WidgetCode(
-          id: c.id,
-          title: c.title.trim().isNotEmpty ? c.title.trim() : c.payload,
-          kind: c.kind,
-          format: c.format,
-          text: c.payload,
-          picture: i < drawn ? await _draw(c) : null,
-        ),
-      );
-    }
-    // The lock may have turned on while the codes were drawn.
-    if (_on != true) {
-      return;
-    }
-    await _widgets.update(WidgetShelf(mine));
-    _given = key;
+    final String title = row.title.trim();
+    final String kind = _labels.kind(row.kind);
+    return WidgetCode(
+      id: row.id,
+      title: title.isNotEmpty ? title : _labels.format(row.format),
+      subtitle: repeats > 1 ? '$kind ×$repeats' : kind,
+      kind: row.kind,
+      format: row.format,
+      text: row.payload,
+      image: image,
+      time: time ? row.createdAt : null,
+    );
   }
 
   Future<Uint8List?> _draw(CodeRow row) async {
     try {
       return await _picture(row);
-    } on Object {
+    } on Object catch (error) {
+      // A code the writer refuses shows without its picture.
+      debugPrint('Widget picture of ${row.id}: $error');
       return null;
     }
   }
 
-  /// Stops following My codes; the widgets keep what they have.
+  /// Stops following the app; the widgets keep what they have.
   void dispose() {
-    unawaited(_mine?.cancel());
-    _mine = null;
+    _disposed = true;
+    _soon?.cancel();
+    for (final StreamSubscription<Object?> s in _subscriptions) {
+      unawaited(s.cancel());
+    }
   }
 }

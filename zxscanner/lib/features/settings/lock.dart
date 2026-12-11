@@ -61,7 +61,8 @@ final class LockSettings {
 ///
 /// Whatever shows History outside its own pages must leave it out while
 /// [LockSettings.on]: the menu bar's recent codes do (DesktopMenuHost), and
-/// so do Spotlight and the widgets (SystemSurfacesHost).
+/// so do Spotlight and the widgets' Recent (SystemSurfacesHost, which also
+/// says why the widgets keep My codes).
 final NotifierProvider<LockSettingsNotifier, LockSettings>
 lockSettingsProvider = NotifierProvider<LockSettingsNotifier, LockSettings>(
   LockSettingsNotifier.new,

@@ -7,20 +7,31 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/db/database.dart';
 import '../data/providers.dart';
+import '../features/create/code_design.dart';
 import '../features/create/code_image.dart';
 import '../features/create/create_data.dart';
-import '../features/history/history_state.dart';
 import '../features/settings/lock.dart';
 import '../platform/code_maker.dart';
+import '../platform/home_widgets.dart';
 import '../platform/system_search.dart';
-import '../platform/system_widgets.dart';
+import 'code_labels.dart';
 import 'search_index.dart';
 import 'widget_feed.dart';
 
-/// Feeds what shows the app's data outside it: History in the system's
-/// search ([HistorySearchIndex]) and My codes in the widgets
-/// ([WidgetFeed]). Both stop, and take back what they gave, while History
-/// has its lock on.
+/// The side of the codes drawn for the widgets, in pixels: sharp on a
+/// large My code widget; lists scale it down.
+const int widgetImageSize = 640;
+
+/// Feeds what shows the app's data outside it, on every system: the
+/// home-screen widgets ([WidgetFeed], through this system's [HomeWidgets])
+/// and History in the system's search ([HistorySearchIndex]). It is the one
+/// place that follows the History lock and the language for both.
+///
+/// The lock rule: while History has its lock on ([LockSettings.on]), what
+/// comes from History stays in the app. Spotlight is emptied and gets
+/// nothing new, and the widgets' Recent is empty and shows a lock. My codes
+/// are not History: the app opens them without the lock, so the widgets
+/// keep showing them, on Android and iOS alike.
 class SystemSurfacesHost extends ConsumerStatefulWidget {
   const SystemSurfacesHost({required this.child, super.key});
 
@@ -31,114 +42,88 @@ class SystemSurfacesHost extends ConsumerStatefulWidget {
 }
 
 class _SystemSurfacesHostState extends ConsumerState<SystemSurfacesHost> {
-  HistorySearchIndex? _index;
+  late final HomeWidgets _widgets = ref.read(homeWidgetsProvider);
+  late final SystemSearch _search = ref.read(systemSearchProvider);
   WidgetFeed? _feed;
-  _Labels? _labels;
+  HistorySearchIndex? _index;
+  CodeLabels? _labels;
+
+  bool get _supported => _widgets.supported || _search.supported;
 
   @override
   void initState() {
     super.initState();
-    final SystemSearch search = ref.read(systemSearchProvider);
-    final SystemWidgets widgets = ref.read(systemWidgetsProvider);
-    if (!search.supported && !widgets.supported) {
+    if (!_supported) {
       return;
-    }
-    if (widgets.supported) {
-      _feed = WidgetFeed(
-        library: ref.read(libraryProvider),
-        widgets: widgets,
-        picture: _draw,
-      );
     }
     ref.listenManual<bool>(
       lockSettingsProvider.select((LockSettings s) => s.on),
-      (bool? was, bool locked) {
-        unawaited(_index?.setOn(!locked));
-        unawaited(_feed?.setOn(!locked));
-      },
-      fireImmediately: true,
+      (bool? was, bool locked) => _lock(locked),
     );
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final SystemSearch search = ref.read(systemSearchProvider);
-    if (!search.supported) {
+    if (!_supported) {
       return;
     }
-    final _Labels labels = _Labels.of(context);
+    // Kinds are named again in a new language.
+    final CodeLabels labels = AppCodeLabels.of(context);
     if (labels == _labels) {
       return;
     }
+    final bool first = _labels == null;
     _labels = labels;
-    final HistorySearchIndex? index = _index;
-    if (index != null) {
-      unawaited(index.setLabels(labels));
+    if (!first) {
+      _feed?.setLabels(labels);
+      unawaited(_index?.setLabels(labels));
       return;
     }
-    final HistorySearchIndex created = _index = HistorySearchIndex(
-      history: ref.read(historyProvider),
-      search: search,
-      labels: labels,
-    );
-    unawaited(created.setOn(!ref.read(lockSettingsProvider).on));
+    if (_widgets.supported) {
+      _feed = WidgetFeed(
+        library: ref.read(libraryProvider),
+        history: ref.read(historyProvider),
+        widgets: _widgets,
+        picture: _draw,
+        labels: labels,
+      );
+    }
+    if (_search.supported) {
+      _index = HistorySearchIndex(
+        history: ref.read(historyProvider),
+        search: _search,
+        labels: labels,
+      );
+    }
+    _lock(ref.read(lockSettingsProvider).on);
   }
 
-  /// The code as My codes shows it: its own style, large enough for the
-  /// widget at the screen's scale.
+  /// Tells everything fed here whether History is locked.
+  void _lock(bool locked) {
+    _feed?.setLocked(locked);
+    unawaited(_index?.setOn(!locked));
+  }
+
+  /// The code in its own style, as My codes shows it full screen.
   Future<Uint8List?> _draw(CodeRow row) async {
     final CodeSpec? spec = specOfRow(row);
     if (spec == null) {
       return null;
     }
     final CodeMaker maker = ref.read(codeMakerProvider);
-    final BarcodeStyle style = SavedDesign.decode(row.design).style.toStyle();
+    final BarcodeStyle style = CodeDesign.decode(row.design).toStyle();
     final BarcodeSymbol symbol = await encodeCached(maker, spec, style);
-    return maker.png(symbol, style, 480);
+    return maker.png(symbol, style, widgetImageSize);
   }
 
   @override
   void dispose() {
-    _index?.dispose();
     _feed?.dispose();
+    _index?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => widget.child;
-}
-
-/// The names of every kind and format in the language of the moment.
-@immutable
-final class _Labels implements SearchLabels {
-  const _Labels(this._kinds);
-
-  factory _Labels.of(BuildContext context) => _Labels(<String, String>{
-    for (final String k in <String>[
-      ...mainKinds,
-      ...moreKinds,
-      'driverLicense',
-    ])
-      k: kindLabel(context, k),
-  });
-
-  final Map<String, String> _kinds;
-
-  @override
-  String kind(String kind) => _kinds[kind] ?? _kinds['text'] ?? kind;
-
-  @override
-  String format(String format) => formatLabel(format);
-
-  @override
-  bool operator ==(Object other) =>
-      other is _Labels && mapEquals(other._kinds, _kinds);
-
-  @override
-  int get hashCode => Object.hashAllUnordered(
-    _kinds.entries.map(
-      (MapEntry<String, String> e) => Object.hash(e.key, e.value),
-    ),
-  );
 }

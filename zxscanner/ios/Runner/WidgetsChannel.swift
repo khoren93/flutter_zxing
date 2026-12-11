@@ -2,7 +2,7 @@ import Flutter
 import WidgetKit
 
 /// The app's side of the widgets' data, over `zxscanner/widgets`
-/// (lib/platform/system_widgets.dart): `update` puts the shelf and the
+/// (lib/platform/home_widgets.dart): `update` puts the shelf and the
 /// pictures of the codes into the App Group folder ([WidgetShelf]), `clear`
 /// empties it; both reload the widgets. Without the group both answer false.
 final class WidgetsChannel {

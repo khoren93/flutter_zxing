@@ -26,6 +26,7 @@ import 'package:zxscanner/platform/screen_brightness.dart';
 import 'package:zxscanner/platform/shared_files.dart';
 import 'package:zxscanner/platform/sync/sync_services.dart';
 import 'package:zxscanner/platform/system_actions.dart';
+import 'package:zxscanner/platform/system_search.dart';
 
 import '../data/support.dart';
 import 'fake_capabilities.dart';
@@ -68,6 +69,7 @@ Future<ProviderContainer> pumpApp(
   DeviceLock? deviceLock,
   SyncServices? sync,
   HomeWidgets? homeWidgets,
+  SystemSearch? search,
 }) async {
   tester.view
     ..physicalSize = size
@@ -105,6 +107,7 @@ Future<ProviderContainer> pumpApp(
       homeWidgetsProvider.overrideWithValue(
         homeWidgets ?? const NoHomeWidgets(),
       ),
+      systemSearchProvider.overrideWithValue(search ?? const NoSystemSearch()),
     ],
   );
   if (onboarded) {
