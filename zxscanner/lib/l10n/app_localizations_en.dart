@@ -3759,4 +3759,89 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lockHideInSwitcherDetail =>
       'While the lock is on, the switcher shows the app covered';
+
+  @override
+  String get settingsWhatsNew => 'What’s new in 2.0';
+
+  @override
+  String get settingsRate => 'Rate ZXScanner';
+
+  @override
+  String get settingsTellFriend => 'Tell a friend';
+
+  @override
+  String settingsTellFriendText(String link) {
+    return 'ZXScanner scans and makes QR codes and barcodes. Free, without ads, accounts or tracking, and open source: $link';
+  }
+
+  @override
+  String get whatsNewIntro => 'ZXScanner 2.0 is rebuilt from the ground up.';
+
+  @override
+  String get whatsNewReads => 'Reads 17 kinds of codes';
+
+  @override
+  String get whatsNewReadsDetail =>
+      'From the camera, photos, PDFs and the clipboard, one at a time or in batches';
+
+  @override
+  String get whatsNewKnows => 'Understands what a code holds';
+
+  @override
+  String get whatsNewKnowsDetail =>
+      'Links, Wi‑Fi, contacts, events, payments, 2FA, eSIMs and more';
+
+  @override
+  String get whatsNewHistory => 'History kept in order';
+
+  @override
+  String get whatsNewHistoryDetail =>
+      'Search, folders, tags, notes, a lock, export and import';
+
+  @override
+  String get whatsNewMakes => 'Makes codes in your style';
+
+  @override
+  String get whatsNewMakesDetail =>
+      'More than 20 kinds of codes, with print and labels';
+
+  @override
+  String get whatsNewWidgets => 'Widgets, shortcuts and sync';
+
+  @override
+  String get whatsNewWidgetsDetail =>
+      'Sync through your own Google Drive or iCloud, only if you turn it on';
+
+  @override
+  String get whatsNewFree => 'Still free';
+
+  @override
+  String get whatsNewFreeDetail => 'No ads, no account and no tracking';
+
+  @override
+  String get scanCameraRegion => 'Camera';
+
+  @override
+  String get scanCameraAskTitle => 'Let ZXScanner use the camera';
+
+  @override
+  String get scanCameraAskBody =>
+      'Codes are read on this device. The camera picture is not recorded or sent.';
+
+  @override
+  String get scanCameraAllow => 'Allow camera';
+
+  @override
+  String get scanOrReadFrom => 'Or read a code from';
+
+  @override
+  String get scanPhotoOrFile => 'Photo or file';
+
+  @override
+  String get menuMyCodes => 'My Codes';
+
+  @override
+  String fileTooLarge(String file, int size) {
+    return '$file is larger than $size MB, the most ZXScanner reads.';
+  }
 }

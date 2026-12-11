@@ -24,6 +24,7 @@ import '../features/settings/online_page.dart';
 import '../features/settings/privacy_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/settings/sync_page.dart';
+import '../features/settings/whats_new_page.dart';
 import '../features/transfer/transfer_page.dart';
 import 'entry_host.dart';
 import 'entry_links.dart';
@@ -181,6 +182,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
             (settingsPrivacyPath, const PrivacyPage()),
             (settingsSyncPath, const SyncPage()),
             (settingsAboutPath, const AboutPage()),
+            (settingsWhatsNewPath, const WhatsNewPage()),
           ])
             GoRoute(
               path: path.substring(settingsPath.length + 1),

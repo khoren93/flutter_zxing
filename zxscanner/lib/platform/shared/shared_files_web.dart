@@ -3,6 +3,7 @@ import 'dart:js_interop';
 import 'package:web/web.dart' as web;
 
 import '../../features/import/import_models.dart';
+import '../file_limits.dart';
 
 /// The cache the service worker (`tool/sw.js`) keeps shared files in until
 /// the app takes them.
@@ -38,13 +39,18 @@ Future<List<ImportFile>> takeSharedFiles() async {
           type == 'application/pdf' || importKindOf(name) == ImportKind.pdf
           ? ImportKind.pdf
           : ImportKind.image;
-      files.add(
-        ImportFile.data(
-          name: name,
-          kind: kind,
-          bytes: (await response.arrayBuffer().toDart).toDart.asUint8List(),
-        ),
+      // The size is known before the bytes come into the app.
+      final web.Blob blob = await response.blob().toDart;
+      final ImportFile? file = await importFileWithin(
+        name: name,
+        kind: kind,
+        size: blob.size,
+        read: () async =>
+            (await blob.arrayBuffer().toDart).toDart.asUint8List(),
       );
+      if (file != null) {
+        files.add(file);
+      }
     }
   } on Object {
     // No cache storage here: nothing was shared.

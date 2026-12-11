@@ -12,6 +12,7 @@ import '../../../app/l10n.dart';
 import '../../../app/routes.dart';
 import '../../../platform/code_files.dart';
 import '../../../platform/code_maker.dart';
+import '../../../platform/file_limits.dart';
 import '../../../ui/buttons.dart';
 import '../../../ui/controls.dart';
 import '../../../ui/dropdown.dart';
@@ -191,7 +192,15 @@ class ManyCodesPageState extends ConsumerState<ManyCodesPage> {
 
   Future<void> _pickCsv() async {
     final AppLocalizations l = context.l10n;
-    final PickedFile? file = await ref.read(codeFilesProvider).pickFile();
+    final PickedFile? file;
+    try {
+      file = await ref.read(codeFilesProvider).pickFile();
+    } on FileTooLarge catch (e) {
+      if (mounted) {
+        showCreateNotice(context, l.fileTooLarge(e.name, e.limit.megabytes));
+      }
+      return;
+    }
     if (file == null || !mounted) {
       return;
     }

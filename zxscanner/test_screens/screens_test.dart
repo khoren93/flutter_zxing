@@ -175,6 +175,7 @@ void main() {
           ('settings-privacy', settingsPrivacyPath, 844),
           ('settings-sync', settingsSyncPath, 844),
           ('settings-about', settingsAboutPath, 844),
+          ('settings-whats-new', settingsWhatsNewPath, 844),
           ('history-export', historyTransferPath(), 1240),
           ('history-import', historyTransferPath(import: true), 980),
         ]) {

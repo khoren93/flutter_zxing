@@ -12,6 +12,7 @@ import '../../app/layout.dart';
 import '../../app/routes.dart';
 import '../../data/scanned.dart';
 import '../../platform/capabilities.dart';
+import '../../platform/file_limits.dart';
 import '../../platform/system_actions.dart';
 import '../../ui/announce.dart';
 import '../../ui/buttons.dart';
@@ -550,6 +551,11 @@ List<Widget> _problems(BuildContext context, ImportState state) {
         _Note(l10n.importUnreadable(f.name), warn: true)
       else if (f.problem == FileProblem.locked)
         _Note(l10n.importLocked(f.name), warn: true)
+      else if (f.problem == FileProblem.tooLarge)
+        _Note(
+          l10n.fileTooLarge(f.name, FileLimit.picture.megabytes),
+          warn: true,
+        )
       else if (state.files.length > 1 && !withCodes.contains(f.name))
         _Note(l10n.importNoCodesIn(f.name)),
   ];

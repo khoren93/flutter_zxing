@@ -35,3 +35,6 @@ Future<bool> handFile(
 /// Runs a program: browsers run none.
 Future<CommandRun?> runCommand(String program, List<String> arguments) async =>
     null;
+
+/// The value of an environment variable: browsers have none.
+String? environmentValue(String name) => null;

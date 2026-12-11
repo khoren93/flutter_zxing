@@ -3770,4 +3770,89 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get lockHideInSwitcherDetail =>
       'Քանի դեռ կողպումը միացված է, փոխանջատիչը ցույց է տալիս հավելվածը ծածկված';
+
+  @override
+  String get settingsWhatsNew => 'Ինչ նոր կա 2.0-ում';
+
+  @override
+  String get settingsRate => 'Գնահատել ZXScanner-ը';
+
+  @override
+  String get settingsTellFriend => 'Պատմել ընկերոջը';
+
+  @override
+  String settingsTellFriendText(String link) {
+    return 'ZXScanner-ը սկանավորում և ստեղծում է QR և գծիկավոր կոդեր։ Անվճար, առանց գովազդի, հաշիվների և հետևման, բաց կոդով՝ $link';
+  }
+
+  @override
+  String get whatsNewIntro => 'ZXScanner 2.0-ն ստեղծված է նորովի։';
+
+  @override
+  String get whatsNewReads => 'Կարդում է 17 տեսակի կոդ';
+
+  @override
+  String get whatsNewReadsDetail =>
+      'Տեսախցիկից, լուսանկարներից, PDF-ներից և սեղմատախտակից, մեկ առ մեկ կամ խմբերով';
+
+  @override
+  String get whatsNewKnows => 'Հասկանում է, թե ինչ կա կոդում';
+
+  @override
+  String get whatsNewKnowsDetail =>
+      'Հղումներ, Wi‑Fi, կոնտակտներ, իրադարձություններ, վճարումներ, 2FA, eSIM և այլն';
+
+  @override
+  String get whatsNewHistory => 'Կարգավորված պատմություն';
+
+  @override
+  String get whatsNewHistoryDetail =>
+      'Որոնում, թղթապանակներ, պիտակներ, նշումներ, կողպեք, արտահանում և ներմուծում';
+
+  @override
+  String get whatsNewMakes => 'Ստեղծում է կոդեր ձեր ոճով';
+
+  @override
+  String get whatsNewMakesDetail =>
+      'Ավելի քան 20 տեսակի կոդ՝ տպագրությամբ և պիտակներով';
+
+  @override
+  String get whatsNewWidgets => 'Վիջեթներ, դյուրանցումներ և համաժամեցում';
+
+  @override
+  String get whatsNewWidgetsDetail =>
+      'Համաժամեցում ձեր Google Drive-ի կամ iCloud-ի միջոցով, միայն եթե միացնեք';
+
+  @override
+  String get whatsNewFree => 'Դեռ անվճար';
+
+  @override
+  String get whatsNewFreeDetail => 'Առանց գովազդի, հաշվի և հետևման';
+
+  @override
+  String get scanCameraRegion => 'Տեսախցիկ';
+
+  @override
+  String get scanCameraAskTitle => 'Թույլ տվեք ZXScanner-ին օգտվել տեսախցիկից';
+
+  @override
+  String get scanCameraAskBody =>
+      'Կոդերը կարդացվում են այս սարքում։ Տեսախցիկի պատկերը չի տեսագրվում և չի ուղարկվում։';
+
+  @override
+  String get scanCameraAllow => 'Թույլատրել տեսախցիկը';
+
+  @override
+  String get scanOrReadFrom => 'Կամ կարդացեք կոդը';
+
+  @override
+  String get scanPhotoOrFile => 'Լուսանկար կամ ֆայլ';
+
+  @override
+  String get menuMyCodes => 'Իմ կոդերը';
+
+  @override
+  String fileTooLarge(String file, int size) {
+    return '$file ֆայլը $size ՄԲ-ից մեծ է․ ZXScanner-ը ավելի մեծ ֆայլեր չի կարդում։';
+  }
 }

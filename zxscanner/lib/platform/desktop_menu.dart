@@ -27,6 +27,7 @@ final class DesktopMenuTexts {
     required this.readClipboard,
     required this.webcam,
     required this.recent,
+    required this.myCodes,
     required this.open,
     required this.settings,
     required this.quit,
@@ -41,6 +42,9 @@ final class DesktopMenuTexts {
 
   /// The heading over the recent codes.
   final String recent;
+
+  /// The submenu of My codes.
+  final String myCodes;
   final String open;
   final String settings;
   final String quit;
@@ -58,6 +62,7 @@ final class DesktopMenuTexts {
     'readClipboard': readClipboard,
     'webcam': webcam,
     'recent': recent,
+    'myCodes': myCodes,
     'open': open,
     'settings': settings,
     'quit': quit,
@@ -108,6 +113,18 @@ final class RecentCode {
   Map<String, String> toMap() => <String, String>{'title': title, 'text': text};
 }
 
+/// One of My codes in the menu's submenu: a click opens [id] full screen.
+@immutable
+final class MenuCode {
+  const MenuCode({required this.id, required this.title});
+
+  /// The code's id in History.
+  final String id;
+  final String title;
+
+  Map<String, String> toMap() => <String, String>{'id': id, 'title': title};
+}
+
 /// The item in the menu bar (macOS) or the tray (Windows, Linux) with its
 /// system-wide keys, and the notification after a scan from it (boards
 /// `ZxsOsMenuBar` and `ZxsOsTray`). Where the system has none,
@@ -121,12 +138,18 @@ abstract interface class DesktopMenu {
   /// The code a notification opens, by its id in History.
   Stream<String> get opened;
 
+  /// One of My codes picked in the menu, by its id in History.
+  Stream<String> get mineOpened;
+
   /// Shows the item and turns on the keys; tells what of them the system
   /// gave.
   Future<DesktopMenuStatus> show(DesktopMenuTexts texts);
 
   /// The last codes, newest first.
   Future<void> setRecent(List<RecentCode> codes);
+
+  /// My codes, in their order; none hides the submenu.
+  Future<void> setMine(List<MenuCode> codes);
 
   /// Tells what a scan from the menu found; a click opens [codeId].
   Future<void> notify({
@@ -150,6 +173,8 @@ class ChannelDesktopMenu implements DesktopMenu {
   final StreamController<DesktopCommand> _commands =
       StreamController<DesktopCommand>.broadcast();
   final StreamController<String> _opened = StreamController<String>.broadcast();
+  final StreamController<String> _mineOpened =
+      StreamController<String>.broadcast();
 
   Future<Object?> _handle(MethodCall call) async {
     switch (call.method) {
@@ -163,6 +188,10 @@ class ChannelDesktopMenu implements DesktopMenu {
       case 'open':
         if (call.arguments case final String id) {
           _opened.add(id);
+        }
+      case 'openMine':
+        if (call.arguments case final String id) {
+          _mineOpened.add(id);
         }
     }
     return null;
@@ -178,6 +207,9 @@ class ChannelDesktopMenu implements DesktopMenu {
   Stream<String> get opened => _opened.stream;
 
   @override
+  Stream<String> get mineOpened => _mineOpened.stream;
+
+  @override
   Future<DesktopMenuStatus> show(DesktopMenuTexts texts) async =>
       DesktopMenuStatus.fromReply(
         await _channel.invokeMethod<Object?>('show', texts.toMap()),
@@ -187,6 +219,12 @@ class ChannelDesktopMenu implements DesktopMenu {
   Future<void> setRecent(List<RecentCode> codes) => _channel.invokeMethod<void>(
     'recent',
     <Map<String, String>>[for (final RecentCode c in codes) c.toMap()],
+  );
+
+  @override
+  Future<void> setMine(List<MenuCode> codes) => _channel.invokeMethod<void>(
+    'mine',
+    <Map<String, String>>[for (final MenuCode c in codes) c.toMap()],
   );
 
   @override
@@ -215,11 +253,17 @@ class NoDesktopMenu implements DesktopMenu {
   Stream<String> get opened => const Stream<String>.empty();
 
   @override
+  Stream<String> get mineOpened => const Stream<String>.empty();
+
+  @override
   Future<DesktopMenuStatus> show(DesktopMenuTexts texts) async =>
       DesktopMenuStatus.none;
 
   @override
   Future<void> setRecent(List<RecentCode> codes) async {}
+
+  @override
+  Future<void> setMine(List<MenuCode> codes) async {}
 
   @override
   Future<void> notify({

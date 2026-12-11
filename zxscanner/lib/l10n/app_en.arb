@@ -5103,5 +5103,121 @@
   "lockHideInSwitcherDetail": "While the lock is on, the switcher shows the app covered",
   "@lockHideInSwitcherDetail": {
     "description": "What the switch does"
+  },
+  "settingsWhatsNew": "What’s new in 2.0",
+  "@settingsWhatsNew": {
+    "description": "Row of Settings › About and the title of its page: the highlights of version 2.0."
+  },
+  "settingsRate": "Rate ZXScanner",
+  "@settingsRate": {
+    "description": "Row of Settings › About: opens the app's page in the store it came from."
+  },
+  "settingsTellFriend": "Tell a friend",
+  "@settingsTellFriend": {
+    "description": "Row of Settings › About: shares a short text about the app."
+  },
+  "settingsTellFriendText": "ZXScanner scans and makes QR codes and barcodes. Free, without ads, accounts or tracking, and open source: {link}",
+  "@settingsTellFriendText": {
+    "description": "The text Tell a friend shares; link is the app's page.",
+    "placeholders": {
+      "link": {
+        "type": "String",
+        "example": "https://github.com/khoren93/flutter_zxing"
+      }
+    }
+  },
+  "whatsNewIntro": "ZXScanner 2.0 is rebuilt from the ground up.",
+  "@whatsNewIntro": {
+    "description": "First line of What's new in 2.0."
+  },
+  "whatsNewReads": "Reads 17 kinds of codes",
+  "@whatsNewReads": {
+    "description": "What's new in 2.0: reading."
+  },
+  "whatsNewReadsDetail": "From the camera, photos, PDFs and the clipboard, one at a time or in batches",
+  "@whatsNewReadsDetail": {
+    "description": "What's new in 2.0: reading, the line under it."
+  },
+  "whatsNewKnows": "Understands what a code holds",
+  "@whatsNewKnows": {
+    "description": "What's new in 2.0: understanding the contents."
+  },
+  "whatsNewKnowsDetail": "Links, Wi‑Fi, contacts, events, payments, 2FA, eSIMs and more",
+  "@whatsNewKnowsDetail": {
+    "description": "What's new in 2.0: understanding the contents, the line under it."
+  },
+  "whatsNewHistory": "History kept in order",
+  "@whatsNewHistory": {
+    "description": "What's new in 2.0: History."
+  },
+  "whatsNewHistoryDetail": "Search, folders, tags, notes, a lock, export and import",
+  "@whatsNewHistoryDetail": {
+    "description": "What's new in 2.0: History, the line under it."
+  },
+  "whatsNewMakes": "Makes codes in your style",
+  "@whatsNewMakes": {
+    "description": "What's new in 2.0: making codes."
+  },
+  "whatsNewMakesDetail": "More than 20 kinds of codes, with print and labels",
+  "@whatsNewMakesDetail": {
+    "description": "What's new in 2.0: making codes, the line under it."
+  },
+  "whatsNewWidgets": "Widgets, shortcuts and sync",
+  "@whatsNewWidgets": {
+    "description": "What's new in 2.0: widgets, shortcuts and sync."
+  },
+  "whatsNewWidgetsDetail": "Sync through your own Google Drive or iCloud, only if you turn it on",
+  "@whatsNewWidgetsDetail": {
+    "description": "What's new in 2.0: widgets, shortcuts and sync, the line under it."
+  },
+  "whatsNewFree": "Still free",
+  "@whatsNewFree": {
+    "description": "What's new in 2.0: still free."
+  },
+  "whatsNewFreeDetail": "No ads, no account and no tracking",
+  "@whatsNewFreeDetail": {
+    "description": "What's new in 2.0: still free, the line under it."
+  },
+  "scanCameraRegion": "Camera",
+  "@scanCameraRegion": {
+    "description": "Screen reader label of the card on Scan before the camera is started."
+  },
+  "scanCameraAskTitle": "Let ZXScanner use the camera",
+  "@scanCameraAskTitle": {
+    "description": "Title on Scan when the camera waits for the user (after Not now on the first run)."
+  },
+  "scanCameraAskBody": "Codes are read on this device. The camera picture is not recorded or sent.",
+  "@scanCameraAskBody": {
+    "description": "Text under the title on Scan when the camera waits for the user."
+  },
+  "scanCameraAllow": "Allow camera",
+  "@scanCameraAllow": {
+    "description": "Button on Scan that starts the camera; the system may ask for access."
+  },
+  "scanOrReadFrom": "Or read a code from",
+  "@scanOrReadFrom": {
+    "description": "Label over the other ways to read a code when the camera is not started."
+  },
+  "scanPhotoOrFile": "Photo or file",
+  "@scanPhotoOrFile": {
+    "description": "Button: read a code from a photo or a file."
+  },
+  "menuMyCodes": "My Codes",
+  "@menuMyCodes": {
+    "description": "Submenu of the macOS menu bar item with My codes; a click opens one full screen. Title case, as macOS menus."
+  },
+  "fileTooLarge": "{file} is larger than {size} MB, the most ZXScanner reads.",
+  "@fileTooLarge": {
+    "description": "A file larger than the app reads; size is the limit in megabytes.",
+    "placeholders": {
+      "file": {
+        "type": "String",
+        "example": "scan.pdf"
+      },
+      "size": {
+        "type": "int",
+        "example": "50"
+      }
+    }
   }
 }

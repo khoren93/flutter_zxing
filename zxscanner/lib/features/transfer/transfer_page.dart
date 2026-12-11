@@ -19,6 +19,7 @@ import '../../data/transfer.dart';
 import '../../platform/capabilities.dart';
 import '../../platform/code_files.dart';
 import '../../platform/code_maker.dart';
+import '../../platform/file_limits.dart';
 import '../../ui/buttons.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
@@ -208,9 +209,21 @@ class TransferPageState extends ConsumerState<TransferPage> {
   // Import.
 
   Future<void> _choose() async {
-    final PickedFile? file = await ref.read(codeFilesProvider).pickFile();
+    final PickedFile? file;
+    try {
+      file = await ref.read(codeFilesProvider).pickFile();
+    } on FileTooLarge catch (e) {
+      _tooLarge(e);
+      return;
+    }
     if (file != null) {
       await importFile(file.bytes);
+    }
+  }
+
+  void _tooLarge(FileTooLarge e) {
+    if (mounted) {
+      showNotice(context, context.l10n.fileTooLarge(e.name, e.limit.megabytes));
     }
   }
 
@@ -284,7 +297,22 @@ class TransferPageState extends ConsumerState<TransferPage> {
     if (busy || details.files.isEmpty) {
       return;
     }
-    await importFile(await details.files.first.readAsBytes());
+    final DropItem item = details.files.first;
+    final Uint8List? bytes;
+    try {
+      bytes = await readWithin(
+        FileLimit.data,
+        name: item.name,
+        size: await item.length(),
+        read: item.readAsBytes,
+      );
+    } on FileTooLarge catch (e) {
+      _tooLarge(e);
+      return;
+    }
+    if (bytes != null) {
+      await importFile(bytes);
+    }
   }
 
   void _setOver(bool over) {

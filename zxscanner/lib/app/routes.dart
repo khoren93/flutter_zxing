@@ -55,6 +55,9 @@ const String settingsSyncPath = '/settings/sync';
 /// Settings › About.
 const String settingsAboutPath = '/settings/about';
 
+/// Settings › About › What's new in 2.0.
+const String settingsWhatsNewPath = '/settings/whats-new';
+
 /// The scanner another app started ZXScanner for (Android's `SCAN`
 /// intent): the first code goes back to that app.
 const String callerScanPath = '/caller/scan';

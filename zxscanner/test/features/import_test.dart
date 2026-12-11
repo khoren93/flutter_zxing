@@ -305,6 +305,45 @@ void main() {
       expect(system.copied.single, 'https://pub.dev\nLOT-42');
     });
 
+    testWidgets('a file too large to read is named, the others are read', (
+      WidgetTester tester,
+    ) async {
+      final FakeImportSources sources = FakeImportSources()
+        ..nextFiles = <ImportFile>[
+          const ImportFile.tooLarge(name: 'huge.pdf', kind: ImportKind.pdf),
+          fakeFile('label.png'),
+        ];
+      final ProviderContainer container = await pumpApp(
+        tester,
+        size: desktopSize,
+        capabilities: FakeCapabilities(startsOnCamera: false),
+        sources: sources,
+        readers: FakeCodeReaders(
+          images: <String, List<Barcode>>{
+            'label.png': <Barcode>[qr('LOT-42')],
+          },
+        ),
+      );
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Open files'));
+        await tester.pump();
+        while (container.read(importSessionProvider).phase !=
+            ImportPhase.done) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      await tester.pumpAndSettle();
+      expect(
+        container.read(importSessionProvider).files.first.problem,
+        FileProblem.tooLarge,
+      );
+      expect(find.text('1 code'), findsOneWidget);
+      expect(
+        find.text('huge.pdf is larger than 50 MB, the most ZXScanner reads.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('Paste with nothing to read says so', (
       WidgetTester tester,
     ) async {

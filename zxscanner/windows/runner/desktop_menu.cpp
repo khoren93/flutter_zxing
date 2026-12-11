@@ -17,7 +17,7 @@ constexpr UINT kIconId = 1;
 constexpr int kScanAreaKey = 0x5A01;
 constexpr int kClipboardKey = 0x5A02;
 
-// The menu's items; the recent codes follow kRecent.
+// The menu's items; the recent codes follow kRecent, My codes kMine.
 enum MenuItem : UINT {
   kScanArea = 1,
   kClipboard,
@@ -26,6 +26,7 @@ enum MenuItem : UINT {
   kSettings,
   kQuit,
   kRecent = 100,
+  kMine = 1000,
 };
 
 // Longer titles of recent codes are cut, so the menu stays narrow.
@@ -155,6 +156,17 @@ void DesktopMenu::Handle(
       }
     }
     result->Success();
+  } else if (method == "mine") {
+    mine_.clear();
+    if (const auto* list = std::get_if<flutter::EncodableList>(args)) {
+      for (const auto& entry : *list) {
+        if (const auto* code = std::get_if<flutter::EncodableMap>(&entry)) {
+          mine_.emplace_back(Widen(StringAt(*code, "title")),
+                             StringAt(*code, "id"));
+        }
+      }
+    }
+    result->Success();
   } else if (method == "notify") {
     if (const auto* map = std::get_if<flutter::EncodableMap>(args)) {
       Notify(Widen(StringAt(*map, "title")), Widen(StringAt(*map, "body")),
@@ -256,6 +268,18 @@ void DesktopMenu::ShowMenu(POINT at) {
     }
   }
   AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+  if (!mine_.empty()) {
+    // Destroyed with the menu.
+    HMENU codes = CreatePopupMenu();
+    if (codes) {
+      for (size_t i = 0; i < mine_.size(); i++) {
+        AppendMenuW(codes, MF_STRING, kMine + static_cast<UINT>(i),
+                    MenuLabel(mine_[i].first).c_str());
+      }
+      AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(codes),
+                  MenuLabel(Text("myCodes")).c_str());
+    }
+  }
   add(kOpen, "open", false, nullptr);
   add(kSettings, "settings", false, nullptr);
   AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -301,6 +325,12 @@ void DesktopMenu::Run(UINT id) {
       // menu with it.
       PostMessage(window_, WM_CLOSE, 0, 0);
       return;
+  }
+  if (id >= kMine && id - kMine < mine_.size()) {
+    OpenWindow();
+    channel_->InvokeMethod("openMine", std::make_unique<flutter::EncodableValue>(
+                                           mine_[id - kMine].second));
+    return;
   }
   if (id >= kRecent && id - kRecent < recent_.size()) {
     Copy(recent_[id - kRecent].second);

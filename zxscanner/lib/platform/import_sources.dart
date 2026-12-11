@@ -8,10 +8,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:pasteboard/pasteboard.dart';
 
 import '../features/import/import_models.dart';
+import 'file_limits.dart';
 import 'paste/file_bytes.dart';
 
 /// Where files to read come from: the photo library, the file picker and
-/// the clipboard. Tests put a fake in its place.
+/// the clipboard. Tests put a fake in its place. Files larger than
+/// [FileLimit.picture] come unread, as [ImportFile.tooLarge].
 abstract interface class ImportSources {
   /// Photos picked from the library, one or several; empty when the user
   /// cancels.
@@ -43,10 +45,11 @@ class SystemImportSources implements ImportSources {
     }
     return <ImportFile>[
       for (final XFile file in picked)
-        ImportFile.data(
+        ?await importFileWithin(
           name: file.name,
           kind: ImportKind.image,
-          bytes: await file.readAsBytes(),
+          size: await file.length(),
+          read: file.readAsBytes,
         ),
     ];
   }
@@ -65,10 +68,11 @@ class SystemImportSources implements ImportSources {
     return <ImportFile>[
       for (final PlatformFile file in picked)
         if (importKindOf(file.name) case final ImportKind kind)
-          ImportFile.data(
+          ?await importFileWithin(
             name: file.name,
             kind: kind,
-            bytes: await file.readAsBytes(),
+            size: await file.length(),
+            read: file.readAsBytes,
           ),
     ];
   }
@@ -81,13 +85,16 @@ class SystemImportSources implements ImportSources {
       for (final String path
           in await _guard(Pasteboard.files) ?? const <String>[]) {
         final ImportKind? kind = importKindOf(path);
-        final Uint8List? bytes = kind == null
+        final ImportFile? file = kind == null
             ? null
-            : await readFileBytes(path);
-        if (kind != null && bytes != null) {
-          copied.add(
-            ImportFile.data(name: _fileName(path), kind: kind, bytes: bytes),
-          );
+            : await importFileWithin(
+                name: _fileName(path),
+                kind: kind,
+                size: await fileSize(path),
+                read: () => readFileBytes(path),
+              );
+        if (file != null) {
+          copied.add(file);
         }
       }
       if (copied.isNotEmpty) {
@@ -97,7 +104,12 @@ class SystemImportSources implements ImportSources {
     final Uint8List? image = await _guard(() => Pasteboard.image);
     if (image != null && image.isNotEmpty) {
       return <ImportFile>[
-        ImportFile.data(name: name, kind: ImportKind.image, bytes: image),
+        ?await importFileWithin(
+          name: name,
+          kind: ImportKind.image,
+          size: image.length,
+          read: () async => image,
+        ),
       ];
     }
     final String? text = (await _guard(

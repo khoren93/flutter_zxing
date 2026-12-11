@@ -13,3 +13,6 @@ Future<bool> handFile(
 /// Runs a program: no programs here.
 Future<CommandRun?> runCommand(String program, List<String> arguments) async =>
     null;
+
+/// The value of an environment variable: none here.
+String? environmentValue(String name) => null;

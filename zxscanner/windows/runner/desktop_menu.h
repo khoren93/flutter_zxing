@@ -15,8 +15,8 @@
 // The tray icon with its menu, the system-wide keys Ctrl+Alt+S and
 // Ctrl+Alt+V, and the notification after a scan from them (board
 // ZxsOsTray). The app's Dart side (lib/platform/desktop_menu.dart) gives the
-// texts and the recent codes, and does the scans, over the channel
-// `zxscanner/desktop`.
+// texts, the recent codes and My codes, and does the scans, over the
+// channel `zxscanner/desktop`.
 class DesktopMenu {
  public:
   // Sent by the tray icon to the window.
@@ -60,6 +60,8 @@ class DesktopMenu {
   std::map<std::string, std::string> texts_;
   // The recent codes, newest first: the title shown and the text copied.
   std::vector<std::pair<std::wstring, std::wstring>> recent_;
+  // My codes, in their order: the title shown and the id opened.
+  std::vector<std::pair<std::wstring, std::string>> mine_;
   // The code the last notification opens.
   std::string notified_id_;
 };
