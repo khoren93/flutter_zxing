@@ -3685,6 +3685,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncProblemSignedOut => 'Sign in again to sync';
 
   @override
+  String get syncProblemSecretStore =>
+      'The system\'s password store could not keep the sign-in: check that it is available and unlocked, then sign in again';
+
+  @override
   String syncProblemOffline(String place) {
     return '$place could not be reached';
   }

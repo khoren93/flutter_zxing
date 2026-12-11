@@ -3757,6 +3757,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get syncProblemSignedOut => 'Войдите снова, чтобы синхронизировать';
 
   @override
+  String get syncProblemSecretStore =>
+      'Системное хранилище паролей не смогло сохранить вход: проверьте, что оно доступно и разблокировано, и войдите снова';
+
+  @override
   String syncProblemOffline(String place) {
     return '$place недоступен';
   }

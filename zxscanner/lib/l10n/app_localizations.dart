@@ -6199,6 +6199,12 @@ abstract class AppLocalizations {
   /// **'Sign in again to sync'**
   String get syncProblemSignedOut;
 
+  /// Sync stopped: the system's keychain or keyring (the Secret Service on Linux) could not keep or give the Google sign-in; the user must sign in again.
+  ///
+  /// In en, this message translates to:
+  /// **'The system\'s password store could not keep the sign-in: check that it is available and unlocked, then sign in again'**
+  String get syncProblemSecretStore;
+
   /// Sync stopped: no connection to the place.
   ///
   /// In en, this message translates to:

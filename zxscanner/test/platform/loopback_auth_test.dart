@@ -20,7 +20,8 @@ void main() {
   late List<Map<String, String>> posts;
   late Map<String, String> asked;
 
-  TokenVault vault() => (read: () => saved, write: (String? t) => saved = t);
+  TokenVault vault() =>
+      (read: () async => saved, write: (String? t) async => saved = t);
 
   setUp(() {
     saved = null;
@@ -147,6 +148,35 @@ void main() {
     );
     expect(saved, isNull);
   });
+
+  test(
+    'a sign-in the secret store cannot keep fails and is not used',
+    () async {
+      const SyncException broken = SyncException(SyncProblem.secretStore);
+      final LoopbackGoogleAuth auth = LoopbackGoogleAuth(
+        clientId: 'id',
+        clientSecret: 'secret',
+        vault: (
+          read: () async => throw broken,
+          write: (String? _) async => throw broken,
+        ),
+        openBrowser: browser,
+        client: google(),
+      );
+      Matcher secretStore() => throwsA(
+        isA<SyncException>().having(
+          (SyncException e) => e.problem,
+          'problem',
+          SyncProblem.secretStore,
+        ),
+      );
+      await expectLater(auth.signIn(), secretStore());
+      // Not the access token of that sign-in either.
+      await expectLater(auth.token(), secretStore());
+      // Signing out still revokes nothing it cannot read, and does not fail.
+      await auth.signOut();
+    },
+  );
 
   test('a build without the desktop client is not set up', () {
     expect(

@@ -1017,6 +1017,7 @@
   "syncThisDevice": "{name} · այս սարքը",
   "syncDeviceWeb": "Վեբ դիտարկիչ",
   "syncProblemSignedOut": "Կրկին մուտք գործեք՝ համաժամեցնելու համար",
+  "syncProblemSecretStore": "Համակարգի գաղտնաբառերի պահոցը չկարողացավ պահել մուտքը․ ստուգեք, որ այն հասանելի է և ապակողպված, ապա կրկին մուտք գործեք",
   "syncProblemOffline": "{place}-ի հետ կապ չկա",
   "syncProblemFull": "{place}-ը լցված է",
   "syncProblemTooNew": "Մեկ այլ սարքում ZXScanner-ի ավելի նոր տարբերակ է․ թարմացրեք հավելվածը՝ համաժամեցնելու համար",

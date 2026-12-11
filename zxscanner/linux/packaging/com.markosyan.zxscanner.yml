@@ -28,6 +28,9 @@ finish-args:
   # without them the app sees no camera in the sandbox.
   # Notifications of what a scan found, and clicks on them.
   - --talk-name=org.freedesktop.Notifications
+  # The Google sign-in of sync, kept in the desktop's keyring (Secret
+  # Service).
+  - --talk-name=org.freedesktop.secrets
   # The tray icon: AppIndicator registers a StatusNotifierItem.
   - --talk-name=org.kde.StatusNotifierWatcher
   - --own-name=org.kde.StatusNotifierItem-2-1

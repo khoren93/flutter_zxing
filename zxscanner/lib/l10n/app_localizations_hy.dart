@@ -3696,6 +3696,10 @@ class AppLocalizationsHy extends AppLocalizations {
   String get syncProblemSignedOut => 'Կրկին մուտք գործեք՝ համաժամեցնելու համար';
 
   @override
+  String get syncProblemSecretStore =>
+      'Համակարգի գաղտնաբառերի պահոցը չկարողացավ պահել մուտքը․ ստուգեք, որ այն հասանելի է և ապակողպված, ապա կրկին մուտք գործեք';
+
+  @override
   String syncProblemOffline(String place) {
     return '$place-ի հետ կապ չկա';
   }

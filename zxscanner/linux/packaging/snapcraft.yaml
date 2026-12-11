@@ -41,6 +41,10 @@ apps:
       - removable-media
       # The tray icon (StatusNotifierItem) and its menu.
       - unity7
+      # The Google sign-in of sync, kept in the desktop's keyring (Secret
+      # Service). Not connected automatically: without it Sync asks to
+      # sign in again and says the keyring cannot be used.
+      - password-manager-service
 
 parts:
   zxscanner:

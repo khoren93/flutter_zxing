@@ -5,13 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../data/settings.dart';
 import '../../data/sync/sync_format.dart';
 import '../../data/sync/sync_store.dart';
 import 'drive_store.dart';
 import 'google_auth.dart';
 import 'icloud_store.dart';
 import 'loopback_auth_stub.dart' if (dart.library.io) 'loopback_auth.dart';
+import 'token_vault.dart';
 
 /// Where History syncs to.
 enum SyncPlace {
@@ -150,23 +150,16 @@ class SystemSyncServices implements SyncServices {
   String get platform => isWeb ? 'web' : target.name.toLowerCase();
 }
 
-/// What sync can use here. The desktop refresh token lives in the settings
-/// table under `sync.google`. Those watching hear again once the native
-/// side has named the build's iCloud container.
+/// What sync can use here. The desktop refresh token lives in the system's
+/// secret store ([GoogleTokenVault]). Those watching hear again once the
+/// native side has named the build's iCloud container.
 final Provider<SyncServices> syncServicesProvider = Provider<SyncServices>((
   Ref ref,
 ) {
-  final SettingsStore store = ref.watch(settingsStoreProvider);
   final SystemSyncServices services = SystemSyncServices(
     target: defaultTargetPlatform,
     isWeb: kIsWeb,
-    vault: (
-      read: () => switch (store['sync.google']) {
-        final String token when token.isNotEmpty => token,
-        _ => null,
-      },
-      write: (String? token) => store.write('sync.google', token),
-    ),
+    vault: ref.watch(googleTokenVaultProvider).vault,
   );
   unawaited(
     services.load().then((bool changed) {

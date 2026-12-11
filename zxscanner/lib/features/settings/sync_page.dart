@@ -255,13 +255,15 @@ class _StatusCard extends ConsumerWidget {
                 ZxButton(
                   label: switch (problem) {
                     _ when !bad => l10n.syncNow,
-                    SyncProblem.signedOut => l10n.syncSignIn,
+                    SyncProblem.signedOut ||
+                    SyncProblem.secretStore => l10n.syncSignIn,
                     _ => l10n.syncTryAgain,
                   },
                   kind: ZxButtonKind.text,
                   onPressed: sync.running
                       ? null
-                      : problem == SyncProblem.signedOut
+                      : problem == SyncProblem.signedOut ||
+                            problem == SyncProblem.secretStore
                       ? () =>
                             unawaited(ref.read(syncProvider.notifier).turnOn())
                       : () => unawaited(
@@ -324,6 +326,7 @@ String problemText(AppLocalizations l10n, SyncProblem problem, String place) =>
     switch (problem) {
       SyncProblem.notSetUp => l10n.syncNotSetUp,
       SyncProblem.signedOut => l10n.syncProblemSignedOut,
+      SyncProblem.secretStore => l10n.syncProblemSecretStore,
       SyncProblem.offline => l10n.syncProblemOffline(place),
       SyncProblem.full => l10n.syncProblemFull(place),
       SyncProblem.tooNew => l10n.syncProblemTooNew,

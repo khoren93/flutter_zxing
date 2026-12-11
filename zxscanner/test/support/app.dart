@@ -23,6 +23,7 @@ import 'package:zxscanner/platform/scan_caller.dart';
 import 'package:zxscanner/platform/scanners.dart';
 import 'package:zxscanner/platform/screen_area.dart';
 import 'package:zxscanner/platform/screen_brightness.dart';
+import 'package:zxscanner/platform/secret_store.dart';
 import 'package:zxscanner/platform/shared_files.dart';
 import 'package:zxscanner/platform/sync/sync_services.dart';
 import 'package:zxscanner/platform/system_actions.dart';
@@ -38,6 +39,7 @@ import 'fake_location.dart';
 import 'fake_scanners.dart';
 import 'fake_screen_brightness.dart';
 import 'fake_system_actions.dart';
+import 'memory_secret_store.dart';
 
 /// A phone window in logical pixels.
 const Size phoneSize = Size(390, 844);
@@ -104,6 +106,7 @@ Future<ProviderContainer> pumpApp(
       scanCallerProvider.overrideWithValue(caller ?? const NoScanCaller()),
       deviceLockProvider.overrideWithValue(deviceLock ?? FakeDeviceLock()),
       if (sync != null) syncServicesProvider.overrideWithValue(sync),
+      secretStoreProvider.overrideWithValue(MemorySecretStore()),
       homeWidgetsProvider.overrideWithValue(
         homeWidgets ?? const NoHomeWidgets(),
       ),
