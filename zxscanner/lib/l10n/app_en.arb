@@ -3588,5 +3588,92 @@
   "resultMore": "More",
   "@resultMore": {
     "description": "The menu of the code: note, folder, tags, delete"
+  },
+  "scanModeCheckIn": "Check-in",
+  "@scanModeCheckIn": {
+    "description": "The camera mode that checks guests in against a list"
+  },
+  "checkInAdmitted": "Admitted",
+  "@checkInAdmitted": {
+    "description": "Verdict: the guest is on the list and not in yet"
+  },
+  "checkInAdmittedSub": "On the list, first time",
+  "@checkInAdmittedSub": {
+    "description": "Under Admitted"
+  },
+  "checkInAlready": "Checked in before",
+  "@checkInAlready": {
+    "description": "Verdict: the guest was let in before"
+  },
+  "checkInAlreadyHere": "{time}, on this device",
+  "@checkInAlreadyHere": {
+    "description": "When and where the guest was let in before",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "checkInAlreadyElsewhere": "{time}, on another device",
+  "@checkInAlreadyElsewhere": {
+    "description": "When and where the guest was let in before",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "checkInNotOnList": "Not on the list",
+  "@checkInNotOnList": {
+    "description": "Verdict: the code is not on the list"
+  },
+  "checkInNotOnListSub": "No such code in {list}",
+  "@checkInNotOnListSub": {
+    "description": "Under Not on the list",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "checkInProgress": "{done} of {total} checked in",
+  "@checkInProgress": {
+    "description": "How far the list is",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "checkInNext": "Next",
+  "@checkInNext": {
+    "description": "Scans the next guest"
+  },
+  "checkInUndo": "Undo",
+  "@checkInUndo": {
+    "description": "Takes the admission back"
+  },
+  "checkInAnyway": "Admit anyway",
+  "@checkInAnyway": {
+    "description": "Lets in a guest the list said no to"
+  },
+  "checkInNoList": "Pick a list first",
+  "@checkInNoList": {
+    "description": "Shown when a code is read in check-in without a list"
+  },
+  "checkInList": "Guest list",
+  "@checkInList": {
+    "description": "Title of the sheet that picks the check-in list"
+  },
+  "checkInChangeList": "Change the list",
+  "@checkInChangeList": {
+    "description": "The button that picks another check-in list"
+  },
+  "checkInUseList": "Use as a check-in list",
+  "@checkInUseList": {
+    "description": "On a batch: check guests in against it"
   }
 }

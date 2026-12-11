@@ -2612,4 +2612,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultMore => 'More';
+
+  @override
+  String get scanModeCheckIn => 'Check-in';
+
+  @override
+  String get checkInAdmitted => 'Admitted';
+
+  @override
+  String get checkInAdmittedSub => 'On the list, first time';
+
+  @override
+  String get checkInAlready => 'Checked in before';
+
+  @override
+  String checkInAlreadyHere(String time) {
+    return '$time, on this device';
+  }
+
+  @override
+  String checkInAlreadyElsewhere(String time) {
+    return '$time, on another device';
+  }
+
+  @override
+  String get checkInNotOnList => 'Not on the list';
+
+  @override
+  String checkInNotOnListSub(String list) {
+    return 'No such code in $list';
+  }
+
+  @override
+  String checkInProgress(int done, int total) {
+    return '$done of $total checked in';
+  }
+
+  @override
+  String get checkInNext => 'Next';
+
+  @override
+  String get checkInUndo => 'Undo';
+
+  @override
+  String get checkInAnyway => 'Admit anyway';
+
+  @override
+  String get checkInNoList => 'Pick a list first';
+
+  @override
+  String get checkInList => 'Guest list';
+
+  @override
+  String get checkInChangeList => 'Change the list';
+
+  @override
+  String get checkInUseList => 'Use as a check-in list';
 }

@@ -2,14 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/settings.dart';
 
-/// What the camera does with the codes it finds. Check-in comes with the
-/// folders of History (C3).
+/// What the camera does with the codes it finds.
 enum ScanMode {
   /// One code at a time, with its result.
   single,
 
   /// Every code into a list with counts; Done saves the list to History.
   batch,
+
+  /// Guests at the door, against a folder of History as the list.
+  checkIn,
 }
 
 /// The camera's mode. Kept between launches.

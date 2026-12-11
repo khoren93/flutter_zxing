@@ -10,6 +10,7 @@ import '../../app/l10n.dart';
 import '../../app/layout.dart';
 import '../../app/routes.dart';
 import '../../app/shell.dart';
+import '../../data/check_ins.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
 import '../../data/providers.dart';
@@ -19,13 +20,18 @@ import '../../platform/scanners.dart';
 import '../../platform/system_actions.dart';
 import '../../ui/buttons.dart';
 import '../../ui/dropdown.dart';
+import '../../ui/glass.dart';
 import '../../ui/icons.dart';
 import '../../ui/page.dart';
+import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../history/history_sheets.dart';
 import '../import/import_start.dart';
 import '../import/sources_sheet.dart';
 import 'camera_choice.dart';
+import 'check_in.dart';
+import 'check_in_sheet.dart';
 import 'code_formats.dart';
 import 'scan_behaviour.dart';
 import 'scan_mode.dart';
@@ -196,6 +202,13 @@ class _CameraScanState extends ConsumerState<CameraScan> {
           check: () => null,
           onDone: () => _saveBatch,
         ),
+        // Each guest against the list, with the answer until Next.
+        ScanMode.checkIn => single.copyWith(
+          check: () => _checkIn,
+          showResult: true,
+          resultBuilder: () => _checkInSheet,
+          resumeAfter: () => null,
+        ),
       },
       behaviour,
       capabilities,
@@ -208,6 +221,78 @@ class _CameraScanState extends ConsumerState<CameraScan> {
   ScanVerdict? _taken(Barcode barcode) {
     unawaited(ref.read(scanActionsProvider).taken(barcode, CodeOrigin.camera));
     return null;
+  }
+
+  /// Checks a guest against the list: let in when on it for the first
+  /// time; flagged when let in before; refused when not on it.
+  Future<ScanVerdict?> _checkIn(Barcode barcode) async {
+    final AppLocalizations l10n = context.l10n;
+    final String? list = ref.read(checkInListProvider);
+    if (list == null) {
+      return ScanVerdict.reject(title: l10n.checkInNoList);
+    }
+    final String name = ref.read(checkInListNameProvider).value ?? '';
+    final String device = ref.read(deviceIdProvider);
+    final CheckInRepository checkIns = ref.read(checkInsProvider);
+    final CheckInVerdict verdict = await checkIns.check(
+      list,
+      barcode.text,
+      device,
+    );
+    final CheckInProgress progress = await checkIns.progress(list);
+    final CheckInShown shown = (
+      verdict: verdict,
+      progress: progress,
+      list: name,
+      device: device,
+    );
+    return switch (verdict.kind) {
+      CheckInKind.admitted => ScanVerdict.accept(data: shown),
+      CheckInKind.already => ScanVerdict.warn(data: shown),
+      CheckInKind.notOnList => ScanVerdict.reject(
+        title: l10n.checkInNotOnList,
+        message: l10n.checkInNotOnListSub(name),
+      ),
+    };
+  }
+
+  /// The answer at the door; Next scans the next guest.
+  Widget? _checkInSheet(BuildContext context, ScannerResult result) {
+    final Object? data = result.verdict?.data;
+    if (data is! CheckInShown) {
+      return null;
+    }
+    final CheckInRepository checkIns = ref.read(checkInsProvider);
+    return CheckInSheet(
+      shown: data,
+      onNext: result.scanAgain,
+      onUndo: () {
+        if (data.verdict.admission case final CheckInRow admission) {
+          unawaited(checkIns.undo(admission.id));
+        }
+        result.scanAgain();
+      },
+      onAnyway: () {
+        if (ref.read(checkInListProvider) case final String list) {
+          unawaited(checkIns.admitAnyway(list, data.verdict, data.device));
+        }
+        result.scanAgain();
+      },
+    );
+  }
+
+  /// Asks for the folder to use as the guest list; without one, check-in
+  /// is left.
+  Future<void> _pickList() async {
+    final ({String? id, String name})? picked = await pickFolder(context);
+    if (!mounted) {
+      return;
+    }
+    if (picked?.id case final String id) {
+      ref.read(checkInListProvider.notifier).choose(id);
+    } else if (ref.read(checkInListProvider) == null) {
+      ref.read(scanModeProvider.notifier).choose(ScanMode.single);
+    }
   }
 
   /// Saves the batch to History as a folder of its own, in the order the
@@ -268,9 +353,15 @@ class _CameraScanState extends ConsumerState<CameraScan> {
         ..maxBarcodes = next.maxBarcodes;
       // A batch left unsaved does not come back in the other mode.
       setState(() => _round++);
+      if (now == ScanMode.checkIn && ref.read(checkInListProvider) == null) {
+        unawaited(_pickList());
+      }
     });
     final bool settingsHere = !isWideLayout(context);
     final String? notice = _notice;
+    final String? listName = mode == ScanMode.checkIn
+        ? ref.watch(checkInListNameProvider).value
+        : null;
     return ColoredBox(
       color: cameraColor,
       child: KeyedSubtree(
@@ -309,6 +400,10 @@ class _CameraScanState extends ConsumerState<CameraScan> {
                                 ScanMode.batch,
                                 context.l10n.scanModeBatch,
                               ),
+                              ZxDropdownItem<ScanMode>(
+                                ScanMode.checkIn,
+                                context.l10n.scanModeCheckIn,
+                              ),
                             ],
                             value: mode,
                             onChanged: ref
@@ -318,6 +413,15 @@ class _CameraScanState extends ConsumerState<CameraScan> {
                           ),
                         ),
                       ),
+                      if (mode == ScanMode.checkIn && listName != null)
+                        Positioned(
+                          left: safe.left + 20,
+                          right: safe.right + 20,
+                          top: safe.top + 72,
+                          child: Center(
+                            child: _ListChip(listName, onTap: _pickList),
+                          ),
+                        ),
                       if (notice != null)
                         Positioned(
                           left: safe.left + 20,
@@ -339,4 +443,41 @@ class _CameraScanState extends ConsumerState<CameraScan> {
       ),
     );
   }
+}
+
+/// The guest list over the camera; a tap picks another.
+class _ListChip extends StatelessWidget {
+  const _ListChip(this.name, {required this.onTap});
+
+  final String name;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tappable(
+    onTap: onTap,
+    semanticLabel: '${context.l10n.checkInChangeList}: $name',
+    excludeChildSemantics: true,
+    focusRadius: BorderRadius.circular(999),
+    builder: (BuildContext context, TapState state) => ZxGlass(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const ScannerIcon(ZxIcons.list, size: 18, color: Colors.white),
+            const SizedBox(width: space2),
+            Flexible(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: ZxTheme.of(context).text.label
+                    .copyWith(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

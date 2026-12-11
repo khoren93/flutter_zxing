@@ -742,5 +742,21 @@
   "createCopyPassword": "Скопировать пароль",
   "createPasswordCopied": "Пароль скопирован",
   "createInTheCode": "В коде",
-  "resultMore": "Ещё"
+  "resultMore": "Ещё",
+  "scanModeCheckIn": "Вход по списку",
+  "checkInAdmitted": "Допущен",
+  "checkInAdmittedSub": "Есть в списке, впервые",
+  "checkInAlready": "Уже отмечен",
+  "checkInAlreadyHere": "{time}, на этом устройстве",
+  "checkInAlreadyElsewhere": "{time}, на другом устройстве",
+  "checkInNotOnList": "Нет в списке",
+  "checkInNotOnListSub": "Такого кода нет в «{list}»",
+  "checkInProgress": "Отмечено {done} из {total}",
+  "checkInNext": "Дальше",
+  "checkInUndo": "Отменить",
+  "checkInAnyway": "Пустить всё равно",
+  "checkInNoList": "Сначала выберите список",
+  "checkInList": "Список гостей",
+  "checkInChangeList": "Сменить список",
+  "checkInUseList": "Сделать списком для входа"
 }

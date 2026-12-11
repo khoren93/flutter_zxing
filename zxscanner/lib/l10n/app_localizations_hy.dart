@@ -2614,4 +2614,60 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get resultMore => 'Ավելին';
+
+  @override
+  String get scanModeCheckIn => 'Մուտք ըստ ցուցակի';
+
+  @override
+  String get checkInAdmitted => 'Թույլատրված է';
+
+  @override
+  String get checkInAdmittedSub => 'Ցուցակում է, առաջին անգամ';
+
+  @override
+  String get checkInAlready => 'Արդեն նշված է';
+
+  @override
+  String checkInAlreadyHere(String time) {
+    return '$time, այս սարքում';
+  }
+
+  @override
+  String checkInAlreadyElsewhere(String time) {
+    return '$time, այլ սարքում';
+  }
+
+  @override
+  String get checkInNotOnList => 'Ցուցակում չէ';
+
+  @override
+  String checkInNotOnListSub(String list) {
+    return '«$list»-ում այդպիսի կոդ չկա';
+  }
+
+  @override
+  String checkInProgress(int done, int total) {
+    return 'Նշված է $done-ը $total-ից';
+  }
+
+  @override
+  String get checkInNext => 'Հաջորդը';
+
+  @override
+  String get checkInUndo => 'Չեղարկել';
+
+  @override
+  String get checkInAnyway => 'Թույլ տալ միևնույն է';
+
+  @override
+  String get checkInNoList => 'Նախ ընտրեք ցուցակը';
+
+  @override
+  String get checkInList => 'Հյուրերի ցուցակ';
+
+  @override
+  String get checkInChangeList => 'Փոխել ցուցակը';
+
+  @override
+  String get checkInUseList => 'Օգտագործել որպես մուտքի ցուցակ';
 }

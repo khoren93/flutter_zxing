@@ -159,3 +159,25 @@ class SettingsEntries extends Table {
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{key};
 }
+
+/// Who was let in at the door: one row an admission from a check-in list
+/// (a folder), ready to sync so several devices can share one list. Undo
+/// marks the row deleted.
+@DataClassName('CheckInRow')
+class CheckIns extends Table with Synced {
+  /// The folder used as the list.
+  TextColumn get folderId => text().references(Folders, #id)();
+
+  /// The entry of the list the code matched; `null` for a code let in
+  /// though it is not on the list.
+  TextColumn get codeId => text().nullable().references(Codes, #id)();
+
+  /// What the scanned code holds.
+  TextColumn get payload => text()();
+
+  /// The device that let the guest in: its own id, made once.
+  TextColumn get device => text()();
+
+  /// Let in although the list said no: checked in before, or not on it.
+  BoolColumn get anyway => boolean().withDefault(const Constant<bool>(false))();
+}

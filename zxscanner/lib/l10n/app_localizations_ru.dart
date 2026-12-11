@@ -2644,4 +2644,60 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get resultMore => 'Ещё';
+
+  @override
+  String get scanModeCheckIn => 'Вход по списку';
+
+  @override
+  String get checkInAdmitted => 'Допущен';
+
+  @override
+  String get checkInAdmittedSub => 'Есть в списке, впервые';
+
+  @override
+  String get checkInAlready => 'Уже отмечен';
+
+  @override
+  String checkInAlreadyHere(String time) {
+    return '$time, на этом устройстве';
+  }
+
+  @override
+  String checkInAlreadyElsewhere(String time) {
+    return '$time, на другом устройстве';
+  }
+
+  @override
+  String get checkInNotOnList => 'Нет в списке';
+
+  @override
+  String checkInNotOnListSub(String list) {
+    return 'Такого кода нет в «$list»';
+  }
+
+  @override
+  String checkInProgress(int done, int total) {
+    return 'Отмечено $done из $total';
+  }
+
+  @override
+  String get checkInNext => 'Дальше';
+
+  @override
+  String get checkInUndo => 'Отменить';
+
+  @override
+  String get checkInAnyway => 'Пустить всё равно';
+
+  @override
+  String get checkInNoList => 'Сначала выберите список';
+
+  @override
+  String get checkInList => 'Список гостей';
+
+  @override
+  String get checkInChangeList => 'Сменить список';
+
+  @override
+  String get checkInUseList => 'Сделать списком для входа';
 }

@@ -7,6 +7,7 @@ import 'package:zxscanner/data/history.dart';
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 import 'support.dart';
 
 // The schema of every released version is kept in drift_schemas/app/. When
@@ -19,7 +20,7 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  const List<int> versions = <int>[1, 2];
+  const List<int> versions = <int>[1, 2, 3];
 
   test('the code makes the schema of its version', () async {
     final AppDatabase db = testDatabase(
@@ -34,7 +35,8 @@ void main() {
       final InitializedSchema schema = await verifier.schemaAt(from);
       final GeneratedDatabase old = switch (from) {
         1 => v1.DatabaseAtV1(schema.newConnection()),
-        _ => v2.DatabaseAtV2(schema.newConnection()),
+        2 => v2.DatabaseAtV2(schema.newConnection()),
+        _ => v3.DatabaseAtV3(schema.newConnection()),
       };
       await old.customStatement(
         'INSERT INTO codes (id, created_at, updated_at, origin, format, '
@@ -62,11 +64,32 @@ void main() {
   test('v1 to v2 adds the settings, which keep what is written', () async {
     final InitializedSchema schema = await verifier.schemaAt(1);
     final AppDatabase db = testDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 2);
+    await verifier.migrateAndValidate(db, versions.last);
     await db
         .into(db.settingsEntries)
         .insert(SettingsEntriesCompanion.insert(key: 'theme', value: '"dark"'));
     expect((await db.select(db.settingsEntries).get()).single.value, '"dark"');
+    await db.close();
+  });
+
+  test('v2 to v3 adds the check-ins, which keep who came in', () async {
+    final InitializedSchema schema = await verifier.schemaAt(2);
+    final AppDatabase db = testDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 3);
+    final FolderRow list = await HistoryRepository(db).addFolder('Guests');
+    await db
+        .into(db.checkIns)
+        .insert(
+          CheckInsCompanion.insert(
+            id: 'k1',
+            createdAt: db.now(),
+            updatedAt: db.now(),
+            folderId: list.id,
+            payload: 'TKT-0042',
+            device: 'phone',
+          ),
+        );
+    expect((await db.select(db.checkIns).get()).single.payload, 'TKT-0042');
     await db.close();
   });
 

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zxscanner/l10n/app_localizations.dart';
 import 'package:zxscanner/ui/theme.dart';
 
 /// Pumps [child] on a page of the app's theme.
@@ -18,6 +19,11 @@ Future<void> pumpUi(
   await tester.pumpWidget(
     MaterialApp(
       theme: buildTheme(brightness: brightness, highContrast: highContrast),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const <LocalizationsDelegate<Object?>>[
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       home: Scaffold(
         body: Align(
           alignment: alignment,

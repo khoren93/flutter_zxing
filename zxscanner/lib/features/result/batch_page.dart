@@ -20,7 +20,10 @@ import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../import/import_start.dart' show showNotice;
+import '../scan/check_in.dart';
+import '../scan/scan_mode.dart';
 import 'result_code.dart';
+import 'result_view.dart' show ResultChip;
 
 /// One code of a batch and how many times it was scanned.
 final class BatchItem {
@@ -201,6 +204,27 @@ class BatchPage extends ConsumerWidget {
                             ),
                           ),
                         ],
+                      ],
+                    ),
+                    const SizedBox(height: space3),
+                    Wrap(
+                      spacing: space2,
+                      runSpacing: space2,
+                      children: <Widget>[
+                        ResultChip(
+                          label: l10n.checkInUseList,
+                          icon: ZxIcons.list,
+                          // The camera checks guests in against this batch.
+                          onTap: () {
+                            ref
+                                .read(checkInListProvider.notifier)
+                                .choose(folderId);
+                            ref
+                                .read(scanModeProvider.notifier)
+                                .choose(ScanMode.checkIn);
+                            context.go(AppSection.scan.path);
+                          },
+                        ),
                       ],
                     ),
                     const SizedBox(height: space4),

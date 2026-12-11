@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'check_ins.dart';
 import 'db/connection.dart';
 import 'db/database.dart';
 import 'history.dart';
@@ -21,3 +22,9 @@ final Provider<HistoryRepository> historyProvider = Provider<HistoryRepository>(
 final Provider<LibraryRepository> libraryProvider = Provider<LibraryRepository>(
   (Ref ref) => LibraryRepository(ref.watch(databaseProvider)),
 );
+
+/// Check-in at the door against a folder as the list.
+final Provider<CheckInRepository> checkInsProvider =
+    Provider<CheckInRepository>(
+      (Ref ref) => CheckInRepository(ref.watch(databaseProvider)),
+    );

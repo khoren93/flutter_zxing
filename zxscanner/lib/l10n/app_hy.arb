@@ -742,5 +742,21 @@
   "createCopyPassword": "Պատճենել գաղտնաբառը",
   "createPasswordCopied": "Գաղտնաբառը պատճենված է",
   "createInTheCode": "Կոդում",
-  "resultMore": "Ավելին"
+  "resultMore": "Ավելին",
+  "scanModeCheckIn": "Մուտք ըստ ցուցակի",
+  "checkInAdmitted": "Թույլատրված է",
+  "checkInAdmittedSub": "Ցուցակում է, առաջին անգամ",
+  "checkInAlready": "Արդեն նշված է",
+  "checkInAlreadyHere": "{time}, այս սարքում",
+  "checkInAlreadyElsewhere": "{time}, այլ սարքում",
+  "checkInNotOnList": "Ցուցակում չէ",
+  "checkInNotOnListSub": "«{list}»-ում այդպիսի կոդ չկա",
+  "checkInProgress": "Նշված է {done}-ը {total}-ից",
+  "checkInNext": "Հաջորդը",
+  "checkInUndo": "Չեղարկել",
+  "checkInAnyway": "Թույլ տալ միևնույն է",
+  "checkInNoList": "Նախ ընտրեք ցուցակը",
+  "checkInList": "Հյուրերի ցուցակ",
+  "checkInChangeList": "Փոխել ցուցակը",
+  "checkInUseList": "Օգտագործել որպես մուտքի ցուցակ"
 }

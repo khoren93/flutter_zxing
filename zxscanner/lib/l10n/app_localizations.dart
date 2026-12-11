@@ -4554,6 +4554,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get resultMore;
+
+  /// The camera mode that checks guests in against a list
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in'**
+  String get scanModeCheckIn;
+
+  /// Verdict: the guest is on the list and not in yet
+  ///
+  /// In en, this message translates to:
+  /// **'Admitted'**
+  String get checkInAdmitted;
+
+  /// Under Admitted
+  ///
+  /// In en, this message translates to:
+  /// **'On the list, first time'**
+  String get checkInAdmittedSub;
+
+  /// Verdict: the guest was let in before
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in before'**
+  String get checkInAlready;
+
+  /// When and where the guest was let in before
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, on this device'**
+  String checkInAlreadyHere(String time);
+
+  /// When and where the guest was let in before
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, on another device'**
+  String checkInAlreadyElsewhere(String time);
+
+  /// Verdict: the code is not on the list
+  ///
+  /// In en, this message translates to:
+  /// **'Not on the list'**
+  String get checkInNotOnList;
+
+  /// Under Not on the list
+  ///
+  /// In en, this message translates to:
+  /// **'No such code in {list}'**
+  String checkInNotOnListSub(String list);
+
+  /// How far the list is
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} checked in'**
+  String checkInProgress(int done, int total);
+
+  /// Scans the next guest
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get checkInNext;
+
+  /// Takes the admission back
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get checkInUndo;
+
+  /// Lets in a guest the list said no to
+  ///
+  /// In en, this message translates to:
+  /// **'Admit anyway'**
+  String get checkInAnyway;
+
+  /// Shown when a code is read in check-in without a list
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a list first'**
+  String get checkInNoList;
+
+  /// Title of the sheet that picks the check-in list
+  ///
+  /// In en, this message translates to:
+  /// **'Guest list'**
+  String get checkInList;
+
+  /// The button that picks another check-in list
+  ///
+  /// In en, this message translates to:
+  /// **'Change the list'**
+  String get checkInChangeList;
+
+  /// On a batch: check guests in against it
+  ///
+  /// In en, this message translates to:
+  /// **'Use as a check-in list'**
+  String get checkInUseList;
 }
 
 class _AppLocalizationsDelegate
