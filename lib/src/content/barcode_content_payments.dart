@@ -41,8 +41,9 @@ abstract final class PaymentContent extends BarcodeContent {
   /// The ISO 4217 alphabetic code of the currency, such as `EUR`.
   ///
   /// Fixed by the standard for EPC (`EUR`), ГОСТ (`RUB`) and UPI (`INR`);
-  /// from the code for a Swiss QR-bill (`CHF` or `EUR`) and SPAYD (`CZK`
-  /// when the code gives none). For EMVCo codes, the alphabetic code of
+  /// from the code for a Swiss QR-bill (`CHF` or `EUR`), SPAYD (`CZK`
+  /// when the code gives none) and PAY by square (`EUR` when it gives
+  /// none). For EMVCo codes, the alphabetic code of
   /// the code's numeric one (`986` → `BRL`) when it is known, else the
   /// numeric code as written; `null` only for an EMVCo code without a
   /// currency.

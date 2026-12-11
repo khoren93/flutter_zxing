@@ -38,7 +38,9 @@ const List<Type> _types = <Type>[
   VinContent, VinRegion, SmartHomeContent, SmartHomePlatform,
   PaymentContent, EpcPaymentContent, SwissQrBillContent, SwissAddress,
   SwissReferenceType, GostPaymentContent, UpiPaymentContent,
-  EmvPaymentContent, EmvScheme, SpaydPaymentContent,
+  EmvPaymentContent, EmvScheme, SpaydPaymentContent, PayBySquareContent,
+  PayBySquarePayment, PayBySquareAccount, PayBySquareStandingOrder,
+  PayBySquarePeriodicity, PayBySquareDirectDebit,
   // Reading
   BarcodeReader, ReaderOptions, Binarizer, EanAddOn, CharacterSet, PixelBuffer,
   PixelLayout,

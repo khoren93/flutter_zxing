@@ -256,6 +256,18 @@ void main() {
         iban: 'CZ5855000000001265098001',
         amount: '480.50',
       ),
+      const PayBySquareContent(
+        payments: <PayBySquarePayment>[
+          PayBySquarePayment(
+            accounts: <PayBySquareAccount>[
+              PayBySquareAccount('SK9611000000002918599669'),
+            ],
+            amount: '25.30',
+            variableSymbol: '2015001',
+            beneficiaryName: 'Kaviareň Lumen',
+          ),
+        ],
+      ),
     ];
     for (final BarcodeContent content in contents) {
       test('$content', () async {

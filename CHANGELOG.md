@@ -14,6 +14,8 @@
   `name` stays the full name.
 * `ScanWindow.centered(maxWidth:)` caps the scan window's width in logical
   pixels, so that it stays the size of a code on tablets and desktops.
+* PAY by square, the Slovak payment code, is read and created:
+  `PayBySquareContent`, with standing orders and direct debits.
 * The scanner speaks Portuguese and Japanese.
 * While zooming, the templates show a dial in place of the zoom buttons:
   during a pinch, and when the buttons are dragged sideways for a smooth

@@ -7,10 +7,12 @@ import 'content_parser.dart';
 import 'gs1.dart';
 import 'industry_content.dart';
 import 'link_service.dart';
+import 'pay_by_square.dart';
 import 'payment_content.dart';
 
 part 'barcode_content_apps.dart';
 part 'barcode_content_industry.dart';
+part 'barcode_content_pay_by_square.dart';
 part 'barcode_content_payments.dart';
 
 /// The payload of a [Barcode], parsed into a typed value.
@@ -42,7 +44,7 @@ part 'barcode_content_payments.dart';
 /// | [PhoneContent] | `tel:` |
 /// | [SmsContent] | `sms:`, `smsto:`, `mms:`, `mmsto:` |
 /// | [GeoContent] | `geo:` |
-/// | [PaymentContent] | EPC/SEPA (`BCD`), Swiss QR-bill (`SPC`), ГОСТ Р 56042 (`ST0001`), UPI, EMVCo (PIX, PayNow, PromptPay…), SPAYD |
+/// | [PaymentContent] | EPC/SEPA (`BCD`), Swiss QR-bill (`SPC`), ГОСТ Р 56042 (`ST0001`), UPI, EMVCo (PIX, PayNow, PromptPay…), SPAYD, PAY by square |
 /// | [OtpContent] | `otpauth://totp/…`, `otpauth://hotp/…` |
 /// | [EsimContent] | `LPA:1$…` |
 /// | [CryptoContent] | `bitcoin:`, `ethereum:`, `litecoin:`, `lightning:`, `lnbc…` |

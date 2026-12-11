@@ -881,6 +881,16 @@ final class _Summary {
         };
         chips = <String>['SPAYD'];
         copyLabel = texts.copyIban;
+      case final PayBySquareContent pay:
+        final PayBySquarePayment? first = pay.payment;
+        detail = first?.note;
+        fields = <String, String>{
+          if (pay.account case final String iban) texts.iban: _grouped(iban),
+          if (first?.variableSymbol case final String vs)
+            texts.variableSymbol: vs,
+        };
+        chips = <String>['PAY by square'];
+        copyLabel = texts.copyIban;
     }
     return _Summary(
       payment.payee ?? texts.payment,
@@ -924,6 +934,7 @@ final class _Summary {
     GostPaymentContent() => 'ГОСТ',
     UpiPaymentContent() => 'UPI',
     SpaydPaymentContent() => 'SPAYD',
+    PayBySquareContent() => 'PAY by square',
     EmvPaymentContent(:final EmvScheme scheme) => switch (scheme) {
       EmvScheme.pix => 'PIX',
       EmvScheme.payNow => 'PayNow',
