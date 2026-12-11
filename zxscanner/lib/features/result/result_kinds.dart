@@ -1229,18 +1229,18 @@ final class ResultCards {
       icon: kindIcon(p),
       kind: _kind(p),
       title: title,
-      online: ResultOnline(
-        label: book ? texts.book : texts.product,
-        service: service,
-        title: l10n.resultOnlineOff,
-        detail: l10n.resultOnlineSends(service),
-        // Periodicals have no service to ask.
-        query: isbn != null
-            ? FactsQuery(FactsKind.book, isbn)
-            : issn != null
-            ? null
-            : FactsQuery(FactsKind.product, p.number),
-      ),
+      // Periodicals have no service to ask: no online part to turn on.
+      online: isbn == null && issn != null
+          ? null
+          : ResultOnline(
+              label: book ? texts.book : texts.product,
+              service: service,
+              title: l10n.resultOnlineOff,
+              detail: l10n.resultOnlineSends(service),
+              query: isbn != null
+                  ? FactsQuery(FactsKind.book, isbn)
+                  : FactsQuery(FactsKind.product, p.number),
+            ),
       primary: _search(isbn ?? issn ?? p.number, l10n.resultSearchWeb),
       secondary: _copy(p.number),
       fields: <ResultField>[
