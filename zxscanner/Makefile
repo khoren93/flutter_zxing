@@ -7,7 +7,7 @@
 
 .PHONY: help check generated test integration screens generate migrations web-db web-engine web-check web-pwa-check \
 	icons devices run run-web build-android build-ios build-macos build-web \
-	build-windows build-linux
+	build-windows build-linux msix flatpak snap
 
 DEVICE ?=
 MODE ?= debug
@@ -46,6 +46,11 @@ help:
 	@echo "make build-<platform>"
 	@echo "                  Build for android (APK), ios (unsigned), macos, web,"
 	@echo "                  windows or linux"
+	@echo ""
+	@echo "make msix         The Windows package with its tiles, on Windows (ARGS=--store"
+	@echo "                  for the Microsoft Store)"
+	@echo "make flatpak      The Flatpak, on Linux (needs flatpak-builder)"
+	@echo "make snap         The Snap, on Linux (needs snapcraft)"
 	@echo ""
 	@echo "  DEVICE=<id>     The device for make run"
 	@echo "  MODE=release    debug (default for run), profile or release (default"
@@ -139,3 +144,18 @@ build-windows:
 
 build-linux:
 	flutter build linux $(BUILD_MODE) $(ARGS)
+
+# The packages. Each builds the app for its system, so it runs only there.
+msix:
+ifeq ($(OS),Windows_NT)
+	dart run msix:create $(ARGS)
+else
+	@echo "make msix builds on Windows only: Flutter builds the Windows app on Windows." >&2
+	@exit 1
+endif
+
+flatpak:
+	tool/linux_packages.sh flatpak
+
+snap:
+	tool/linux_packages.sh snap

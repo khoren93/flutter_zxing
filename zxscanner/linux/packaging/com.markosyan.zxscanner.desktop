@@ -1,0 +1,39 @@
+[Desktop Entry]
+Type=Application
+Name=ZXScanner
+GenericName=Barcode Scanner
+Comment=Scan and create barcodes and QR codes
+Icon=com.markosyan.zxscanner
+Exec=zxscanner %U
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.markosyan.zxscanner
+SingleMainWindow=true
+Categories=Utility;
+Keywords=barcode;QR;scanner;generator;EAN;UPC;DataMatrix;PDF417;Wi-Fi;
+MimeType=x-scheme-handler/zxscanner;image/png;image/jpeg;image/webp;image/gif;image/bmp;application/pdf;
+Actions=ScanArea;ReadClipboard;Webcam;History;
+
+[Desktop Action ScanArea]
+Name=Scan an area of the screen
+Name[ru]=Сканировать область экрана
+Name[hy]=Սկանավորել էկրանի հատվածը
+Exec=zxscanner zxscanner://scan/area
+
+[Desktop Action ReadClipboard]
+Name=Read the clipboard
+Name[ru]=Прочитать буфер обмена
+Name[hy]=Կարդալ սեղմատախտակը
+Exec=zxscanner zxscanner://scan/paste
+
+[Desktop Action Webcam]
+Name=Scan with the webcam
+Name[ru]=Сканировать веб-камерой
+Name[hy]=Սկանավորել վեբ-տեսախցիկով
+Exec=zxscanner zxscanner://scan/webcam
+
+[Desktop Action History]
+Name=History
+Name[ru]=История
+Name[hy]=Պատմություն
+Exec=zxscanner zxscanner://history

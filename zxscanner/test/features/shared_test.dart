@@ -186,5 +186,58 @@ void main() {
       expect(png.existsSync(), isTrue, reason: "the user's own file stays");
       expect(await files.take(), isEmpty);
     });
+
+    group('a later launch', () {
+      setUp(TestWidgetsFlutterBinding.ensureInitialized);
+      tearDown(
+        () => const MethodChannel('zxscanner/entry').setMethodCallHandler(null),
+      );
+
+      // What the runner sends for a launch while the app runs.
+      Future<void> launch(List<Object?> arguments) =>
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+              .handlePlatformMessage(
+                'zxscanner/entry',
+                const StandardMethodCodec().encodeMethodCall(
+                  MethodCall('arguments', arguments),
+                ),
+                (_) {},
+              );
+
+      test('opens its link, or its files on the shared page', () async {
+        final LaterLaunches later = LaterLaunches();
+        final List<Uri> opened = <Uri>[];
+        final StreamSubscription<Uri> links = later.links.listen(opened.add);
+        addTearDown(links.cancel);
+        await launch(<Object?>['zxscanner://history?q=tea', '/home/me/a.png']);
+        await launch(<Object?>[]);
+        await launch(<Object?>['/home/me/b.png', 'notes.txt', 42]);
+        await pumpEventQueue();
+        expect(opened, <Uri>[
+          Uri.parse('zxscanner://history?q=tea'),
+          Uri.parse(sharedLink),
+        ]);
+        expect(later.takeFiles(), <String>[
+          '/home/me/b.png',
+        ], reason: 'only the files of a launch that opens the shared page');
+        expect(later.takeFiles(), isEmpty);
+      });
+
+      test('its files are read after those of the first launch', () async {
+        final File first = tempFile('a.png');
+        final File second = tempFile('b.pdf');
+        final LaterLaunches later = LaterLaunches();
+        final ArgumentSharedFiles files = ArgumentSharedFiles(<String>[
+          first.path,
+        ], later);
+        List<String> names(List<ImportFile> taken) => <String>[
+          for (final ImportFile f in taken) f.name,
+        ];
+        expect(names(await files.take()), <String>['a.png']);
+        await launch(<Object?>[second.path]);
+        expect(names(await files.take()), <String>['b.pdf']);
+        expect(await files.take(), isEmpty);
+      });
+    });
   });
 }

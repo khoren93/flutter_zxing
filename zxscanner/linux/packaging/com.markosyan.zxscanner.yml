@@ -1,0 +1,66 @@
+# The Flatpak of ZXScanner, from a prebuilt release bundle. `make flatpak`
+# (tool/linux_packages.sh) runs `flutter build linux --release`, puts the
+# bundle, this folder and Flathub's shared-modules side by side in
+# build/flatpak/stage/, and runs flatpak-builder there.
+#
+# The bundle is built on the host, so its libraries must be in the runtime:
+# the last build command lists any that are missing and stops.
+app-id: com.markosyan.zxscanner
+runtime: org.gnome.Platform
+# GTK 3, which Flutter's Linux embedder needs. Move to the current version
+# when this one reaches its end of life.
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: zxscanner
+finish-args:
+  # Online facts, link previews and sync with the user's Google Drive, whose
+  # sign-in listens on a loopback port.
+  - --share=network
+  # X11 shared memory.
+  - --share=ipc
+  # Wayland, else X11. The system-wide keys work only under X11.
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # The camera comes from the desktop's camera portal, which asks the user
+  # once and hands over PipeWire: no --device=all. zx_camera uses it when the
+  # bundle was built with the headers of PipeWire (libpipewire-0.3-dev);
+  # without them the app sees no camera in the sandbox.
+  # Notifications of what a scan found, and clicks on them.
+  - --talk-name=org.freedesktop.Notifications
+  # The tray icon: AppIndicator registers a StatusNotifierItem.
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --own-name=org.kde.StatusNotifierItem-2-1
+  # Pictures to scan, read only, and the exported files of History and of
+  # made codes. Anything else goes through the file chooser portal, and
+  # "Open with" through the document portal.
+  - --filesystem=xdg-pictures:ro
+  - --filesystem=xdg-download
+modules:
+  # AppIndicator for the tray icon, which the runtime lacks.
+  - shared-modules/libayatana-appindicator/libayatana-appindicator-gtk3.json
+
+  - name: zxscanner
+    buildsystem: simple
+    sources:
+      - type: dir
+        path: bundle
+        dest: bundle
+      - type: dir
+        path: icons
+        dest: icons
+      - type: file
+        path: com.markosyan.zxscanner.desktop
+      - type: file
+        path: com.markosyan.zxscanner.metainfo.xml
+    build-commands:
+      - mkdir -p /app/lib /app/bin /app/share/icons
+      - cp -r bundle /app/lib/zxscanner
+      - ln -s /app/lib/zxscanner/zxscanner /app/bin/zxscanner
+      - install -Dm644 com.markosyan.zxscanner.desktop /app/share/applications/com.markosyan.zxscanner.desktop
+      - install -Dm644 com.markosyan.zxscanner.metainfo.xml /app/share/metainfo/com.markosyan.zxscanner.metainfo.xml
+      - cp -r icons/hicolor /app/share/icons/
+      - >-
+        if LD_LIBRARY_PATH=/app/lib/zxscanner/lib:/app/lib
+        ldd /app/lib/zxscanner/zxscanner /app/lib/zxscanner/lib/*.so | grep 'not found';
+        then echo 'The bundle needs the libraries above, which the runtime lacks.'; exit 1; fi

@@ -77,29 +77,93 @@ class ChannelEntryLinks implements EntryLinks {
 
 /// Windows and Linux: the system starts the app with the link as an
 /// argument (`zxscanner.exe "zxscanner://scan"`), or with the pictures and
-/// PDFs opened with it, which lead to [sharedLink].
+/// PDFs opened with it, which lead to [sharedLink]. The app runs once: a
+/// later launch hands its command line to this one ([LaterLaunches]).
 class ArgumentEntryLinks implements EntryLinks {
-  const ArgumentEntryLinks(this.arguments);
+  const ArgumentEntryLinks(
+    this.arguments, [
+    this.later = const Stream<Uri>.empty(),
+  ]);
 
   /// The command line, without the program.
   final List<String> arguments;
 
-  @override
-  Future<Uri?> initial() async {
-    for (final String argument in arguments) {
-      if (_parse(argument) case final Uri uri) {
-        return uri;
-      }
-    }
-    if (sharedArgumentPaths(arguments).isNotEmpty) {
-      return Uri.parse(sharedLink);
-    }
-    return null;
-  }
+  /// The links of later launches.
+  final Stream<Uri> later;
 
   @override
-  Stream<Uri> get links => const Stream<Uri>.empty();
+  Future<Uri?> initial() async => argumentLink(arguments);
+
+  @override
+  Stream<Uri> get links => later;
 }
+
+/// What the command line [arguments] opens: its first link of the app, or
+/// [sharedLink] for pictures and PDFs; `null` for neither.
+Uri? argumentLink(List<String> arguments) {
+  for (final String argument in arguments) {
+    if (_parse(argument) case final Uri uri) {
+      return uri;
+    }
+  }
+  if (sharedArgumentPaths(arguments).isNotEmpty) {
+    return Uri.parse(sharedLink);
+  }
+  return null;
+}
+
+/// Windows and Linux: the command lines of later launches. The app runs
+/// once; a second launch, with a link or with files opened with the app,
+/// hands its command line to the running app and exits. The runner
+/// (`linux/runner/my_application.cc`, `windows/runner/single_instance.cpp`)
+/// brings the window to the front and sends the command line over
+/// `zxscanner/entry` as `arguments`, a list of strings.
+class LaterLaunches {
+  LaterLaunches([MethodChannel channel = const MethodChannel(_entry)]) {
+    channel.setMethodCallHandler(_handle);
+  }
+
+  static const String _entry = 'zxscanner/entry';
+
+  final StreamController<Uri> _links = StreamController<Uri>.broadcast();
+  final List<String> _files = <String>[];
+
+  /// What the later launches open, as [argumentLink] reads them. A launch
+  /// with nothing to open only brings the window to the front.
+  Stream<Uri> get links => _links.stream;
+
+  /// The pictures and PDFs of later launches not taken yet, each once.
+  List<String> takeFiles() {
+    final List<String> files = List<String>.of(_files);
+    _files.clear();
+    return files;
+  }
+
+  Future<Object?> _handle(MethodCall call) async {
+    if (call.method != 'arguments' || call.arguments is! List) {
+      return null;
+    }
+    final List<String> arguments = <String>[
+      for (final Object? argument in call.arguments as List<Object?>)
+        if (argument is String) argument,
+    ];
+    final Uri? link = argumentLink(arguments);
+    if (link == null) {
+      return null;
+    }
+    if (link.toString() == sharedLink) {
+      // Before the link: the shared page it leads to takes them.
+      _files.addAll(sharedArgumentPaths(arguments));
+    }
+    _links.add(link);
+    return null;
+  }
+}
+
+/// The later launches of the app on Windows and Linux.
+final Provider<LaterLaunches> laterLaunchesProvider = Provider<LaterLaunches>(
+  (Ref ref) => LaterLaunches(),
+);
 
 /// [value] as one of the app's links; `null` for anything else.
 Uri? _parse(Object? value) {
@@ -124,6 +188,7 @@ final Provider<EntryLinks> entryLinksProvider = Provider<EntryLinks>((Ref ref) {
     TargetPlatform.macOS => ChannelEntryLinks(),
     TargetPlatform.windows || TargetPlatform.linux => ArgumentEntryLinks(
       ref.watch(launchArgumentsProvider),
+      ref.watch(laterLaunchesProvider).links,
     ),
     _ => const NoEntryLinks(),
   };

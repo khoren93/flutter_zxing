@@ -56,22 +56,27 @@ class ChannelSharedFiles {
 }
 
 /// Windows and Linux: "Open with" starts the app with the files as
-/// arguments. They are read once; a second window of the app gets its own.
+/// arguments, or hands them to the running app ([LaterLaunches]). Each is
+/// read once.
 class ArgumentSharedFiles {
-  ArgumentSharedFiles(this.arguments);
+  ArgumentSharedFiles(this.arguments, [this.later]);
 
   /// The command line, without the program.
   final List<String> arguments;
 
+  /// The launches after the first one, whose files come later.
+  final LaterLaunches? later;
+
   bool _taken = false;
 
   Future<List<ImportFile>> take() async {
-    if (_taken) {
-      return const <ImportFile>[];
-    }
+    final List<String> paths = <String>[
+      if (!_taken) ...sharedArgumentPaths(arguments),
+      ...?later?.takeFiles(),
+    ];
     _taken = true;
     final List<ImportFile> files = <ImportFile>[];
-    for (final String path in sharedArgumentPaths(arguments)) {
+    for (final String path in paths) {
       if (await shared.readSharedFile(path) case final ImportFile file) {
         files.add(file);
       }
@@ -119,6 +124,7 @@ final Provider<TakeShared> sharedFilesProvider = Provider<TakeShared>((
     TargetPlatform.macOS => const ChannelSharedFiles().take,
     TargetPlatform.windows || TargetPlatform.linux => ArgumentSharedFiles(
       ref.watch(launchArgumentsProvider),
+      ref.watch(laterLaunchesProvider),
     ).take,
     _ => () async => const <ImportFile>[],
   };
