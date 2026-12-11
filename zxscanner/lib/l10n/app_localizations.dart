@@ -2041,12 +2041,6 @@ abstract class AppLocalizations {
   /// **'Export'**
   String get historyExport;
 
-  /// Shown for Export until it is built.
-  ///
-  /// In en, this message translates to:
-  /// **'Export comes in a later version.'**
-  String get historyExportSoon;
-
   /// Moves the selected codes to a folder.
   ///
   /// In en, this message translates to:
@@ -5454,6 +5448,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'harmful apps'**
   String get linkOnlineHarmful;
+
+  /// Title of the page that exports History to a file and imports files into it; also its row in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Export and import'**
+  String get transferTitle;
+
+  /// The switch to the export part of the page
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get transferExport;
+
+  /// The switch to the import part of the page; also the Import button above History on a computer
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get transferImport;
+
+  /// What a screen reader says for the Export / Import switch
+  ///
+  /// In en, this message translates to:
+  /// **'Export or import'**
+  String get transferMode;
+
+  /// Label over the choice of codes to export
+  ///
+  /// In en, this message translates to:
+  /// **'Which codes'**
+  String get transferWhich;
+
+  /// Export every code of History
+  ///
+  /// In en, this message translates to:
+  /// **'All of History'**
+  String get transferAll;
+
+  /// Export the codes History shows with its search and filters
+  ///
+  /// In en, this message translates to:
+  /// **'What is shown now'**
+  String get transferShown;
+
+  /// Export the codes selected in History
+  ///
+  /// In en, this message translates to:
+  /// **'The selected ones'**
+  String get transferSelected;
+
+  /// How many codes a choice holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no codes} one{1 code} other{{count} codes}}'**
+  String transferCodes(int count);
+
+  /// Under What is shown now, when History is not filtered
+  ///
+  /// In en, this message translates to:
+  /// **'No filters on'**
+  String get transferNoFilter;
+
+  /// Under What is shown now: the words searched for, in quotes
+  ///
+  /// In en, this message translates to:
+  /// **'“{text}”'**
+  String transferSearched(String text);
+
+  /// Label over the choice of file format; also the format column when matching columns
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get transferFormat;
+
+  /// Under CSV
+  ///
+  /// In en, this message translates to:
+  /// **'For any spreadsheet'**
+  String get transferCsvDetail;
+
+  /// Under Excel
+  ///
+  /// In en, this message translates to:
+  /// **'A table for Excel and Numbers'**
+  String get transferExcelDetail;
+
+  /// Under JSON
+  ///
+  /// In en, this message translates to:
+  /// **'For developers'**
+  String get transferJsonDetail;
+
+  /// The file format that holds everything of History
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get transferBackup;
+
+  /// Under Backup
+  ///
+  /// In en, this message translates to:
+  /// **'Everything, for another device'**
+  String get transferBackupDetail;
+
+  /// Under PDF
+  ///
+  /// In en, this message translates to:
+  /// **'A list to print, with the codes'**
+  String get transferPdfDetail;
+
+  /// Label over the switches of what the file holds
+  ///
+  /// In en, this message translates to:
+  /// **'Include'**
+  String get transferInclude;
+
+  /// Switch: put pictures of the codes into the file
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures of the codes'**
+  String get transferPictures;
+
+  /// Why the pictures switch is off and cannot be turned on
+  ///
+  /// In en, this message translates to:
+  /// **'History keeps no pictures yet'**
+  String get transferPicturesNone;
+
+  /// Switch: put notes, folders and tags into the file
+  ///
+  /// In en, this message translates to:
+  /// **'Notes, folders and tags'**
+  String get transferNotes;
+
+  /// Switch: put where codes were scanned into the file
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get transferPlaces;
+
+  /// Under Places
+  ///
+  /// In en, this message translates to:
+  /// **'Only codes saved with a place'**
+  String get transferPlacesDetail;
+
+  /// Shown instead of the switches when Backup is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'A backup holds everything: codes, notes, folders, tags, places, My codes and styles.'**
+  String get transferBackupHolds;
+
+  /// The main button of export
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to export} one{Export 1 code} other{Export {count} codes}}'**
+  String transferExportButton(int count);
+
+  /// Under the export button
+  ///
+  /// In en, this message translates to:
+  /// **'The file is made on this device; you choose where it goes.'**
+  String get transferExportFoot;
+
+  /// On the export button while the file is made
+  ///
+  /// In en, this message translates to:
+  /// **'Making the file…'**
+  String get transferMaking;
+
+  /// Shown once the export file is saved
+  ///
+  /// In en, this message translates to:
+  /// **'The file is saved'**
+  String get transferSaved;
+
+  /// Shown when making the export file failed
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be made'**
+  String get transferFailed;
+
+  /// The box that picks a file to import
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get transferChoose;
+
+  /// Under Choose a file
+  ///
+  /// In en, this message translates to:
+  /// **'Or drop it here on a tablet or a computer'**
+  String get transferDrop;
+
+  /// Label over the list of files import reads
+  ///
+  /// In en, this message translates to:
+  /// **'Reads'**
+  String get transferReads;
+
+  /// A file import reads
+  ///
+  /// In en, this message translates to:
+  /// **'A ZXScanner backup'**
+  String get transferReadsBackup;
+
+  /// Under A ZXScanner backup
+  ///
+  /// In en, this message translates to:
+  /// **'Everything: codes, notes, folders, tags, My codes and styles'**
+  String get transferReadsBackupDetail;
+
+  /// A file import reads
+  ///
+  /// In en, this message translates to:
+  /// **'CSV, Excel or JSON from ZXScanner'**
+  String get transferReadsOwn;
+
+  /// Under CSV, Excel or JSON from ZXScanner
+  ///
+  /// In en, this message translates to:
+  /// **'Codes, notes and tags'**
+  String get transferReadsOwnDetail;
+
+  /// A file import reads
+  ///
+  /// In en, this message translates to:
+  /// **'CSV or Excel from another scanner app'**
+  String get transferReadsOther;
+
+  /// Under CSV or Excel from another scanner app
+  ///
+  /// In en, this message translates to:
+  /// **'You match its columns once'**
+  String get transferReadsOtherDetail;
+
+  /// Note at the end of the import part
+  ///
+  /// In en, this message translates to:
+  /// **'Codes already in History are skipped, so importing the same file twice is safe.'**
+  String get transferSkipNote;
+
+  /// Shown while an import file is read
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the file…'**
+  String get transferReading;
+
+  /// Shown when an import file is of no kind import reads
+  ///
+  /// In en, this message translates to:
+  /// **'This file can\'t be read. Choose a ZXScanner export, or a CSV or Excel table.'**
+  String get transferUnreadable;
+
+  /// After an import: how many codes it added
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No new codes} one{1 code added} other{{count} codes added}}'**
+  String transferAdded(int count);
+
+  /// After an import: how many codes it skipped as History had them
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{nothing skipped} one{1 already in History} other{{count} already in History}}'**
+  String transferSkipped(int count);
+
+  /// Button after an import
+  ///
+  /// In en, this message translates to:
+  /// **'Open History'**
+  String get transferOpenHistory;
+
+  /// Title of the sheet that matches another app's columns
+  ///
+  /// In en, this message translates to:
+  /// **'Match the columns'**
+  String get transferColumnsTitle;
+
+  /// Text of the column matching sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Show which column holds what. Files with the same columns are read this way from now on.'**
+  String get transferColumnsBody;
+
+  /// The column that holds what the code says
+  ///
+  /// In en, this message translates to:
+  /// **'Text of the code'**
+  String get transferColumnText;
+
+  /// The column that holds when the code was scanned
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get transferColumnDate;
+
+  /// The column that holds a note
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get transferColumnNote;
+
+  /// No column holds this
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get transferColumnNone;
+
+  /// A column of a table without names: Column A
+  ///
+  /// In en, this message translates to:
+  /// **'Column {name}'**
+  String transferColumn(String name);
+
+  /// Switch on the column matching sheet
+  ///
+  /// In en, this message translates to:
+  /// **'The first row holds column names'**
+  String get transferHeaderRow;
+
+  /// The main button of the column matching sheet
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to import} one{Import 1 code} other{Import {count} codes}}'**
+  String transferImportButton(int count);
 }
 
 class _AppLocalizationsDelegate

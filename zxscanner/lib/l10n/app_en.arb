@@ -1677,10 +1677,6 @@
   "@historyExport": {
     "description": "Exports the selected codes."
   },
-  "historyExportSoon": "Export comes in a later version.",
-  "@historyExportSoon": {
-    "description": "Shown for Export until it is built."
-  },
   "historyMove": "Move",
   "@historyMove": {
     "description": "Moves the selected codes to a folder."
@@ -4425,5 +4421,263 @@
   "linkOnlineHarmful": "harmful apps",
   "@linkOnlineHarmful": {
     "description": "A Safe Browsing threat"
+  },
+  "transferTitle": "Export and import",
+  "@transferTitle": {
+    "description": "Title of the page that exports History to a file and imports files into it; also its row in Settings"
+  },
+  "transferExport": "Export",
+  "@transferExport": {
+    "description": "The switch to the export part of the page"
+  },
+  "transferImport": "Import",
+  "@transferImport": {
+    "description": "The switch to the import part of the page; also the Import button above History on a computer"
+  },
+  "transferMode": "Export or import",
+  "@transferMode": {
+    "description": "What a screen reader says for the Export / Import switch"
+  },
+  "transferWhich": "Which codes",
+  "@transferWhich": {
+    "description": "Label over the choice of codes to export"
+  },
+  "transferAll": "All of History",
+  "@transferAll": {
+    "description": "Export every code of History"
+  },
+  "transferShown": "What is shown now",
+  "@transferShown": {
+    "description": "Export the codes History shows with its search and filters"
+  },
+  "transferSelected": "The selected ones",
+  "@transferSelected": {
+    "description": "Export the codes selected in History"
+  },
+  "transferCodes": "{count, plural, =0{no codes} one{1 code} other{{count} codes}}",
+  "@transferCodes": {
+    "description": "How many codes a choice holds",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "transferNoFilter": "No filters on",
+  "@transferNoFilter": {
+    "description": "Under What is shown now, when History is not filtered"
+  },
+  "transferSearched": "“{text}”",
+  "@transferSearched": {
+    "description": "Under What is shown now: the words searched for, in quotes",
+    "placeholders": {
+      "text": {
+        "type": "String",
+        "example": "wifi"
+      }
+    }
+  },
+  "transferFormat": "Format",
+  "@transferFormat": {
+    "description": "Label over the choice of file format; also the format column when matching columns"
+  },
+  "transferCsvDetail": "For any spreadsheet",
+  "@transferCsvDetail": {
+    "description": "Under CSV"
+  },
+  "transferExcelDetail": "A table for Excel and Numbers",
+  "@transferExcelDetail": {
+    "description": "Under Excel"
+  },
+  "transferJsonDetail": "For developers",
+  "@transferJsonDetail": {
+    "description": "Under JSON"
+  },
+  "transferBackup": "Backup",
+  "@transferBackup": {
+    "description": "The file format that holds everything of History"
+  },
+  "transferBackupDetail": "Everything, for another device",
+  "@transferBackupDetail": {
+    "description": "Under Backup"
+  },
+  "transferPdfDetail": "A list to print, with the codes",
+  "@transferPdfDetail": {
+    "description": "Under PDF"
+  },
+  "transferInclude": "Include",
+  "@transferInclude": {
+    "description": "Label over the switches of what the file holds"
+  },
+  "transferPictures": "Pictures of the codes",
+  "@transferPictures": {
+    "description": "Switch: put pictures of the codes into the file"
+  },
+  "transferPicturesNone": "History keeps no pictures yet",
+  "@transferPicturesNone": {
+    "description": "Why the pictures switch is off and cannot be turned on"
+  },
+  "transferNotes": "Notes, folders and tags",
+  "@transferNotes": {
+    "description": "Switch: put notes, folders and tags into the file"
+  },
+  "transferPlaces": "Places",
+  "@transferPlaces": {
+    "description": "Switch: put where codes were scanned into the file"
+  },
+  "transferPlacesDetail": "Only codes saved with a place",
+  "@transferPlacesDetail": {
+    "description": "Under Places"
+  },
+  "transferBackupHolds": "A backup holds everything: codes, notes, folders, tags, places, My codes and styles.",
+  "@transferBackupHolds": {
+    "description": "Shown instead of the switches when Backup is chosen"
+  },
+  "transferExportButton": "{count, plural, =0{Nothing to export} one{Export 1 code} other{Export {count} codes}}",
+  "@transferExportButton": {
+    "description": "The main button of export",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "transferExportFoot": "The file is made on this device; you choose where it goes.",
+  "@transferExportFoot": {
+    "description": "Under the export button"
+  },
+  "transferMaking": "Making the file…",
+  "@transferMaking": {
+    "description": "On the export button while the file is made"
+  },
+  "transferSaved": "The file is saved",
+  "@transferSaved": {
+    "description": "Shown once the export file is saved"
+  },
+  "transferFailed": "The file could not be made",
+  "@transferFailed": {
+    "description": "Shown when making the export file failed"
+  },
+  "transferChoose": "Choose a file",
+  "@transferChoose": {
+    "description": "The box that picks a file to import"
+  },
+  "transferDrop": "Or drop it here on a tablet or a computer",
+  "@transferDrop": {
+    "description": "Under Choose a file"
+  },
+  "transferReads": "Reads",
+  "@transferReads": {
+    "description": "Label over the list of files import reads"
+  },
+  "transferReadsBackup": "A ZXScanner backup",
+  "@transferReadsBackup": {
+    "description": "A file import reads"
+  },
+  "transferReadsBackupDetail": "Everything: codes, notes, folders, tags, My codes and styles",
+  "@transferReadsBackupDetail": {
+    "description": "Under A ZXScanner backup"
+  },
+  "transferReadsOwn": "CSV, Excel or JSON from ZXScanner",
+  "@transferReadsOwn": {
+    "description": "A file import reads"
+  },
+  "transferReadsOwnDetail": "Codes, notes and tags",
+  "@transferReadsOwnDetail": {
+    "description": "Under CSV, Excel or JSON from ZXScanner"
+  },
+  "transferReadsOther": "CSV or Excel from another scanner app",
+  "@transferReadsOther": {
+    "description": "A file import reads"
+  },
+  "transferReadsOtherDetail": "You match its columns once",
+  "@transferReadsOtherDetail": {
+    "description": "Under CSV or Excel from another scanner app"
+  },
+  "transferSkipNote": "Codes already in History are skipped, so importing the same file twice is safe.",
+  "@transferSkipNote": {
+    "description": "Note at the end of the import part"
+  },
+  "transferReading": "Reading the file…",
+  "@transferReading": {
+    "description": "Shown while an import file is read"
+  },
+  "transferUnreadable": "This file can't be read. Choose a ZXScanner export, or a CSV or Excel table.",
+  "@transferUnreadable": {
+    "description": "Shown when an import file is of no kind import reads"
+  },
+  "transferAdded": "{count, plural, =0{No new codes} one{1 code added} other{{count} codes added}}",
+  "@transferAdded": {
+    "description": "After an import: how many codes it added",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "transferSkipped": "{count, plural, =0{nothing skipped} one{1 already in History} other{{count} already in History}}",
+  "@transferSkipped": {
+    "description": "After an import: how many codes it skipped as History had them",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "transferOpenHistory": "Open History",
+  "@transferOpenHistory": {
+    "description": "Button after an import"
+  },
+  "transferColumnsTitle": "Match the columns",
+  "@transferColumnsTitle": {
+    "description": "Title of the sheet that matches another app's columns"
+  },
+  "transferColumnsBody": "Show which column holds what. Files with the same columns are read this way from now on.",
+  "@transferColumnsBody": {
+    "description": "Text of the column matching sheet"
+  },
+  "transferColumnText": "Text of the code",
+  "@transferColumnText": {
+    "description": "The column that holds what the code says"
+  },
+  "transferColumnDate": "Date",
+  "@transferColumnDate": {
+    "description": "The column that holds when the code was scanned"
+  },
+  "transferColumnNote": "Note",
+  "@transferColumnNote": {
+    "description": "The column that holds a note"
+  },
+  "transferColumnNone": "None",
+  "@transferColumnNone": {
+    "description": "No column holds this"
+  },
+  "transferColumn": "Column {name}",
+  "@transferColumn": {
+    "description": "A column of a table without names: Column A",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "B"
+      }
+    }
+  },
+  "transferHeaderRow": "The first row holds column names",
+  "@transferHeaderRow": {
+    "description": "Switch on the column matching sheet"
+  },
+  "transferImportButton": "{count, plural, =0{Nothing to import} one{Import 1 code} other{Import {count} codes}}",
+  "@transferImportButton": {
+    "description": "The main button of the column matching sheet",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
   }
 }

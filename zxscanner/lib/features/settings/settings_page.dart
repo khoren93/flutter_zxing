@@ -399,6 +399,12 @@ class PrivacyDataGroup extends ConsumerWidget {
           chevron: true,
           onTap: () => context.push(settingsPrivacyPath),
         ),
+        ZxRow(
+          leading: const ZxIconTile(ZxIcons.download),
+          title: l10n.transferTitle,
+          chevron: true,
+          onTap: () => context.push(historyTransferPath()),
+        ),
       ],
     );
   }

@@ -1213,10 +1213,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get historyExport => 'Արտահանել';
 
   @override
-  String get historyExportSoon =>
-      'Արտահանումը կհայտնվի հաջորդ տարբերակներից մեկում։';
-
-  @override
   String get historyMove => 'Տեղափոխել';
 
   @override
@@ -3223,4 +3219,223 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get linkOnlineHarmful => 'վնասակար հավելվածներ';
+
+  @override
+  String get transferTitle => 'Արտահանում և ներմուծում';
+
+  @override
+  String get transferExport => 'Արտահանում';
+
+  @override
+  String get transferImport => 'Ներմուծում';
+
+  @override
+  String get transferMode => 'Արտահանում թե ներմուծում';
+
+  @override
+  String get transferWhich => 'Որ կոդերը';
+
+  @override
+  String get transferAll => 'Ամբողջ պատմությունը';
+
+  @override
+  String get transferShown => 'Այն, ինչ հիմա ցուցադրված է';
+
+  @override
+  String get transferSelected => 'Ընտրվածները';
+
+  @override
+  String transferCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count կոդ',
+      one: '$count կոդ',
+      zero: 'կոդեր չկան',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferNoFilter => 'Զտիչներ չկան';
+
+  @override
+  String transferSearched(String text) {
+    return '«$text»';
+  }
+
+  @override
+  String get transferFormat => 'Ձևաչափ';
+
+  @override
+  String get transferCsvDetail => 'Ցանկացած աղյուսակի համար';
+
+  @override
+  String get transferExcelDetail => 'Աղյուսակ Excel-ի և Numbers-ի համար';
+
+  @override
+  String get transferJsonDetail => 'Մշակողների համար';
+
+  @override
+  String get transferBackup => 'Պահուստային պատճեն';
+
+  @override
+  String get transferBackupDetail => 'Ամեն ինչ՝ այլ սարքի համար';
+
+  @override
+  String get transferPdfDetail => 'Տպելու ցուցակ՝ կոդերով';
+
+  @override
+  String get transferInclude => 'Ներառել';
+
+  @override
+  String get transferPictures => 'Կոդերի նկարները';
+
+  @override
+  String get transferPicturesNone => 'Պատմությունը դեռ նկարներ չի պահում';
+
+  @override
+  String get transferNotes => 'Նշումներ, թղթապանակներ և պիտակներ';
+
+  @override
+  String get transferPlaces => 'Վայրեր';
+
+  @override
+  String get transferPlacesDetail => 'Միայն վայրով պահված կոդերի համար';
+
+  @override
+  String get transferBackupHolds =>
+      'Պահուստային պատճենում ամեն ինչ կա՝ կոդեր, նշումներ, թղթապանակներ, պիտակներ, վայրեր, «Իմ կոդերը» և ոճեր։';
+
+  @override
+  String transferExportButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Արտահանել $count կոդ',
+      one: 'Արտահանել $count կոդ',
+      zero: 'Արտահանելու բան չկա',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferExportFoot =>
+      'Ֆայլը ստեղծվում է այս սարքում, իսկ թե ուր ուղարկել՝ ընտրում եք դուք։';
+
+  @override
+  String get transferMaking => 'Ֆայլը ստեղծվում է…';
+
+  @override
+  String get transferSaved => 'Ֆայլը պահված է';
+
+  @override
+  String get transferFailed => 'Չհաջողվեց ստեղծել ֆայլը';
+
+  @override
+  String get transferChoose => 'Ընտրել ֆայլ';
+
+  @override
+  String get transferDrop =>
+      'Կամ քաշեք այն այստեղ՝ պլանշետում կամ համակարգչում';
+
+  @override
+  String get transferReads => 'Կարդում է';
+
+  @override
+  String get transferReadsBackup => 'ZXScanner-ի պահուստային պատճենը';
+
+  @override
+  String get transferReadsBackupDetail =>
+      'Ամեն ինչ՝ կոդեր, նշումներ, թղթապանակներ, պիտակներ, «Իմ կոդերը» և ոճեր';
+
+  @override
+  String get transferReadsOwn => 'CSV, Excel կամ JSON ZXScanner-ից';
+
+  @override
+  String get transferReadsOwnDetail => 'Կոդեր, նշումներ և պիտակներ';
+
+  @override
+  String get transferReadsOther => 'CSV կամ Excel այլ սկաներ հավելվածից';
+
+  @override
+  String get transferReadsOtherDetail =>
+      'Սյունակները համապատասխանեցնում եք մեկ անգամ';
+
+  @override
+  String get transferSkipNote =>
+      'Պատմության մեջ արդեն եղած կոդերը բաց են թողնվում, ուստի նույն ֆայլը կրկին ներմուծելն անվտանգ է։';
+
+  @override
+  String get transferReading => 'Ֆայլը կարդացվում է…';
+
+  @override
+  String get transferUnreadable =>
+      'Այս ֆայլը հնարավոր չէ կարդալ։ Ընտրեք ZXScanner-ի արտահանում կամ CSV կամ Excel աղյուսակ։';
+
+  @override
+  String transferAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ավելացվեց $count կոդ',
+      one: 'Ավելացվեց $count կոդ',
+      zero: 'Նոր կոդեր չկան',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-ը արդեն պատմության մեջ էին',
+      one: '$count-ը արդեն պատմության մեջ էր',
+      zero: 'ոչինչ բաց չի թողնվել',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferOpenHistory => 'Բացել պատմությունը';
+
+  @override
+  String get transferColumnsTitle => 'Համապատասխանեցրեք սյունակները';
+
+  @override
+  String get transferColumnsBody =>
+      'Նշեք, թե որ սյունակում ինչ կա։ Նույն սյունակներով ֆայլերն այսուհետ կկարդացվեն այսպես։';
+
+  @override
+  String get transferColumnText => 'Կոդի տեքստը';
+
+  @override
+  String get transferColumnDate => 'Ամսաթիվ';
+
+  @override
+  String get transferColumnNote => 'Նշում';
+
+  @override
+  String get transferColumnNone => 'Ոչ մեկը';
+
+  @override
+  String transferColumn(String name) {
+    return 'Սյունակ $name';
+  }
+
+  @override
+  String get transferHeaderRow => 'Առաջին տողում սյունակների անուններն են';
+
+  @override
+  String transferImportButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ներմուծել $count կոդ',
+      one: 'Ներմուծել $count կոդ',
+      zero: 'Ներմուծելու բան չկա',
+    );
+    return '$_temp0';
+  }
 }

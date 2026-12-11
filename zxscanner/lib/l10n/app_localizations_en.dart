@@ -1219,9 +1219,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyExport => 'Export';
 
   @override
-  String get historyExportSoon => 'Export comes in a later version.';
-
-  @override
   String get historyMove => 'Move';
 
   @override
@@ -3217,4 +3214,221 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkOnlineHarmful => 'harmful apps';
+
+  @override
+  String get transferTitle => 'Export and import';
+
+  @override
+  String get transferExport => 'Export';
+
+  @override
+  String get transferImport => 'Import';
+
+  @override
+  String get transferMode => 'Export or import';
+
+  @override
+  String get transferWhich => 'Which codes';
+
+  @override
+  String get transferAll => 'All of History';
+
+  @override
+  String get transferShown => 'What is shown now';
+
+  @override
+  String get transferSelected => 'The selected ones';
+
+  @override
+  String transferCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count codes',
+      one: '1 code',
+      zero: 'no codes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferNoFilter => 'No filters on';
+
+  @override
+  String transferSearched(String text) {
+    return '“$text”';
+  }
+
+  @override
+  String get transferFormat => 'Format';
+
+  @override
+  String get transferCsvDetail => 'For any spreadsheet';
+
+  @override
+  String get transferExcelDetail => 'A table for Excel and Numbers';
+
+  @override
+  String get transferJsonDetail => 'For developers';
+
+  @override
+  String get transferBackup => 'Backup';
+
+  @override
+  String get transferBackupDetail => 'Everything, for another device';
+
+  @override
+  String get transferPdfDetail => 'A list to print, with the codes';
+
+  @override
+  String get transferInclude => 'Include';
+
+  @override
+  String get transferPictures => 'Pictures of the codes';
+
+  @override
+  String get transferPicturesNone => 'History keeps no pictures yet';
+
+  @override
+  String get transferNotes => 'Notes, folders and tags';
+
+  @override
+  String get transferPlaces => 'Places';
+
+  @override
+  String get transferPlacesDetail => 'Only codes saved with a place';
+
+  @override
+  String get transferBackupHolds =>
+      'A backup holds everything: codes, notes, folders, tags, places, My codes and styles.';
+
+  @override
+  String transferExportButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Export $count codes',
+      one: 'Export 1 code',
+      zero: 'Nothing to export',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferExportFoot =>
+      'The file is made on this device; you choose where it goes.';
+
+  @override
+  String get transferMaking => 'Making the file…';
+
+  @override
+  String get transferSaved => 'The file is saved';
+
+  @override
+  String get transferFailed => 'The file could not be made';
+
+  @override
+  String get transferChoose => 'Choose a file';
+
+  @override
+  String get transferDrop => 'Or drop it here on a tablet or a computer';
+
+  @override
+  String get transferReads => 'Reads';
+
+  @override
+  String get transferReadsBackup => 'A ZXScanner backup';
+
+  @override
+  String get transferReadsBackupDetail =>
+      'Everything: codes, notes, folders, tags, My codes and styles';
+
+  @override
+  String get transferReadsOwn => 'CSV, Excel or JSON from ZXScanner';
+
+  @override
+  String get transferReadsOwnDetail => 'Codes, notes and tags';
+
+  @override
+  String get transferReadsOther => 'CSV or Excel from another scanner app';
+
+  @override
+  String get transferReadsOtherDetail => 'You match its columns once';
+
+  @override
+  String get transferSkipNote =>
+      'Codes already in History are skipped, so importing the same file twice is safe.';
+
+  @override
+  String get transferReading => 'Reading the file…';
+
+  @override
+  String get transferUnreadable =>
+      'This file can\'t be read. Choose a ZXScanner export, or a CSV or Excel table.';
+
+  @override
+  String transferAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count codes added',
+      one: '1 code added',
+      zero: 'No new codes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count already in History',
+      one: '1 already in History',
+      zero: 'nothing skipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferOpenHistory => 'Open History';
+
+  @override
+  String get transferColumnsTitle => 'Match the columns';
+
+  @override
+  String get transferColumnsBody =>
+      'Show which column holds what. Files with the same columns are read this way from now on.';
+
+  @override
+  String get transferColumnText => 'Text of the code';
+
+  @override
+  String get transferColumnDate => 'Date';
+
+  @override
+  String get transferColumnNote => 'Note';
+
+  @override
+  String get transferColumnNone => 'None';
+
+  @override
+  String transferColumn(String name) {
+    return 'Column $name';
+  }
+
+  @override
+  String get transferHeaderRow => 'The first row holds column names';
+
+  @override
+  String transferImportButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count codes',
+      one: 'Import 1 code',
+      zero: 'Nothing to import',
+    );
+    return '$_temp0';
+  }
 }

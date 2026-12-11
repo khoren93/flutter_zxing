@@ -57,6 +57,9 @@ dependencies:
   pasteboard: ^0.6.2
   # Online facts (off by default): Open Food Facts, Open Library, NHTSA.
   http: ^1.6.0
+  # Excel files for export and import of History, read and written in Dart.
+  archive: ^4.7.1
+  xml: ^7.2.0
 
 dev_dependencies:
   flutter_test:
