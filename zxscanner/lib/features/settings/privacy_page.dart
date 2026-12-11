@@ -51,7 +51,8 @@ class PrivacyPage extends ConsumerWidget {
                   for (final Retention r in Retention.values)
                     ZxDropdownItem<Retention>(r, retentionLabel(l10n, r)),
                 ],
-                onChanged: (Retention r) => unawaited(notifier.setKeep(r)),
+                onChanged: (Retention r) =>
+                    unawaited(_keep(context, ref, privacy.keep, r)),
               ),
             ),
             SettingsSwitchRow(
@@ -92,7 +93,11 @@ class PrivacyPage extends ConsumerWidget {
       context: context,
       builder: (BuildContext context) => const ClearHistoryDialog(),
     );
-    if (sure != true) {
+    if (sure != true || !context.mounted) {
+      return;
+    }
+    // A locked History is not emptied by whoever holds the phone.
+    if (!await unlockedByOwner(context, ref)) {
       return;
     }
     await ref.read(historyProvider).clear();
@@ -102,6 +107,51 @@ class PrivacyPage extends ConsumerWidget {
       showNotice(context, context.l10n.settingsCleared);
     }
   }
+}
+
+/// Keeps History for [to]; a shorter time deletes codes, so a locked
+/// History asks its owner first.
+Future<void> _keep(
+  BuildContext context,
+  WidgetRef ref,
+  Retention from,
+  Retention to,
+) async {
+  final Duration? was = from.age;
+  final Duration? next = to.age;
+  final bool shorter = next != null && (was == null || next < was);
+  if (shorter && !await unlockedByOwner(context, ref)) {
+    return;
+  }
+  await ref.read(privacyProvider.notifier).setKeep(to);
+}
+
+/// Whether History may be changed now: it is not locked, or its owner has
+/// just unlocked it. Says why when the device refused.
+Future<bool> unlockedByOwner(
+  BuildContext context,
+  WidgetRef ref, {
+  bool always = false,
+}) async {
+  if (!always && !ref.read(historyLockedProvider)) {
+    return true;
+  }
+  final UnlockResult result = await ref
+      .read(lockSessionProvider.notifier)
+      .unlock(unlockTexts(context.l10n));
+  if (result == UnlockResult.unlocked) {
+    return true;
+  }
+  if (context.mounted &&
+      (result == UnlockResult.failed || result == UnlockResult.lockedOut)) {
+    showNotice(
+      context,
+      result == UnlockResult.failed
+          ? context.l10n.lockFailed
+          : context.l10n.lockLockedOut,
+    );
+  }
+  return false;
 }
 
 /// Asks before History is cleared; pops `true` to clear.
@@ -235,24 +285,9 @@ class LockGroup extends ConsumerWidget {
   /// shows the lock works; turning it off while History is locked would
   /// open History without it.
   Future<void> _turn(BuildContext context, WidgetRef ref, bool on) async {
-    final bool ask = on || ref.read(historyLockedProvider);
-    if (ask) {
-      final UnlockResult result = await ref
-          .read(lockSessionProvider.notifier)
-          .unlock(unlockTexts(context.l10n));
-      if (result != UnlockResult.unlocked) {
-        if (context.mounted &&
-            (result == UnlockResult.failed ||
-                result == UnlockResult.lockedOut)) {
-          showNotice(
-            context,
-            result == UnlockResult.failed
-                ? context.l10n.lockFailed
-                : context.l10n.lockLockedOut,
-          );
-        }
-        return;
-      }
+    // Turning it on shows the lock works; turning it off needs the owner.
+    if (!await unlockedByOwner(context, ref, always: on)) {
+      return;
     }
     ref.read(lockSettingsProvider.notifier).setOn(on);
   }

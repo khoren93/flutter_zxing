@@ -303,6 +303,38 @@ void main() {
     await _end(tester);
   });
 
+  testWidgets('a locked History is cleared only by its owner', (
+    WidgetTester tester,
+  ) async {
+    final FakeDeviceLock lock = FakeDeviceLock();
+    final ProviderContainer container = await _app(tester, lock);
+    await _go(tester, container, settingsPrivacyPath);
+    Future<void> clear() async {
+      final Finder button = find.text('Clear History');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await _settle(tester);
+      await tester.tap(find.text('Clear'));
+      await _settle(tester);
+    }
+
+    lock.answer = UnlockResult.cancelled;
+    await clear();
+    expect(
+      await tester.runAsync(container.read(historyProvider).list),
+      hasLength(1),
+      reason: 'the prompt was cancelled',
+    );
+
+    lock.answer = UnlockResult.unlocked;
+    await clear();
+    expect(
+      await tester.runAsync(container.read(historyProvider).list),
+      isEmpty,
+    );
+    await _end(tester);
+  });
+
   testWidgets('turning the lock on asks first and is kept', (
     WidgetTester tester,
   ) async {

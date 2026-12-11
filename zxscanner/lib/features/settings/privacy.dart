@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/history.dart';
 import '../../data/providers.dart';
 import '../../data/settings.dart';
 
@@ -100,12 +101,15 @@ class PrivacyNotifier extends StoredNotifier<PrivacySettings> {
   /// Deletes the codes older than the retention period; at launch and when
   /// the period changes. Returns how many went.
   Future<int> sweep() async {
+    // The database's clock, which tests set.
+    final DateTime now = ref.read(databaseProvider).now();
+    final HistoryRepository history = ref.read(historyProvider);
+    // Codes deleted a day ago or more are past any Undo: their content goes.
+    await history.purgeDeletedBefore(now.subtract(const Duration(days: 1)));
     final Duration? age = state.keep.age;
     if (age == null) {
       return 0;
     }
-    // The database's clock, which tests set.
-    final DateTime cutoff = ref.read(databaseProvider).now().subtract(age);
-    return ref.read(historyProvider).deleteOlderThan(cutoff);
+    return history.deleteOlderThan(now.subtract(age));
   }
 }

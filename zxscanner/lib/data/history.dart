@@ -960,22 +960,42 @@ class HistoryRepository {
       for (final List<String> chunk in _chunks(ids)) {
         await (_db.update(
           _db.codes,
-        )..where(($CodesTable c) => c.id.isIn(chunk))).write(
-          const CodesCompanion(
-            payload: Value<String>(''),
-            bytes: Value<Uint8List?>(null),
-            title: Value<String>(''),
-            note: Value<String?>(null),
-            sourceDetail: Value<String?>(null),
-            latitude: Value<double?>(null),
-            longitude: Value<double?>(null),
-            design: Value<String?>(null),
-          ),
-        );
+        )..where(($CodesTable c) => c.id.isIn(chunk))).write(_blank);
       }
     }
     return ids.length;
   });
+
+  /// What a deletion mark keeps of a code: nothing but what sync needs.
+  static const CodesCompanion _blank = CodesCompanion(
+    payload: Value<String>(''),
+    bytes: Value<Uint8List?>(null),
+    title: Value<String>(''),
+    note: Value<String?>(null),
+    sourceDetail: Value<String?>(null),
+    latitude: Value<double?>(null),
+    longitude: Value<double?>(null),
+    design: Value<String?>(null),
+  );
+
+  /// Empties the codes deleted before [cutoff]: one by one they were kept
+  /// whole for Undo, which is long over. The marks stay for sync, and keep
+  /// their times, so nothing is sent again. Returns how many were emptied.
+  Future<int> purgeDeletedBefore(DateTime cutoff) =>
+      (_db.update(_db.codes)..where(
+            ($CodesTable c) =>
+                c.deletedAt.isSmallerThanValue(
+                  cutoff.toUtc().millisecondsSinceEpoch,
+                ) &
+                (c.payload.equals('').not() |
+                    c.bytes.isNotNull() |
+                    c.title.equals('').not() |
+                    c.note.isNotNull() |
+                    c.sourceDetail.isNotNull() |
+                    c.latitude.isNotNull() |
+                    c.design.isNotNull()),
+          ))
+          .write(_blank);
 
   Future<int> _last(TableInfo<Table, dynamic> table, Column<int> column) async {
     final Expression<int> max = column.max();
