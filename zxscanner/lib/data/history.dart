@@ -541,6 +541,42 @@ class HistoryRepository {
     );
   });
 
+  // -------------------------------------------------------------------------
+  // Clearing (Settings › Privacy).
+
+  /// Marks every code deleted, scanned and created, with the My codes made
+  /// from them: Clear History. Returns how many codes went.
+  Future<int> clear() => _deleteWhere('');
+
+  /// Marks deleted the codes put into History before [cutoff]: how long
+  /// History keeps codes. Favourites and codes in My codes stay, as the user
+  /// chose to keep them. Returns how many codes went.
+  Future<int> deleteOlderThan(DateTime cutoff) => _deleteWhere(
+    'AND created_at < ? AND favourite = 0 AND id NOT IN '
+    '(SELECT code_id FROM my_codes WHERE deleted_at IS NULL)',
+    <Variable<Object>>[Variable<int>(cutoff.toUtc().millisecondsSinceEpoch)],
+  );
+
+  Future<int> _deleteWhere(
+    String condition, [
+    List<Variable<Object>> args = const <Variable<Object>>[],
+  ]) => _db.transaction(() async {
+    final List<String> ids = <String>[
+      for (final QueryRow r
+          in await _db
+              .customSelect(
+                'SELECT id FROM codes WHERE deleted_at IS NULL $condition',
+                variables: args,
+              )
+              .get())
+        r.read<String>('id'),
+    ];
+    if (ids.isNotEmpty) {
+      await delete(ids);
+    }
+    return ids.length;
+  });
+
   Future<int> _last(TableInfo<Table, dynamic> table, Column<int> column) async {
     final Expression<int> max = column.max();
     final TypedResult row = await (_db.selectOnly(

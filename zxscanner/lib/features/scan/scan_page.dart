@@ -25,6 +25,8 @@ import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../import/import_start.dart';
 import '../import/sources_sheet.dart';
+import 'camera_choice.dart';
+import 'code_formats.dart';
 import 'scan_behaviour.dart';
 import 'scan_mode.dart';
 import 'scanner_look.dart';
@@ -115,9 +117,14 @@ class CameraScan extends ConsumerStatefulWidget {
 }
 
 class _CameraScanState extends ConsumerState<CameraScan> {
+  // The side of the camera, the kinds of code and the reader options come
+  // from the settings.
   late final ScannerController _controller = ScannerController.fromTemplate(
-    const ScannerTemplate.minimal(),
-  );
+    const ScannerTemplate.minimal().copyWith(
+      facing: () => ref.read(cameraChoiceProvider).facing,
+    ),
+    options: ref.read(readFormatsProvider).cameraOptions,
+  )..formats = ref.read(readFormatsProvider).formats;
 
   /// Bumped for a fresh scanner over the same camera.
   int _round = 0;
@@ -127,11 +134,26 @@ class _CameraScanState extends ConsumerState<CameraScan> {
   Timer? _noticeEnd;
 
   @override
+  void initState() {
+    super.initState();
+    _choice = ref.read(cameraChoiceProvider.notifier);
+    _controller.addListener(_onCamera);
+  }
+
+  @override
   void dispose() {
     _noticeEnd?.cancel();
-    _controller.dispose();
+    _controller
+      ..removeListener(_onCamera)
+      ..dispose();
     super.dispose();
   }
+
+  // Read once: the controller also reports while this page is going away.
+  late final CameraChoiceNotifier _choice;
+
+  /// Keeps the side the camera was switched to for the next launch.
+  void _onCamera() => _choice.face(_controller.value.facing);
 
   ScannerTemplate _template(
     ScanMode mode,
@@ -211,9 +233,13 @@ class _CameraScanState extends ConsumerState<CameraScan> {
     final ScanMode mode = ref.watch(scanModeProvider);
     final ScanBehaviour behaviour = ref.watch(scanBehaviourProvider);
     final ScannerTemplate template = _template(mode, capabilities, behaviour);
+    final ReadFormats formats = ref.watch(readFormatsProvider);
     // The app owns the controller, so the scanner does not copy these from
     // the template.
-    _controller.repeatAfter = behaviour.repeatGap;
+    _controller
+      ..repeatAfter = behaviour.repeatGap
+      ..formats = formats.formats
+      ..options = formats.cameraOptions;
     ref.listen(scanModeProvider, (ScanMode? before, ScanMode now) {
       final ScannerTemplate next = _template(now, capabilities, behaviour);
       _controller

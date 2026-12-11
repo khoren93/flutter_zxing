@@ -8,13 +8,14 @@ import 'l10n.dart';
 import 'preferences.dart';
 import 'router.dart';
 
-/// The app: theme, language and routes.
+/// The app: theme, accent, language and routes.
 class ZxScannerApp extends ConsumerWidget {
   const ZxScannerApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final GoRouter router = ref.watch(routerProvider);
+    final ZxAccent accent = ref.watch(accentProvider);
     return MaterialApp.router(
       title: 'ZXScanner',
       debugShowCheckedModeBanner: false,
@@ -30,15 +31,17 @@ class ZxScannerApp extends ConsumerWidget {
         // The scanner's texts need no delegate: ScannerLocalizations.of
         // takes the app's language, English for one the library lacks.
       ],
-      theme: buildTheme(brightness: Brightness.light),
-      darkTheme: buildTheme(brightness: Brightness.dark),
+      theme: buildTheme(brightness: Brightness.light, accent: accent),
+      darkTheme: buildTheme(brightness: Brightness.dark, accent: accent),
       highContrastTheme: buildTheme(
         brightness: Brightness.light,
         highContrast: true,
+        accent: accent,
       ),
       highContrastDarkTheme: buildTheme(
         brightness: Brightness.dark,
         highContrast: true,
+        accent: accent,
       ),
       routerConfig: router,
       builder: (BuildContext context, Widget? child) {
@@ -52,6 +55,7 @@ class ZxScannerApp extends ConsumerWidget {
           data: buildTheme(
             brightness: theme.brightness,
             highContrast: ZxTheme.of(context).highContrast,
+            accent: accent,
             latin: false,
           ),
           child: child!,

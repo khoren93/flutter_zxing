@@ -10,6 +10,7 @@ final class ZxTheme extends ThemeExtension<ZxTheme> {
     required this.colors,
     required this.text,
     required this.highContrast,
+    this.accent = ZxAccent.mint,
   });
 
   /// The colours.
@@ -21,6 +22,10 @@ final class ZxTheme extends ThemeExtension<ZxTheme> {
   /// Increase Contrast is on: controls get a visible edge and the focus ring
   /// is wider.
   final bool highContrast;
+
+  /// The accent chosen in Settings, already in [colors]; the scanner takes
+  /// its colour.
+  final ZxAccent accent;
 
   /// The width of the keyboard focus ring.
   double get focusWidth =>
@@ -38,10 +43,12 @@ final class ZxTheme extends ThemeExtension<ZxTheme> {
     ZxColors? colors,
     ZxTypography? text,
     bool? highContrast,
+    ZxAccent? accent,
   }) => ZxTheme(
     colors: colors ?? this.colors,
     text: text ?? this.text,
     highContrast: highContrast ?? this.highContrast,
+    accent: accent ?? this.accent,
   );
 
   // Theme changes are not animated: colours of every component switch at
@@ -50,11 +57,12 @@ final class ZxTheme extends ThemeExtension<ZxTheme> {
   ZxTheme lerp(ZxTheme? other, double t) => t < 0.5 ? this : (other ?? this);
 }
 
-/// The app's [ThemeData] for [brightness], [highContrast] and the script of
-/// the app's language ([latin]).
+/// The app's [ThemeData] for [brightness], [highContrast], the [accent] and
+/// the script of the app's language ([latin]).
 ThemeData buildTheme({
   required Brightness brightness,
   bool highContrast = false,
+  ZxAccent accent = ZxAccent.mint,
   bool latin = true,
 }) {
   final bool dark = brightness == Brightness.dark;
@@ -63,11 +71,11 @@ ThemeData buildTheme({
     (true, false) => ZxColors.dark,
     (false, true) => ZxColors.lightHighContrast,
     (true, true) => ZxColors.darkHighContrast,
-  };
+  }.withAccent(accent, dark: dark, highContrast: highContrast);
   final ZxTypography type = ZxTypography(latin: latin);
   final ColorScheme scheme =
       ColorScheme.fromSeed(
-        seedColor: lockColor,
+        seedColor: accent.fill,
         brightness: brightness,
       ).copyWith(
         primary: c.primaryFill,
@@ -97,7 +105,12 @@ ThemeData buildTheme({
     highlightColor: Colors.transparent,
     hoverColor: c.ink.withValues(alpha: 0.04),
     extensions: <ThemeExtension<dynamic>>[
-      ZxTheme(colors: c, text: type, highContrast: highContrast),
+      ZxTheme(
+        colors: c,
+        text: type,
+        highContrast: highContrast,
+        accent: accent,
+      ),
     ],
   );
   return base.copyWith(

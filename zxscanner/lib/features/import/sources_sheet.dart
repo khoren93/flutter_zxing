@@ -28,6 +28,7 @@ Future<void> showImportSources(BuildContext context, WidgetRef ref) async {
       data: buildTheme(
         brightness: Brightness.dark,
         highContrast: ZxTheme.of(context).highContrast,
+        accent: ZxTheme.of(context).accent,
         latin: usesLatinScript(Localizations.localeOf(context)),
       ),
       child: const ImportSourcesSheet(),

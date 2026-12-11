@@ -6,6 +6,7 @@ import 'package:zxscanner/data/history.dart';
 
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
+import 'generated/schema_v2.dart' as v2;
 import 'support.dart';
 
 // The schema of every released version is kept in drift_schemas/app/. When
@@ -18,7 +19,7 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  const List<int> versions = <int>[1];
+  const List<int> versions = <int>[1, 2];
 
   test('the code makes the schema of its version', () async {
     final AppDatabase db = testDatabase(
@@ -31,7 +32,10 @@ void main() {
   for (final int from in versions) {
     test('opens a database of schema v$from and keeps its rows', () async {
       final InitializedSchema schema = await verifier.schemaAt(from);
-      final v1.DatabaseAtV1 old = v1.DatabaseAtV1(schema.newConnection());
+      final GeneratedDatabase old = switch (from) {
+        1 => v1.DatabaseAtV1(schema.newConnection()),
+        _ => v2.DatabaseAtV2(schema.newConnection()),
+      };
       await old.customStatement(
         'INSERT INTO codes (id, created_at, updated_at, origin, format, '
         "payload, title) VALUES ('c1', 1, 1, 'camera', 'qrCode', "
@@ -54,6 +58,17 @@ void main() {
       await db.close();
     });
   }
+
+  test('v1 to v2 adds the settings, which keep what is written', () async {
+    final InitializedSchema schema = await verifier.schemaAt(1);
+    final AppDatabase db = testDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 2);
+    await db
+        .into(db.settingsEntries)
+        .insert(SettingsEntriesCompanion.insert(key: 'theme', value: '"dark"'));
+    expect((await db.select(db.settingsEntries).get()).single.value, '"dark"');
+    await db.close();
+  });
 
   test('a database the app made has every search trigger', () async {
     final AppDatabase db = testDatabase();

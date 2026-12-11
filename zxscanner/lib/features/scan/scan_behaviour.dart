@@ -8,6 +8,7 @@ import '../../data/db/tables.dart';
 import '../../data/history.dart';
 import '../../data/providers.dart';
 import '../../data/scanned.dart';
+import '../../data/settings.dart';
 import '../../platform/capabilities.dart';
 import '../../platform/system_actions.dart';
 
@@ -66,20 +67,47 @@ final class ScanBehaviour {
   );
 }
 
-/// The scanning settings. Kept between launches in C3 (Settings).
+/// The scanning settings. Kept between launches.
 final NotifierProvider<ScanBehaviourNotifier, ScanBehaviour>
 scanBehaviourProvider = NotifierProvider<ScanBehaviourNotifier, ScanBehaviour>(
   ScanBehaviourNotifier.new,
 );
 
 /// Holds the [ScanBehaviour].
-class ScanBehaviourNotifier extends Notifier<ScanBehaviour> {
+class ScanBehaviourNotifier extends StoredNotifier<ScanBehaviour> {
+  ScanBehaviourNotifier() : super('scan.behaviour', const ScanBehaviour());
+
   @override
-  ScanBehaviour build() => const ScanBehaviour();
+  ScanBehaviour decode(Object json) {
+    final Map<String, Object?> map = (json as Map<Object?, Object?>)
+        .cast<String, Object?>();
+    const ScanBehaviour d = ScanBehaviour();
+    final Duration gap = switch (map['repeatGapMs']) {
+      final int ms => Duration(milliseconds: ms),
+      _ => d.repeatGap,
+    };
+    return ScanBehaviour(
+      sound: readBool(map, 'sound', d.sound),
+      vibration: readBool(map, 'vibration', d.vibration),
+      afterScan: AfterScan.values.asNameMap()[map['afterScan']] ?? d.afterScan,
+      // A gap the menu no longer offers goes back to the default.
+      repeatGap: repeatGaps.contains(gap) ? gap : d.repeatGap,
+      copy: readBool(map, 'copy', d.copy),
+    );
+  }
+
+  @override
+  Object encode(ScanBehaviour value) => <String, Object?>{
+    'sound': value.sound,
+    'vibration': value.vibration,
+    'afterScan': value.afterScan.name,
+    'repeatGapMs': value.repeatGap.inMilliseconds,
+    'copy': value.copy,
+  };
 
   /// Changes the settings with [change].
   void update(ScanBehaviour Function(ScanBehaviour) change) =>
-      state = change(state);
+      save(change(state));
 }
 
 /// [template] with the feedback of the settings: on phones and tablets the
