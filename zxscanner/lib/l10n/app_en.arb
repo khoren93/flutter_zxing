@@ -4836,5 +4836,185 @@
   "lockUnlocked": "Unlocked",
   "@lockUnlocked": {
     "description": "Value of the Privacy and lock row while History is unlocked."
+  },
+  "settingsSync": "Sync",
+  "@settingsSync": {
+    "description": "The page and row of syncing History between the user's devices."
+  },
+  "settingsSyncOff": "Off",
+  "@settingsSyncOff": {
+    "description": "The value of settingsSync while sync is off."
+  },
+  "syncHeadline": "Keep History on all your devices",
+  "@syncHeadline": {
+    "description": "The headline of the Sync page while sync is off."
+  },
+  "syncIntro": "Codes, notes, folders and tags go to your own cloud storage. They pass through no server of ours.",
+  "@syncIntro": {
+    "description": "Under syncHeadline."
+  },
+  "syncWhere": "Where",
+  "@syncWhere": {
+    "description": "Section label: where History syncs to."
+  },
+  "syncICloud": "iCloud",
+  "@syncICloud": {
+    "description": "Apple's cloud storage, a place to sync to."
+  },
+  "syncICloudDetail": "iPhone, iPad and Mac",
+  "@syncICloudDetail": {
+    "description": "Under syncICloud: the devices iCloud syncs between."
+  },
+  "syncDrive": "Google Drive",
+  "@syncDrive": {
+    "description": "Google's cloud storage, a place to sync to."
+  },
+  "syncDriveDetail": "Any device, the web too",
+  "@syncDriveDetail": {
+    "description": "Under syncDrive: the devices Google Drive syncs between."
+  },
+  "syncNotSetUp": "Not set up in this build",
+  "@syncNotSetUp": {
+    "description": "A place to sync to that this build of the app cannot use yet."
+  },
+  "syncWhatDrive": "Your codes with their notes, folders and tags, your styles, My codes and check-ins go to a hidden folder of your Google Drive that only ZXScanner can open. Settings stay on this device.",
+  "@syncWhatDrive": {
+    "description": "What sync sends to Google Drive and where it keeps it; shown before sync is turned on."
+  },
+  "syncWhatICloud": "Your codes with their notes, folders and tags, your styles, My codes and check-ins go to ZXScanner's own space in your iCloud. Settings stay on this device.",
+  "@syncWhatICloud": {
+    "description": "What sync sends to iCloud and where it keeps it; shown before sync is turned on."
+  },
+  "syncTurnOn": "Turn on sync",
+  "@syncTurnOn": {
+    "description": "Button: signs in when needed and turns sync on."
+  },
+  "syncTurnOff": "Turn off sync",
+  "@syncTurnOff": {
+    "description": "Button: stops syncing; what was synced stays."
+  },
+  "syncLast": "Last sync: {when}",
+  "@syncLast": {
+    "description": "When History last synced.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "2 minutes ago"
+      }
+    }
+  },
+  "syncNever": "Not synced yet",
+  "@syncNever": {
+    "description": "Sync is on but has not finished once."
+  },
+  "syncRunning": "Syncing…",
+  "@syncRunning": {
+    "description": "A sync is going on."
+  },
+  "syncNow": "Sync now",
+  "@syncNow": {
+    "description": "Button: syncs at once."
+  },
+  "syncCodesIn": "{count, plural, =1{1 code} other{{count} codes}} in {place}",
+  "@syncCodesIn": {
+    "description": "How many codes History holds, and where they sync.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1248"
+      },
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "syncJustNow": "just now",
+  "@syncJustNow": {
+    "description": "A sync that finished less than a minute ago."
+  },
+  "syncMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@syncMinutesAgo": {
+    "description": "A sync that finished minutes ago.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "syncAccount": "Account",
+  "@syncAccount": {
+    "description": "Section label: the Google account sync uses."
+  },
+  "syncGoogleAccount": "Google account",
+  "@syncGoogleAccount": {
+    "description": "The account row when its address is not known."
+  },
+  "syncSignIn": "Sign in",
+  "@syncSignIn": {
+    "description": "Button: signs in to the account again."
+  },
+  "syncSignOut": "Sign out",
+  "@syncSignOut": {
+    "description": "Button: signs out of the account and stops syncing."
+  },
+  "syncTryAgain": "Try again",
+  "@syncTryAgain": {
+    "description": "Button: syncs again after a problem."
+  },
+  "syncDevices": "Devices",
+  "@syncDevices": {
+    "description": "Section label: the devices that sync."
+  },
+  "syncThisDevice": "{name} · this device",
+  "@syncThisDevice": {
+    "description": "The device the app runs on, in the list of devices.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "iOS"
+      }
+    }
+  },
+  "syncDeviceWeb": "Web browser",
+  "@syncDeviceWeb": {
+    "description": "A device that syncs from the web app."
+  },
+  "syncProblemSignedOut": "Sign in again to sync",
+  "@syncProblemSignedOut": {
+    "description": "Sync stopped: the account must sign in again."
+  },
+  "syncProblemOffline": "{place} could not be reached",
+  "@syncProblemOffline": {
+    "description": "Sync stopped: no connection to the place.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "syncProblemFull": "{place} is full",
+  "@syncProblemFull": {
+    "description": "Sync stopped: the user's storage is full.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "iCloud"
+      }
+    }
+  },
+  "syncProblemTooNew": "Another device has a newer ZXScanner: update the app to sync",
+  "@syncProblemTooNew": {
+    "description": "Sync stopped: another device writes a newer format."
+  },
+  "syncProblemIncomplete": "Some changes have not arrived yet: sync again later",
+  "@syncProblemIncomplete": {
+    "description": "Sync stopped: other devices' changes are not all there yet."
+  },
+  "syncProblemFailed": "Sync did not finish",
+  "@syncProblemFailed": {
+    "description": "Sync stopped for another reason."
   }
 }

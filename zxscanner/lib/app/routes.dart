@@ -49,6 +49,9 @@ const String settingsOnlinePath = '/settings/online';
 /// Settings › Privacy.
 const String settingsPrivacyPath = '/settings/privacy';
 
+/// Settings › Sync.
+const String settingsSyncPath = '/settings/sync';
+
 /// Settings › About.
 const String settingsAboutPath = '/settings/about';
 

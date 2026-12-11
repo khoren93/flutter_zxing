@@ -3560,4 +3560,138 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockUnlocked => 'Unlocked';
+
+  @override
+  String get settingsSync => 'Sync';
+
+  @override
+  String get settingsSyncOff => 'Off';
+
+  @override
+  String get syncHeadline => 'Keep History on all your devices';
+
+  @override
+  String get syncIntro =>
+      'Codes, notes, folders and tags go to your own cloud storage. They pass through no server of ours.';
+
+  @override
+  String get syncWhere => 'Where';
+
+  @override
+  String get syncICloud => 'iCloud';
+
+  @override
+  String get syncICloudDetail => 'iPhone, iPad and Mac';
+
+  @override
+  String get syncDrive => 'Google Drive';
+
+  @override
+  String get syncDriveDetail => 'Any device, the web too';
+
+  @override
+  String get syncNotSetUp => 'Not set up in this build';
+
+  @override
+  String get syncWhatDrive =>
+      'Your codes with their notes, folders and tags, your styles, My codes and check-ins go to a hidden folder of your Google Drive that only ZXScanner can open. Settings stay on this device.';
+
+  @override
+  String get syncWhatICloud =>
+      'Your codes with their notes, folders and tags, your styles, My codes and check-ins go to ZXScanner\'s own space in your iCloud. Settings stay on this device.';
+
+  @override
+  String get syncTurnOn => 'Turn on sync';
+
+  @override
+  String get syncTurnOff => 'Turn off sync';
+
+  @override
+  String syncLast(String when) {
+    return 'Last sync: $when';
+  }
+
+  @override
+  String get syncNever => 'Not synced yet';
+
+  @override
+  String get syncRunning => 'Syncing…';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String syncCodesIn(int count, String place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count codes',
+      one: '1 code',
+    );
+    return '$_temp0 in $place';
+  }
+
+  @override
+  String get syncJustNow => 'just now';
+
+  @override
+  String syncMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncAccount => 'Account';
+
+  @override
+  String get syncGoogleAccount => 'Google account';
+
+  @override
+  String get syncSignIn => 'Sign in';
+
+  @override
+  String get syncSignOut => 'Sign out';
+
+  @override
+  String get syncTryAgain => 'Try again';
+
+  @override
+  String get syncDevices => 'Devices';
+
+  @override
+  String syncThisDevice(String name) {
+    return '$name · this device';
+  }
+
+  @override
+  String get syncDeviceWeb => 'Web browser';
+
+  @override
+  String get syncProblemSignedOut => 'Sign in again to sync';
+
+  @override
+  String syncProblemOffline(String place) {
+    return '$place could not be reached';
+  }
+
+  @override
+  String syncProblemFull(String place) {
+    return '$place is full';
+  }
+
+  @override
+  String get syncProblemTooNew =>
+      'Another device has a newer ZXScanner: update the app to sync';
+
+  @override
+  String get syncProblemIncomplete =>
+      'Some changes have not arrived yet: sync again later';
+
+  @override
+  String get syncProblemFailed => 'Sync did not finish';
 }

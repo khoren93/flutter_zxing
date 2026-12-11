@@ -173,6 +173,7 @@ void main() {
           ('settings-formats', settingsFormatsPath, 844),
           ('settings-online', settingsOnlinePath, 844),
           ('settings-privacy', settingsPrivacyPath, 844),
+          ('settings-sync', settingsSyncPath, 844),
           ('settings-about', settingsAboutPath, 844),
           ('history-export', historyTransferPath(), 1240),
           ('history-import', historyTransferPath(import: true), 980),

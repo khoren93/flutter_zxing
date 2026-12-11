@@ -23,6 +23,7 @@ import 'package:zxscanner/platform/scanners.dart';
 import 'package:zxscanner/platform/screen_area.dart';
 import 'package:zxscanner/platform/screen_brightness.dart';
 import 'package:zxscanner/platform/shared_files.dart';
+import 'package:zxscanner/platform/sync/sync_services.dart';
 import 'package:zxscanner/platform/system_actions.dart';
 
 import '../data/support.dart';
@@ -64,6 +65,7 @@ Future<ProviderContainer> pumpApp(
   EntryLinks? links,
   ScanCaller? caller,
   DeviceLock? deviceLock,
+  SyncServices? sync,
 }) async {
   tester.view
     ..physicalSize = size
@@ -97,6 +99,7 @@ Future<ProviderContainer> pumpApp(
       entryLinksProvider.overrideWithValue(links ?? const NoEntryLinks()),
       scanCallerProvider.overrideWithValue(caller ?? const NoScanCaller()),
       deviceLockProvider.overrideWithValue(deviceLock ?? FakeDeviceLock()),
+      if (sync != null) syncServicesProvider.overrideWithValue(sync),
     ],
   );
   if (onboarded) {

@@ -26,6 +26,8 @@ import 'lock.dart';
 import 'online.dart';
 import 'privacy.dart';
 import 'settings_scaffold.dart';
+import 'sync.dart';
+import 'sync_page.dart';
 
 /// Settings, one page (board ZxsSettingsMain): what changes often is right
 /// here, the rest one step deeper.
@@ -373,7 +375,7 @@ class LanguageRow extends ConsumerWidget {
   }
 }
 
-/// Online features and privacy, each a page of its own.
+/// Online features, privacy and sync, each a page of its own.
 class PrivacyDataGroup extends ConsumerWidget {
   const PrivacyDataGroup({super.key});
 
@@ -385,6 +387,9 @@ class PrivacyDataGroup extends ConsumerWidget {
     final bool lockOn =
         ref.watch(lockSettingsProvider).on &&
         ref.watch(lockMethodProvider).value != null;
+    final bool syncing = ref.watch(
+      syncProvider.select((SyncSettings s) => s.on),
+    );
     return ZxGroup(
       children: <Widget>[
         ZxRow(
@@ -414,6 +419,17 @@ class PrivacyDataGroup extends ConsumerWidget {
           title: l10n.transferTitle,
           chevron: true,
           onTap: () => context.push(historyTransferPath()),
+        ),
+        ZxRow(
+          leading: const ZxIconTile(ZxIcons.cloud),
+          title: l10n.settingsSync,
+          trailing: _Value(
+            syncing
+                ? placeName(l10n, ref.watch(syncPlaceProvider))
+                : l10n.settingsSyncOff,
+          ),
+          chevron: true,
+          onTap: () => context.push(settingsSyncPath),
         ),
       ],
     );
