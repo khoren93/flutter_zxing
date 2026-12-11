@@ -160,5 +160,10 @@
   "titleSignIn": "スキャンしてサインイン",
   "focusLocked": "フォーカスをロック中",
   "unlockFocus": "フォーカスと露出をロック中。ロックを解除",
-  "lockFocusOnWindow": "枠にフォーカスをロック"
+  "lockFocusOnWindow": "枠にフォーカスをロック",
+  "settings": "設定",
+  "viewfinder": "ファインダー",
+  "guideMove": "{direction, select, up{上に動かしてください} down{下に動かしてください} left{左に動かしてください} right{右に動かしてください} upLeft{左上に動かしてください} upRight{右上に動かしてください} downLeft{左下に動かしてください} downRight{右下に動かしてください} other{カメラを動かしてください}}",
+  "guideHoldStill": "そのまま動かさないでください",
+  "codeFound": "コードが見つかりました：{code}"
 }

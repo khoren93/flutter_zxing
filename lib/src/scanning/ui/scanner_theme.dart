@@ -284,6 +284,7 @@ final class ScannerTheme with Diagnosticable {
     this.buttonShape,
     this.blur,
     this.scrimBlur,
+    this.highContrast,
     this.fontFamily,
     this.monoFontFamily,
     this.warning,
@@ -335,6 +336,15 @@ final class ScannerTheme with Diagnosticable {
   /// scanner blurs, and stops for good when the device does not draw its
   /// frames in time, like [blur]. `true` blurs always, `false` never.
   final bool? scrimBlur;
+
+  /// Solid panels for people who need more contrast: the glass, the sheets
+  /// and the dimmed camera become opaque, without blur ([blur] and
+  /// [scrimBlur] are then ignored), panels get an outline, the window's
+  /// brackets a dark edge, quiet text and lines are darker and the
+  /// keyboard focus ring is wider. Flutter has no "reduce transparency"
+  /// setting of its own, so this stands in for it too. `null` follows the
+  /// platform's increase contrast setting ([MediaQuery.highContrastOf]).
+  final bool? highContrast;
 
   /// Font of the scanner's text. `null` uses the app's font.
   final String? fontFamily;
@@ -443,13 +453,19 @@ final class ScannerTheme with Diagnosticable {
     final ScannerTheme theme =
         context.dependOnInheritedWidgetOfExactType<ScannerScope>()?.theme ??
         const ScannerTheme();
-    return theme.brightness != null
-        ? theme
-        : theme.copyWith(
-            brightness:
-                MediaQuery.maybePlatformBrightnessOf(context) ??
-                Brightness.light,
-          );
+    if (theme.brightness != null && theme.highContrast != null) {
+      return theme;
+    }
+    return theme.copyWith(
+      brightness:
+          theme.brightness ??
+          MediaQuery.maybePlatformBrightnessOf(context) ??
+          Brightness.light,
+      highContrast:
+          theme.highContrast ??
+          MediaQuery.maybeHighContrastOf(context) ??
+          false,
+    );
   }
 
   /// This theme with the non-null fields of [other] on top.
@@ -464,6 +480,7 @@ final class ScannerTheme with Diagnosticable {
       buttonShape: other.buttonShape ?? buttonShape,
       blur: other.blur ?? blur,
       scrimBlur: other.scrimBlur ?? scrimBlur,
+      highContrast: other.highContrast ?? highContrast,
       fontFamily: other.fontFamily ?? fontFamily,
       monoFontFamily: other.monoFontFamily ?? monoFontFamily,
       warning: other.warning ?? warning,
@@ -494,6 +511,7 @@ final class ScannerTheme with Diagnosticable {
     ScannerButtonShape? buttonShape,
     bool? blur,
     bool? scrimBlur,
+    bool? highContrast,
     String? fontFamily,
     String? monoFontFamily,
     Color? warning,
@@ -520,6 +538,7 @@ final class ScannerTheme with Diagnosticable {
     buttonShape: buttonShape ?? this.buttonShape,
     blur: blur ?? this.blur,
     scrimBlur: scrimBlur ?? this.scrimBlur,
+    highContrast: highContrast ?? this.highContrast,
     fontFamily: fontFamily ?? this.fontFamily,
     monoFontFamily: monoFontFamily ?? this.monoFontFamily,
     warning: warning ?? this.warning,
@@ -554,11 +573,16 @@ final class ScannerTheme with Diagnosticable {
   ScannerButtonShape get resolvedButtonShape =>
       buttonShape ?? ScannerButtonShape.circle;
 
-  /// Whether glass blurs what is behind it.
-  bool get resolvedBlur => blur ?? true;
+  /// Whether the panels are solid, for more contrast ([highContrast]).
+  bool get resolvedHighContrast => highContrast ?? false;
 
-  /// Whether the dimmed camera around the scan window is blurred.
-  bool get resolvedScrimBlur => scrimBlur ?? true;
+  /// Whether glass blurs what is behind it: never with
+  /// [resolvedHighContrast].
+  bool get resolvedBlur => !resolvedHighContrast && (blur ?? true);
+
+  /// Whether the dimmed camera around the scan window is blurred: never
+  /// with [resolvedHighContrast].
+  bool get resolvedScrimBlur => !resolvedHighContrast && (scrimBlur ?? true);
 
   /// Line width of the window's brackets.
   double get resolvedBracketWidth => bracketWidth ?? 5;
@@ -602,19 +626,30 @@ final class ScannerTheme with Diagnosticable {
 
   /// The dimmed camera outside the scan window ([scrim]).
   Color get scrimColor =>
-      scrim ?? (isDark ? const Color(0x94000000) : const Color(0x8006090D));
+      scrim ??
+      (resolvedHighContrast
+          ? const Color(0xBD000000)
+          : isDark
+          ? const Color(0x94000000)
+          : const Color(0x8006090D));
 
-  /// Buttons, hints and title pills ([glass]).
+  /// Buttons, hints and title pills ([glass]); opaque with
+  /// [resolvedHighContrast].
   Color get glassColor =>
       glass ??
-      (resolvedBlur
+      (resolvedHighContrast
+          ? (isDark ? const Color(0xFF15181D) : const Color(0xFFFFFFFF))
+          : resolvedBlur
           ? (isDark ? const Color(0x9412151B) : const Color(0xADFFFFFF))
           : (isDark ? const Color(0xD912151B) : const Color(0xE6FFFFFF)));
 
-  /// Sheets and cards: the more opaque glass that text sits on ([sheet]).
+  /// Sheets and cards: the more opaque glass that text sits on ([sheet]);
+  /// opaque with [resolvedHighContrast].
   Color get sheetColor =>
       sheet ??
-      (resolvedBlur
+      (resolvedHighContrast
+          ? (isDark ? const Color(0xFF101318) : const Color(0xFFFFFFFF))
+          : resolvedBlur
           ? (isDark ? const Color(0xCC101318) : const Color(0xDBFFFFFF))
           : (isDark ? const Color(0xF2101318) : const Color(0xF7FFFFFF)));
 
@@ -638,13 +673,24 @@ final class ScannerTheme with Diagnosticable {
   Color get inkColor =>
       isDark ? const Color(0xFFEEF1F5) : const Color(0xFF0E1218);
 
-  /// Secondary text.
-  Color get inkMutedColor =>
-      isDark ? const Color(0xFFA7B0BD) : const Color(0xFF4B5563);
+  /// Secondary text; darker with [resolvedHighContrast].
+  Color get inkMutedColor => resolvedHighContrast
+      ? (isDark ? const Color(0xFFDFE4EB) : const Color(0xFF262D37))
+      : (isDark ? const Color(0xFFA7B0BD) : const Color(0xFF4B5563));
 
-  /// Outlines of secondary buttons and separators.
-  Color get lineColor =>
-      isDark ? const Color(0xFF283039) : const Color(0xFFDFE4EB);
+  /// Outlines of secondary buttons and separators; stronger with
+  /// [resolvedHighContrast].
+  Color get lineColor => resolvedHighContrast
+      ? (isDark ? const Color(0xFF8F9AA8) : const Color(0xFF5F6B7A))
+      : (isDark ? const Color(0xFF283039) : const Color(0xFFDFE4EB));
+
+  /// The outline of glass with [resolvedHighContrast], in place of its
+  /// light top edge.
+  Color get glassOutlineColor => inkColor.withValues(alpha: 0.92);
+
+  /// The dark edge around the window's brackets with
+  /// [resolvedHighContrast], so that they show on white paper too.
+  Color get bracketEdgeColor => const Color(0xD9000000);
 
   /// A control that is on, such as the torch.
   Color get signalColor => const Color(0xFFFFB21E);
@@ -678,6 +724,10 @@ final class ScannerTheme with Diagnosticable {
   /// The keyboard focus ring.
   Color get focusColor =>
       isDark ? const Color(0xFF7CB2FF) : const Color(0xFF2563EB);
+
+  /// Width of the keyboard focus ring: 2, or 3 with
+  /// [resolvedHighContrast]. It is drawn 2 pixels outside the control.
+  double get focusWidth => resolvedHighContrast ? 3 : 2;
 
   // ---------------------------------------------------------------------------
   // Shapes.
@@ -827,6 +877,7 @@ final class ScannerTheme with Diagnosticable {
       other.buttonShape == buttonShape &&
       other.blur == blur &&
       other.scrimBlur == scrimBlur &&
+      other.highContrast == highContrast &&
       other.fontFamily == fontFamily &&
       other.monoFontFamily == monoFontFamily &&
       other.warning == warning &&
@@ -855,6 +906,7 @@ final class ScannerTheme with Diagnosticable {
     buttonShape,
     blur,
     scrimBlur,
+    highContrast,
     fontFamily,
     monoFontFamily,
     warning,
@@ -886,6 +938,13 @@ final class ScannerTheme with Diagnosticable {
       ..add(EnumProperty<ScannerButtonShape>('buttonShape', buttonShape))
       ..add(FlagProperty('blur', value: blur, ifFalse: 'no blur'))
       ..add(FlagProperty('scrimBlur', value: scrimBlur, ifTrue: 'scrim blur'))
+      ..add(
+        FlagProperty(
+          'highContrast',
+          value: highContrast,
+          ifTrue: 'high contrast',
+        ),
+      )
       ..add(StringProperty('fontFamily', fontFamily, defaultValue: null))
       ..add(
         StringProperty('monoFontFamily', monoFontFamily, defaultValue: null),
@@ -1036,19 +1095,26 @@ class ScannerScope extends InheritedWidget {
       oldWidget.theme != theme || oldWidget.texts != texts;
 }
 
-/// A scope whose theme has its brightness resolved from the platform and
-/// whose text uses the app's font, around [child].
+/// A scope whose theme has its brightness and contrast resolved from the
+/// platform and whose text uses the app's font, around [child].
 Widget resolvedScannerScope(
   BuildContext context, {
   required ScannerTheme theme,
   required ScannerLocalizations? texts,
   required Widget child,
 }) {
-  final ScannerTheme resolved = theme.brightness != null
+  final ScannerTheme resolved =
+      theme.brightness != null && theme.highContrast != null
       ? theme
       : theme.copyWith(
           brightness:
-              MediaQuery.maybePlatformBrightnessOf(context) ?? Brightness.light,
+              theme.brightness ??
+              MediaQuery.maybePlatformBrightnessOf(context) ??
+              Brightness.light,
+          highContrast:
+              theme.highContrast ??
+              MediaQuery.maybeHighContrastOf(context) ??
+              false,
         );
   return ScannerScope(
     theme: resolved,

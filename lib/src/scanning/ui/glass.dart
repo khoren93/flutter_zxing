@@ -2,12 +2,14 @@ import 'dart:ui' show ClipOp, ImageFilter;
 
 import 'package:flutter/widgets.dart';
 
+import 'large_content.dart';
 import 'pressable.dart';
 import 'scanner_icons.dart';
 import 'scanner_theme.dart';
 
 /// A translucent panel over the camera: it blurs what is behind it (unless
 /// [ScannerTheme.blur] is off), has a light top edge and a soft shadow.
+/// With [ScannerTheme.highContrast] it is solid and outlined instead.
 ///
 /// Its color is the theme's [ScannerTheme.glassColor], or
 /// [ScannerTheme.sheetColor] when [strong]; an opaque one, such as a brand
@@ -49,7 +51,9 @@ class ScannerGlass extends StatelessWidget {
     final TextDirection? direction = Directionality.maybeOf(context);
     final Color fill = color ?? (strong ? theme.sheetColor : theme.glassColor);
     Widget body = CustomPaint(
-      foregroundPainter: color == null
+      foregroundPainter: theme.resolvedHighContrast
+          ? _OutlinePainter(shape, theme.glassOutlineColor, direction)
+          : color == null
           ? _EdgePainter(shape, theme.glassEdgeColor, direction)
           : null,
       child: DecoratedBox(
@@ -172,9 +176,41 @@ class _EdgePainter extends CustomPainter {
       old.shape != shape || old.color != color || old.direction != direction;
 }
 
+/// The outline of glass with more contrast, 1.5 pixels inside its shape.
+class _OutlinePainter extends CustomPainter {
+  const _OutlinePainter(this.shape, this.color, this.direction);
+
+  final ShapeBorder shape;
+  final Color color;
+  final TextDirection? direction;
+
+  static const double _width = 1.5;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPath(
+      shape.getOuterPath(
+        (Offset.zero & size).deflate(_width / 2),
+        textDirection: direction,
+      ),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _width
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_OutlinePainter old) =>
+      old.shape != shape || old.color != color || old.direction != direction;
+}
+
 /// A 48 × 48 glass button with an icon, as on the scanner's corners.
 ///
-/// [label] is read by screen readers.
+/// [label] is read by screen readers. When the system's text is larger than
+/// 135 %, a long press shows the icon and [label] large: in the middle of
+/// the screen on iOS and macOS (as their Large Content Viewer), as a
+/// tooltip elsewhere.
 class ScannerButton extends StatelessWidget {
   /// Creates a button.
   const ScannerButton({
@@ -205,24 +241,28 @@ class ScannerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ScannerTheme theme = ScannerTheme.of(context);
-    return Semantics(
-      container: true,
-      button: true,
-      enabled: onPressed != null,
-      toggled: isToggle ? selected : null,
+    return LargeContent(
       label: label,
-      child: Pressable(
-        onPressed: onPressed,
-        shape: theme.buttonBorder,
-        child: ScannerGlass(
+      icon: icon,
+      child: Semantics(
+        container: true,
+        button: true,
+        enabled: onPressed != null,
+        toggled: isToggle ? selected : null,
+        label: label,
+        child: Pressable(
+          onPressed: onPressed,
           shape: theme.buttonBorder,
-          color: selected ? theme.signalColor : null,
-          child: SizedBox.square(
-            dimension: 48,
-            child: Center(
-              child: ScannerIcon(
-                icon,
-                color: selected ? theme.onSignalColor : theme.inkColor,
+          child: ScannerGlass(
+            shape: theme.buttonBorder,
+            color: selected ? theme.signalColor : null,
+            child: SizedBox.square(
+              dimension: 48,
+              child: Center(
+                child: ScannerIcon(
+                  icon,
+                  color: selected ? theme.onSignalColor : theme.inkColor,
+                ),
               ),
             ),
           ),

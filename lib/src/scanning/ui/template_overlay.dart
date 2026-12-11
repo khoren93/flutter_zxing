@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show LongPressGestureRecognizer;
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -16,6 +17,7 @@ import '../snapshot.dart';
 import 'barcode_label.dart';
 import 'controls.dart';
 import 'glass.dart';
+import 'guidance.dart';
 import 'pressable.dart';
 import 'result_sheet.dart';
 import 'scan_verdict.dart';
@@ -89,6 +91,9 @@ const double _sharperBy = 1.15;
 
 /// The cross-fade to a sharper or exact picture of the code in the window.
 const Duration _pictureFade = Duration(milliseconds: 150);
+
+/// How long a sheet takes to come in.
+const Duration _sheetIn = Duration(milliseconds: 320);
 
 class _TemplateOverlayState extends State<TemplateOverlay>
     with TickerProviderStateMixin {
@@ -203,6 +208,21 @@ class _TemplateOverlayState extends State<TemplateOverlay>
   /// the app to resume it.
   bool _holding = false;
 
+  /// Says the guidance to a screen reader.
+  late final GuidanceAnnouncer _announcer = GuidanceAnnouncer(_say);
+
+  /// The guidance last handed to [_announcer].
+  String? _guided;
+
+  /// The result whose sheet a screen reader's focus moves to, and the key
+  /// of its title, new for each result.
+  Barcode? _focusedResult;
+  GlobalKey _foundTitle = GlobalKey();
+  Timer? _focusFound;
+
+  /// The viewfinder has the keyboard focus.
+  bool _viewfinderFocused = false;
+
   /// A code is being judged or shown: the next one waits.
   bool get _busy =>
       _holding ||
@@ -302,6 +322,8 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     _hideVerdict?.cancel();
     _flashEnd?.cancel();
     _after?.cancel();
+    _focusFound?.cancel();
+    _announcer.dispose();
     _controller?.endGlimpse();
     _flight.dispose();
     _swap.dispose();
@@ -1175,6 +1197,111 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     }
   }
 
+  /// Has a screen reader say [text] now.
+  void _say(String text) {
+    if (!mounted) {
+      return;
+    }
+    unawaited(
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        text,
+        Directionality.maybeOf(context) ?? TextDirection.ltr,
+      ),
+    );
+  }
+
+  /// What a screen reader user is told about aiming the camera, or `null`
+  /// when there is nothing to aim at: a sheet, a verdict or a photo is up.
+  String? _guidance(
+    ScannerLayout layout,
+    ScannerLocalizations texts, {
+    required bool camera,
+    required bool pick,
+  }) {
+    if (!camera ||
+        _result != null ||
+        _verdict != null ||
+        _photo != null ||
+        _settled ||
+        _template.mode == ScannerMode.collect) {
+      return null;
+    }
+    final List<VisibleBarcode> codes = layout.barcodes;
+    if (codes.isEmpty) {
+      return _notice == null ? _template.resolveHint(texts) : null;
+    }
+    if (pick) {
+      return '${texts.codesInView(codes.length)}. ${texts.hintPick}';
+    }
+    if (_checking) {
+      return texts.guideHoldStill;
+    }
+    // A code being taken says so itself; one judged before, in
+    // continuous mode, needs no aiming.
+    if (_busy || _template.mode != ScannerMode.single || codes.length != 1) {
+      return null;
+    }
+    final Rect code = codes.single.bounds;
+    final Rect window = layout.scanWindow;
+    if (guideDirection(code, window, mirrored: layout.state.mirrored)
+        case final String direction) {
+      return texts.guideMove(direction);
+    }
+    return guideCloser(code, window) ? texts.hintCloser : null;
+  }
+
+  /// Hands [guidance] to the announcer after this frame, while a screen
+  /// reader is on.
+  void _guide(String? guidance) {
+    final String? text =
+        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false)
+        ? guidance
+        : null;
+    if (text == _guided) {
+      return;
+    }
+    _guided = text;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _announcer.update(_guided);
+      }
+    });
+  }
+
+  /// A new result: once its sheet is in, a screen reader's focus moves to
+  /// its title, which says "Code found".
+  void _focusResultLater(bool still) {
+    _focusFound?.cancel();
+    _focusFound = null;
+    if (!(MediaQuery.maybeAccessibleNavigationOf(context) ?? false)) {
+      return;
+    }
+    if (still) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focusResult());
+    } else {
+      // The sheet fades in: its semantics show once it is no longer
+      // transparent.
+      _focusFound = Timer(_sheetIn, _focusResult);
+    }
+  }
+
+  void _focusResult() {
+    _focusFound = null;
+    final Barcode? result = _result;
+    if (!mounted || result == null || result != _focusedResult) {
+      return;
+    }
+    final RenderObject? title = _foundTitle.currentContext?.findRenderObject();
+    if (title != null && title.attached) {
+      title.sendSemanticsEvent(const FocusSemanticEvent());
+    } else {
+      // A sheet of the template's own: no title to move to.
+      final ScannerLocalizations texts = ScannerLocalizations.of(context);
+      _say(texts.codeFound(texts.kindOf(result.content)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final Size size = widget.layout.size;
@@ -1255,6 +1382,15 @@ class _TemplateOverlayState extends State<TemplateOverlay>
   Widget _build(BuildContext context, double aside) {
     final ScannerTemplate template = _template;
     final ScannerLayout full = widget.layout;
+    // Reduce motion: what fades or slides changes at once.
+    final bool still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_result != _focusedResult) {
+      _focusedResult = _result;
+      if (_result != null) {
+        _foundTitle = GlobalKey();
+        _focusResultLater(still);
+      }
+    }
     final ScannerController controller = full.controller;
     final ScannerStatus status = full.state.status;
     final bool camera =
@@ -1305,7 +1441,9 @@ class _TemplateOverlayState extends State<TemplateOverlay>
         template.closeButton &&
         photo == null &&
         (template.onClose != null || (ModalRoute.of(context)?.canPop ?? false));
-    const Duration fade = Duration(milliseconds: 200);
+    final Duration fade = still
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
     // The code found shows in the window, unless the theme says nothing.
     final bool pictured =
         theme.resolvedWindowPicture != ScannerWindowPicture.none;
@@ -1342,6 +1480,14 @@ class _TemplateOverlayState extends State<TemplateOverlay>
         : choosing
         ? texts.codesInView(photo.codes.length)
         : template.resolveTitle(texts);
+
+    final String? guidance = _guidance(
+      layout,
+      texts,
+      camera: camera,
+      pick: pick || choosing,
+    );
+    _guide(guidance);
 
     final ScannerException? error = layout.state.error;
     // Where the controls go: the layout's place where it has room, else
@@ -1465,6 +1611,38 @@ class _TemplateOverlayState extends State<TemplateOverlay>
             scanWindow: controller.scanWindow,
             starting: status != ScannerStatus.idle,
           ),
+        // The viewfinder, for screen readers and the keyboard: its name
+        // and the guidance.
+        if (camera)
+          Positioned.fromRect(
+            rect: noWindow
+                ? (Offset.zero & size).deflate(8)
+                : layout.scanWindow,
+            child: IgnorePointer(
+              // The node of the viewfinder takes the focus's flags too.
+              child: Semantics(
+                container: true,
+                label: texts.viewfinder,
+                value: guidance ?? '',
+                child: FocusableActionDetector(
+                  onShowFocusHighlight: (bool on) {
+                    if (on != _viewfinderFocused) {
+                      setState(() => _viewfinderFocused = on);
+                    }
+                  },
+                  child: FocusRing(
+                    focused: _viewfinderFocused,
+                    shape: noWindow
+                        ? const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(24)),
+                          )
+                        : theme.windowBorder,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
+          ),
         // The window tinted in a verdict's color.
         if (camera && !noWindow)
           IgnorePointer(
@@ -1494,6 +1672,8 @@ class _TemplateOverlayState extends State<TemplateOverlay>
           IgnorePointer(
             child: AnimatedOpacity(
               opacity: _settled ? 1 : 0,
+              // Not at once even with reduce motion: onEnd would then come
+              // while the overlay builds.
               duration: const Duration(milliseconds: 200),
               onEnd: () {
                 if (!_settled && mounted) {
@@ -1743,8 +1923,10 @@ class _TemplateOverlayState extends State<TemplateOverlay>
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 320),
-                reverseDuration: const Duration(milliseconds: 200),
+                duration: still ? Duration.zero : _sheetIn,
+                reverseDuration: still
+                    ? Duration.zero
+                    : const Duration(milliseconds: 200),
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeInCubic,
                 transitionBuilder:
@@ -1932,16 +2114,21 @@ class _TemplateOverlayState extends State<TemplateOverlay>
         header: template.resultHeader,
       ),
     );
-    return template.resultBuilder?.call(context, shown) ??
-        BarcodeResultSheet(
-          result,
-          actions: template.actionsBuilder?.call(context, shown),
-          onScanAgain: _scanAgain,
-          onClose: shown.backToCodes,
-          header: template.resultHeader,
-          cutOut: _resultCutOut,
-          verdict: _resultVerdict,
-        );
+    // The sheet's title takes a screen reader's focus.
+    return FoundCodeScope(
+      titleKey: _foundTitle,
+      child:
+          template.resultBuilder?.call(context, shown) ??
+          BarcodeResultSheet(
+            result,
+            actions: template.actionsBuilder?.call(context, shown),
+            onScanAgain: _scanAgain,
+            onClose: shown.backToCodes,
+            header: template.resultHeader,
+            cutOut: _resultCutOut,
+            verdict: _resultVerdict,
+          ),
+    );
   }
 }
 

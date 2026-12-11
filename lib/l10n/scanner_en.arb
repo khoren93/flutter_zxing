@@ -722,5 +722,36 @@
   "lockFocusOnWindow": "Lock focus on the window",
   "@lockFocusOnWindow": {
     "description": "A screen reader action on the camera preview: lock focus and exposure on the middle of the scan window."
+  },
+  "settings": "Settings",
+  "@settings": {
+    "description": "Label of the glass button over the camera that opens the app's settings (ScannerSettingsButton)."
+  },
+  "viewfinder": "Viewfinder",
+  "@viewfinder": {
+    "description": "Name of the camera's view for screen readers; the scanner's current guidance follows it."
+  },
+  "guideMove": "{direction, select, up{Move up} down{Move down} left{Move left} right{Move right} upLeft{Move up and to the left} upRight{Move up and to the right} downLeft{Move down and to the left} downRight{Move down and to the right} other{Move the camera}}",
+  "@guideMove": {
+    "description": "Spoken to screen reader users: which way to move the phone (or tablet) so that the code comes to the middle of the scan window. upLeft means up and to the left, and so on.",
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "guideHoldStill": "Hold still",
+  "@guideHoldStill": {
+    "description": "Spoken to screen reader users while a code in view is being checked: keep the camera still."
+  },
+  "codeFound": "Code found: {code}",
+  "@codeFound": {
+    "description": "Read by screen readers when focus moves to the title of the sheet of a code just found. {code} is its kind and title, such as \"Wi‑Fi network, Studio 5G\".",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "Wi‑Fi network, Studio 5G"
+      }
+    }
   }
 }

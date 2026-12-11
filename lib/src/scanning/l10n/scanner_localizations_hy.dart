@@ -573,4 +573,34 @@ class ScannerLocalizationsHy extends ScannerLocalizations {
 
   @override
   String get lockFocusOnWindow => 'Կողպել ֆոկուսը պատուհանի վրա';
+
+  @override
+  String get settings => 'Կարգավորումներ';
+
+  @override
+  String get viewfinder => 'Դիտանի';
+
+  @override
+  String guideMove(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'up': 'Շարժեք վերև',
+      'down': 'Շարժեք ներքև',
+      'left': 'Շարժեք ձախ',
+      'right': 'Շարժեք աջ',
+      'upLeft': 'Շարժեք վերև և ձախ',
+      'upRight': 'Շարժեք վերև և աջ',
+      'downLeft': 'Շարժեք ներքև և ձախ',
+      'downRight': 'Շարժեք ներքև և աջ',
+      'other': 'Շարժեք տեսախցիկը',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get guideHoldStill => 'Պահեք անշարժ';
+
+  @override
+  String codeFound(String code) {
+    return 'Կոդը գտնվեց՝ $code';
+  }
 }

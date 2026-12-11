@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../l10n/scanner_localizations.dart';
 import '../scanner_controller.dart';
 import 'glass.dart';
+import 'large_content.dart';
 import 'pressable.dart';
 import 'scanner_icons.dart';
 import 'scanner_theme.dart';
@@ -63,62 +64,70 @@ class FocusLockButton extends StatelessWidget {
       final ScannerLocalizations texts = ScannerLocalizations.of(context);
       final ScannerTheme theme = ScannerTheme.of(context);
       final Color ink = theme.onSignalColor;
-      return Semantics(
-        container: true,
-        button: true,
-        label: texts.unlockFocus,
-        child: Pressable(
-          onPressed: () => unawaited(controller.resetFocus()),
-          shape: theme.pillBorder,
-          child: ExcludeSemantics(
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                shape: theme.pillBorder,
-                color: theme.signalColor,
-                shadows: <BoxShadow>[
-                  BoxShadow(
-                    color: theme.shadowColor,
-                    blurRadius: 30,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 40),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 10, 8),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      ScannerIcon(theme.icons.focusLock, size: 18, color: ink),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          texts.focusLocked,
-                          style: theme.hintStyle.copyWith(
-                            color: ink,
-                            fontWeight: FontWeight.w600,
-                          ),
+      return LargeContent(
+        label: texts.focusLocked,
+        icon: theme.icons.focusLock,
+        child: Semantics(
+          container: true,
+          button: true,
+          label: texts.unlockFocus,
+          child: Pressable(
+            onPressed: () => unawaited(controller.resetFocus()),
+            shape: theme.pillBorder,
+            child: ExcludeSemantics(
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: theme.pillBorder,
+                  color: theme.signalColor,
+                  shadows: <BoxShadow>[
+                    BoxShadow(
+                      color: theme.shadowColor,
+                      blurRadius: 30,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 10, 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        ScannerIcon(
+                          theme.icons.focusLock,
+                          size: 18,
+                          color: ink,
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: ink.withValues(alpha: 0.14),
-                        ),
-                        child: SizedBox.square(
-                          dimension: 20,
-                          child: Center(
-                            child: ScannerIcon(
-                              ScannerIcons.close,
-                              size: 12,
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            texts.focusLocked,
+                            style: theme.hintStyle.copyWith(
                               color: ink,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: ink.withValues(alpha: 0.14),
+                          ),
+                          child: SizedBox.square(
+                            dimension: 20,
+                            child: Center(
+                              child: ScannerIcon(
+                                ScannerIcons.close,
+                                size: 12,
+                                color: ink,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -193,6 +202,25 @@ class PickImageButton extends StatelessWidget {
   );
 }
 
+/// A glass button that opens settings, such as the app's own settings
+/// page; labelled "Settings" for screen readers. Its icon is the theme's
+/// `icons.settings`. The templates have no settings of their own: put it
+/// in [BarcodeScanner.foregroundBuilder] or your own overlay.
+class ScannerSettingsButton extends StatelessWidget {
+  /// Creates the button.
+  const ScannerSettingsButton({super.key, required this.onPressed});
+
+  /// Called on tap: the app opens its settings.
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => ScannerButton(
+    icon: ScannerTheme.of(context).icons.settings,
+    label: ScannerLocalizations.of(context).settings,
+    onPressed: onPressed,
+  );
+}
+
 /// Glass zoom presets; hidden when there are fewer than two. On a device
 /// with several lenses on this side they are its lenses
 /// ([ScannerState.lensZooms]: "0.5×", "1×" and "4×" on an iPhone 17 Pro).
@@ -259,42 +287,47 @@ class ZoomButtons extends StatelessWidget {
         required String label,
         required bool selected,
         required VoidCallback onPressed,
-      }) => Semantics(
-        container: true,
-        button: true,
-        selected: selected,
-        label: label,
-        child: Pressable(
-          onPressed: onPressed,
-          shape: theme.pillBorder,
-          // A 48 × 48 target around the 44 × 36 pill.
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
-              child: ExcludeSemantics(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  curve: Curves.easeOut,
-                  constraints: const BoxConstraints(
-                    minWidth: 44,
-                    minHeight: 36,
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: ShapeDecoration(
-                    shape: theme.pillBorder,
-                    color: selected ? theme.inkColor : const Color(0x00000000),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    text,
-                    style: theme.labelStyle.copyWith(
-                      fontSize: 13,
-                      height: 18 / 13,
-                      color: selected ? pressedText : theme.inkColor,
-                      fontFeatures: const <FontFeature>[
-                        FontFeature.tabularFigures(),
-                      ],
+      }) => LargeContent(
+        label: text,
+        child: Semantics(
+          container: true,
+          button: true,
+          selected: selected,
+          label: label,
+          child: Pressable(
+            onPressed: onPressed,
+            shape: theme.pillBorder,
+            // A 48 × 48 target around the 44 × 36 pill.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+                child: ExcludeSemantics(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOut,
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 36,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: ShapeDecoration(
+                      shape: theme.pillBorder,
+                      color: selected
+                          ? theme.inkColor
+                          : const Color(0x00000000),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      text,
+                      style: theme.labelStyle.copyWith(
+                        fontSize: 13,
+                        height: 18 / 13,
+                        color: selected ? pressedText : theme.inkColor,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -414,19 +447,23 @@ class _ZoomControlState extends State<ZoomControl> {
         child: ValueListenableBuilder<bool>(
           valueListenable: widget.controller.zoomGesture,
           builder: (BuildContext context, bool pinching, Widget? _) =>
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 180),
-                child: (_dragging || pinching) && zooms
-                    ? ZoomDial(state)
-                    : Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: ZoomButtons(
-                            widget.controller,
-                            levels: widget.levels,
+              // The dial's numbers stop growing with the buttons' text.
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: controlTextScale,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: (_dragging || pinching) && zooms
+                      ? ZoomDial(state)
+                      : Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: ZoomButtons(
+                              widget.controller,
+                              levels: widget.levels,
+                            ),
                           ),
                         ),
-                      ),
+                ),
               ),
         ),
       );

@@ -160,5 +160,10 @@
   "titleSignIn": "Zum Anmelden scannen",
   "focusLocked": "Fokus gesperrt",
   "unlockFocus": "Fokus und Belichtung gesperrt. Entsperren",
-  "lockFocusOnWindow": "Fokus auf das Fenster sperren"
+  "lockFocusOnWindow": "Fokus auf das Fenster sperren",
+  "settings": "Einstellungen",
+  "viewfinder": "Sucher",
+  "guideMove": "{direction, select, up{Nach oben bewegen} down{Nach unten bewegen} left{Nach links bewegen} right{Nach rechts bewegen} upLeft{Nach links oben bewegen} upRight{Nach rechts oben bewegen} downLeft{Nach links unten bewegen} downRight{Nach rechts unten bewegen} other{Kamera bewegen}}",
+  "guideHoldStill": "Ruhig halten",
+  "codeFound": "Code gefunden: {code}"
 }

@@ -574,4 +574,34 @@ class ScannerLocalizationsEs extends ScannerLocalizations {
 
   @override
   String get lockFocusOnWindow => 'Bloquear el enfoque en la ventana';
+
+  @override
+  String get settings => 'Ajustes';
+
+  @override
+  String get viewfinder => 'Visor';
+
+  @override
+  String guideMove(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'up': 'Mueva la cámara hacia arriba',
+      'down': 'Mueva la cámara hacia abajo',
+      'left': 'Mueva la cámara a la izquierda',
+      'right': 'Mueva la cámara a la derecha',
+      'upLeft': 'Mueva la cámara hacia arriba y a la izquierda',
+      'upRight': 'Mueva la cámara hacia arriba y a la derecha',
+      'downLeft': 'Mueva la cámara hacia abajo y a la izquierda',
+      'downRight': 'Mueva la cámara hacia abajo y a la derecha',
+      'other': 'Mueva la cámara',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get guideHoldStill => 'Mantenga la cámara quieta';
+
+  @override
+  String codeFound(String code) {
+    return 'Código encontrado: $code';
+  }
 }

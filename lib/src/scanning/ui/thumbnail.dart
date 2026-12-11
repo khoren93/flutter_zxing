@@ -40,6 +40,9 @@ enum BarcodeThumbnailKind {
 /// ```
 ///
 /// In a history, keep a cut-out only where [needsCutOut] says so.
+///
+/// Screen readers skip it, as the text beside it usually says the same;
+/// give it a [semanticLabel] where it stands alone.
 class BarcodeThumbnail extends StatelessWidget {
   /// Creates a thumbnail of [barcode].
   const BarcodeThumbnail(
@@ -47,6 +50,7 @@ class BarcodeThumbnail extends StatelessWidget {
     super.key,
     this.cutOut,
     this.size = 56,
+    this.semanticLabel,
   });
 
   /// The barcode.
@@ -58,6 +62,10 @@ class BarcodeThumbnail extends StatelessWidget {
 
   /// Width and height in logical pixels.
   final double size;
+
+  /// What screen readers say of the picture, such as "QR code, Studio 5G".
+  /// `null`, the default, leaves it out of the semantics tree.
+  final String? semanticLabel;
 
   /// Whether [barcode] is pictured from a cut-out: keep the cut-out of
   /// these, the others are drawn.
@@ -83,7 +91,7 @@ class BarcodeThumbnail extends StatelessWidget {
                 ),
               ));
     final bool photo = kind == BarcodeThumbnailKind.cutOut && image != null;
-    return ExcludeSemantics(
+    final Widget thumbnail = ExcludeSemantics(
       child: SizedBox.square(
         dimension: size,
         child: DecoratedBox(
@@ -105,6 +113,10 @@ class BarcodeThumbnail extends StatelessWidget {
         ),
       ),
     );
+    final String? label = semanticLabel;
+    return label == null
+        ? thumbnail
+        : Semantics(image: true, label: label, child: thumbnail);
   }
 }
 

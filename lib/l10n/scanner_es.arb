@@ -160,5 +160,10 @@
   "titleSignIn": "Escanee para iniciar sesión",
   "focusLocked": "Enfoque bloqueado",
   "unlockFocus": "Enfoque y exposición bloqueados. Desbloquear",
-  "lockFocusOnWindow": "Bloquear el enfoque en la ventana"
+  "lockFocusOnWindow": "Bloquear el enfoque en la ventana",
+  "settings": "Ajustes",
+  "viewfinder": "Visor",
+  "guideMove": "{direction, select, up{Mueva la cámara hacia arriba} down{Mueva la cámara hacia abajo} left{Mueva la cámara a la izquierda} right{Mueva la cámara a la derecha} upLeft{Mueva la cámara hacia arriba y a la izquierda} upRight{Mueva la cámara hacia arriba y a la derecha} downLeft{Mueva la cámara hacia abajo y a la izquierda} downRight{Mueva la cámara hacia abajo y a la derecha} other{Mueva la cámara}}",
+  "guideHoldStill": "Mantenga la cámara quieta",
+  "codeFound": "Código encontrado: {code}"
 }
