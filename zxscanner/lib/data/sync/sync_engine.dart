@@ -18,7 +18,13 @@ final class SyncJournal {
     this.seq = 0,
     this.sinceFull = 0,
     this.recent = const <String>{},
+    this.floor,
   });
+
+  /// The clock floor this device reached ([AppDatabase.clockFloor]): kept,
+  /// so that after a restart an edit made here still comes after what other
+  /// devices sent, even from a clock that runs ahead.
+  final DateTime? floor;
 
   /// Rows changed at or after it are sent next time; `null` before the
   /// first sync, which sends everything.
@@ -43,6 +49,7 @@ final class SyncJournal {
     'seq': seq,
     'sinceFull': sinceFull,
     'recent': recent.toList(),
+    if (floor case final DateTime f) 'floor': f.millisecondsSinceEpoch,
   };
 
   static SyncJournal fromJson(Object? json) {
@@ -69,6 +76,10 @@ final class SyncJournal {
       },
       recent: <String>{
         if (json['recent'] case final List<Object?> r) ...r.whereType<String>(),
+      },
+      floor: switch (json['floor']) {
+        final int ms => DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true),
+        _ => null,
       },
     );
   }
@@ -479,6 +490,7 @@ class SyncEngine {
             ? 0
             : journal.sinceFull + 1,
         recent: ex.recent,
+        floor: _db.clockFloor ?? journal.floor,
       ),
       sent: sent,
       received: ex.received,

@@ -66,7 +66,11 @@ final class LinkCheck {
   /// Checks [url], an `http` or `https` address.
   factory LinkCheck.of(Uri url) {
     // Uri keeps letters outside ASCII percent-encoded in the host.
-    final String raw = _decode(url.host).toLowerCase();
+    // A trailing dot names the same host (`bit.ly.`): left out, so the
+    // checks below see the name the user knows.
+    final String raw = _decode(url.host)
+        .toLowerCase()
+        .replaceFirst(RegExp(r'\.+$'), '');
     final String host = hostToUnicode(raw);
     final String ascii = hostToAscii(host);
     return LinkCheck._(
@@ -219,6 +223,29 @@ final class LinkCheck {
     return LinkScript.other;
   }
 
+  /// Latin letters that pass for plain ones, as browsers warn of them: a
+  /// host otherwise in plain letters that has one is not what it seems.
+  static const Map<String, String> _latinLookalikes = <String, String>{
+    'ı': 'i', 'ȷ': 'j', 'ĸ': 'k', 'ł': 'l', 'ŀ': 'l', 'ø': 'o', 'đ': 'd', //
+    'ħ': 'h', 'ƅ': 'b', 'ɡ': 'g', 'ꞵ': 'b', //
+  };
+
+  /// Top-level domains whose languages write these letters: there they
+  /// are words, not disguises.
+  static const Set<String> _latinLookalikeHomes = <String>{
+    'tr', 'az', 'pl', 'no', 'dk', 'hr', 'mt', 'vn', //
+  };
+
+  /// Alphabets that mix with Latin in real names: Chinese, Japanese and
+  /// Korean, as browsers allow.
+  static bool _mixesWithLatin(int c) =>
+      (c >= 0x3040 && c <= 0x30FF) || // Hiragana, Katakana
+      (c >= 0x3400 && c <= 0x4DBF) || // Han extension A
+      (c >= 0x4E00 && c <= 0x9FFF) || // Han
+      (c >= 0xAC00 && c <= 0xD7AF) || // Hangul syllables
+      (c >= 0x1100 && c <= 0x11FF) || // Hangul jamo
+      (c >= 0x3130 && c <= 0x318F); // Hangul compatibility jamo
+
   /// Alphabets with letters that pass for Latin ones.
   static const Set<LinkScript> _confusable = <LinkScript>{
     LinkScript.cyrillic,
@@ -227,12 +254,50 @@ final class LinkCheck {
   };
 
   static Lookalike? _lookalike(String host) {
-    for (final String label in host.split('.')) {
+    final List<String> labels = host.split('.');
+    final bool home = _latinLookalikeHomes.contains(labels.last);
+    for (final String label in labels) {
+      // Plain letters with one that only passes for a plain one: `gıthub`.
+      if (!home) {
+        for (final int c in label.runes) {
+          final String letter = String.fromCharCode(c);
+          final String? latin = _latinLookalikes[letter];
+          if (latin == null) {
+            continue;
+          }
+          final bool restPlain = label.runes.every(
+            (int r) =>
+                r < 0x80 ||
+                _latinLookalikes.containsKey(String.fromCharCode(r)),
+          );
+          if (restPlain) {
+            return Lookalike(
+              label: label,
+              script: LinkScript.other,
+              letter: letter,
+              latin: latin,
+            );
+          }
+        }
+      }
       final Set<LinkScript> scripts = <LinkScript>{
         for (final int c in label.runes) ?_scriptOf(c),
       };
       final Set<LinkScript> others = scripts.intersection(_confusable);
       final bool latin = scripts.contains(LinkScript.latin);
+      // Latin mixed with any alphabet but Chinese, Japanese and Korean:
+      // browsers show such names in Punycode, as they deceive.
+      if (latin && scripts.contains(LinkScript.other)) {
+        for (final int c in label.runes) {
+          if (_scriptOf(c) == LinkScript.other && !_mixesWithLatin(c)) {
+            return Lookalike(
+              label: label,
+              script: LinkScript.other,
+              letter: String.fromCharCode(c),
+            );
+          }
+        }
+      }
       if ((latin && others.isNotEmpty) || others.length > 1) {
         // Latin mixed with an alphabet that looks like it, or two such
         // alphabets: name the first letter that is not of the main one,

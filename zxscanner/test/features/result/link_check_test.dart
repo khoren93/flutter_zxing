@@ -135,4 +135,29 @@ void main() {
       expect(c.address, ('https://', 'example.com', ':8443/a?b=c#d'));
     });
   });
+
+  group('gaps a review found', () {
+    test('a trailing dot does not hide a shortener', () {
+      expect(check('https://bit.ly./x').shortener, isTrue);
+      expect(check('https://bit.ly./x').verdict, LinkVerdict.short);
+    });
+
+    test('a plain name with one letter that only passes for plain', () {
+      final LinkCheck c = check('https://gıthub.com/');
+      expect(c.verdict, LinkVerdict.deceptive);
+      expect(c.lookalike?.letter, 'ı');
+      expect(c.lookalike?.latin, 'i');
+    });
+
+    test('those letters are words where their languages are written', () {
+      expect(check('https://ıspanak.com.tr/').verdict, LinkVerdict.safe);
+      expect(check('https://łódź.pl/').verdict, LinkVerdict.safe);
+    });
+
+    test('Latin mixed with another alphabet, but not CJK', () {
+      // Cherokee Ꮃ (U+13B3) next to Latin.
+      expect(check('https://pay\u13B3al.com/').verdict, LinkVerdict.deceptive);
+      expect(check('https://東京tokyo.jp/').verdict, LinkVerdict.safe);
+    });
+  });
 }

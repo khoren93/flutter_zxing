@@ -61,6 +61,12 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  /// The moment [now] stays at or after, as [keepClockPast] last set it;
+  /// `null` when never set. Sync keeps it between launches.
+  DateTime? get clockFloor => _floor == 0
+      ? null
+      : DateTime.fromMillisecondsSinceEpoch(_floor, isUtc: true);
+
   /// A new row id.
   String newId() => _newId();
 

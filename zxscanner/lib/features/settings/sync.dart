@@ -229,6 +229,9 @@ class SyncNotifier extends StoredNotifier<SyncSettings> {
     if (journal.mark case final DateTime mark) {
       db.keepClockPast(mark);
     }
+    if (journal.floor case final DateTime floor) {
+      db.keepClockPast(floor);
+    }
     try {
       final SyncOutcome outcome = await SyncEngine(
         db,
@@ -274,8 +277,18 @@ class SyncNotifier extends StoredNotifier<SyncSettings> {
     }
   }
 
-  /// At launch: syncs quietly when sync is on.
-  Future<void> syncOnLaunch() => syncNow(interactive: false);
+  /// At launch: brings back the clock floor of the last sync, so that
+  /// edits made before this launch's sync still come after what other
+  /// devices sent; then syncs quietly when sync is on.
+  Future<void> syncOnLaunch() {
+    final Object? kept = ref.read(settingsStoreProvider)[_journalKey];
+    if (kept is Map<String, Object?>) {
+      if (SyncJournal.fromJson(kept).floor case final DateTime floor) {
+        ref.read(databaseProvider).keepClockPast(floor);
+      }
+    }
+    return syncNow(interactive: false);
+  }
 
   /// How long after a sync coming back or leaving syncs again: often
   /// enough that two devices in use meet, rarely enough to spare the

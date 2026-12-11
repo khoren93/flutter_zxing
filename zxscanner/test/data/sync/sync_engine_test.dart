@@ -295,6 +295,30 @@ void main() {
     },
   );
 
+  test(
+    'after a restart an edit still comes after a clock that ran ahead',
+    () async {
+      final _Device ahead = _Device('e', clock, skew: const Duration(hours: 1));
+      addTearDown(ahead.db.close);
+      final CodeRow code = await ahead.add('skewed');
+      await converge(<_Device>[ahead, a]);
+      expect(a.journal.floor, isNotNull, reason: 'the floor is kept');
+
+      // A starts again: a new database object over the same rows, with the
+      // journal it kept, and edits before its next sync.
+      final AppDatabase restarted = AppDatabase(
+        NativeDatabase.memory(),
+        clock: () => clock.read(Duration.zero),
+      );
+      addTearDown(restarted.close);
+      restarted.keepClockPast(a.journal.floor!);
+      expect(
+        restarted.now().isAfter((await a.code(code.id)).updatedAt),
+        isTrue,
+      );
+    },
+  );
+
   test('snapshots replace older files, and a new device catches up', () async {
     final _Device busy = _Device('d', clock, compactAfter: 3);
     addTearDown(busy.db.close);
