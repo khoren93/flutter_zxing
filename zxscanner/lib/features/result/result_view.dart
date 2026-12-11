@@ -1,0 +1,1497 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_zxing/scanner.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/l10n.dart';
+import '../../app/routes.dart';
+import '../../data/db/database.dart';
+import '../../data/providers.dart';
+import '../../platform/capabilities.dart';
+import '../../platform/system_actions.dart';
+import '../../ui/buttons.dart';
+import '../../ui/icons.dart';
+import '../../ui/surfaces.dart';
+import '../../ui/tappable.dart';
+import '../../ui/theme.dart';
+import '../../ui/tokens.dart';
+import '../import/import_start.dart' show showNotice;
+import 'link_check.dart';
+import 'result_card.dart';
+import 'result_code.dart';
+import 'result_kinds.dart';
+
+/// From this width of its own the page puts what was read and its history
+/// beside the check and the actions (board ZxsResultDesktop).
+const double resultTwoColumnsMinWidth = 760;
+
+/// The result page of one code (boards ZxsResult…): what it is, the check
+/// of a link or a payment, one main action, the fields, how it was read and
+/// its History entry. [embedded] leaves out the back button, for a pane
+/// beside the History list.
+class ResultView extends ConsumerStatefulWidget {
+  const ResultView({required this.code, this.embedded = false, super.key});
+
+  final ResultCode code;
+  final bool embedded;
+
+  @override
+  ConsumerState<ResultView> createState() => _ResultViewState();
+}
+
+class _ResultViewState extends ConsumerState<ResultView> {
+  bool _joined = false;
+  bool _revealed = false;
+
+  @override
+  void didUpdateWidget(ResultView old) {
+    super.didUpdateWidget(old);
+    if (old.code.barcode.text != widget.code.barcode.text) {
+      _joined = false;
+      _revealed = false;
+    }
+  }
+
+  ResultCards _cards(BuildContext context) {
+    final SystemActions system = ref.read(systemActionsProvider);
+    return ResultCards(
+      l10n: context.l10n,
+      texts: ScannerLocalizations.of(context),
+      where: ResultPlatform(
+        platform: defaultTargetPlatform,
+        isWeb: kIsWeb,
+        canShare: ref.watch(capabilitiesProvider).canShare,
+        canJoinWifi: system.canJoinWifi,
+      ),
+      now: DateTime.now(),
+    );
+  }
+
+  Future<void> _run(ResultIntent? intent) async {
+    if (intent == null) {
+      return;
+    }
+    final SystemActions system = ref.read(systemActionsProvider);
+    final AppLocalizations l10n = context.l10n;
+    final String copied = ScannerLocalizations.of(context).copied;
+    void notice(String text) {
+      if (mounted) {
+        showNotice(context, text);
+      }
+    }
+
+    switch (intent) {
+      case CopyIntent(:final String text):
+        await system.copy(text);
+        notice(copied);
+      case OpenIntent(:final Uri uri):
+        try {
+          await system.openLink(uri);
+        } on Object {
+          notice(l10n.resultOpenFailed);
+        }
+      case ShareIntent(:final String text):
+        await system.share(text);
+      case AddContactIntent(:final String vCard):
+        await system.addContact(vCard);
+      case AddEventIntent(:final String iCalendar):
+        await system.addEvent(iCalendar);
+      case SaveFileIntent(:final Uint8List bytes, :final String name):
+        await system.shareFile(
+          bytes,
+          name: name,
+          mimeType: 'application/octet-stream',
+        );
+      case JoinWifiIntent(:final WifiContent wifi):
+        final bool joined = await system.joinWifi(wifi);
+        if (!mounted) {
+          return;
+        }
+        if (joined) {
+          setState(() => _joined = true);
+        } else {
+          notice(l10n.resultWifiJoinFailed);
+        }
+      case ShowCodeIntent():
+        await showResultCode(context, widget.code);
+      case RevealIntent():
+        setState(() => _revealed = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ResultCard card = _cards(context)
+        .of(widget.code, joined: _joined, revealed: _revealed);
+    final bool apple =
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+    final List<Widget> main = <Widget>[
+      _Hero(code: widget.code, card: card),
+      if (card.link case final LinkCheck link) _Address(link),
+      if (card.check case final ResultCheck check) _CheckPanel(check),
+      if (card.primary != null || card.secondary != null)
+        _Actions(card: card, onRun: _run, apple: apple),
+      if (card.quick.isNotEmpty) _Quick(card.quick, onRun: _run),
+      if (card.chips.isNotEmpty) _Chips(card.chips, onRun: _run),
+      if (card.online case final ResultOnline online) _OnlinePanel(online),
+    ];
+    final List<Widget> fields = <Widget>[
+      if (card.fields.isNotEmpty) _Fields(card.fields, onRun: _run),
+      for (final ResultNote note in card.notes) _Note(note),
+    ];
+    final List<Widget> side = <Widget>[
+      if (card.asRead case final String text)
+        _AsRead(text, label: card.asReadLabel),
+      _HistoryPart(widget.code),
+    ];
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        // Return does the main action, ⌘C (Ctrl+C) copies (board
+        // ZxsResultDesktop).
+        const SingleActivator(LogicalKeyboardKey.enter): () =>
+            unawaited(_run(card.primary?.intent)),
+        if (card.copyText case final String text)
+          SingleActivator(
+            LogicalKeyboardKey.keyC,
+            meta: apple,
+            control: !apple,
+          ): () =>
+              unawaited(_run(CopyIntent(text))),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            _TopBar(code: widget.code, card: card, embedded: widget.embedded),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints box) {
+                  final bool two = box.maxWidth >= resultTwoColumnsMinWidth;
+                  final EdgeInsets padding = EdgeInsets.fromLTRB(
+                    two ? 32 : space4,
+                    space2,
+                    two ? 32 : space4,
+                    space5 + MediaQuery.paddingOf(context).bottom,
+                  );
+                  if (!two) {
+                    return ListView(
+                      padding: padding,
+                      children: _spaced(<Widget>[...main, ...fields, ...side]),
+                    );
+                  }
+                  return SingleChildScrollView(
+                    padding: padding,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: _spaced(<Widget>[...main, ...fields]),
+                          ),
+                        ),
+                        const SizedBox(width: space5),
+                        SizedBox(
+                          width: 300,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: _spaced(side),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// [children] with the page's gap between them.
+List<Widget> _spaced(List<Widget> children) => <Widget>[
+  for (int i = 0; i < children.length; i++) ...<Widget>[
+    if (i > 0) const SizedBox(height: space4),
+    children[i],
+  ],
+];
+
+// ---------------------------------------------------------------------------
+// The top: back, favourite, share.
+
+class _TopBar extends ConsumerWidget {
+  const _TopBar({
+    required this.code,
+    required this.card,
+    required this.embedded,
+  });
+
+  final ResultCode code;
+  final ResultCard card;
+  final bool embedded;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+    final CodeRow? row = code.row;
+    // The navigator, not GoRouter: a code just read opens in a plain route.
+    final bool canPop = !embedded && Navigator.canPop(context);
+    final String? share = card.copyText;
+    final bool canShare = ref.watch(capabilitiesProvider).canShare;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(space4, space3, space4, space2),
+      child: Row(
+        children: <Widget>[
+          if (canPop)
+            ZxIconButton(
+              icon: ZxIcons.back,
+              tooltip: l10n.back,
+              onPressed: () => unawaited(Navigator.maybePop(context)),
+            ),
+          const Spacer(),
+          if (row != null) ...<Widget>[
+            ZxIconButton(
+              icon: ZxIcons.star,
+              tooltip: row.favourite
+                  ? l10n.resultFavouriteRemove
+                  : l10n.resultFavouriteAdd,
+              selected: row.favourite,
+              onPressed: () => unawaited(
+                ref
+                    .read(historyProvider)
+                    .edit(row.id, favourite: !row.favourite),
+              ),
+            ),
+            const SizedBox(width: space2),
+          ],
+          if (share != null && canShare)
+            ZxIconButton(
+              icon: ZxIcons.share,
+              tooltip: l10n.resultShare,
+              onPressed: () =>
+                  unawaited(ref.read(systemActionsProvider).share(share)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// What it is.
+
+class _Hero extends StatelessWidget {
+  const _Hero({required this.code, required this.card});
+
+  final ResultCode code;
+  final ResultCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final AppLocalizations l10n = context.l10n;
+    final BarcodeFormat format = code.barcode.format;
+    final bool created = code.row?.origin == CodeOrigin.created;
+    final Widget text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            ScannerIcon(card.icon, size: 16, color: c.inkMuted),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                card.kind.toUpperCase(),
+                style: zx.text.caption.copyWith(color: c.inkMuted),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Semantics(
+          header: true,
+          child: Text(
+            card.title,
+            style: card.titleMono
+                ? zx.text.payload.copyWith(
+                    color: c.ink,
+                    fontSize: 22,
+                    height: 28 / 22,
+                    fontWeight: FontWeight.w600,
+                  )
+                : zx.text.largeTitle.copyWith(
+                    color: c.ink,
+                    fontSize: 28,
+                    height: 34 / 28,
+                  ),
+          ),
+        ),
+        if (card.subtitle case final String subtitle) ...<Widget>[
+          const SizedBox(height: 2),
+          Text(subtitle, style: zx.text.hint.copyWith(color: c.inkMuted)),
+        ],
+        const SizedBox(height: space2),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: <Widget>[
+            if (format != BarcodeFormat.unknown)
+              _FormatChip(
+                code.barcode.symbologyIdentifier.isEmpty
+                    ? format.displayName
+                    : '${format.displayName} · '
+                          '${code.barcode.symbologyIdentifier}',
+              ),
+            if (code.row != null)
+              ZxTag(
+                created ? l10n.resultCreated : l10n.resultScanned,
+                tone: created ? ZxTagTone.made : ZxTagTone.neutral,
+              ),
+          ],
+        ),
+      ],
+    );
+    // From 150 % text the picture goes above the title (board ZxsA11yText).
+    final bool large = MediaQuery.textScalerOf(context).scale(10) >= 15;
+    final Widget picture = BarcodeThumbnail(code.barcode, size: 96);
+    if (large) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[picture, const SizedBox(height: 14), text],
+      );
+    }
+    return Row(
+      children: <Widget>[
+        picture,
+        const SizedBox(width: space4),
+        Expanded(child: text),
+      ],
+    );
+  }
+}
+
+/// The format and its AIM identifier, in mono on mint.
+class _FormatChip extends StatelessWidget {
+  const _FormatChip(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: space2, vertical: 3),
+      decoration: BoxDecoration(
+        color: zx.colors.lockSoft,
+        borderRadius: BorderRadius.circular(8),
+        border: zx.highContrast ? Border.all(color: zx.colors.lockInk) : null,
+      ),
+      child: Text(text, style: zx.text.mono.copyWith(color: zx.colors.lockInk)),
+    );
+  }
+}
+
+/// The full address: the host bold, the rest muted (board ZxsResultLink).
+class _Address extends StatelessWidget {
+  const _Address(this.link);
+
+  final LinkCheck link;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final (String before, String host, String after) = link.address;
+    final TextStyle style = zx.text.payload.copyWith(color: zx.colors.inkMuted);
+    return SelectableText.rich(
+      TextSpan(
+        style: style,
+        children: <InlineSpan>[
+          TextSpan(text: before),
+          TextSpan(
+            text: host,
+            style: TextStyle(color: zx.colors.ink, fontWeight: FontWeight.w700),
+          ),
+          TextSpan(text: after),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The check.
+
+(Color fill, Color ink) _toneColors(ZxColors c, ResultTone tone) =>
+    switch (tone) {
+      ResultTone.ok => (c.lockSoft, c.lockInk),
+      ResultTone.warn => (c.warnSoft, c.signalInk),
+      ResultTone.bad => (c.dangerSoft, c.danger),
+      ResultTone.neutral || ResultTone.off => (c.raised, c.inkMuted),
+    };
+
+class _CheckPanel extends StatelessWidget {
+  const _CheckPanel(this.check);
+
+  final ResultCheck check;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final (Color fill, Color ink) = _toneColors(c, check.tone);
+    final bool neutral = check.tone == ResultTone.neutral;
+    return Semantics(
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.all(space4),
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(radiusLg),
+          border: neutral || zx.highContrast
+              ? Border.all(
+                  color: neutral ? c.line : ink,
+                  width: zx.highContrast ? 2 : zx.edgeWidth,
+                )
+              : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                ScannerIcon(check.icon, size: 22, color: neutral ? c.ink : ink),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      check.title,
+                      style: zx.text.bodyStrong.copyWith(
+                        fontSize: 17,
+                        height: 22 / 17,
+                        color: neutral ? c.ink : ink,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            for (final ResultCheckRow row in check.rows) ...<Widget>[
+              const SizedBox(height: space3),
+              _CheckRow(row),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CheckRow extends StatelessWidget {
+  const _CheckRow(this.row);
+
+  final ResultCheckRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final (_, Color ink) = _toneColors(c, row.tone);
+    return MergeSemantics(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          ScannerIcon(row.icon, size: 20, color: ink),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Wrap(
+                  spacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      row.title,
+                      style: zx.text.rowDetail.copyWith(
+                        fontSize: 14,
+                        height: 20 / 14,
+                        color: c.ink,
+                      ),
+                    ),
+                    if (row.online) const OnlineBadge(),
+                  ],
+                ),
+                if (row.detail case final String detail)
+                  Text(
+                    detail,
+                    style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The "online" mark of something that would send data away.
+class OnlineBadge extends StatelessWidget {
+  const OnlineBadge({this.label, super.key});
+
+  /// Words other than "Online": the service.
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final Color ink = zx.colors.focus;
+    return Container(
+      height: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 7),
+      decoration: BoxDecoration(
+        color: ink.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(6),
+        border: zx.highContrast ? Border.all(color: ink) : null,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          ScannerIcon(ZxIcons.globe, size: 11, color: ink),
+          const SizedBox(width: space1),
+          Text(
+            (label ?? context.l10n.resultOnline).toUpperCase(),
+            style: zx.text.caption.copyWith(
+              color: ink,
+              fontSize: 10,
+              height: 14 / 10,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Actions.
+
+class _Actions extends StatelessWidget {
+  const _Actions({
+    required this.card,
+    required this.onRun,
+    required this.apple,
+  });
+
+  final ResultCard card;
+  final ValueChanged<ResultIntent?> onRun;
+  final bool apple;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool desktop =
+        !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.macOS ||
+            defaultTargetPlatform == TargetPlatform.windows ||
+            defaultTargetPlatform == TargetPlatform.linux);
+    final ResultAction? primary = card.primary;
+    final ResultAction? secondary = card.secondary;
+    final List<Widget> buttons = <Widget>[
+      if (primary != null)
+        ZxButton(
+          label: primary.label,
+          icon: primary.icon,
+          kind: card.primaryInk ? ZxButtonKind.ink : ZxButtonKind.primary,
+          large: true,
+          expand: true,
+          onPressed: primary.intent == null
+              ? null
+              : () => onRun(primary.intent),
+        ),
+      if (secondary != null)
+        ZxButton(
+          label: secondary.label,
+          large: true,
+          expand: true,
+          shortcut:
+              desktop &&
+                  secondary.intent is CopyIntent &&
+                  primary?.intent is! CopyIntent
+              ? (apple ? '⌘C' : 'Ctrl+C')
+              : null,
+          onPressed: secondary.intent == null
+              ? null
+              : () => onRun(secondary.intent),
+        ),
+    ];
+    // Side by side; under each other with large text (board ZxsA11yText).
+    if (MediaQuery.textScalerOf(context).scale(10) >= 15) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (int i = 0; i < buttons.length; i++) ...<Widget>[
+            if (i > 0) const SizedBox(height: 10),
+            buttons[i],
+          ],
+        ],
+      );
+    }
+    return Row(
+      children: <Widget>[
+        for (int i = 0; i < buttons.length; i++) ...<Widget>[
+          if (i > 0) const SizedBox(width: space3),
+          Expanded(child: buttons[i]),
+        ],
+      ],
+    );
+  }
+}
+
+/// Call, message, email, website: large buttons in a row (board
+/// ZxsResultContact).
+class _Quick extends StatelessWidget {
+  const _Quick(this.actions, {required this.onRun});
+
+  final List<ResultAction> actions;
+  final ValueChanged<ResultIntent?> onRun;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    return Row(
+      children: <Widget>[
+        for (int i = 0; i < actions.length; i++) ...<Widget>[
+          if (i > 0) const SizedBox(width: space2),
+          Expanded(
+            child: Tappable(
+              onTap: () => onRun(actions[i].intent),
+              semanticLabel: actions[i].label,
+              excludeChildSemantics: true,
+              focusRadius: BorderRadius.circular(18),
+              builder: (BuildContext context, TapState state) => PressFade(
+                state: state,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 64),
+                  padding: const EdgeInsets.symmetric(vertical: space2),
+                  decoration: BoxDecoration(
+                    color: state.hovered
+                        ? Color.alphaBlend(
+                            c.ink.withValues(alpha: 0.04),
+                            c.raised,
+                          )
+                        : c.raised,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: c.line, width: zx.edgeWidth),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      if (actions[i].icon case final ScannerIconData icon)
+                        ScannerIcon(icon, size: 22, color: c.lockInk),
+                      const SizedBox(height: space1),
+                      Text(
+                        actions[i].label,
+                        textAlign: TextAlign.center,
+                        style: zx.text.tab.copyWith(color: c.lockInk),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Chips extends StatelessWidget {
+  const _Chips(this.actions, {required this.onRun});
+
+  final List<ResultAction> actions;
+  final ValueChanged<ResultIntent?> onRun;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: space2,
+    runSpacing: space2,
+    children: <Widget>[
+      for (final ResultAction a in actions)
+        ResultChip(
+          label: a.label,
+          icon: a.icon,
+          onTap: a.intent == null ? null : () => onRun(a.intent),
+        ),
+    ],
+  );
+}
+
+/// A small action with an icon, 38 high (`zr-chip` of the canvas).
+class ResultChip extends StatelessWidget {
+  const ResultChip({
+    required this.label,
+    required this.onTap,
+    this.icon,
+    super.key,
+  });
+
+  final String label;
+  final ScannerIconData? icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    return Tappable(
+      onTap: onTap,
+      semanticLabel: label,
+      excludeChildSemantics: true,
+      builder: (BuildContext context, TapState state) => PressFade(
+        state: state,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 38),
+          padding: const EdgeInsets.symmetric(horizontal: space3),
+          decoration: ShapeDecoration(
+            color: state.hovered
+                ? Color.alphaBlend(c.ink.withValues(alpha: 0.04), c.raised)
+                : c.raised,
+            shape: StadiumBorder(
+              side: BorderSide(color: c.line, width: zx.edgeWidth),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (icon case final ScannerIconData icon) ...<Widget>[
+                ScannerIcon(icon, size: 18, color: c.ink),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  style: zx.text.label.copyWith(letterSpacing: 0, color: c.ink),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Details from a service on the internet, off until turned on (board
+/// ZxsResultProduct, "off").
+class _OnlinePanel extends StatelessWidget {
+  const _OnlinePanel(this.online);
+
+  final ResultOnline online;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    return Semantics(
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.all(space4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radiusLg),
+          border: Border.all(color: c.line, width: 1.5),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    online.label.toUpperCase(),
+                    style: zx.text.caption.copyWith(color: c.inkMuted),
+                  ),
+                ),
+                OnlineBadge(label: online.service),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              online.title,
+              style: zx.text.bodyStrong.copyWith(height: 22 / 16, color: c.ink),
+            ),
+            const SizedBox(height: space1),
+            Text(
+              online.detail,
+              style: zx.text.rowDetail.copyWith(
+                fontSize: 14,
+                height: 20 / 14,
+                color: c.inkMuted,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Fields and notes.
+
+class _Fields extends StatelessWidget {
+  const _Fields(this.fields, {required this.onRun});
+
+  final List<ResultField> fields;
+  final ValueChanged<ResultIntent?> onRun;
+
+  @override
+  Widget build(BuildContext context) => ZxGroup(
+    children: <Widget>[
+      for (final ResultField f in fields) _FieldRow(f, onRun: onRun),
+    ],
+  );
+}
+
+class _FieldRow extends StatefulWidget {
+  const _FieldRow(this.field, {required this.onRun});
+
+  final ResultField field;
+  final ValueChanged<ResultIntent?> onRun;
+
+  @override
+  State<_FieldRow> createState() => _FieldRowState();
+}
+
+class _FieldRowState extends State<_FieldRow> {
+  bool _shown = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final ResultField f = widget.field;
+    final ScannerLocalizations texts = ScannerLocalizations.of(context);
+    final bool hidden = f.secret && !_shown;
+    final Color ink = switch (f.tone) {
+      ResultTone.bad => c.danger,
+      ResultTone.warn => c.signalInk,
+      _ => c.ink,
+    };
+    final TextStyle valueStyle = f.mono
+        ? zx.text.payload.copyWith(fontSize: 14, height: 20 / 14, color: ink)
+        : zx.text.row.copyWith(color: ink);
+    final Widget label = Text(
+      f.label,
+      style: zx.text.rowDetail.copyWith(
+        fontSize: 14,
+        height: 20 / 14,
+        color: c.inkMuted,
+      ),
+    );
+    final Widget value = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Semantics(
+          // A hidden password is read as hidden, not as its dots.
+          label: hidden ? '${f.label}, ${texts.hide}' : null,
+          excludeSemantics: hidden,
+          child: hidden
+              ? Text('•' * 12, style: valueStyle)
+              : SelectableText(f.value, style: valueStyle),
+        ),
+        if (f.detail case final String detail)
+          Text(
+            detail,
+            style: zx.text.rowDetail.copyWith(
+              fontSize: 12,
+              height: 16 / 12,
+              color: c.inkMuted,
+            ),
+          ),
+      ],
+    );
+    final Widget? trailing = f.secret
+        ? _SmallIconButton(
+            icon: _shown ? ZxIcons.eyeOff : ZxIcons.eye,
+            tooltip: _shown ? texts.hide : texts.show,
+            onPressed: () => setState(() => _shown = !_shown),
+          )
+        : f.copy != null
+        ? _SmallIconButton(
+            icon: ZxIcons.copy,
+            tooltip: '${context.l10n.resultCopy} · ${f.label}',
+            onPressed: () => widget.onRun(CopyIntent(f.copy!)),
+          )
+        : null;
+    // With large text the label goes above the value (board ZxsA11yText).
+    final bool large = MediaQuery.textScalerOf(context).scale(10) >= 15;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsets.fromLTRB(space4, 6, space2, 6),
+      child: Row(
+        children: <Widget>[
+          if (large)
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[label, const SizedBox(height: 2), value],
+              ),
+            )
+          else ...<Widget>[
+            SizedBox(width: 104, child: label),
+            const SizedBox(width: space3),
+            Expanded(child: value),
+          ],
+          if (trailing != null) trailing else const SizedBox(width: space2),
+        ],
+      ),
+    );
+  }
+}
+
+/// A flat icon button, 36 × 36 (`ibtn flat` of the canvas).
+class _SmallIconButton extends StatelessWidget {
+  const _SmallIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final ScannerIconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxColors c = ZxTheme.of(context).colors;
+    return Tappable(
+      onTap: onPressed,
+      tooltip: tooltip,
+      builder: (BuildContext context, TapState state) => PressFade(
+        state: state,
+        child: Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: state.hovered ? c.ink.withValues(alpha: 0.06) : null,
+          ),
+          child: ScannerIcon(icon, size: 20, color: c.ink),
+        ),
+      ),
+    );
+  }
+}
+
+class _Note extends StatelessWidget {
+  const _Note(this.note);
+
+  final ResultNote note;
+
+  @override
+  Widget build(BuildContext context) =>
+      ResultNoteBox(note.text, icon: note.icon);
+}
+
+/// A quiet remark in a box (`zr-note` of the canvas).
+class ResultNoteBox extends StatelessWidget {
+  const ResultNoteBox(this.text, {this.icon = ZxIcons.info, super.key});
+
+  final String text;
+  final ScannerIconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: space3),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: c.line, width: zx.edgeWidth),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          ScannerIcon(icon, size: 18, color: c.inkMuted),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The text as read, in mono (`payload card` of the canvas).
+class _AsRead extends StatelessWidget {
+  const _AsRead(this.text, {this.label});
+
+  final String text;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) =>
+      ResultPayload(label: label ?? context.l10n.resultAsRead, text: text);
+}
+
+/// A labelled text in mono on a raised card.
+class ResultPayload extends StatelessWidget {
+  const ResultPayload({
+    required this.label,
+    required this.text,
+    this.small = false,
+    super.key,
+  });
+
+  final String label;
+  final String text;
+
+  /// Smaller and quieter, on the page's surface: bytes.
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        ZxSectionLabel(label),
+        Container(
+          padding: small
+              ? const EdgeInsets.symmetric(horizontal: space3, vertical: 10)
+              : const EdgeInsets.symmetric(horizontal: space4, vertical: 14),
+          decoration: BoxDecoration(
+            color: small ? c.surface : c.raised,
+            borderRadius: BorderRadius.circular(small ? 12 : radiusLg),
+            border: small
+                ? null
+                : Border.all(color: c.line, width: zx.edgeWidth),
+          ),
+          child: SelectableText(
+            text,
+            style: small
+                ? zx.text.mono.copyWith(
+                    letterSpacing: 0,
+                    height: 18 / 12,
+                    color: c.inkMuted,
+                  )
+                : zx.text.payload.copyWith(color: c.ink),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// History: when and how it was read, its note, folder and tags, and the
+// technical details. Editing them is History's (C3).
+
+/// "Today, 14:22", "Yesterday, 18:30", or the date.
+String resultWhen(BuildContext context, DateTime at, {DateTime? now}) {
+  final DateTime local = at.toLocal();
+  final DateTime today = now ?? DateTime.now();
+  String two(int n) => n.toString().padLeft(2, '0');
+  final String time = '${two(local.hour)}:${two(local.minute)}';
+  final DateTime day = DateTime(local.year, local.month, local.day);
+  final int ago = DateTime(
+    today.year,
+    today.month,
+    today.day,
+  ).difference(day).inDays;
+  return switch (ago) {
+    0 => context.l10n.resultToday(time),
+    1 => context.l10n.resultYesterday(time),
+    _ => '${ScannerLocalizations.of(context).fullDate(local)}, $time',
+  };
+}
+
+/// Where a code came from, in words.
+String resultOrigin(AppLocalizations l10n, CodeRow row) {
+  final String origin = switch (row.origin) {
+    CodeOrigin.camera => l10n.resultFromCamera,
+    CodeOrigin.image => l10n.resultFromImage,
+    CodeOrigin.pdf => l10n.resultFromPdf,
+    CodeOrigin.screen => l10n.resultFromScreen,
+    CodeOrigin.shared => l10n.resultFromShared,
+    CodeOrigin.created => l10n.resultFromCreated,
+    CodeOrigin.imported => l10n.resultFromImported,
+  };
+  return row.sourceDetail == null ? origin : '$origin · ${row.sourceDetail}';
+}
+
+class _HistoryPart extends StatelessWidget {
+  const _HistoryPart(this.code);
+
+  final ResultCode code;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxColors c = ZxTheme.of(context).colors;
+    final AppLocalizations l10n = context.l10n;
+    final CodeRow? row = code.row;
+    Widget icon(ScannerIconData i) =>
+        ScannerIcon(i, size: 20, color: c.inkMuted);
+    return ZxGroup(
+      children: <Widget>[
+        if (row != null) ...<Widget>[
+          ZxRow(
+            leading: icon(ZxIcons.history),
+            title: resultWhen(context, row.createdAt),
+            detail: resultOrigin(l10n, row),
+          ),
+          if (row.note case final String note when note.trim().isNotEmpty)
+            ZxRow(
+              leading: icon(ZxIcons.note),
+              title: note,
+              detail: ScannerLocalizations.of(context).note,
+            ),
+          if (code.folder case final String folder)
+            ZxRow(
+              leading: icon(ZxIcons.folder),
+              title: folder,
+              detail: l10n.resultFolder,
+            ),
+          if (code.tags.isNotEmpty)
+            ZxRow(
+              leading: icon(ZxIcons.tag),
+              title: code.tags.join(', '),
+              detail: l10n.resultTags,
+            ),
+        ],
+        ZxRow(
+          leading: icon(ZxIcons.info),
+          title: l10n.resultDetails,
+          detail: l10n.resultDetailsHint,
+          chevron: true,
+          onTap: row == null
+              ? () => unawaited(
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (BuildContext context) => Scaffold(
+                        body: SafeArea(child: ResultDetailsView(code: code)),
+                      ),
+                    ),
+                  ),
+                )
+              : () => unawaited(context.push(resultDetailsPath(row.id))),
+        ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Technical details (board ZxsResultDetails).
+
+/// The technical details of [code]: format, content, what the engine told
+/// (version, error correction, rotation, AIM identifier), how it was read,
+/// the text and the bytes.
+class ResultDetailsView extends ConsumerWidget {
+  const ResultDetailsView({required this.code, super.key});
+
+  final ResultCode code;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final AppLocalizations l10n = context.l10n;
+    final ScannerLocalizations texts = ScannerLocalizations.of(context);
+    final Barcode b = code.barcode;
+    final CodeRow? row = code.row;
+    final List<int> bytes = resultBytes(code);
+    final bool secret = code.otpWithoutSecret || code.content is OtpContent;
+    final SystemActions system = ref.read(systemActionsProvider);
+    Future<void> copy(String text) async {
+      await system.copy(text);
+      if (context.mounted) {
+        showNotice(context, texts.copied);
+      }
+    }
+
+    final List<ResultField> fields = <ResultField>[
+      ResultField(l10n.resultContent, texts.kindOf(code.content)),
+      if (b.version case final String v) ResultField(l10n.resultVersion, v),
+      if (b.ecLevel case final String ec) ResultField(l10n.resultEcLevel, ec),
+      if (row == null) ...<ResultField>[
+        ResultField(l10n.resultTurned, '${b.rotation}°'),
+        ResultField(
+          l10n.resultMirrored,
+          b.isMirrored ? l10n.resultYes : l10n.resultNo,
+          detail: b.isInverted ? l10n.resultInverted : null,
+        ),
+      ],
+      if (b.sequence case final BarcodeSequence s)
+        ResultField(
+          l10n.resultSequence,
+          l10n.resultSequencePart(s.index + 1, s.size),
+        ),
+      if (b.symbologyIdentifier.isNotEmpty)
+        ResultField(
+          l10n.resultAimId,
+          b.symbologyIdentifier,
+          mono: true,
+          detail: l10n.resultAimDetail,
+        ),
+      if (row != null)
+        ResultField(
+          l10n.resultRead,
+          resultOrigin(l10n, row),
+          detail: resultWhen(context, row.createdAt),
+        ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(space4, space3, space4, space2),
+          child: Row(
+            children: <Widget>[
+              if (Navigator.canPop(context))
+                ZxIconButton(
+                  icon: ZxIcons.back,
+                  tooltip: l10n.back,
+                  onPressed: () => unawaited(Navigator.maybePop(context)),
+                ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(space4, space2, space4, space5),
+            children: _spaced(<Widget>[
+              Row(
+                children: <Widget>[
+                  BarcodeThumbnail(b, size: 120),
+                  const SizedBox(width: space4),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            ScannerIcon(
+                              ZxIcons.info,
+                              size: 16,
+                              color: c.inkMuted,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                l10n.resultDetails.toUpperCase(),
+                                style: zx.text.caption.copyWith(
+                                  color: c.inkMuted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            b.format == BarcodeFormat.unknown
+                                ? texts.kindOf(code.content)
+                                : b.format.displayName,
+                            style: zx.text.largeTitle.copyWith(
+                              color: c.ink,
+                              fontSize: 24,
+                              height: 30 / 24,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              _Fields(fields, onRun: (ResultIntent? _) {}),
+              if (row != null) ResultNoteBox(l10n.resultDetailsNotKept),
+              if (!secret) ...<Widget>[
+                ResultPayload(label: l10n.resultAsRead, text: b.text),
+                ResultPayload(
+                  label: l10n.resultBytes(bytes.length),
+                  text: hexBytes(bytes),
+                  small: true,
+                ),
+                Wrap(
+                  spacing: space2,
+                  runSpacing: space2,
+                  children: <Widget>[
+                    ResultChip(
+                      label: l10n.resultCopyText,
+                      icon: ZxIcons.copy,
+                      onTap: () => unawaited(copy(b.text)),
+                    ),
+                    ResultChip(
+                      label: l10n.resultCopyBytes,
+                      icon: ZxIcons.copy,
+                      onTap: () => unawaited(copy(hexBytes(bytes))),
+                    ),
+                  ],
+                ),
+              ],
+            ]),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Show as code.
+
+/// Shows [code] drawn large on white, to be scanned from the screen.
+Future<void> showResultCode(BuildContext context, ResultCode code) {
+  final Barcode b = code.barcode;
+  final BarcodeFormat format = b.format.canWrite
+      ? b.format
+      : BarcodeFormat.qrCode;
+  final BarcodeWriter writer = BarcodeWriter(
+    format,
+    gs1: b.contentType == BarcodeContentType.gs1,
+  );
+  final String kind = ScannerLocalizations.of(context).kindOf(code.content);
+  return showDialog<void>(
+    context: context,
+    builder: (BuildContext context) {
+      final ZxTheme zx = ZxTheme.of(context);
+      Widget failed(BuildContext context, BarcodeWriteException error) =>
+          Center(
+            child: Text(
+              error.message,
+              style: zx.text.rowDetail.copyWith(color: zx.colors.inkMuted),
+            ),
+          );
+      return Dialog(
+        child: Padding(
+          padding: const EdgeInsets.all(space5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(kind, style: zx.text.title.copyWith(color: zx.colors.ink)),
+              const SizedBox(height: space4),
+              Container(
+                constraints: const BoxConstraints(maxHeight: 320),
+                padding: const EdgeInsets.all(space4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFFFF),
+                  borderRadius: BorderRadius.circular(radiusLg),
+                ),
+                child: AspectRatio(
+                  aspectRatio: format.isLinear ? 2 : 1,
+                  child: b.contentType == BarcodeContentType.binary
+                      ? BarcodeView.bytes(
+                          b.bytes,
+                          writer: writer,
+                          semanticLabel: kind,
+                          errorBuilder: failed,
+                        )
+                      : BarcodeView(
+                          b.text,
+                          writer: writer,
+                          semanticLabel: kind,
+                          errorBuilder: failed,
+                        ),
+                ),
+              ),
+              const SizedBox(height: space4),
+              ZxButton(
+                label: context.l10n.resultClose,
+                expand: true,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// The code [id] of History on its page; says so once it is deleted.
+class StoredResultView extends ConsumerWidget {
+  const StoredResultView({required this.id, this.embedded = false, super.key});
+
+  final String id;
+  final bool embedded;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<ResultCode?> code = ref.watch(storedResultProvider(id));
+    return switch (code) {
+      AsyncData<ResultCode?>(value: final ResultCode code) => ResultView(
+        code: code,
+        embedded: embedded,
+      ),
+      AsyncData<ResultCode?>() ||
+      AsyncError<ResultCode?>() => _Missing(embedded: embedded),
+      _ => const SizedBox.shrink(),
+    };
+  }
+}
+
+class _Missing extends StatelessWidget {
+  const _Missing({required this.embedded});
+
+  final bool embedded;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(space4, space3, space4, space2),
+          child: Row(
+            children: <Widget>[
+              if (!embedded && Navigator.canPop(context))
+                ZxIconButton(
+                  icon: ZxIcons.back,
+                  tooltip: context.l10n.back,
+                  onPressed: () => unawaited(Navigator.maybePop(context)),
+                ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(space5),
+              child: Text(
+                context.l10n.resultMissing,
+                textAlign: TextAlign.center,
+                style: zx.text.body.copyWith(color: zx.colors.inkMuted),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

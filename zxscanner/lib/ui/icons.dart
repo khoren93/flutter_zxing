@@ -15,6 +15,11 @@ abstract final class ZxIcons {
   /// `back`
   static const ScannerIconData back = ScannerIconData(stroke: 'M15 5l-7 7 7 7');
 
+  /// `barcode`: a linear code in a list (board ZxsResultBatch).
+  static const ScannerIconData barcode = ScannerIconData(
+    stroke: 'M4 6v12M7 6v12M10 6v12M14 6v12M16 6v12M20 6v12',
+  );
+
   /// `binary`
   static const ScannerIconData binary = ScannerIconData(
     stroke: 'M7 4v6M5 4h2M5 10h4M15 4H16A2 2 0 0 1 18 6V8A2 2 0 0 1 16 10H15A2 2 0 0 1 13 8V6A2 2 0 0 1 15 4ZM7 14H8A2 2 0 0 1 10 16V18A2 2 0 0 1 8 20H7A2 2 0 0 1 5 18V16A2 2 0 0 1 7 14ZM17 14v6M15 14h2M15 20h4',
@@ -472,6 +477,7 @@ abstract final class ZxIcons {
   static const Map<String, ScannerIconData> all = <String, ScannerIconData>{
     'area': area,
     'back': back,
+    'barcode': barcode,
     'binary': binary,
     'book': book,
     'box': box,

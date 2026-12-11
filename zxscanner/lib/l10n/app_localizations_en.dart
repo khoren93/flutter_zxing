@@ -488,4 +488,588 @@ class AppLocalizationsEn extends AppLocalizations {
   String importPart(String file) {
     return '$file · part';
   }
+
+  @override
+  String get resultCopy => 'Copy';
+
+  @override
+  String get resultShare => 'Share';
+
+  @override
+  String get resultShowAsCode => 'Show as code';
+
+  @override
+  String get resultSearch => 'Search';
+
+  @override
+  String get resultSearchWeb => 'Search the web';
+
+  @override
+  String get resultOpen => 'Open';
+
+  @override
+  String resultOpenIn(String service) {
+    return 'Open in $service';
+  }
+
+  @override
+  String get resultOpenAnyway => 'Open anyway';
+
+  @override
+  String get resultOpenFailed => 'Nothing here can open this';
+
+  @override
+  String get resultCopyAddress => 'Copy address';
+
+  @override
+  String get resultLinkSafe => 'Looks safe to open';
+
+  @override
+  String get resultLinkEncrypted => 'Encrypted connection';
+
+  @override
+  String get resultLinkHttps => 'The address starts with https';
+
+  @override
+  String get resultLinkEncryptedNotWho =>
+      'Encryption says nothing about who runs the site';
+
+  @override
+  String get resultLinkHttp => 'Opens without https';
+
+  @override
+  String get resultLinkHttpDetail =>
+      'Others on the same network can see what you type';
+
+  @override
+  String get resultLinkNotEncrypted => 'Not encrypted';
+
+  @override
+  String get resultLinkPlainLetters => 'Plain letters in the address';
+
+  @override
+  String get resultLinkPlainLettersDetail =>
+      'Nothing that only looks like another letter';
+
+  @override
+  String get resultLinkOneAlphabet => 'No look-alike letters';
+
+  @override
+  String resultLinkOpensAs(String address) {
+    return 'The browser opens it as $address';
+  }
+
+  @override
+  String get resultLinkUnshorten => 'Find out where it leads';
+
+  @override
+  String resultLinkUnshortenDetail(String host) {
+    return 'Asks $host without opening the page';
+  }
+
+  @override
+  String get resultLinkSafeBrowsing => 'Google Safe Browsing';
+
+  @override
+  String get resultLinkSafeBrowsingDetail =>
+      'Not checked: it sends the address to Google';
+
+  @override
+  String get resultLinkShort => 'A short link hides where it leads';
+
+  @override
+  String get resultLinkDeceptive => 'Not the address it seems';
+
+  @override
+  String get resultScriptCyrillic => 'Cyrillic';
+
+  @override
+  String get resultScriptGreek => 'Greek';
+
+  @override
+  String get resultScriptArmenian => 'Armenian';
+
+  @override
+  String get resultScriptOther => 'foreign';
+
+  @override
+  String resultLinkLookalikeLetter(String letter, String script, String latin) {
+    return '«$letter» is a $script letter, not Latin «$latin»';
+  }
+
+  @override
+  String resultLinkMixedLetter(String letter, String script) {
+    return '«$letter» is a $script letter among Latin ones';
+  }
+
+  @override
+  String resultLinkLookalikeWord(String word, String script) {
+    return 'Every letter of «$word» is $script, not Latin';
+  }
+
+  @override
+  String resultLinkRealAddress(String address) {
+    return 'The real address is $address';
+  }
+
+  @override
+  String resultLinkUserInfo(String host, String name) {
+    return 'Opens $host, not $name';
+  }
+
+  @override
+  String get resultLinkUserInfoDetail =>
+      'What stands before @ in an address is only a name';
+
+  @override
+  String get resultCopyPassword => 'Copy password';
+
+  @override
+  String get resultCopyNetwork => 'Copy network name';
+
+  @override
+  String get resultWifiJoin => 'Join network';
+
+  @override
+  String get resultWifiConnected => 'Connected';
+
+  @override
+  String resultWifiConnectedTo(String network) {
+    return 'Connected to $network';
+  }
+
+  @override
+  String resultWifiShareText(String network, String password) {
+    return 'Wi‑Fi $network, password $password';
+  }
+
+  @override
+  String get resultWifiJoinFailed =>
+      'Could not join the network. Copy the password and join in the system\'s settings.';
+
+  @override
+  String get resultWifiWeb =>
+      'A browser cannot join a network. Copy the password, or scan the code with the phone app.';
+
+  @override
+  String get resultWifiManual =>
+      'Join it in the system\'s Wi‑Fi settings: copy the password first.';
+
+  @override
+  String get resultNetwork => 'Network';
+
+  @override
+  String get resultPassword => 'Password';
+
+  @override
+  String get resultSecurity => 'Security';
+
+  @override
+  String get resultHidden => 'Hidden';
+
+  @override
+  String get resultYes => 'Yes';
+
+  @override
+  String get resultNo => 'No';
+
+  @override
+  String get resultAddContact => 'Add to contacts';
+
+  @override
+  String get resultCall => 'Call';
+
+  @override
+  String get resultMessage => 'Message';
+
+  @override
+  String get resultContactNote =>
+      'Nothing is added until you tap Add: the card opens in Contacts for a last look.';
+
+  @override
+  String get resultAddEvent => 'Add to calendar';
+
+  @override
+  String get resultWriteEmail => 'Write email';
+
+  @override
+  String get resultTo => 'To';
+
+  @override
+  String get resultSubject => 'Subject';
+
+  @override
+  String get resultMessageText => 'Message';
+
+  @override
+  String get resultWriteMessage => 'Write message';
+
+  @override
+  String get resultOpenMaps => 'Open in Maps';
+
+  @override
+  String get resultLatitude => 'Latitude';
+
+  @override
+  String get resultLongitude => 'Longitude';
+
+  @override
+  String get resultAltitude => 'Altitude';
+
+  @override
+  String resultMetres(String value) {
+    return '$value m';
+  }
+
+  @override
+  String get resultQuery => 'Search';
+
+  @override
+  String get resultGeoNote => 'No map is loaded until you ask.';
+
+  @override
+  String get resultCopyAmount => 'Copy amount';
+
+  @override
+  String get resultCopyReference => 'Copy reference';
+
+  @override
+  String get resultCorrespondentAccount => 'Correspondent account';
+
+  @override
+  String get resultAmount => 'Amount';
+
+  @override
+  String get resultCurrency => 'Currency';
+
+  @override
+  String get resultCopyDetails => 'Copy details';
+
+  @override
+  String get resultPayUpi => 'Pay with UPI';
+
+  @override
+  String get resultCopyPix => 'Copy Pix code';
+
+  @override
+  String get resultDue => 'Due';
+
+  @override
+  String get resultPaymentNote =>
+      'ZXScanner never pays. It reads the details and hands them to your bank’s app.';
+
+  @override
+  String get resultPaymentProblems => 'Check the details before paying';
+
+  @override
+  String get resultPaymentAddsUp => 'The details add up';
+
+  @override
+  String get resultIbanRight => 'IBAN checksum is right';
+
+  @override
+  String get resultUpiRight => 'UPI ID is well formed';
+
+  @override
+  String get resultAmountRead => 'Amount and currency are read';
+
+  @override
+  String resultIssueEmpty(String field) {
+    return '$field is missing';
+  }
+
+  @override
+  String resultIssueChecksum(String field) {
+    return '$field: the check digits do not add up';
+  }
+
+  @override
+  String resultIssueTooLong(String field) {
+    return '$field is too long';
+  }
+
+  @override
+  String resultIssueRange(String field) {
+    return '$field is out of range';
+  }
+
+  @override
+  String resultIssueConflict(String field) {
+    return '$field does not fit the other details';
+  }
+
+  @override
+  String resultIssueInvalid(String field) {
+    return '$field is not valid';
+  }
+
+  @override
+  String get resultAddAuthenticator => 'Add to authenticator';
+
+  @override
+  String get resultAlgorithm => 'Algorithm';
+
+  @override
+  String resultOtpNote(String who) {
+    return 'A secret: History keeps only $who and the account, never the secret itself.';
+  }
+
+  @override
+  String get resultOtpNotKept =>
+      'History keeps only who this code is for, never its secret. Scan the code again to add it to an authenticator.';
+
+  @override
+  String get resultCopyCode => 'Copy code';
+
+  @override
+  String get resultSmdp => 'SM-DP+ address';
+
+  @override
+  String get resultActivationCode => 'Activation code';
+
+  @override
+  String get resultEsimNote =>
+      'To add it, open the eSIM settings of the phone and paste or scan this code there.';
+
+  @override
+  String get resultOpenWallet => 'Open wallet';
+
+  @override
+  String get resultLabel => 'Label';
+
+  @override
+  String get resultCryptoNote =>
+      'Check the address again in the wallet: a payment cannot be undone.';
+
+  @override
+  String get resultDppNote =>
+      'Add the device from the system\'s Wi‑Fi settings: they scan this code themselves.';
+
+  @override
+  String get resultSmartHomeNote =>
+      'Add the device in your smart home app: it scans this code itself.';
+
+  @override
+  String get resultCopyBooking => 'Copy booking';
+
+  @override
+  String get resultFlightStatus => 'Flight status';
+
+  @override
+  String get resultFlight => 'Flight';
+
+  @override
+  String get resultLicenseHidden =>
+      'Name and birth date stay hidden until you ask; never kept in History';
+
+  @override
+  String get resultShowAll => 'Show all';
+
+  @override
+  String get resultName => 'Name';
+
+  @override
+  String get resultIssued => 'Issued';
+
+  @override
+  String get resultLicenseNotKept =>
+      'A driver’s license is never kept in History.';
+
+  @override
+  String get resultRegion => 'Region';
+
+  @override
+  String get resultCheckDigitUnused =>
+      'Does not add up: often unused outside North America';
+
+  @override
+  String get resultCheckDigitWrong => 'Wrong';
+
+  @override
+  String get resultOnlineOff => 'Online details are off';
+
+  @override
+  String resultOnlineSends(String service) {
+    return 'When they are on, only the number is sent, to $service.';
+  }
+
+  @override
+  String get resultPrefix => 'Prefix';
+
+  @override
+  String get resultPrefixDetail =>
+      'Where the number was issued, not where it was made';
+
+  @override
+  String resultExpiredOn(String date) {
+    return 'Expired on $date';
+  }
+
+  @override
+  String get resultExpiredDetail =>
+      'The use-by date has passed: check before you use it.';
+
+  @override
+  String get resultCopyFields => 'Copy fields';
+
+  @override
+  String get resultCopyBytes => 'Copy bytes';
+
+  @override
+  String get resultSaveFile => 'Save file';
+
+  @override
+  String get resultAsRead => 'As read';
+
+  @override
+  String get resultFavouriteAdd => 'Add to favourites';
+
+  @override
+  String get resultFavouriteRemove => 'Remove from favourites';
+
+  @override
+  String get resultScanned => 'Scanned';
+
+  @override
+  String get resultCreated => 'Created';
+
+  @override
+  String get resultOnline => 'Online';
+
+  @override
+  String get resultFromCamera => 'Camera';
+
+  @override
+  String get resultFromImage => 'Picture';
+
+  @override
+  String get resultFromPdf => 'PDF';
+
+  @override
+  String get resultFromScreen => 'Screen area';
+
+  @override
+  String get resultFromShared => 'Shared to the app';
+
+  @override
+  String get resultFromCreated => 'Made in Create';
+
+  @override
+  String get resultFromImported => 'From an export file';
+
+  @override
+  String get resultFolder => 'Folder';
+
+  @override
+  String get resultTags => 'Tags';
+
+  @override
+  String get resultDetails => 'Technical details';
+
+  @override
+  String get resultDetailsHint => 'Format, error correction, bytes';
+
+  @override
+  String get resultMissing => 'This code is no longer in History.';
+
+  @override
+  String get resultContent => 'Content';
+
+  @override
+  String get resultVersion => 'Version';
+
+  @override
+  String get resultEcLevel => 'Error correction';
+
+  @override
+  String get resultTurned => 'Turned';
+
+  @override
+  String get resultMirrored => 'Mirrored';
+
+  @override
+  String get resultInverted => 'Inverted colours';
+
+  @override
+  String get resultSequence => 'Structured append';
+
+  @override
+  String resultSequencePart(int index, int count) {
+    return 'Part $index of $count';
+  }
+
+  @override
+  String get resultAimId => 'AIM ID';
+
+  @override
+  String get resultAimDetail =>
+      'Read by scanners and PLCs to tell formats apart';
+
+  @override
+  String get resultRead => 'Read';
+
+  @override
+  String get resultDetailsNotKept =>
+      'History keeps the format and the text: the version and error correction are known only right after a scan.';
+
+  @override
+  String get resultCopyText => 'Copy text';
+
+  @override
+  String get resultBatchEmpty => 'No codes in this folder.';
+
+  @override
+  String get resultBatchFoot => 'Tap a code to open its page';
+
+  @override
+  String get resultClose => 'Close';
+
+  @override
+  String resultToday(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String resultYesterday(String time) {
+    return 'Yesterday, $time';
+  }
+
+  @override
+  String resultBytes(int count) {
+    return 'Bytes · $count';
+  }
+
+  @override
+  String resultExpiresIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Expires in $count days',
+      one: 'Expires tomorrow',
+      zero: 'Expires today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String resultCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count codes',
+      one: '$count code',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String resultScans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count scans',
+      one: '$count scan',
+    );
+    return '$_temp0';
+  }
 }

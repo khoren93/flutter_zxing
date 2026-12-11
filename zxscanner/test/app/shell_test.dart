@@ -68,7 +68,9 @@ void main() {
 
       container.read(routerProvider).go(resultPath('abc'));
       await tester.pumpAndSettle();
-      expect(find.text('abc'), findsOneWidget);
+      expect(path(container), resultPath('abc'));
+      // No such code in History.
+      expect(find.text('This code is no longer in History.'), findsOneWidget);
     });
   });
 

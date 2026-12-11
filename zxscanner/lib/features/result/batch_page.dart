@@ -1,0 +1,304 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_zxing/scanner.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/l10n.dart';
+import '../../app/routes.dart';
+import '../../data/db/database.dart';
+import '../../data/history.dart';
+import '../../data/providers.dart';
+import '../../platform/capabilities.dart';
+import '../../platform/system_actions.dart';
+import '../../ui/buttons.dart';
+import '../../ui/icons.dart';
+import '../../ui/surfaces.dart';
+import '../../ui/tappable.dart';
+import '../../ui/theme.dart';
+import '../../ui/tokens.dart';
+import '../import/import_start.dart' show showNotice;
+import 'result_code.dart';
+
+/// One code of a batch and how many times it was scanned.
+final class BatchItem {
+  BatchItem(this.row);
+
+  /// The newest scan of the code.
+  final CodeRow row;
+
+  /// How many times it was scanned into the batch.
+  int count = 1;
+}
+
+/// The codes of [rows] (newest first) with repeats counted, in the order of
+/// their newest scan.
+List<BatchItem> batchItems(List<CodeRow> rows) {
+  final Map<(String, String), BatchItem> items =
+      <(String, String), BatchItem>{};
+  for (final CodeRow row in rows) {
+    final (String, String) key = (row.format, row.payload);
+    // A one-time password keeps no text: each stays on its own.
+    if (row.payload.isEmpty) {
+      items[(row.id, '')] = BatchItem(row);
+      continue;
+    }
+    final BatchItem? item = items[key];
+    if (item == null) {
+      items[key] = BatchItem(row);
+    } else {
+      item.count++;
+    }
+  }
+  return items.values.toList();
+}
+
+/// The text of a batch for Copy all and Share all: each code once, a line
+/// each.
+String batchText(List<BatchItem> items) => <String>[
+  for (final BatchItem i in items)
+    if (i.row.payload.isNotEmpty) i.row.payload,
+].join('\n');
+
+final StreamProviderFamily<List<CodeRow>, String> _batchRowsProvider =
+    StreamProvider.autoDispose.family<List<CodeRow>, String>(
+      (Ref ref, String folderId) =>
+          ref.watch(historyProvider).watch(HistoryFilter(folderId: folderId)),
+    );
+
+final StreamProviderFamily<String?, String> _folderNameProvider = StreamProvider
+    .autoDispose
+    .family<String?, String>(
+      (Ref ref, String folderId) => ref
+          .watch(historyProvider)
+          .watchFolders()
+          .map(
+            (List<FolderRow> folders) => <FolderRow?>[
+              ...folders,
+              null,
+            ].firstWhere((FolderRow? f) => f == null || f.id == folderId)?.name,
+          ),
+    );
+
+/// A batch of codes, a folder of History, as one result (board
+/// ZxsResultBatch): its codes with their counts, Copy all and Share all.
+class BatchPage extends ConsumerWidget {
+  const BatchPage({required this.folderId, super.key});
+
+  final String folderId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final AppLocalizations l10n = context.l10n;
+    final String name = ref.watch(_folderNameProvider(folderId)).value ?? '';
+    final List<BatchItem> items = batchItems(
+      ref.watch(_batchRowsProvider(folderId)).value ?? const <CodeRow>[],
+    );
+    final int scans = <int>[for (final BatchItem i in items) i.count]
+        .fold(0, (int a, int b) => a + b);
+    final SystemActions system = ref.read(systemActionsProvider);
+    final bool canShare = ref.watch(capabilitiesProvider).canShare;
+    final String text = batchText(items);
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                space4,
+                space3,
+                space4,
+                space2,
+              ),
+              child: Row(
+                children: <Widget>[
+                  if (Navigator.canPop(context))
+                    ZxIconButton(
+                      icon: ZxIcons.back,
+                      tooltip: l10n.back,
+                      onPressed: () => unawaited(Navigator.maybePop(context)),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  space4,
+                  space2,
+                  space4,
+                  space5,
+                ),
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      ScannerIcon(ZxIcons.list, size: 16, color: c.inkMuted),
+                      const SizedBox(width: 6),
+                      Text(
+                        l10n.scanModeBatch.toUpperCase(),
+                        style: zx.text.caption.copyWith(color: c.inkMuted),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      name,
+                      style: zx.text.largeTitle.copyWith(
+                        color: c.ink,
+                        fontSize: 28,
+                        height: 34 / 28,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${l10n.resultCodes(items.length)} · '
+                    '${l10n.resultScans(scans)}',
+                    style: zx.text.hint.copyWith(color: c.inkMuted),
+                  ),
+                  const SizedBox(height: space4),
+                  if (items.isEmpty)
+                    Text(
+                      l10n.resultBatchEmpty,
+                      style: zx.text.body.copyWith(color: c.inkMuted),
+                    )
+                  else ...<Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: ZxButton(
+                            label: l10n.importCopyAll,
+                            icon: ZxIcons.copy,
+                            kind: ZxButtonKind.primary,
+                            large: true,
+                            expand: true,
+                            onPressed: () async {
+                              await system.copy(text);
+                              if (context.mounted) {
+                                showNotice(
+                                  context,
+                                  ScannerLocalizations.of(context).copied,
+                                );
+                              }
+                            },
+                          ),
+                        ),
+                        if (canShare) ...<Widget>[
+                          const SizedBox(width: space3),
+                          Expanded(
+                            child: ZxButton(
+                              label: l10n.importShareAll,
+                              large: true,
+                              expand: true,
+                              onPressed: () => unawaited(system.share(text)),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: space4),
+                    ZxGroup(
+                      children: <Widget>[
+                        for (final BatchItem item in items) _BatchRow(item),
+                      ],
+                    ),
+                    const SizedBox(height: space3),
+                    Text(
+                      l10n.resultBatchFoot,
+                      textAlign: TextAlign.center,
+                      style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BatchRow extends StatelessWidget {
+  const _BatchRow(this.item);
+
+  final BatchItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    final CodeRow row = item.row;
+    final ResultCode code = ResultCode.stored(row);
+    final BarcodeFormat format = code.barcode.format;
+    final String kind = ScannerLocalizations.of(context).kindOf(code.content);
+    final String title = row.title.isNotEmpty ? row.title : row.payload;
+    return Tappable(
+      onTap: () => unawaited(context.push(resultPath(row.id))),
+      semanticLabel: '$title, $kind, ${item.count}',
+      excludeChildSemantics: true,
+      focusRadius: BorderRadius.circular(radiusMd),
+      builder: (BuildContext context, TapState state) => Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        color: state.hovered || state.pressed
+            ? c.ink.withValues(alpha: state.pressed ? 0.06 : 0.03)
+            : null,
+        padding: const EdgeInsets.fromLTRB(space4, 6, space3, 6),
+        child: Row(
+          children: <Widget>[
+            ScannerIcon(
+              format.isLinear ? ZxIcons.barcode : ZxIcons.qr,
+              size: 22,
+              color: c.inkMuted,
+            ),
+            const SizedBox(width: space3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: zx.text.row.copyWith(color: c.ink),
+                  ),
+                  Text(
+                    format == BarcodeFormat.unknown
+                        ? kind
+                        : '$kind · ${format.displayName}',
+                    style: zx.text.mono.copyWith(
+                      letterSpacing: 0,
+                      color: c.inkMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: space2),
+            Container(
+              constraints: const BoxConstraints(minWidth: 26),
+              height: 26,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: c.lockSoft,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Text(
+                '${item.count}',
+                style: zx.text.label.copyWith(color: c.lockInk),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

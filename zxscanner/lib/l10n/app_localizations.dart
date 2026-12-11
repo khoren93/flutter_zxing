@@ -828,6 +828,984 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{file} · part'**
   String importPart(String file);
+
+  /// Copies a value of the result.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get resultCopy;
+
+  /// Shares the result.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get resultShare;
+
+  /// Shows the code large, to scan it from the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as code'**
+  String get resultShowAsCode;
+
+  /// Searches the web for a text.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get resultSearch;
+
+  /// Searches the web for a product number.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the web'**
+  String get resultSearchWeb;
+
+  /// Opens a link.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get resultOpen;
+
+  /// Opens a link in the app of a known service.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in {service}'**
+  String resultOpenIn(String service);
+
+  /// Opens a link the check found deceptive.
+  ///
+  /// In en, this message translates to:
+  /// **'Open anyway'**
+  String get resultOpenAnyway;
+
+  /// No app could open the link.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here can open this'**
+  String get resultOpenFailed;
+
+  /// Copies a link or a wallet address.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy address'**
+  String get resultCopyAddress;
+
+  /// Headline of the link check when nothing was found.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks safe to open'**
+  String get resultLinkSafe;
+
+  /// The link uses https.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted connection'**
+  String get resultLinkEncrypted;
+
+  /// Under resultLinkEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'The address starts with https'**
+  String get resultLinkHttps;
+
+  /// Under resultLinkEncrypted when the link deceives.
+  ///
+  /// In en, this message translates to:
+  /// **'Encryption says nothing about who runs the site'**
+  String get resultLinkEncryptedNotWho;
+
+  /// The link uses http.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens without https'**
+  String get resultLinkHttp;
+
+  /// Under resultLinkHttp.
+  ///
+  /// In en, this message translates to:
+  /// **'Others on the same network can see what you type'**
+  String get resultLinkHttpDetail;
+
+  /// Headline of the link check for an http link.
+  ///
+  /// In en, this message translates to:
+  /// **'Not encrypted'**
+  String get resultLinkNotEncrypted;
+
+  /// The host has only ASCII letters.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain letters in the address'**
+  String get resultLinkPlainLetters;
+
+  /// Under resultLinkPlainLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing that only looks like another letter'**
+  String get resultLinkPlainLettersDetail;
+
+  /// The host has letters of one alphabet other than Latin, none of them pretending to be Latin.
+  ///
+  /// In en, this message translates to:
+  /// **'No look-alike letters'**
+  String get resultLinkOneAlphabet;
+
+  /// Under resultLinkOneAlphabet: the Punycode form of the host.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser opens it as {address}'**
+  String resultLinkOpensAs(String address);
+
+  /// An online check of a short link, off by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Find out where it leads'**
+  String get resultLinkUnshorten;
+
+  /// Under resultLinkUnshorten.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks {host} without opening the page'**
+  String resultLinkUnshortenDetail(String host);
+
+  /// An online check of a link, off by default. A product name.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Safe Browsing'**
+  String get resultLinkSafeBrowsing;
+
+  /// Under resultLinkSafeBrowsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked: it sends the address to Google'**
+  String get resultLinkSafeBrowsingDetail;
+
+  /// Headline of the link check for a link shortener.
+  ///
+  /// In en, this message translates to:
+  /// **'A short link hides where it leads'**
+  String get resultLinkShort;
+
+  /// Headline of the link check when the address deceives.
+  ///
+  /// In en, this message translates to:
+  /// **'Not the address it seems'**
+  String get resultLinkDeceptive;
+
+  /// An alphabet, as an adjective before "letter" in resultLinkLookalikeLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyrillic'**
+  String get resultScriptCyrillic;
+
+  /// An alphabet, as resultScriptCyrillic.
+  ///
+  /// In en, this message translates to:
+  /// **'Greek'**
+  String get resultScriptGreek;
+
+  /// An alphabet, as resultScriptCyrillic.
+  ///
+  /// In en, this message translates to:
+  /// **'Armenian'**
+  String get resultScriptArmenian;
+
+  /// An alphabet not named, as resultScriptCyrillic.
+  ///
+  /// In en, this message translates to:
+  /// **'foreign'**
+  String get resultScriptOther;
+
+  /// A letter of the host only looks Latin.
+  ///
+  /// In en, this message translates to:
+  /// **'«{letter}» is a {script} letter, not Latin «{latin}»'**
+  String resultLinkLookalikeLetter(String letter, String script, String latin);
+
+  /// A letter of another alphabet among Latin letters.
+  ///
+  /// In en, this message translates to:
+  /// **'«{letter}» is a {script} letter among Latin ones'**
+  String resultLinkMixedLetter(String letter, String script);
+
+  /// A part of the host is all in another alphabet whose letters look Latin.
+  ///
+  /// In en, this message translates to:
+  /// **'Every letter of «{word}» is {script}, not Latin'**
+  String resultLinkLookalikeWord(String word, String script);
+
+  /// Under a look-alike letter: the Punycode host.
+  ///
+  /// In en, this message translates to:
+  /// **'The real address is {address}'**
+  String resultLinkRealAddress(String address);
+
+  /// A name before @ in the link hides the real host.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {host}, not {name}'**
+  String resultLinkUserInfo(String host, String name);
+
+  /// Under resultLinkUserInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'What stands before @ in an address is only a name'**
+  String get resultLinkUserInfoDetail;
+
+  /// Copies a Wi-Fi password.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy password'**
+  String get resultCopyPassword;
+
+  /// Copies the name of an open Wi-Fi network.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy network name'**
+  String get resultCopyNetwork;
+
+  /// Joins the Wi-Fi network.
+  ///
+  /// In en, this message translates to:
+  /// **'Join network'**
+  String get resultWifiJoin;
+
+  /// The Wi-Fi network was joined.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get resultWifiConnected;
+
+  /// The Wi-Fi network was joined.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to {network}'**
+  String resultWifiConnectedTo(String network);
+
+  /// The text shared for a Wi-Fi network.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi‑Fi {network}, password {password}'**
+  String resultWifiShareText(String network, String password);
+
+  /// Joining the Wi-Fi network failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not join the network. Copy the password and join in the system\'s settings.'**
+  String get resultWifiJoinFailed;
+
+  /// In a browser, under a Wi-Fi network.
+  ///
+  /// In en, this message translates to:
+  /// **'A browser cannot join a network. Copy the password, or scan the code with the phone app.'**
+  String get resultWifiWeb;
+
+  /// Where the app cannot join a Wi-Fi network itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Join it in the system\'s Wi‑Fi settings: copy the password first.'**
+  String get resultWifiManual;
+
+  /// Field: the name of a Wi-Fi network.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get resultNetwork;
+
+  /// Field: a Wi-Fi password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get resultPassword;
+
+  /// Field: how a Wi-Fi network is secured.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get resultSecurity;
+
+  /// Field: whether a Wi-Fi network hides its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get resultHidden;
+
+  /// A yes-or-no field.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get resultYes;
+
+  /// A yes-or-no field.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get resultNo;
+
+  /// Hands a contact to the system.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to contacts'**
+  String get resultAddContact;
+
+  /// Calls a phone number.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get resultCall;
+
+  /// Writes a text message to a contact; a short button.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get resultMessage;
+
+  /// Under a contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is added until you tap Add: the card opens in Contacts for a last look.'**
+  String get resultContactNote;
+
+  /// Hands an event to the system.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get resultAddEvent;
+
+  /// Opens the e-mail app.
+  ///
+  /// In en, this message translates to:
+  /// **'Write email'**
+  String get resultWriteEmail;
+
+  /// Field: the recipient of an e-mail or a text message.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get resultTo;
+
+  /// Field: the subject of an e-mail.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get resultSubject;
+
+  /// Field: the text of a message or a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get resultMessageText;
+
+  /// Opens the messages app.
+  ///
+  /// In en, this message translates to:
+  /// **'Write message'**
+  String get resultWriteMessage;
+
+  /// Opens a place in a map app.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Maps'**
+  String get resultOpenMaps;
+
+  /// Field of a place.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude'**
+  String get resultLatitude;
+
+  /// Field of a place.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude'**
+  String get resultLongitude;
+
+  /// Field of a place.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude'**
+  String get resultAltitude;
+
+  /// An altitude in metres.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} m'**
+  String resultMetres(String value);
+
+  /// Field: what a place link searches for.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get resultQuery;
+
+  /// Under a place.
+  ///
+  /// In en, this message translates to:
+  /// **'No map is loaded until you ask.'**
+  String get resultGeoNote;
+
+  /// Copies the amount of a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy amount'**
+  String get resultCopyAmount;
+
+  /// Copies the reference of a Swiss QR-bill.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy reference'**
+  String get resultCopyReference;
+
+  /// Field of a Russian payment (ГОСТ).
+  ///
+  /// In en, this message translates to:
+  /// **'Correspondent account'**
+  String get resultCorrespondentAccount;
+
+  /// Field: the amount of a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get resultAmount;
+
+  /// Field: the currency of a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get resultCurrency;
+
+  /// Copies all the details of a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy details'**
+  String get resultCopyDetails;
+
+  /// Hands a UPI payment to a payment app.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with UPI'**
+  String get resultPayUpi;
+
+  /// Copies a Pix copy-and-paste code.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Pix code'**
+  String get resultCopyPix;
+
+  /// Field: when a payment is due.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get resultDue;
+
+  /// Under a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'ZXScanner never pays. It reads the details and hands them to your bank’s app.'**
+  String get resultPaymentNote;
+
+  /// Headline of the payment check when it found problems.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the details before paying'**
+  String get resultPaymentProblems;
+
+  /// Headline of the payment check when nothing was found.
+  ///
+  /// In en, this message translates to:
+  /// **'The details add up'**
+  String get resultPaymentAddsUp;
+
+  /// A finding of the payment check.
+  ///
+  /// In en, this message translates to:
+  /// **'IBAN checksum is right'**
+  String get resultIbanRight;
+
+  /// A finding of the payment check.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI ID is well formed'**
+  String get resultUpiRight;
+
+  /// A finding of the payment check.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount and currency are read'**
+  String get resultAmountRead;
+
+  /// A problem of a payment: a field is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is missing'**
+  String resultIssueEmpty(String field);
+
+  /// A problem of a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: the check digits do not add up'**
+  String resultIssueChecksum(String field);
+
+  /// A problem of a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is too long'**
+  String resultIssueTooLong(String field);
+
+  /// A problem of a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is out of range'**
+  String resultIssueRange(String field);
+
+  /// A problem of a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} does not fit the other details'**
+  String resultIssueConflict(String field);
+
+  /// A problem of a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is not valid'**
+  String resultIssueInvalid(String field);
+
+  /// Hands a one-time password to an authenticator app.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to authenticator'**
+  String get resultAddAuthenticator;
+
+  /// Field of a one-time password.
+  ///
+  /// In en, this message translates to:
+  /// **'Algorithm'**
+  String get resultAlgorithm;
+
+  /// Under a one-time password just read.
+  ///
+  /// In en, this message translates to:
+  /// **'A secret: History keeps only {who} and the account, never the secret itself.'**
+  String resultOtpNote(String who);
+
+  /// A one-time password opened from History.
+  ///
+  /// In en, this message translates to:
+  /// **'History keeps only who this code is for, never its secret. Scan the code again to add it to an authenticator.'**
+  String get resultOtpNotKept;
+
+  /// Copies an activation or setup code.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get resultCopyCode;
+
+  /// Field of an eSIM: the server that holds it.
+  ///
+  /// In en, this message translates to:
+  /// **'SM-DP+ address'**
+  String get resultSmdp;
+
+  /// The label of an eSIM code as read.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation code'**
+  String get resultActivationCode;
+
+  /// Under an eSIM.
+  ///
+  /// In en, this message translates to:
+  /// **'To add it, open the eSIM settings of the phone and paste or scan this code there.'**
+  String get resultEsimNote;
+
+  /// Hands a crypto payment to a wallet app.
+  ///
+  /// In en, this message translates to:
+  /// **'Open wallet'**
+  String get resultOpenWallet;
+
+  /// Field of a crypto payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get resultLabel;
+
+  /// Under a crypto payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the address again in the wallet: a payment cannot be undone.'**
+  String get resultCryptoNote;
+
+  /// Under a Wi-Fi Easy Connect device.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the device from the system\'s Wi‑Fi settings: they scan this code themselves.'**
+  String get resultDppNote;
+
+  /// Under a smart home device.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the device in your smart home app: it scans this code itself.'**
+  String get resultSmartHomeNote;
+
+  /// Copies the booking reference of a boarding pass.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy booking'**
+  String get resultCopyBooking;
+
+  /// Searches the web for a flight.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight status'**
+  String get resultFlightStatus;
+
+  /// Field of a boarding pass.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight'**
+  String get resultFlight;
+
+  /// Under a driver's license before Show all.
+  ///
+  /// In en, this message translates to:
+  /// **'Name and birth date stay hidden until you ask; never kept in History'**
+  String get resultLicenseHidden;
+
+  /// Shows the hidden fields of a driver's license.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get resultShowAll;
+
+  /// Field: a person's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get resultName;
+
+  /// Field: when a document was issued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued'**
+  String get resultIssued;
+
+  /// Under a driver's license.
+  ///
+  /// In en, this message translates to:
+  /// **'A driver’s license is never kept in History.'**
+  String get resultLicenseNotKept;
+
+  /// Field of a vehicle: where it was made.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get resultRegion;
+
+  /// The check digit of a VIN.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not add up: often unused outside North America'**
+  String get resultCheckDigitUnused;
+
+  /// The check digit of a product number.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong'**
+  String get resultCheckDigitWrong;
+
+  /// A product, book or vehicle: details from the internet are not looked up.
+  ///
+  /// In en, this message translates to:
+  /// **'Online details are off'**
+  String get resultOnlineOff;
+
+  /// Under resultOnlineOff.
+  ///
+  /// In en, this message translates to:
+  /// **'When they are on, only the number is sent, to {service}.'**
+  String resultOnlineSends(String service);
+
+  /// Field of a product number: the country of its GS1 office.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefix'**
+  String get resultPrefix;
+
+  /// Under resultPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the number was issued, not where it was made'**
+  String get resultPrefixDetail;
+
+  /// GS1: the expiry date has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired on {date}'**
+  String resultExpiredOn(String date);
+
+  /// Under resultExpiredOn.
+  ///
+  /// In en, this message translates to:
+  /// **'The use-by date has passed: check before you use it.'**
+  String get resultExpiredDetail;
+
+  /// Copies the fields of GS1 data.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy fields'**
+  String get resultCopyFields;
+
+  /// Copies bytes as hex.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy bytes'**
+  String get resultCopyBytes;
+
+  /// Saves binary data as a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Save file'**
+  String get resultSaveFile;
+
+  /// Label of the text as the code holds it.
+  ///
+  /// In en, this message translates to:
+  /// **'As read'**
+  String get resultAsRead;
+
+  /// Marks the code a favourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get resultFavouriteAdd;
+
+  /// Unmarks a favourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get resultFavouriteRemove;
+
+  /// Tag of a code that was read, not made.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned'**
+  String get resultScanned;
+
+  /// Tag of a code made in Create.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get resultCreated;
+
+  /// Mark of something that sends data to the internet.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get resultOnline;
+
+  /// How a code was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get resultFromCamera;
+
+  /// How a code was read: from a photo or file.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get resultFromImage;
+
+  /// How a code was read.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get resultFromPdf;
+
+  /// How a code was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen area'**
+  String get resultFromScreen;
+
+  /// How a code came.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared to the app'**
+  String get resultFromShared;
+
+  /// How a code came.
+  ///
+  /// In en, this message translates to:
+  /// **'Made in Create'**
+  String get resultFromCreated;
+
+  /// How a code came.
+  ///
+  /// In en, this message translates to:
+  /// **'From an export file'**
+  String get resultFromImported;
+
+  /// The folder of a code in History.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get resultFolder;
+
+  /// The tags of a code in History.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get resultTags;
+
+  /// Opens the technical details of a code.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical details'**
+  String get resultDetails;
+
+  /// Under resultDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Format, error correction, bytes'**
+  String get resultDetailsHint;
+
+  /// The result page of a deleted code.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is no longer in History.'**
+  String get resultMissing;
+
+  /// Technical details: the kind of content.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get resultContent;
+
+  /// Technical details: the symbol version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get resultVersion;
+
+  /// Technical details: the error correction level.
+  ///
+  /// In en, this message translates to:
+  /// **'Error correction'**
+  String get resultEcLevel;
+
+  /// Technical details: how far the code was rotated.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned'**
+  String get resultTurned;
+
+  /// Technical details: whether the code was mirrored.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirrored'**
+  String get resultMirrored;
+
+  /// Technical details: light on dark.
+  ///
+  /// In en, this message translates to:
+  /// **'Inverted colours'**
+  String get resultInverted;
+
+  /// Technical details: a part of a message in several codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Structured append'**
+  String get resultSequence;
+
+  /// Technical details: which part.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {index} of {count}'**
+  String resultSequencePart(int index, int count);
+
+  /// Technical details: the symbology identifier.
+  ///
+  /// In en, this message translates to:
+  /// **'AIM ID'**
+  String get resultAimId;
+
+  /// Under resultAimId.
+  ///
+  /// In en, this message translates to:
+  /// **'Read by scanners and PLCs to tell formats apart'**
+  String get resultAimDetail;
+
+  /// Technical details: how and when the code was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get resultRead;
+
+  /// Technical details of a code from History.
+  ///
+  /// In en, this message translates to:
+  /// **'History keeps the format and the text: the version and error correction are known only right after a scan.'**
+  String get resultDetailsNotKept;
+
+  /// Copies the text of a code.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get resultCopyText;
+
+  /// A batch without codes.
+  ///
+  /// In en, this message translates to:
+  /// **'No codes in this folder.'**
+  String get resultBatchEmpty;
+
+  /// Under the codes of a batch.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a code to open its page'**
+  String get resultBatchFoot;
+
+  /// Closes the code shown large.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get resultClose;
+
+  /// When a code was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String resultToday(String time);
+
+  /// When a code was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday, {time}'**
+  String resultYesterday(String time);
+
+  /// Label of the bytes of a code.
+  ///
+  /// In en, this message translates to:
+  /// **'Bytes · {count}'**
+  String resultBytes(int count);
+
+  /// GS1: the expiry date is close.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Expires today} =1{Expires tomorrow} other{Expires in {count} days}}'**
+  String resultExpiresIn(int count);
+
+  /// How many different codes a batch has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} code} other{{count} codes}}'**
+  String resultCodes(int count);
+
+  /// How many scans a batch has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} scan} other{{count} scans}}'**
+  String resultScans(int count);
 }
 
 class _AppLocalizationsDelegate

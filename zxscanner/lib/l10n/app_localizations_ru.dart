@@ -500,4 +500,589 @@ class AppLocalizationsRu extends AppLocalizations {
   String importPart(String file) {
     return '$file · часть';
   }
+
+  @override
+  String get resultCopy => 'Копировать';
+
+  @override
+  String get resultShare => 'Поделиться';
+
+  @override
+  String get resultShowAsCode => 'Показать кодом';
+
+  @override
+  String get resultSearch => 'Искать';
+
+  @override
+  String get resultSearchWeb => 'Искать в интернете';
+
+  @override
+  String get resultOpen => 'Открыть';
+
+  @override
+  String resultOpenIn(String service) {
+    return 'Открыть в $service';
+  }
+
+  @override
+  String get resultOpenAnyway => 'Всё равно открыть';
+
+  @override
+  String get resultOpenFailed => 'Здесь нечем это открыть';
+
+  @override
+  String get resultCopyAddress => 'Копировать адрес';
+
+  @override
+  String get resultLinkSafe => 'Похоже, открывать безопасно';
+
+  @override
+  String get resultLinkEncrypted => 'Защищённое соединение';
+
+  @override
+  String get resultLinkHttps => 'Адрес начинается с https';
+
+  @override
+  String get resultLinkEncryptedNotWho =>
+      'Шифрование ничего не говорит о том, чей это сайт';
+
+  @override
+  String get resultLinkHttp => 'Открывается без https';
+
+  @override
+  String get resultLinkHttpDetail =>
+      'Другие в той же сети увидят, что вы вводите';
+
+  @override
+  String get resultLinkNotEncrypted => 'Без шифрования';
+
+  @override
+  String get resultLinkPlainLetters => 'В адресе обычные буквы';
+
+  @override
+  String get resultLinkPlainLettersDetail =>
+      'Нет букв, которые лишь похожи на другие';
+
+  @override
+  String get resultLinkOneAlphabet => 'Нет похожих букв из других алфавитов';
+
+  @override
+  String resultLinkOpensAs(String address) {
+    return 'Браузер откроет его как $address';
+  }
+
+  @override
+  String get resultLinkUnshorten => 'Узнать, куда ведёт';
+
+  @override
+  String resultLinkUnshortenDetail(String host) {
+    return 'Спрашивает $host, не открывая страницу';
+  }
+
+  @override
+  String get resultLinkSafeBrowsing => 'Google Safe Browsing';
+
+  @override
+  String get resultLinkSafeBrowsingDetail =>
+      'Не проверено: адрес уходит в Google';
+
+  @override
+  String get resultLinkShort => 'Короткая ссылка скрывает, куда ведёт';
+
+  @override
+  String get resultLinkDeceptive => 'Адрес не тот, каким кажется';
+
+  @override
+  String get resultScriptCyrillic => 'кириллическая';
+
+  @override
+  String get resultScriptGreek => 'греческая';
+
+  @override
+  String get resultScriptArmenian => 'армянская';
+
+  @override
+  String get resultScriptOther => 'иноязычная';
+
+  @override
+  String resultLinkLookalikeLetter(String letter, String script, String latin) {
+    return '«$letter» — $script буква, а не латинская «$latin»';
+  }
+
+  @override
+  String resultLinkMixedLetter(String letter, String script) {
+    return '«$letter» — $script буква среди латинских';
+  }
+
+  @override
+  String resultLinkLookalikeWord(String word, String script) {
+    return 'В «$word» каждая буква — $script, а не латинская';
+  }
+
+  @override
+  String resultLinkRealAddress(String address) {
+    return 'Настоящий адрес — $address';
+  }
+
+  @override
+  String resultLinkUserInfo(String host, String name) {
+    return 'Откроется $host, а не $name';
+  }
+
+  @override
+  String get resultLinkUserInfoDetail =>
+      'То, что стоит до @ в адресе, — просто имя';
+
+  @override
+  String get resultCopyPassword => 'Копировать пароль';
+
+  @override
+  String get resultCopyNetwork => 'Копировать имя сети';
+
+  @override
+  String get resultWifiJoin => 'Подключиться';
+
+  @override
+  String get resultWifiConnected => 'Подключено';
+
+  @override
+  String resultWifiConnectedTo(String network) {
+    return 'Подключено к $network';
+  }
+
+  @override
+  String resultWifiShareText(String network, String password) {
+    return 'Wi‑Fi $network, пароль $password';
+  }
+
+  @override
+  String get resultWifiJoinFailed =>
+      'Не удалось подключиться. Скопируйте пароль и подключитесь в настройках системы.';
+
+  @override
+  String get resultWifiWeb =>
+      'Браузер не может подключиться к сети. Скопируйте пароль или отсканируйте код приложением на телефоне.';
+
+  @override
+  String get resultWifiManual =>
+      'Подключитесь в настройках Wi‑Fi системы, сначала скопировав пароль.';
+
+  @override
+  String get resultNetwork => 'Сеть';
+
+  @override
+  String get resultPassword => 'Пароль';
+
+  @override
+  String get resultSecurity => 'Защита';
+
+  @override
+  String get resultHidden => 'Скрытая';
+
+  @override
+  String get resultYes => 'Да';
+
+  @override
+  String get resultNo => 'Нет';
+
+  @override
+  String get resultAddContact => 'Добавить в контакты';
+
+  @override
+  String get resultCall => 'Позвонить';
+
+  @override
+  String get resultMessage => 'Написать';
+
+  @override
+  String get resultContactNote =>
+      'Ничего не добавится, пока вы не нажмёте «Добавить»: карточка откроется в Контактах для проверки.';
+
+  @override
+  String get resultAddEvent => 'Добавить в календарь';
+
+  @override
+  String get resultWriteEmail => 'Написать письмо';
+
+  @override
+  String get resultTo => 'Кому';
+
+  @override
+  String get resultSubject => 'Тема';
+
+  @override
+  String get resultMessageText => 'Сообщение';
+
+  @override
+  String get resultWriteMessage => 'Написать сообщение';
+
+  @override
+  String get resultOpenMaps => 'Открыть на карте';
+
+  @override
+  String get resultLatitude => 'Широта';
+
+  @override
+  String get resultLongitude => 'Долгота';
+
+  @override
+  String get resultAltitude => 'Высота';
+
+  @override
+  String resultMetres(String value) {
+    return '$value м';
+  }
+
+  @override
+  String get resultQuery => 'Поиск';
+
+  @override
+  String get resultGeoNote => 'Карта не загружается, пока вы не попросите.';
+
+  @override
+  String get resultCopyAmount => 'Копировать сумму';
+
+  @override
+  String get resultCopyReference => 'Копировать референс';
+
+  @override
+  String get resultCorrespondentAccount => 'Корр. счёт';
+
+  @override
+  String get resultAmount => 'Сумма';
+
+  @override
+  String get resultCurrency => 'Валюта';
+
+  @override
+  String get resultCopyDetails => 'Копировать реквизиты';
+
+  @override
+  String get resultPayUpi => 'Оплатить через UPI';
+
+  @override
+  String get resultCopyPix => 'Копировать код Pix';
+
+  @override
+  String get resultDue => 'Оплатить до';
+
+  @override
+  String get resultPaymentNote =>
+      'ZXScanner никогда не платит сам. Он читает реквизиты и передаёт их приложению банка.';
+
+  @override
+  String get resultPaymentProblems => 'Проверьте реквизиты перед оплатой';
+
+  @override
+  String get resultPaymentAddsUp => 'Реквизиты сходятся';
+
+  @override
+  String get resultIbanRight => 'Контрольная сумма IBAN верна';
+
+  @override
+  String get resultUpiRight => 'UPI ID записан верно';
+
+  @override
+  String get resultAmountRead => 'Сумма и валюта прочитаны';
+
+  @override
+  String resultIssueEmpty(String field) {
+    return 'Нет поля «$field»';
+  }
+
+  @override
+  String resultIssueChecksum(String field) {
+    return '$field: контрольные цифры не сходятся';
+  }
+
+  @override
+  String resultIssueTooLong(String field) {
+    return '$field: слишком длинно';
+  }
+
+  @override
+  String resultIssueRange(String field) {
+    return '$field: вне допустимого диапазона';
+  }
+
+  @override
+  String resultIssueConflict(String field) {
+    return '$field: не сочетается с другими реквизитами';
+  }
+
+  @override
+  String resultIssueInvalid(String field) {
+    return '$field: неверное значение';
+  }
+
+  @override
+  String get resultAddAuthenticator => 'Добавить в аутентификатор';
+
+  @override
+  String get resultAlgorithm => 'Алгоритм';
+
+  @override
+  String resultOtpNote(String who) {
+    return 'Это секрет: в Истории остаётся только $who и аккаунт, сам секрет — никогда.';
+  }
+
+  @override
+  String get resultOtpNotKept =>
+      'В Истории сохранено только, для кого этот код, — без секрета. Отсканируйте код снова, чтобы добавить его в аутентификатор.';
+
+  @override
+  String get resultCopyCode => 'Копировать код';
+
+  @override
+  String get resultSmdp => 'Адрес SM-DP+';
+
+  @override
+  String get resultActivationCode => 'Код активации';
+
+  @override
+  String get resultEsimNote =>
+      'Чтобы добавить eSIM, откройте её настройки на телефоне и вставьте или отсканируйте там этот код.';
+
+  @override
+  String get resultOpenWallet => 'Открыть кошелёк';
+
+  @override
+  String get resultLabel => 'Метка';
+
+  @override
+  String get resultCryptoNote =>
+      'Проверьте адрес ещё раз в кошельке: платёж нельзя отменить.';
+
+  @override
+  String get resultDppNote =>
+      'Добавьте устройство в настройках Wi‑Fi системы — они сами сканируют этот код.';
+
+  @override
+  String get resultSmartHomeNote =>
+      'Добавьте устройство в приложении умного дома — оно само сканирует этот код.';
+
+  @override
+  String get resultCopyBooking => 'Копировать бронь';
+
+  @override
+  String get resultFlightStatus => 'Статус рейса';
+
+  @override
+  String get resultFlight => 'Рейс';
+
+  @override
+  String get resultLicenseHidden =>
+      'Имя и дата рождения скрыты, пока вы не попросите; в Историю не сохраняются';
+
+  @override
+  String get resultShowAll => 'Показать всё';
+
+  @override
+  String get resultName => 'Имя';
+
+  @override
+  String get resultIssued => 'Выдано';
+
+  @override
+  String get resultLicenseNotKept =>
+      'Водительские права никогда не сохраняются в Истории.';
+
+  @override
+  String get resultRegion => 'Регион';
+
+  @override
+  String get resultCheckDigitUnused =>
+      'Не сходится: вне Северной Америки часто не используется';
+
+  @override
+  String get resultCheckDigitWrong => 'Неверная';
+
+  @override
+  String get resultOnlineOff => 'Онлайн-сведения выключены';
+
+  @override
+  String resultOnlineSends(String service) {
+    return 'Когда они включены, отправляется только номер — в $service.';
+  }
+
+  @override
+  String get resultPrefix => 'Префикс';
+
+  @override
+  String get resultPrefixDetail => 'Где выдан номер, а не где сделан товар';
+
+  @override
+  String resultExpiredOn(String date) {
+    return 'Срок истёк $date';
+  }
+
+  @override
+  String get resultExpiredDetail =>
+      'Срок годности прошёл: проверьте перед использованием.';
+
+  @override
+  String get resultCopyFields => 'Копировать поля';
+
+  @override
+  String get resultCopyBytes => 'Копировать байты';
+
+  @override
+  String get resultSaveFile => 'Сохранить файл';
+
+  @override
+  String get resultAsRead => 'Как прочитано';
+
+  @override
+  String get resultFavouriteAdd => 'Добавить в избранное';
+
+  @override
+  String get resultFavouriteRemove => 'Убрать из избранного';
+
+  @override
+  String get resultScanned => 'Отсканирован';
+
+  @override
+  String get resultCreated => 'Создан';
+
+  @override
+  String get resultOnline => 'Онлайн';
+
+  @override
+  String get resultFromCamera => 'Камера';
+
+  @override
+  String get resultFromImage => 'Изображение';
+
+  @override
+  String get resultFromPdf => 'PDF';
+
+  @override
+  String get resultFromScreen => 'Область экрана';
+
+  @override
+  String get resultFromShared => 'Отправлено в приложение';
+
+  @override
+  String get resultFromCreated => 'Сделан в «Создании»';
+
+  @override
+  String get resultFromImported => 'Из файла экспорта';
+
+  @override
+  String get resultFolder => 'Папка';
+
+  @override
+  String get resultTags => 'Теги';
+
+  @override
+  String get resultDetails => 'Технические детали';
+
+  @override
+  String get resultDetailsHint => 'Формат, коррекция ошибок, байты';
+
+  @override
+  String get resultMissing => 'Этого кода больше нет в Истории.';
+
+  @override
+  String get resultContent => 'Содержимое';
+
+  @override
+  String get resultVersion => 'Версия';
+
+  @override
+  String get resultEcLevel => 'Коррекция ошибок';
+
+  @override
+  String get resultTurned => 'Поворот';
+
+  @override
+  String get resultMirrored => 'Зеркально';
+
+  @override
+  String get resultInverted => 'Инвертированные цвета';
+
+  @override
+  String get resultSequence => 'Составной код';
+
+  @override
+  String resultSequencePart(int index, int count) {
+    return 'Часть $index из $count';
+  }
+
+  @override
+  String get resultAimId => 'AIM ID';
+
+  @override
+  String get resultAimDetail => 'По нему сканеры и ПЛК различают форматы';
+
+  @override
+  String get resultRead => 'Прочитан';
+
+  @override
+  String get resultDetailsNotKept =>
+      'История хранит формат и текст: версия и коррекция ошибок известны только сразу после сканирования.';
+
+  @override
+  String get resultCopyText => 'Копировать текст';
+
+  @override
+  String get resultBatchEmpty => 'В этой папке нет кодов.';
+
+  @override
+  String get resultBatchFoot => 'Нажмите на код, чтобы открыть его страницу';
+
+  @override
+  String get resultClose => 'Закрыть';
+
+  @override
+  String resultToday(String time) {
+    return 'Сегодня, $time';
+  }
+
+  @override
+  String resultYesterday(String time) {
+    return 'Вчера, $time';
+  }
+
+  @override
+  String resultBytes(int count) {
+    return 'Байты · $count';
+  }
+
+  @override
+  String resultExpiresIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Истекает через $count дней',
+      few: 'Истекает через $count дня',
+      one: 'Истекает через $count день',
+      zero: 'Истекает сегодня',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String resultCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count кодов',
+      few: '$count кода',
+      one: '$count код',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String resultScans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count сканов',
+      few: '$count скана',
+      one: '$count скан',
+    );
+    return '$_temp0';
+  }
 }
