@@ -12,6 +12,10 @@ QueryExecutor openAppDatabase({
   void Function(WasmDatabaseResult result)? onWebStorage,
 }) => driftDatabase(
   name: name,
+  // Android's scanner for other apps runs a second Flutter engine in the
+  // same process: both use one connection, so each sees the other's
+  // changes and they never write at once.
+  native: const DriftNativeOptions(shareAcrossIsolates: true),
   web: DriftWebOptions(
     sqlite3Wasm: Uri.parse('sqlite3.wasm'),
     driftWorker: Uri.parse('drift_worker.js'),
