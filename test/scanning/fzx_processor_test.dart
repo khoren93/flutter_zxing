@@ -693,6 +693,44 @@ void main() {
     }
   });
 
+  test(
+    'a frame the engine fails on is skipped, three in a row stop it',
+    () async {
+      final Uint8List gray = await _codes(200, 160, <(String, int, int)>[
+        ('qr', 30, 30),
+      ]);
+      final _TestFrame code = _TestFrame(gray, 200, 160);
+      // Settings whose formats the engine refuses: every read fails.
+      final Uint8List good = fzxCameraSettings(
+        EngineReadOptions.from(null, const ReaderOptions()),
+      );
+      final Uint8List bad = Uint8List.fromList(<int>[
+        ...good.sublist(0, good.length - 4),
+        ...(ByteData(4)..setUint32(0, 5, Endian.little)).buffer.asUint8List(),
+        ...'bogus'.codeUnits,
+      ]);
+      void process() {
+        camera.results.clear();
+        camera.process(code);
+      }
+
+      camera.send(bad);
+      process();
+      process();
+      expect(camera.errors, isEmpty);
+      expect(camera.results, isEmpty);
+      camera.send(good);
+      expect(camera.read(code)!.barcodes!.barcodes.single.text, 'qr');
+      camera.send(bad);
+      process();
+      process();
+      expect(camera.errors, isEmpty);
+      process();
+      expect(camera.errors, hasLength(1));
+      code.dispose();
+    },
+  );
+
   test('a message it does not know is reported', () {
     camera.send(Uint8List.fromList(<int>[1, 0, 0, 0, 9, 0, 0, 0]));
     camera.send(Uint8List.fromList(<int>[2, 0, 0, 0, 1, 0, 0, 0]));

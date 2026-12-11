@@ -18,6 +18,10 @@
 
 namespace {
 
+// Frames in a row the engine may fail on before the processor gives up, as
+// the scanner did (_maxEngineFailures in scanner_controller.dart).
+constexpr int kMaxFailures = 3;
+
 // Until the first settings: those of EngineReadOptions in Dart.
 struct Settings
 {
@@ -42,6 +46,8 @@ struct Camera : zxc_processor
 	bool hadBarcodes = false;
 	// A "colors" message asks for those of the next frame.
 	bool wantsColors = false;
+	// Frames in a row the engine failed on.
+	int failures = 0;
 	std::vector<uint8_t> out;
 	// The brightness of a frame whose pixels are not next to each other.
 	std::vector<uint8_t> lum;
@@ -245,9 +251,13 @@ int read(Camera* me, const zxc_frame& frame, int32_t window[4], zxc_context* con
 							   window[0], window[1], window[2], window[3], s.formats.c_str(), s.flags, s.binarizer,
 							   s.maxSymbols, s.minLineCount, s.characterSet);
 	if (found < 0) {
-		context->fail(context, fzx_error(me->ctx));
-		return 0;
+		// A frame the engine fails on is skipped, as the scanner did before
+		// zx_camera; only failing again and again stops the processor.
+		if (++me->failures >= kMaxFailures)
+			context->fail(context, fzx_error(me->ctx));
+		return -1;
 	}
+	me->failures = 0;
 	return found;
 }
 
