@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "desktop_menu.h"
 #include "system_channel.h"
 #include "win32_window.h"
 
@@ -32,6 +33,9 @@ class FlutterWindow : public Win32Window {
 
   // The system's actions for the app's codes: joining Wi-Fi.
   std::unique_ptr<SystemChannel> system_channel_;
+
+  // The tray icon, the system-wide keys and the notifications.
+  std::unique_ptr<DesktopMenu> desktop_menu_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

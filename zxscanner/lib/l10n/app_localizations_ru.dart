@@ -3495,4 +3495,27 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get historyExportSoon =>
+      'Экспорт появится в одной из следующих версий.';
+
+  @override
+  String get trayScanArea => 'Сканировать область экрана';
+
+  @override
+  String get trayReadClipboard => 'Прочитать буфер обмена';
+
+  @override
+  String get trayWebcam => 'Сканировать веб-камерой';
+
+  @override
+  String get trayRecent => 'Недавние · нажмите, чтобы скопировать';
+
+  @override
+  String get trayQuit => 'Выйти';
+
+  @override
+  String get trayNoKeys =>
+      'Ctrl+Alt+S и Ctrl+Alt+V работают только в сеансе X11';
 }

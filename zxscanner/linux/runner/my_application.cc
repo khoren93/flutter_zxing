@@ -2,6 +2,7 @@
 
 #include <flutter_linux/flutter_linux.h>
 
+#include "desktop_menu.h"
 #include "flutter/generated_plugin_registrant.h"
 
 struct _MyApplication {
@@ -55,6 +56,13 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+
+  // The tray icon, the system-wide keys and the notifications; they go
+  // with the window.
+  DesktopMenu* desktop_menu = desktop_menu_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)), window);
+  g_object_set_data_full(G_OBJECT(window), "zxscanner-desktop-menu",
+                         desktop_menu, g_object_unref);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }

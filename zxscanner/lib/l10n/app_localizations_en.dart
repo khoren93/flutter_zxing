@@ -3431,4 +3431,26 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get historyExportSoon => 'Export comes in a later version.';
+
+  @override
+  String get trayScanArea => 'Scan an area of the screen';
+
+  @override
+  String get trayReadClipboard => 'Read the clipboard';
+
+  @override
+  String get trayWebcam => 'Scan with the webcam';
+
+  @override
+  String get trayRecent => 'Recent · click to copy';
+
+  @override
+  String get trayQuit => 'Quit';
+
+  @override
+  String get trayNoKeys =>
+      'Ctrl+Alt+S and Ctrl+Alt+V work only in an X11 session';
 }

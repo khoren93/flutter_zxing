@@ -945,5 +945,12 @@
   "transferColumnNone": "Ոչ մեկը",
   "transferColumn": "Սյունակ {name}",
   "transferHeaderRow": "Առաջին տողում սյունակների անուններն են",
-  "transferImportButton": "{count, plural, =0{Ներմուծելու բան չկա} one{Ներմուծել {count} կոդ} other{Ներմուծել {count} կոդ}}"
+  "transferImportButton": "{count, plural, =0{Ներմուծելու բան չկա} one{Ներմուծել {count} կոդ} other{Ներմուծել {count} կոդ}}",
+  "historyExportSoon": "Արտահանումը կհայտնվի հաջորդ տարբերակներից մեկում։",
+  "trayScanArea": "Սկանավորել էկրանի հատվածը",
+  "trayReadClipboard": "Կարդալ սեղմատախտակը",
+  "trayWebcam": "Սկանավորել վեբ-տեսախցիկով",
+  "trayRecent": "Վերջինները · սեղմեք՝ պատճենելու համար",
+  "trayQuit": "Ելք",
+  "trayNoKeys": "Ctrl+Alt+S-ը և Ctrl+Alt+V-ն աշխատում են միայն X11 նստաշրջանում"
 }

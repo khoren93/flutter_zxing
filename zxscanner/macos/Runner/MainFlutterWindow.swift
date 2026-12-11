@@ -97,8 +97,7 @@ final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
     self.window = window
     super.init()
     channel.setMethodCallHandler { [weak self] call, result in
-      self?.handle(call)
-      result(nil)
+      result(self?.handle(call))
     }
   }
 
@@ -111,7 +110,8 @@ final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
     }
   }
 
-  private func handle(_ call: FlutterMethodCall) {
+  /// `show` replies what the system gave: the item and both keys.
+  private func handle(_ call: FlutterMethodCall) -> Any? {
     switch call.method {
     case "show":
       texts = call.arguments as? [String: String] ?? [:]
@@ -125,6 +125,7 @@ final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
         UNUserNotificationCenter.current().delegate = self
       }
       rebuild()
+      return ["tray": item != nil, "keys": hotKeys.count == 2]
     case "recent":
       recent = call.arguments as? [[String: String]] ?? []
       rebuild()
@@ -136,13 +137,17 @@ final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
     default:
       break
     }
+    return nil
   }
 
   private func rebuild() {
     let menu = NSMenu()
-    func add(_ key: String, _ action: Selector, _ keys: String = "") {
+    func add(
+      _ key: String, _ action: Selector, _ keys: String = "",
+      _ mask: NSEvent.ModifierFlags = [.command, .option]
+    ) {
       let entry = NSMenuItem(title: texts[key] ?? key, action: action, keyEquivalent: keys)
-      entry.keyEquivalentModifierMask = [.command, .option]
+      entry.keyEquivalentModifierMask = mask
       entry.target = self
       menu.addItem(entry)
     }
@@ -151,6 +156,10 @@ final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
     add("webcam", #selector(webcam))
     if !recent.isEmpty {
       menu.addItem(.separator())
+      if let heading = texts["recent"] {
+        // No action: shown greyed, as a heading.
+        menu.addItem(NSMenuItem(title: heading, action: nil, keyEquivalent: ""))
+      }
       for (index, code) in recent.enumerated() {
         let entry = NSMenuItem(
           title: code["title"] ?? "", action: #selector(copyRecent(_:)), keyEquivalent: "")
@@ -161,7 +170,9 @@ final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
     }
     menu.addItem(.separator())
     add("open", #selector(openApp))
-    add("quit", #selector(quit))
+    add("settings", #selector(settings), ",", [.command])
+    menu.addItem(.separator())
+    add("quit", #selector(quit), "q", [.command])
     item?.menu = menu
   }
 
@@ -172,6 +183,11 @@ final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
   @objc private func webcam() {
     openApp()
     channel.invokeMethod("command", arguments: "webcam")
+  }
+
+  @objc private func settings() {
+    openApp()
+    channel.invokeMethod("command", arguments: "settings")
   }
 
   @objc private func copyRecent(_ sender: NSMenuItem) {

@@ -3438,4 +3438,27 @@ class AppLocalizationsHy extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get historyExportSoon =>
+      'Արտահանումը կհայտնվի հաջորդ տարբերակներից մեկում։';
+
+  @override
+  String get trayScanArea => 'Սկանավորել էկրանի հատվածը';
+
+  @override
+  String get trayReadClipboard => 'Կարդալ սեղմատախտակը';
+
+  @override
+  String get trayWebcam => 'Սկանավորել վեբ-տեսախցիկով';
+
+  @override
+  String get trayRecent => 'Վերջինները · սեղմեք՝ պատճենելու համար';
+
+  @override
+  String get trayQuit => 'Ելք';
+
+  @override
+  String get trayNoKeys =>
+      'Ctrl+Alt+S-ը և Ctrl+Alt+V-ն աշխատում են միայն X11 նստաշրջանում';
 }

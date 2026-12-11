@@ -4679,5 +4679,33 @@
         "example": "24"
       }
     }
+  },
+  "historyExportSoon": "Export comes in a later version.",
+  "@historyExportSoon": {
+    "description": "Shown for Export until it is built."
+  },
+  "trayScanArea": "Scan an area of the screen",
+  "@trayScanArea": {
+    "description": "Tray menu item (Windows, Linux): select an area of the screen and read its codes. Sentence case, as these menus write."
+  },
+  "trayReadClipboard": "Read the clipboard",
+  "@trayReadClipboard": {
+    "description": "Tray menu item: read the codes in the picture on the clipboard."
+  },
+  "trayWebcam": "Scan with the webcam",
+  "@trayWebcam": {
+    "description": "Tray menu item: open the webcam page."
+  },
+  "trayRecent": "Recent · click to copy",
+  "@trayRecent": {
+    "description": "Heading over the last three codes in the menu bar item and the tray menu; a click on one copies it."
+  },
+  "trayQuit": "Quit",
+  "@trayQuit": {
+    "description": "Tray menu item: quit the app."
+  },
+  "trayNoKeys": "Ctrl+Alt+S and Ctrl+Alt+V work only in an X11 session",
+  "@trayNoKeys": {
+    "description": "Disabled line in the tray menu on Linux under Wayland, where an app cannot take system-wide keys."
   }
 }

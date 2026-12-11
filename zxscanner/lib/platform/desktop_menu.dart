@@ -14,6 +14,9 @@ enum DesktopCommand {
 
   /// Open the webcam page.
   webcam,
+
+  /// Open the settings.
+  settings,
 }
 
 /// The texts of the menu, in the app's language.
@@ -23,23 +26,75 @@ final class DesktopMenuTexts {
     required this.scanArea,
     required this.readClipboard,
     required this.webcam,
+    required this.recent,
     required this.open,
+    required this.settings,
     required this.quit,
+    this.scanAreaKeys,
+    this.clipboardKeys,
+    this.noKeys,
   });
 
   final String scanArea;
   final String readClipboard;
   final String webcam;
+
+  /// The heading over the recent codes.
+  final String recent;
   final String open;
+  final String settings;
   final String quit;
+
+  /// The system-wide keys written beside Scan Screen Area and Read
+  /// Clipboard where the system does not draw them (Windows, Linux).
+  final String? scanAreaKeys;
+  final String? clipboardKeys;
+
+  /// Said in the menu where system-wide keys cannot work (Linux on Wayland).
+  final String? noKeys;
 
   Map<String, String> toMap() => <String, String>{
     'scanArea': scanArea,
     'readClipboard': readClipboard,
     'webcam': webcam,
+    'recent': recent,
     'open': open,
+    'settings': settings,
     'quit': quit,
+    if (scanAreaKeys case final String keys) 'scanAreaKeys': keys,
+    if (clipboardKeys case final String keys) 'clipboardKeys': keys,
+    if (noKeys case final String text) 'noKeys': text,
   };
+}
+
+/// What the system could give the menu: its item in the menu bar or the
+/// tray, and the system-wide keys.
+@immutable
+final class DesktopMenuStatus {
+  const DesktopMenuStatus({required this.tray, required this.keys});
+
+  /// The reply of the runner to `show`; an empty reply means both.
+  factory DesktopMenuStatus.fromReply(Object? reply) => switch (reply) {
+    {'tray': final bool tray, 'keys': final bool keys} => DesktopMenuStatus(
+      tray: tray,
+      keys: keys,
+    ),
+    _ => const DesktopMenuStatus(tray: true, keys: true),
+  };
+
+  /// Neither: phones, the web.
+  static const DesktopMenuStatus none = DesktopMenuStatus(
+    tray: false,
+    keys: false,
+  );
+
+  /// The item in the menu bar or the tray is there (on Linux it needs
+  /// AppIndicator).
+  final bool tray;
+
+  /// The system-wide keys work (not on Linux under Wayland, nor where
+  /// another app holds them).
+  final bool keys;
 }
 
 /// A code of the menu's recent list: a click copies [text].
@@ -53,9 +108,10 @@ final class RecentCode {
   Map<String, String> toMap() => <String, String>{'title': title, 'text': text};
 }
 
-/// The item in the menu bar (macOS) with its system-wide keys, and the
-/// notification after a scan from it (board `ZxsOsMenuBar`). Where the
-/// system has none yet, [supported] is off and the calls do nothing.
+/// The item in the menu bar (macOS) or the tray (Windows, Linux) with its
+/// system-wide keys, and the notification after a scan from it (boards
+/// `ZxsOsMenuBar` and `ZxsOsTray`). Where the system has none,
+/// [supported] is off and the calls do nothing.
 abstract interface class DesktopMenu {
   bool get supported;
 
@@ -65,8 +121,9 @@ abstract interface class DesktopMenu {
   /// The code a notification opens, by its id in History.
   Stream<String> get opened;
 
-  /// Shows the item and turns on the keys.
-  Future<void> show(DesktopMenuTexts texts);
+  /// Shows the item and turns on the keys; tells what of them the system
+  /// gave.
+  Future<DesktopMenuStatus> show(DesktopMenuTexts texts);
 
   /// The last codes, newest first.
   Future<void> setRecent(List<RecentCode> codes);
@@ -79,8 +136,10 @@ abstract interface class DesktopMenu {
   });
 }
 
-/// The menu bar item of macOS, drawn by the runner
-/// (`macos/Runner/MainFlutterWindow.swift`) over `zxscanner/desktop`.
+/// The menu bar item of macOS and the tray icon of Windows and Linux, drawn
+/// by the runners (`macos/Runner/MainFlutterWindow.swift`,
+/// `windows/runner/desktop_menu.cpp`, `linux/runner/desktop_menu.cc`) over
+/// `zxscanner/desktop`.
 class ChannelDesktopMenu implements DesktopMenu {
   ChannelDesktopMenu() {
     _channel.setMethodCallHandler(_handle);
@@ -119,8 +178,10 @@ class ChannelDesktopMenu implements DesktopMenu {
   Stream<String> get opened => _opened.stream;
 
   @override
-  Future<void> show(DesktopMenuTexts texts) =>
-      _channel.invokeMethod<void>('show', texts.toMap());
+  Future<DesktopMenuStatus> show(DesktopMenuTexts texts) async =>
+      DesktopMenuStatus.fromReply(
+        await _channel.invokeMethod<Object?>('show', texts.toMap()),
+      );
 
   @override
   Future<void> setRecent(List<RecentCode> codes) => _channel.invokeMethod<void>(
@@ -140,8 +201,7 @@ class ChannelDesktopMenu implements DesktopMenu {
   });
 }
 
-/// No menu item: phones, the web, and Windows and Linux until their tray
-/// comes.
+/// No menu item: phones and the web.
 class NoDesktopMenu implements DesktopMenu {
   const NoDesktopMenu();
 
@@ -155,7 +215,8 @@ class NoDesktopMenu implements DesktopMenu {
   Stream<String> get opened => const Stream<String>.empty();
 
   @override
-  Future<void> show(DesktopMenuTexts texts) async {}
+  Future<DesktopMenuStatus> show(DesktopMenuTexts texts) async =>
+      DesktopMenuStatus.none;
 
   @override
   Future<void> setRecent(List<RecentCode> codes) async {}
@@ -170,7 +231,11 @@ class NoDesktopMenu implements DesktopMenu {
 
 /// The menu of this system; tests put a fake in its place.
 final Provider<DesktopMenu> desktopMenuProvider = Provider<DesktopMenu>(
-  (Ref ref) => !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS
+  (Ref ref) =>
+      !kIsWeb &&
+          (defaultTargetPlatform == TargetPlatform.macOS ||
+              defaultTargetPlatform == TargetPlatform.windows ||
+              defaultTargetPlatform == TargetPlatform.linux)
       ? ChannelDesktopMenu()
       : const NoDesktopMenu(),
 );

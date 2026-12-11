@@ -945,5 +945,12 @@
   "transferColumnNone": "Нет",
   "transferColumn": "Столбец {name}",
   "transferHeaderRow": "В первой строке названия столбцов",
-  "transferImportButton": "{count, plural, =0{Нечего импортировать} one{Импортировать {count} код} few{Импортировать {count} кода} many{Импортировать {count} кодов} other{Импортировать {count} кода}}"
+  "transferImportButton": "{count, plural, =0{Нечего импортировать} one{Импортировать {count} код} few{Импортировать {count} кода} many{Импортировать {count} кодов} other{Импортировать {count} кода}}",
+  "historyExportSoon": "Экспорт появится в одной из следующих версий.",
+  "trayScanArea": "Сканировать область экрана",
+  "trayReadClipboard": "Прочитать буфер обмена",
+  "trayWebcam": "Сканировать веб-камерой",
+  "trayRecent": "Недавние · нажмите, чтобы скопировать",
+  "trayQuit": "Выйти",
+  "trayNoKeys": "Ctrl+Alt+S и Ctrl+Alt+V работают только в сеансе X11"
 }
