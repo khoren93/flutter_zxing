@@ -19,7 +19,7 @@ ZXScanner keeps these in its own database on your device (in a web browser, in t
 - **My codes** and your saved code styles, including any logo picture you add to a style.
 - **Check-in lists and check-ins**, when you use the Check-in mode.
 - **Settings**, such as the theme, the language and which codes to read. Settings never leave the device, not even with sync.
-- **Answers from online features** (see below): what a service said about a product, book or vehicle number. An answer is reused for 30 days before the number is asked again, and it is kept until the app is removed.
+- **Answers from online features** (see below): what a service said about a product, book or vehicle number. An answer is reused for 30 days before the number is asked again; Clear History deletes it.
 - **A random device id**, made by the app the first time it needs one. It is used to tell your devices apart in check-ins and sync. It is not taken from your hardware and identifies nothing outside the app.
 
 The camera image is used only to find codes, on the device. ZXScanner does not record or keep camera pictures, and it does not keep the photos, files, PDFs or screen areas you read codes from. A PDF password you type is used once and not kept.
@@ -110,7 +110,8 @@ ZXScanner is not directed at children and collects no personal information from 
 - **One code or many:** delete them in History. They go from History, search, widgets and Spotlight at once.
 - **Everything in History:** Settings › Privacy and lock › Clear History.
 
-  Deleted codes are marked as deleted rather than erased at once, so that sync can carry the deletion to your other devices. They stay hidden in the app's database on the device until the app is removed.
+  A deleted code leaves behind a mark with no content, only its id and the time it was deleted, so that sync can carry the deletion to your other devices. Clear History and the end of the time History keeps codes empty the codes at once; a code deleted on its own keeps its content for a day, so that Undo can bring it back, and then loses it.
+- **Answers from online features:** Clear History also deletes them.
 - **Everything on a device:** uninstall the app. In a web browser, delete the site's data in the browser's settings.
 - **Sync data in Google Drive:** on the Google Drive website, open Settings › Manage apps, find ZXScanner and choose Delete hidden app data. You can also remove ZXScanner's access to your account at <https://myaccount.google.com/permissions>.
 - **Sync data in iCloud:** on an iPhone or iPad, open Settings › your name › iCloud › Manage Storage (or Manage Account Storage), choose ZXScanner and delete its data. On a Mac, open System Settings › your name › iCloud › Manage.
