@@ -104,6 +104,44 @@ void main() {
     expect(find.text('Hello'), findsWidgets);
   });
 
+  testWidgets('a date is picked from a calendar or typed', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester, size: desktopSize);
+    await open(tester, c, createFormPath('event'));
+    await type(tester, field('event', 'start'), '2027-03-14 18:30');
+    await tester.tap(find.bySemanticsLabel('Pick a date').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await tester.tap(find.text('20'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    EditableText text(Finder f) => tester.widget<EditableText>(
+      find.descendant(of: f, matching: find.byType(EditableText)),
+    );
+    expect(text(field('event', 'start')).controller.text, '2027-03-20 18:30');
+
+    // The end starts its calendar an hour after the start; cancelled, the
+    // field stays empty.
+    await tester.tap(find.bySemanticsLabel('Pick a date').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(text(field('event', 'end')).controller.text, isEmpty);
+
+    await open(tester, c, createFormPath('gs1'));
+    await type(tester, field('gs1', '17'), '271231');
+    await tester.tap(find.bySemanticsLabel('Pick a date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('15'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(text(field('gs1', '17')).controller.text, '271215');
+  });
+
   testWidgets('a wrong IBAN is marked and nothing can be saved', (
     WidgetTester tester,
   ) async {

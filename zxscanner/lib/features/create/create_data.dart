@@ -98,7 +98,9 @@ CodeSpec? specOfRow(CodeRow row) {
 }
 
 /// Saves a made code into History (origin `created`) with its design, and
-/// into My codes when [mine]. Returns the History row.
+/// into My codes when [mine]. With [replacing], the id of a made code
+/// being edited, it takes that code's place instead of adding one (a new
+/// one when that code is gone). Returns the History row.
 Future<CodeRow> saveMadeCode(
   HistoryRepository history,
   LibraryRepository library, {
@@ -106,29 +108,31 @@ Future<CodeRow> saveMadeCode(
   required DraftBuild build,
   required CodeDesign design,
   bool mine = false,
+  String? replacing,
 }) async {
   // A one-time password keeps no secret in History (D-04), so its form
   // values go without it too.
   final bool secret = draft.kind == CreateKind.otp;
-  final CodeRow row = await history.add(
-    NewCode(
-      origin: CodeOrigin.created,
-      format: draft.format.name,
-      payload: secret ? '' : build.payload ?? '',
-      bytes: build.bytes,
-      kind: historyKind(draft, build),
-      title: historyTitle(draft, build),
-      sourceDetail: draft.fileName,
-      design: SavedDesign(
-        style: design,
-        kind: draft.kind,
-        values: <String, String>{
-          for (final MapEntry<String, String> e in draft.values.entries)
-            if (!(secret && e.key == 'secret')) e.key: e.value,
-        },
-      ).encode(),
-    ),
+  final NewCode code = NewCode(
+    origin: CodeOrigin.created,
+    format: draft.format.name,
+    payload: secret ? '' : build.payload ?? '',
+    bytes: build.bytes,
+    kind: historyKind(draft, build),
+    title: historyTitle(draft, build),
+    sourceDetail: draft.fileName,
+    design: SavedDesign(
+      style: design,
+      kind: draft.kind,
+      values: <String, String>{
+        for (final MapEntry<String, String> e in draft.values.entries)
+          if (!(secret && e.key == 'secret')) e.key: e.value,
+      },
+    ).encode(),
   );
+  final CodeRow row =
+      (replacing == null ? null : await history.replace(replacing, code)) ??
+      await history.add(code);
   if (mine) {
     await library.addMyCode(row.id);
   }

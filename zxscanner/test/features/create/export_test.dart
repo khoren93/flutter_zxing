@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_zxing/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zxscanner/app/routes.dart';
 import 'package:zxscanner/data/db/database.dart';
@@ -72,6 +73,48 @@ void main() {
     await tapLabel(tester, 'Export');
     expect(find.byType(ExportSheet), findsOneWidget);
     expect(await rows(c), hasLength(1));
+  });
+
+  testWidgets('a PDF on paper can fill the page with copies', (
+    WidgetTester tester,
+  ) async {
+    final FakeCodeFiles files = FakeCodeFiles();
+    final FakeCodeMaker maker = FakeCodeMaker();
+    final ProviderContainer c = await pumpApp(
+      tester,
+      files: files,
+      maker: maker,
+    );
+    await open(tester, c, createFormPath('wifi'));
+    await fillWifi(tester);
+    await tapLabel(tester, 'Export');
+    await tapLabel(tester, 'PDF');
+    expect(find.text('Fill the page'), findsNothing, reason: 'no paper yet');
+
+    await tapLabel(tester, 'Paper');
+    await tester.tap(find.text('A4 · 210 × 297 mm').last);
+    await tester.pumpAndSettle();
+    await tapLabel(tester, 'Fill the page');
+    await tapLabel(tester, 'Print');
+    final (BarcodeLabelSheet sheet, List<String> items) = maker.sheets.single;
+    // 5 cm codes 5 mm apart inside 1 cm margins: 3 across; the fake's
+    // codes carry their text under them, which makes them 7.6 cm high: 3
+    // down.
+    expect((sheet.columns, sheet.rows), (3, 3));
+    expect(sheet.paper, PaperSize.a4);
+    expect(sheet.caption, isFalse);
+    expect(sheet.codeSize, closeTo(76.1, 0.1));
+    expect(items, hasLength(9));
+    expect(items.toSet(), <String>{
+      'WIFI:T:WPA;S:Studio 5G;P:lagoon-guest-24;;',
+    });
+    expect(files.sent.last, ('print', 'studio-5g-wifi.pdf'));
+    expect(utf8.decode(files.last!), startsWith('%PDF labels 3x3'));
+
+    await tapLabel(tester, 'One');
+    await tapLabel(tester, 'Print');
+    expect(maker.sheets, hasLength(1));
+    expect(utf8.decode(files.last!), startsWith('%PDF WIFI'));
   });
 
   testWidgets('without a photo library the image goes to Files', (

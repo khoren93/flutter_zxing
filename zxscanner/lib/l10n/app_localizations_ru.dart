@@ -1206,6 +1206,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyLast30Days => 'За 30 дней';
 
   @override
+  String get historyPickDates => 'Выбрать даты…';
+
+  @override
+  String get historyChangeDates => 'Изменить даты';
+
+  @override
   String get historyFolder => 'Папка';
 
   @override
@@ -2677,6 +2683,24 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get createEdit => 'Изменить';
+
+  @override
+  String get createPickDate => 'Выбрать дату';
+
+  @override
+  String get createSaveChanges => 'Сохранить изменения';
+
+  @override
+  String get createChangesSaved => 'Изменения сохранены';
+
+  @override
+  String get createOnThePage => 'На странице';
+
+  @override
+  String get createOnePerPage => 'Один';
+
+  @override
+  String get createFillPage => 'Заполнить лист';
 
   @override
   String get createBrightnessUp => 'Яркость поднята, пока это открыто';

@@ -51,6 +51,7 @@ final class HistoryFilter {
     this.origins,
     this.kinds,
     this.since,
+    this.before,
     this.withNote = false,
   });
 
@@ -76,6 +77,9 @@ final class HistoryFilter {
   /// Only codes added at this moment or later.
   final DateTime? since;
 
+  /// Only codes added before this moment.
+  final DateTime? before;
+
   /// Only codes with a note.
   final bool withNote;
 
@@ -96,6 +100,7 @@ final class HistoryFilter {
       setEquals(other.origins, origins) &&
       setEquals(other.kinds, kinds) &&
       other.since == since &&
+      other.before == before &&
       other.withNote == withNote;
 
   @override
@@ -107,6 +112,7 @@ final class HistoryFilter {
     origins == null ? null : Object.hashAllUnordered(origins!),
     kinds == null ? null : Object.hashAllUnordered(kinds!),
     since,
+    before,
     withNote,
   );
 }
@@ -252,6 +258,27 @@ class HistoryRepository {
       longitude: longitude,
     ),
   );
+
+  /// Puts what [code] holds in place of the made code [id], as Edit in
+  /// Create does: the format, the payload, the kind, the title and the
+  /// design change; the id, the folder, the note, the tags and the place
+  /// stay, and the change time moves on so sync carries it. Returns the
+  /// code as it is now, or `null` when it is deleted.
+  Future<CodeRow?> replace(String id, NewCode code) async {
+    await _update(
+      id,
+      CodesCompanion(
+        format: Value<String>(code.format),
+        payload: Value<String>(code.payload),
+        bytes: Value<Uint8List?>(code.bytes),
+        kind: Value<String>(code.kind),
+        title: Value<String>(code.title),
+        sourceDetail: Value<String?>(code.sourceDetail),
+        design: Value<String?>(code.design),
+      ),
+    );
+    return byId(id);
+  }
 
   /// Marks the codes [ids] deleted.
   Future<void> delete(Iterable<String> ids) => _db.transaction(() async {
@@ -414,6 +441,10 @@ class HistoryRepository {
     if (filter.since case final DateTime since) {
       where.add('c.created_at >= ?');
       args.add(Variable<int>(const EpochMs().toSql(since)));
+    }
+    if (filter.before case final DateTime before) {
+      where.add('c.created_at < ?');
+      args.add(Variable<int>(const EpochMs().toSql(before)));
     }
     if (filter.withNote) {
       where.add("trim(coalesce(c.note, '')) != ''");

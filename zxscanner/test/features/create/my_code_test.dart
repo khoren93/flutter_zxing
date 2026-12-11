@@ -19,7 +19,7 @@ import '../../support/app.dart';
 import '../../support/fake_code_files.dart';
 import '../../support/fake_screen_brightness.dart';
 import '../../support/fake_system_actions.dart';
-import 'create_page_test.dart' show field, open, path;
+import 'create_page_test.dart' show field, open, path, rows, type;
 import 'samples.dart';
 
 /// Saves [draft] into History and My codes, as the form does.
@@ -130,6 +130,34 @@ void main() {
       tester.state<CreateFormPageState>(find.byType(CreateFormPage)).design,
       builtInDesigns['Dots'],
     );
+  });
+
+  testWidgets('Edit saves the code in its place, the same id', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester);
+    final CodeRow row = await addMine(c, wifi);
+    await open(tester, c, AppSection.create.path);
+    unawaited(c.read(routerProvider).push(myCodePath(row.id)));
+    await tester.pumpAndSettle();
+    await tapLabel(tester, 'Edit');
+    expect(find.bySemanticsLabel('Save to My codes'), findsNothing);
+
+    await type(tester, field('wifi', 'ssid'), 'Studio 6G');
+    await tapLabel(tester, 'Save changes');
+    expect(find.text('Changes saved'), findsOneWidget);
+    final List<CodeRow> saved = await rows(c);
+    expect(saved, hasLength(1));
+    expect(saved.single.id, row.id);
+    expect(saved.single.title, 'Studio 6G');
+    expect(saved.single.payload, contains('S:Studio 6G;'));
+    expect(saved.single.updatedAt.isAfter(row.updatedAt), isTrue);
+    final AppDatabase db = c.read(databaseProvider);
+    expect(await db.select(db.myCodes).get(), hasLength(1));
+
+    // An export after it keeps the one row too.
+    await tapLabel(tester, 'Export');
+    expect(await rows(c), hasLength(1));
   });
 
   testWidgets('removing the last code closes the page', (

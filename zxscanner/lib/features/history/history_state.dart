@@ -9,8 +9,8 @@ import '../../data/db/tables.dart';
 import '../../data/history.dart';
 import '../../data/providers.dart';
 
-/// The time filter of History.
-enum HistoryWhen { any, today, week, month }
+/// The time filter of History: [range] is the days the user picked.
+enum HistoryWhen { any, today, week, month, range }
 
 /// Where the codes shown came from.
 enum HistorySource {
@@ -39,6 +39,7 @@ final class HistoryQuery {
     this.kinds = const <String>{},
     this.source = HistorySource.any,
     this.when = HistoryWhen.any,
+    this.range,
     this.folderId,
     this.tagId,
     this.favouritesOnly = false,
@@ -52,6 +53,10 @@ final class HistoryQuery {
   final Set<String> kinds;
   final HistorySource source;
   final HistoryWhen when;
+
+  /// The days picked for [HistoryWhen.range], first and last included, in
+  /// local time.
+  final DateTimeRange? range;
   final String? folderId;
   final String? tagId;
   final bool favouritesOnly;
@@ -80,6 +85,7 @@ final class HistoryQuery {
   /// The repository's filter, with times counted from [now] in local time.
   HistoryFilter filter(DateTime now) {
     final DateTime today = DateTime(now.year, now.month, now.day);
+    final DateTimeRange? days = when == HistoryWhen.range ? range : null;
     return HistoryFilter(
       query: text,
       kinds: kinds.isEmpty ? null : kinds,
@@ -89,7 +95,13 @@ final class HistoryQuery {
         HistoryWhen.today => today,
         HistoryWhen.week => today.subtract(const Duration(days: 6)),
         HistoryWhen.month => today.subtract(const Duration(days: 29)),
+        HistoryWhen.range => days == null ? null : dayOf(days.start),
       },
+      // The day after the last one, at midnight: the calendar's day, a
+      // change of clocks included.
+      before: days == null
+          ? null
+          : DateTime(days.end.year, days.end.month, days.end.day + 1),
       folderId: folderId,
       tagId: tagId,
       favouritesOnly: favouritesOnly,
@@ -102,6 +114,7 @@ final class HistoryQuery {
     Set<String>? kinds,
     HistorySource? source,
     HistoryWhen? when,
+    ValueGetter<DateTimeRange?>? range,
     ValueGetter<String?>? folderId,
     ValueGetter<String?>? tagId,
     bool? favouritesOnly,
@@ -111,6 +124,7 @@ final class HistoryQuery {
     kinds: kinds ?? this.kinds,
     source: source ?? this.source,
     when: when ?? this.when,
+    range: range == null ? this.range : range(),
     folderId: folderId == null ? this.folderId : folderId(),
     tagId: tagId == null ? this.tagId : tagId(),
     favouritesOnly: favouritesOnly ?? this.favouritesOnly,
@@ -131,6 +145,7 @@ final class HistoryQuery {
       setEquals(other.kinds, kinds) &&
       other.source == source &&
       other.when == when &&
+      other.range == range &&
       other.folderId == folderId &&
       other.tagId == tagId &&
       other.favouritesOnly == favouritesOnly &&
@@ -142,6 +157,7 @@ final class HistoryQuery {
     Object.hashAllUnordered(kinds),
     source,
     when,
+    range,
     folderId,
     tagId,
     favouritesOnly,
@@ -249,6 +265,36 @@ String originLabel(AppLocalizations l10n, CodeOrigin origin) =>
       CodeOrigin.created => l10n.historyOriginCreated,
       CodeOrigin.imported => l10n.historyOriginImported,
     };
+
+/// The time filter of [query] in words: "Last 7 days", "1 – 7 Dec";
+/// `null` for any time.
+String? whenLabel(BuildContext context, HistoryQuery query) {
+  final AppLocalizations l10n = context.l10n;
+  return switch (query.when) {
+    HistoryWhen.any => null,
+    HistoryWhen.today => l10n.historyToday,
+    HistoryWhen.week => l10n.historyLast7Days,
+    HistoryWhen.month => l10n.historyLast30Days,
+    HistoryWhen.range => switch (query.range) {
+      final DateTimeRange r => rangeLabel(context, r, DateTime.now()),
+      null => l10n.historyPickDates,
+    },
+  };
+}
+
+/// The days of [range] in a few characters: "7 Dec", "1 Dec – 7 Dec",
+/// with the years when they are not this one.
+String rangeLabel(BuildContext context, DateTimeRange range, DateTime now) {
+  final String locale = Localizations.localeOf(context).toLanguageTag();
+  final DateTime start = dayOf(range.start);
+  final DateTime end = dayOf(range.end);
+  final DateFormat format = start.year == now.year && end.year == now.year
+      ? DateFormat.MMMd(locale)
+      : DateFormat.yMMMd(locale);
+  return start == end
+      ? format.format(start)
+      : '${format.format(start)} – ${format.format(end)}';
+}
 
 // ---------------------------------------------------------------------------
 // Days and times.

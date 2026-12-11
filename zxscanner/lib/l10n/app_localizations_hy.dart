@@ -1183,6 +1183,12 @@ class AppLocalizationsHy extends AppLocalizations {
   String get historyLast30Days => 'Վերջին 30 օրը';
 
   @override
+  String get historyPickDates => 'Ընտրել ամսաթվերը…';
+
+  @override
+  String get historyChangeDates => 'Փոխել ամսաթվերը';
+
+  @override
   String get historyFolder => 'Թղթապանակ';
 
   @override
@@ -2645,6 +2651,24 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get createEdit => 'Խմբագրել';
+
+  @override
+  String get createPickDate => 'Ընտրել ամսաթիվ';
+
+  @override
+  String get createSaveChanges => 'Պահպանել փոփոխությունները';
+
+  @override
+  String get createChangesSaved => 'Փոփոխությունները պահպանված են';
+
+  @override
+  String get createOnThePage => 'Էջում';
+
+  @override
+  String get createOnePerPage => 'Մեկ';
+
+  @override
+  String get createFillPage => 'Լրացնել էջը';
 
   @override
   String get createBrightnessUp =>

@@ -80,6 +80,54 @@ void main() {
       expect((await history.byId(code.id))!.note, isNull);
     });
 
+    test('replace puts a made code in place of the old one', () async {
+      final CodeRow code = await history.add(
+        const NewCode(
+          origin: CodeOrigin.created,
+          format: 'qrCode',
+          payload: 'WIFI:S:Old;;',
+          kind: 'wifi',
+          title: 'Old',
+          design: '{"v":1}',
+        ),
+      );
+      await history.edit(code.id, note: const Value<String?>('desk'));
+      final CodeRow? replaced = await history.replace(
+        code.id,
+        const NewCode(
+          origin: CodeOrigin.created,
+          format: 'microQrCode',
+          payload: 'WIFI:S:New;;',
+          kind: 'wifi',
+          title: 'New',
+          design: '{"v":2}',
+        ),
+      );
+      expect(replaced!.id, code.id);
+      expect(replaced.payload, 'WIFI:S:New;;');
+      expect(replaced.format, 'microQrCode');
+      expect(replaced.title, 'New');
+      expect(replaced.design, '{"v":2}');
+      expect(replaced.note, 'desk', reason: 'the note stays');
+      expect(replaced.createdAt, code.createdAt);
+      expect(replaced.updatedAt.isAfter(code.updatedAt), isTrue);
+      expect((await history.list()).length, 1);
+      expect(await find('New'), <String>['WIFI:S:New;;']);
+
+      await history.delete(<String>[code.id]);
+      expect(
+        await history.replace(
+          code.id,
+          const NewCode(
+            origin: CodeOrigin.created,
+            format: 'qrCode',
+            payload: 'x',
+          ),
+        ),
+        isNull,
+      );
+    });
+
     test('delete marks the row and hides it; restore brings it back', () async {
       final CodeRow a = await add('a');
       final CodeRow b = await add('b');

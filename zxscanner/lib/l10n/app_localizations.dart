@@ -1999,6 +1999,18 @@ abstract class AppLocalizations {
   /// **'Last 30 days'**
   String get historyLast30Days;
 
+  /// Time filter: opens a calendar to pick the first and the last day.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick dates…'**
+  String get historyPickDates;
+
+  /// Button under the time filter: picks other days.
+  ///
+  /// In en, this message translates to:
+  /// **'Change dates'**
+  String get historyChangeDates;
+
   /// Heading of the folder filter and field, and a column.
   ///
   /// In en, this message translates to:
@@ -4602,6 +4614,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get createEdit;
+
+  /// Button in a date field that opens a calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get createPickDate;
+
+  /// Button of a made code being edited: saves it in its place.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get createSaveChanges;
+
+  /// Notice after an edited code is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get createChangesSaved;
+
+  /// Option of a PDF on paper: one code or a page full of copies.
+  ///
+  /// In en, this message translates to:
+  /// **'On the page'**
+  String get createOnThePage;
+
+  /// One code on the page of a PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'One'**
+  String get createOnePerPage;
+
+  /// A PDF page full of copies of the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the page'**
+  String get createFillPage;
 
   /// Note at the bottom of the My codes page.
   ///

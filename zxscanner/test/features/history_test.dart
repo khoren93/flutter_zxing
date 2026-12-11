@@ -11,6 +11,7 @@ import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/history/filters_sheet.dart';
 import 'package:zxscanner/features/history/history_page.dart';
 import 'package:zxscanner/features/history/history_row.dart';
+import 'package:zxscanner/features/history/history_state.dart';
 import 'package:zxscanner/features/history/note_sheet.dart';
 import 'package:zxscanner/features/settings/privacy.dart';
 import 'package:zxscanner/ui/controls.dart';
@@ -186,6 +187,57 @@ void main() {
       await _settle(tester);
       expect(find.byType(HistoryRow), findsNWidgets(2));
       expect(find.text('pub.dev'), findsNothing);
+      await _end(tester);
+    });
+
+    test('picked days filter from the first midnight to the next', () {
+      final HistoryFilter f = HistoryQuery(
+        when: HistoryWhen.range,
+        range: DateTimeRange(
+          start: DateTime(2026, 12, 1, 15),
+          end: DateTime(2026, 12, 7),
+        ),
+      ).filter(DateTime(2026, 12, 12));
+      expect(f.since, DateTime(2026, 12));
+      expect(f.before, DateTime(2026, 12, 8));
+      final HistoryFilter none = const HistoryQuery(when: HistoryWhen.range)
+          .filter(DateTime(2026, 12, 12));
+      expect(none.since, isNull);
+      expect(none.before, isNull);
+    });
+
+    testWidgets('Pick dates asks for the days, Change dates again', (
+      WidgetTester tester,
+    ) async {
+      // Wider than a phone: the test font's square letters overflow the
+      // picker's header at phone width.
+      await _history(tester, size: const Size(700, 1000), seed: _sample);
+      await tester.tap(find.byType(FiltersButton));
+      await _settle(tester);
+      await tester.tap(find.bySemanticsLabel('When').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pick dates…').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(DateRangePickerDialog), findsOneWidget);
+
+      Navigator.of(
+        tester.element(find.byType(DateRangePickerDialog)),
+      ).pop(DateTimeRange(start: DateTime(2020), end: DateTime(2020, 1, 31)));
+      await _settle(tester);
+      expect(find.text('No codes'), findsOneWidget);
+      expect(find.text('Jan 1, 2020 – Jan 31, 2020'), findsOneWidget);
+
+      await tester.tap(find.text('Change dates'));
+      await tester.pumpAndSettle();
+      // The test database's clock is 6 December 2026.
+      Navigator.of(tester.element(find.byType(DateRangePickerDialog))).pop(
+        DateTimeRange(start: DateTime(2026, 12), end: DateTime(2026, 12, 7)),
+      );
+      await _settle(tester);
+      expect(find.text('Show 4 codes'), findsOneWidget);
+      await tester.tap(find.text('Show 4 codes'));
+      await _settle(tester);
+      expect(find.byType(HistoryRow), findsNWidgets(4));
       await _end(tester);
     });
 
@@ -433,6 +485,22 @@ void main() {
   });
 
   group('the desktop table', () {
+    testWidgets('Import opens the import of History', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer container = await _history(
+        tester,
+        size: desktopSize,
+        seed: _sample,
+      );
+      await tester.tap(find.text('Import'));
+      await _settle(tester);
+      final Uri at = container.read(routerProvider).state.uri;
+      expect(at.path, '/history/export');
+      expect(at.queryParameters['mode'], 'import');
+      await _end(tester);
+    });
+
     testWidgets('Cmd-click and Shift-click select, Delete deletes', (
       WidgetTester tester,
     ) async {
