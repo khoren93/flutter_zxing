@@ -441,4 +441,297 @@ class AppLocalizationsEn extends AppLocalizations {
   String importPart(String file) {
     return '$file · part';
   }
+
+  @override
+  String get settingsCodesToRead => 'Codes to read';
+
+  @override
+  String settingsCodesAll(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String settingsCodesSome(int count, int total) {
+    return '$count of $total';
+  }
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsAccent => 'Accent';
+
+  @override
+  String get settingsAccentMint => 'Mint';
+
+  @override
+  String get settingsAccentBlue => 'Blue';
+
+  @override
+  String get settingsAccentViolet => 'Violet';
+
+  @override
+  String get settingsAccentCoral => 'Coral';
+
+  @override
+  String get settingsAccentPink => 'Pink';
+
+  @override
+  String get settingsPrivacyData => 'Privacy and data';
+
+  @override
+  String get settingsOnline => 'Online features';
+
+  @override
+  String get settingsOnlineAllOff => 'All off';
+
+  @override
+  String settingsOnlineSomeOn(int count) {
+    return '$count on';
+  }
+
+  @override
+  String get settingsPrivacy => 'Privacy';
+
+  @override
+  String get settingsAboutApp => 'About';
+
+  @override
+  String settingsAboutVersionLine(String version) {
+    return '$version · free and open source';
+  }
+
+  @override
+  String get settingsMadeWith => 'Made with flutter_zxing';
+
+  @override
+  String get settingsMadeWithDetail =>
+      'The open-source package that reads and makes the codes';
+
+  @override
+  String get settingsFormatsWhich => 'Which codes';
+
+  @override
+  String get settingsFormatsAll => 'All';
+
+  @override
+  String get settingsFormatsOnly => 'Only these';
+
+  @override
+  String get settingsFormats2d => '2D codes';
+
+  @override
+  String get settingsFormats1d => 'Barcodes';
+
+  @override
+  String get settingsFormatsAlso => 'Also';
+
+  @override
+  String get settingsFormatsInverted => 'Light codes on dark';
+
+  @override
+  String get settingsFormatsInvertedDetail =>
+      'Reads codes printed in reverse colours';
+
+  @override
+  String get settingsFormatsMirrored => 'Mirrored codes';
+
+  @override
+  String get settingsFormatsMirroredDetail =>
+      'Seen through glass or in a mirror';
+
+  @override
+  String get settingsFormatsNote =>
+      'Fewer kinds read a little faster and give fewer false reads from printed text. Photos and files always try every kind.';
+
+  @override
+  String get settingsOnlineHeadline => 'Off until you turn them on';
+
+  @override
+  String get settingsOnlineIntro =>
+      'With one off, its result page shows a button that asks once. ZXScanner has no servers of its own.';
+
+  @override
+  String get settingsOnlineLinks => 'Links';
+
+  @override
+  String get settingsOnlineSafeBrowsing => 'Check with Safe Browsing';
+
+  @override
+  String get settingsOnlineSafeBrowsingDetail =>
+      'Sends the link to Google before you open it';
+
+  @override
+  String get settingsOnlineShortLinks => 'See where short links lead';
+
+  @override
+  String get settingsOnlineShortLinksDetail =>
+      'Follows bit.ly and similar links without opening them';
+
+  @override
+  String get settingsOnlineFacts => 'Facts by number';
+
+  @override
+  String get settingsOnlineProducts => 'Products';
+
+  @override
+  String get settingsOnlineProductsDetail => 'Open Food Facts, by barcode';
+
+  @override
+  String get settingsOnlineBooks => 'Books';
+
+  @override
+  String get settingsOnlineBooksDetail => 'Open Library, by ISBN';
+
+  @override
+  String get settingsOnlineVehicles => 'Vehicles';
+
+  @override
+  String get settingsOnlineVehiclesDetail => 'NHTSA vPIC, by VIN';
+
+  @override
+  String get settingsOnlineFoot =>
+      'Scanning, History and Create never need the internet.';
+
+  @override
+  String get settingsPrivacyKeeps => 'What History keeps';
+
+  @override
+  String get settingsKeep => 'Keep codes';
+
+  @override
+  String get settingsKeepDetail =>
+      'Older codes go; favourites and My codes stay';
+
+  @override
+  String get settingsKeepForever => 'Forever';
+
+  @override
+  String get settingsKeepYear => '1 year';
+
+  @override
+  String get settingsKeepMonths3 => '3 months';
+
+  @override
+  String get settingsKeepMonth => '1 month';
+
+  @override
+  String get settingsKeepWeek => '1 week';
+
+  @override
+  String get settingsImages => 'Pictures of the codes';
+
+  @override
+  String get settingsPlace => 'Save the place';
+
+  @override
+  String get settingsPlaceDetail => 'Asks for your location only when on';
+
+  @override
+  String get settingsClear => 'Clear History';
+
+  @override
+  String get settingsClearTitle => 'Clear History?';
+
+  @override
+  String get settingsClearBody =>
+      'Every scanned and created code goes from History on this device.';
+
+  @override
+  String get settingsClearConfirm => 'Clear';
+
+  @override
+  String get settingsCancel => 'Cancel';
+
+  @override
+  String get settingsCleared => 'History is clear';
+
+  @override
+  String get settingsPrivacyNote =>
+      'No accounts, no ads, no tracking. Nothing leaves this device unless you turn on an online feature or sync.';
+
+  @override
+  String get settingsAboutDescription =>
+      'Scan and make codes. Free, without ads, accounts or tracking. Open source.';
+
+  @override
+  String get settingsMadeWithAbout =>
+      'The open-source Flutter package that reads and makes every code here';
+
+  @override
+  String get settingsSourceCode => 'Source code';
+
+  @override
+  String get settingsSourceCodeDetail => 'GitHub';
+
+  @override
+  String get settingsLicences => 'Open-source licences';
+
+  @override
+  String get settingsOnboardingSkip => 'Skip';
+
+  @override
+  String get settingsOnboardingContinue => 'Continue';
+
+  @override
+  String get settingsOnboardingStart => 'Start';
+
+  @override
+  String settingsOnboardingStep(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get settingsOnboardingWelcome => 'Scan and make any code';
+
+  @override
+  String get settingsOnboardingWelcomeBody =>
+      'QR, barcodes, tickets, payments and Wi‑Fi. Free, without ads or an account.';
+
+  @override
+  String get settingsOnboardingPrivate => 'Your codes are yours';
+
+  @override
+  String get settingsOnboardingPrivateBody =>
+      'What you scan and make stays with you.';
+
+  @override
+  String get settingsOnboardingDevice => 'History stays on this device';
+
+  @override
+  String get settingsOnboardingDeviceDetail =>
+      'Sync only to your own iCloud or Google Drive, if you want';
+
+  @override
+  String get settingsOnboardingOffline => 'Offline unless you say so';
+
+  @override
+  String get settingsOnboardingOfflineDetail =>
+      'Each online check is off until you turn it on';
+
+  @override
+  String get settingsOnboardingTracking => 'Nothing is tracked';
+
+  @override
+  String get settingsOnboardingTrackingDetail =>
+      'No accounts, no ads, no analytics';
+
+  @override
+  String get settingsOnboardingCamera => 'Allow the camera';
+
+  @override
+  String get settingsOnboardingCameraBody =>
+      'Only to read codes. Nothing is recorded or saved unless you keep a picture with a code.';
+
+  @override
+  String get settingsOnboardingNotNow => 'Not now: use photos and files';
 }

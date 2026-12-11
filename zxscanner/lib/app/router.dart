@@ -9,7 +9,11 @@ import '../features/import/import_page.dart';
 import '../features/result/result_page.dart';
 import '../features/scan/scan_page.dart';
 import '../features/scan/webcam_page.dart';
+import '../features/settings/about_page.dart';
 import '../features/settings/components_page.dart';
+import '../features/settings/formats_page.dart';
+import '../features/settings/online_page.dart';
+import '../features/settings/privacy_page.dart';
 import '../features/settings/settings_page.dart';
 import 'routes.dart';
 import 'shell.dart';
@@ -61,6 +65,18 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         path: settingsPath,
         builder: (BuildContext context, GoRouterState state) =>
             const SettingsPage(),
+        routes: <RouteBase>[
+          for (final (String path, Widget page) in <(String, Widget)>[
+            (settingsFormatsPath, const FormatsPage()),
+            (settingsOnlinePath, const OnlinePage()),
+            (settingsPrivacyPath, const PrivacyPage()),
+            (settingsAboutPath, const AboutPage()),
+          ])
+            GoRoute(
+              path: path.substring(settingsPath.length + 1),
+              builder: (BuildContext context, GoRouterState state) => page,
+            ),
+        ],
       ),
       if (kDebugMode)
         GoRoute(

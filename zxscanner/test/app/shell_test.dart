@@ -58,7 +58,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(path(container), settingsPath);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (Widget w) => w is Tooltip && w.message == 'Back',
+        ),
+      );
       await tester.pumpAndSettle();
       expect(path(container), AppSection.scan.path);
     });
