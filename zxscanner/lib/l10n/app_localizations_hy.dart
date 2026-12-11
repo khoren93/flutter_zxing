@@ -1048,7 +1048,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get createContrastAdvice =>
-      'Կոդը պետք է ֆոնից մուգ լինի՝ 4:1 և ավելի, որ ցանկացած տեսախցիկ կարդա այն։';
+      'Կոդը պետք է ֆոնից մուգ լինի՝ 3:1 և ավելի, որ ցանկացած տեսախցիկ կարդա այն։';
 
   @override
   String get createBuiltIn => 'Պատրաստի';
@@ -1142,4 +1142,166 @@ class AppLocalizationsHy extends AppLocalizations {
   String createDeleteStyleNamed(String name) {
     return 'Ջնջել «$name»';
   }
+
+  @override
+  String get createExport => 'Արտահանել';
+
+  @override
+  String get createCheck => 'Ստուգում';
+
+  @override
+  String get createCheckOk => 'Պատրաստ է տպելու';
+
+  @override
+  String get createCheckWarn => 'Կարդացվում է, բայց ոչ ամենուր';
+
+  @override
+  String get createCheckBad => 'Չի կարդացվում';
+
+  @override
+  String get createCheckReads => 'Կարդացվում է';
+
+  @override
+  String get createCheckReadsDetail =>
+      'flutter_zxing-ը կարդաց այն և ստացավ նույն տվյալները';
+
+  @override
+  String get createCheckNotReads => 'Հետ չի կարդացվում';
+
+  @override
+  String get createCheckNotReadsDetail =>
+      'Փորձեք ավելի պարզ ոճ կամ ավելի մեծ կոնտրաստ';
+
+  @override
+  String createCheckLogoTooBig(String hides, String restores) {
+    return 'Լոգոն ծածկում է կոդի $hides %-ը, իսկ սխալների ուղղումը վերականգնում է առավելագույնը $restores %';
+  }
+
+  @override
+  String createCheckContrast(String ratio) {
+    return 'Կոնտրաստ $ratio : 1 ամենաբաց կետում';
+  }
+
+  @override
+  String get createCheckContrastOk =>
+      '3 : 1-ից բարձր է, հեռախոսների տեսախցիկները կկարդան այն';
+
+  @override
+  String get createCheckContrastLow =>
+      '3 : 1-ից ցածր է․ հին հեռախոսները և աղոտ լույսը կարող են չկարդալ';
+
+  @override
+  String get createCheckInverted =>
+      'Բաց կոդ մուգ ֆոնի վրա․ որոշ սկաներներ այն չեն տեսնում';
+
+  @override
+  String createCheckLogo(String hides) {
+    return 'Լոգոն ծածկում է կոդի $hides %-ը';
+  }
+
+  @override
+  String createCheckLogoRestores(String restores) {
+    return 'Սխալների ուղղումը վերականգնում է մինչև $restores %';
+  }
+
+  @override
+  String get createCheckLogoUnknown =>
+      'Այս ձևաչափը չի նշում, թե որքան է վերականգնում';
+
+  @override
+  String createCheckSize(String cm) {
+    return 'Տպվում է $cm սմ լայնությունից';
+  }
+
+  @override
+  String createCheckSizeDetail(int px) {
+    return 'Ձեռքի հեռավորությունից․ $px պքս էկրանին';
+  }
+
+  @override
+  String createCheckSummary(String ratio, String cm) {
+    return 'Կարդացվում է · կոնտրաստ $ratio : 1 · $cm սմ-ից';
+  }
+
+  @override
+  String get createFixContrast => 'Ավելի մուգ գույներ';
+
+  @override
+  String get createFixLogoSmaller => 'Փոքրացնել լոգոն';
+
+  @override
+  String get createFixLogoRemove => 'Հեռացնել լոգոն';
+
+  @override
+  String get createFixClassic => 'Վերադառնալ դասական ոճին';
+
+  @override
+  String get createExportAnyway => 'Արտահանել այնպես, ինչպես կա';
+
+  @override
+  String get createExportOff =>
+      'Արտահանումն անջատված է, քանի դեռ կոդը չի կարդացվում։';
+
+  @override
+  String get createImageSize => 'Չափ';
+
+  @override
+  String get createBackgroundAsStyled => 'Ինչպես ոճում';
+
+  @override
+  String get createFrameAndText => 'Շրջանակ և տեքստ';
+
+  @override
+  String get createFileName => 'Ֆայլի անունը';
+
+  @override
+  String get createSvgNote =>
+      'Վեկտոր․ հստակ ցանկացած չափով, դիզայներների և տպարանների համար։';
+
+  @override
+  String get createPaper => 'Թուղթ';
+
+  @override
+  String get createPaperCode => 'Կոդի չափով';
+
+  @override
+  String get createCodeSize => 'Կոդի չափը';
+
+  @override
+  String createCodeSizeDetail(String cm) {
+    return '$cm սմ-ը ամենափոքրն է, որ կարդացվում է';
+  }
+
+  @override
+  String get createLess => 'Փոքր';
+
+  @override
+  String get createMore2 => 'Մեծ';
+
+  @override
+  String get createShare => 'Կիսվել';
+
+  @override
+  String get createPhotos => 'Լուսանկարներ';
+
+  @override
+  String get createFiles => 'Ֆայլեր';
+
+  @override
+  String get createCopy => 'Պատճենել';
+
+  @override
+  String get createPrint => 'Տպել';
+
+  @override
+  String get createFileSaved => 'Ֆայլը պահված է';
+
+  @override
+  String get createImageCopied => 'Նկարը պատճենված է';
+
+  @override
+  String get createSvgCopied => 'SVG-ն պատճենված է';
+
+  @override
+  String get createExportFailed => 'Չհաջողվեց ստեղծել ֆայլը';
 }

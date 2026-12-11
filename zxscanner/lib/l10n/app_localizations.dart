@@ -1900,7 +1900,7 @@ abstract class AppLocalizations {
   /// Advice under the contrast.
   ///
   /// In en, this message translates to:
-  /// **'Keep the code darker than the background, 4:1 or more, so every camera reads it.'**
+  /// **'Keep the code darker than the background, 3:1 or more, so every camera reads it.'**
   String get createContrastAdvice;
 
   /// Label of the built-in logos.
@@ -2076,6 +2076,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete “{name}”'**
   String createDeleteStyleNamed(String name);
+
+  /// Main button of a Create form and title of the export sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get createExport;
+
+  /// Title of the sheet that checks a code before export.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get createCheck;
+
+  /// Verdict of the check: the code reads well.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to print'**
+  String get createCheckOk;
+
+  /// Verdict of the check: the code reads, with a warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads, but not everywhere'**
+  String get createCheckWarn;
+
+  /// Verdict of the check: the code does not read back.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not read'**
+  String get createCheckBad;
+
+  /// Point of the check.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads back'**
+  String get createCheckReads;
+
+  /// Detail of the read back point. flutter_zxing is the name of the reading engine.
+  ///
+  /// In en, this message translates to:
+  /// **'flutter_zxing read it and got the same data'**
+  String get createCheckReadsDetail;
+
+  /// Point of the check.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not read back'**
+  String get createCheckNotReads;
+
+  /// Detail when the code does not read back.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a plainer style or more contrast'**
+  String get createCheckNotReadsDetail;
+
+  /// Why the code does not read.
+  ///
+  /// In en, this message translates to:
+  /// **'The logo hides {hides} % of the code; error correction restores at most {restores} %'**
+  String createCheckLogoTooBig(String hides, String restores);
+
+  /// Point of the check.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast {ratio} : 1 at the lightest point'**
+  String createCheckContrast(String ratio);
+
+  /// Detail of a good contrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Above 3 : 1, so phone cameras read it'**
+  String get createCheckContrastOk;
+
+  /// Detail of a low contrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Below 3 : 1: older phones and dim light may miss it'**
+  String get createCheckContrastLow;
+
+  /// Detail of an inverted code.
+  ///
+  /// In en, this message translates to:
+  /// **'A light code on a dark ground: some readers miss it'**
+  String get createCheckInverted;
+
+  /// Point of the check.
+  ///
+  /// In en, this message translates to:
+  /// **'The logo hides {hides} % of the code'**
+  String createCheckLogo(String hides);
+
+  /// Detail of the logo point.
+  ///
+  /// In en, this message translates to:
+  /// **'Error correction restores up to {restores} %'**
+  String createCheckLogoRestores(String restores);
+
+  /// Detail of the logo point for formats other than QR.
+  ///
+  /// In en, this message translates to:
+  /// **'This format does not say how much it restores'**
+  String get createCheckLogoUnknown;
+
+  /// Point of the check: the smallest print size.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints from {cm} cm wide'**
+  String createCheckSize(String cm);
+
+  /// Detail of the size point.
+  ///
+  /// In en, this message translates to:
+  /// **'At arm’s length; {px} px on a screen'**
+  String createCheckSizeDetail(int px);
+
+  /// Summary of the check at the top of the export sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads back · contrast {ratio} : 1 · from {cm} cm'**
+  String createCheckSummary(String ratio, String cm);
+
+  /// Fix of the check: darkens the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Use darker colours'**
+  String get createFixContrast;
+
+  /// Fix of the check.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the logo smaller'**
+  String get createFixLogoSmaller;
+
+  /// Fix of the check.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the logo'**
+  String get createFixLogoRemove;
+
+  /// Fix of the check.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the classic style'**
+  String get createFixClassic;
+
+  /// Button of the check that ignores a warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as it is'**
+  String get createExportAnyway;
+
+  /// Note under the fixes of an unreadable code.
+  ///
+  /// In en, this message translates to:
+  /// **'Export stays off until the code reads.'**
+  String get createExportOff;
+
+  /// Label of the PNG size.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get createImageSize;
+
+  /// Background choice of an export: the style's own background.
+  ///
+  /// In en, this message translates to:
+  /// **'As styled'**
+  String get createBackgroundAsStyled;
+
+  /// Toggle of an export.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame and text'**
+  String get createFrameAndText;
+
+  /// Field of an export.
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get createFileName;
+
+  /// Note of the SVG export.
+  ///
+  /// In en, this message translates to:
+  /// **'Vector: sharp at any size, for designers and print shops.'**
+  String get createSvgNote;
+
+  /// Label of the PDF paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get createPaper;
+
+  /// Paper choice of a PDF: the page is as big as the code.
+  ///
+  /// In en, this message translates to:
+  /// **'The code’s own size'**
+  String get createPaperCode;
+
+  /// Row of the PDF export: the width of the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Code size'**
+  String get createCodeSize;
+
+  /// Detail of the code size.
+  ///
+  /// In en, this message translates to:
+  /// **'{cm} cm is the smallest that reads'**
+  String createCodeSizeDetail(String cm);
+
+  /// Button of a stepper.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller'**
+  String get createLess;
+
+  /// Button of a stepper.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger'**
+  String get createMore2;
+
+  /// Export action.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get createShare;
+
+  /// Export action: saves to the photo library.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get createPhotos;
+
+  /// Export action: saves a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get createFiles;
+
+  /// Export action.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get createCopy;
+
+  /// Export action.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get createPrint;
+
+  /// Notice after an export is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved'**
+  String get createFileSaved;
+
+  /// Notice after a PNG is copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Image copied'**
+  String get createImageCopied;
+
+  /// Notice after an SVG is copied as text.
+  ///
+  /// In en, this message translates to:
+  /// **'SVG copied'**
+  String get createSvgCopied;
+
+  /// Notice when an export fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not make the file'**
+  String get createExportFailed;
 }
 
 class _AppLocalizationsDelegate

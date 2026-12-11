@@ -167,6 +167,7 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
       useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      showDragHandle: false,
       builder: (BuildContext context) => SaveStyleSheet(
         design: d,
         onSave: (String name, CodeDesign design, bool isDefault) => saveStyle(
@@ -515,7 +516,7 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
           label: l.createLogoSize,
           child: ZxSegmented<double>(
             segments: <ZxSegment<double>>[
-              for (final double s in const <double>[0.12, 0.18, 0.22, 0.28])
+              for (final double s in logoSizes)
                 ZxSegment<double>(s, '${(s * 100).round()} %'),
             ],
             value: logo.size,

@@ -9,6 +9,7 @@ import 'package:zxscanner/app/router.dart';
 import 'package:zxscanner/app/routes.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/providers.dart';
+import 'package:zxscanner/features/create/export_sheet.dart';
 import 'package:zxscanner/platform/code_files.dart';
 
 import '../../support/app.dart';
@@ -72,7 +73,7 @@ void main() {
       'WIFI:T:WPA;S:Studio 5G;P:lagoon-guest-24;;',
     );
 
-    await tester.tap(find.bySemanticsLabel('Save'));
+    await tester.tap(find.bySemanticsLabel('Export'));
     await tester.pumpAndSettle();
     final List<CodeRow> saved = await rows(c);
     expect(saved, hasLength(1));
@@ -84,7 +85,7 @@ void main() {
         jsonDecode(saved.single.design!) as Map<String, Object?>;
     expect(design['kind'], 'wifi');
     expect(design['style'], isA<Map<String, Object?>>());
-    expect(find.text('Saved to History'), findsOneWidget);
+    expect(find.byType(ExportSheet), findsOneWidget);
   });
 
   testWidgets('Save to My codes puts it in My codes too', (
@@ -117,7 +118,7 @@ void main() {
     );
     expect(find.text('1 field to fix'), findsOneWidget);
     expect(find.byType(BarcodeView), findsNothing);
-    await tester.tap(find.bySemanticsLabel('Save'));
+    await tester.tap(find.bySemanticsLabel('Export'));
     await tester.pumpAndSettle();
     expect(await rows(c), isEmpty);
 
@@ -183,7 +184,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('key.bin'), findsOneWidget);
     expect(find.text('3 bytes'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Save'));
+    await tester.tap(find.bySemanticsLabel('Export'));
     await tester.pumpAndSettle();
     final CodeRow row = (await rows(c)).single;
     expect(row.kind, 'binary');

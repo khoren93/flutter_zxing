@@ -283,10 +283,18 @@ class CreateLabelled extends StatelessWidget {
 
 /// A sheet from the bottom: a handle, a title and its content.
 class CreateSheet extends StatelessWidget {
-  const CreateSheet({required this.title, required this.children, super.key});
+  const CreateSheet({
+    required this.title,
+    required this.children,
+    this.action,
+    super.key,
+  });
 
   final String title;
   final List<Widget> children;
+
+  /// Beside the title, such as Close.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -329,12 +337,19 @@ class CreateSheet extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: space4),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: zx.text.title.copyWith(color: c.ink),
-                    ),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            style: zx.text.title.copyWith(color: c.ink),
+                          ),
+                        ),
+                      ),
+                      ?action,
+                    ],
                   ),
                   for (final Widget child in children) ...<Widget>[
                     const SizedBox(height: space4),

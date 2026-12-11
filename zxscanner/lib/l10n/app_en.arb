@@ -1411,7 +1411,7 @@
       }
     }
   },
-  "createContrastAdvice": "Keep the code darker than the background, 4:1 or more, so every camera reads it.",
+  "createContrastAdvice": "Keep the code darker than the background, 3:1 or more, so every camera reads it.",
   "@createContrastAdvice": {
     "description": "Advice under the contrast."
   },
@@ -1548,5 +1548,245 @@
         "example": "Shop"
       }
     }
+  },
+  "createExport": "Export",
+  "@createExport": {
+    "description": "Main button of a Create form and title of the export sheet."
+  },
+  "createCheck": "Check",
+  "@createCheck": {
+    "description": "Title of the sheet that checks a code before export."
+  },
+  "createCheckOk": "Ready to print",
+  "@createCheckOk": {
+    "description": "Verdict of the check: the code reads well."
+  },
+  "createCheckWarn": "Reads, but not everywhere",
+  "@createCheckWarn": {
+    "description": "Verdict of the check: the code reads, with a warning."
+  },
+  "createCheckBad": "Does not read",
+  "@createCheckBad": {
+    "description": "Verdict of the check: the code does not read back."
+  },
+  "createCheckReads": "Reads back",
+  "@createCheckReads": {
+    "description": "Point of the check."
+  },
+  "createCheckReadsDetail": "flutter_zxing read it and got the same data",
+  "@createCheckReadsDetail": {
+    "description": "Detail of the read back point. flutter_zxing is the name of the reading engine."
+  },
+  "createCheckNotReads": "Does not read back",
+  "@createCheckNotReads": {
+    "description": "Point of the check."
+  },
+  "createCheckNotReadsDetail": "Try a plainer style or more contrast",
+  "@createCheckNotReadsDetail": {
+    "description": "Detail when the code does not read back."
+  },
+  "createCheckLogoTooBig": "The logo hides {hides} % of the code; error correction restores at most {restores} %",
+  "@createCheckLogoTooBig": {
+    "description": "Why the code does not read.",
+    "placeholders": {
+      "hides": {
+        "type": "String",
+        "example": "31"
+      },
+      "restores": {
+        "type": "String",
+        "example": "30"
+      }
+    }
+  },
+  "createCheckContrast": "Contrast {ratio} : 1 at the lightest point",
+  "@createCheckContrast": {
+    "description": "Point of the check.",
+    "placeholders": {
+      "ratio": {
+        "type": "String",
+        "example": "4.3"
+      }
+    }
+  },
+  "createCheckContrastOk": "Above 3 : 1, so phone cameras read it",
+  "@createCheckContrastOk": {
+    "description": "Detail of a good contrast."
+  },
+  "createCheckContrastLow": "Below 3 : 1: older phones and dim light may miss it",
+  "@createCheckContrastLow": {
+    "description": "Detail of a low contrast."
+  },
+  "createCheckInverted": "A light code on a dark ground: some readers miss it",
+  "@createCheckInverted": {
+    "description": "Detail of an inverted code."
+  },
+  "createCheckLogo": "The logo hides {hides} % of the code",
+  "@createCheckLogo": {
+    "description": "Point of the check.",
+    "placeholders": {
+      "hides": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "createCheckLogoRestores": "Error correction restores up to {restores} %",
+  "@createCheckLogoRestores": {
+    "description": "Detail of the logo point.",
+    "placeholders": {
+      "restores": {
+        "type": "String",
+        "example": "30"
+      }
+    }
+  },
+  "createCheckLogoUnknown": "This format does not say how much it restores",
+  "@createCheckLogoUnknown": {
+    "description": "Detail of the logo point for formats other than QR."
+  },
+  "createCheckSize": "Prints from {cm} cm wide",
+  "@createCheckSize": {
+    "description": "Point of the check: the smallest print size.",
+    "placeholders": {
+      "cm": {
+        "type": "String",
+        "example": "2.1"
+      }
+    }
+  },
+  "createCheckSizeDetail": "At arm’s length; {px} px on a screen",
+  "@createCheckSizeDetail": {
+    "description": "Detail of the size point.",
+    "placeholders": {
+      "px": {
+        "type": "int",
+        "example": "160"
+      }
+    }
+  },
+  "createCheckSummary": "Reads back · contrast {ratio} : 1 · from {cm} cm",
+  "@createCheckSummary": {
+    "description": "Summary of the check at the top of the export sheet.",
+    "placeholders": {
+      "ratio": {
+        "type": "String",
+        "example": "4.3"
+      },
+      "cm": {
+        "type": "String",
+        "example": "2.1"
+      }
+    }
+  },
+  "createFixContrast": "Use darker colours",
+  "@createFixContrast": {
+    "description": "Fix of the check: darkens the code."
+  },
+  "createFixLogoSmaller": "Make the logo smaller",
+  "@createFixLogoSmaller": {
+    "description": "Fix of the check."
+  },
+  "createFixLogoRemove": "Remove the logo",
+  "@createFixLogoRemove": {
+    "description": "Fix of the check."
+  },
+  "createFixClassic": "Back to the classic style",
+  "@createFixClassic": {
+    "description": "Fix of the check."
+  },
+  "createExportAnyway": "Export as it is",
+  "@createExportAnyway": {
+    "description": "Button of the check that ignores a warning."
+  },
+  "createExportOff": "Export stays off until the code reads.",
+  "@createExportOff": {
+    "description": "Note under the fixes of an unreadable code."
+  },
+  "createImageSize": "Size",
+  "@createImageSize": {
+    "description": "Label of the PNG size."
+  },
+  "createBackgroundAsStyled": "As styled",
+  "@createBackgroundAsStyled": {
+    "description": "Background choice of an export: the style's own background."
+  },
+  "createFrameAndText": "Frame and text",
+  "@createFrameAndText": {
+    "description": "Toggle of an export."
+  },
+  "createFileName": "File name",
+  "@createFileName": {
+    "description": "Field of an export."
+  },
+  "createSvgNote": "Vector: sharp at any size, for designers and print shops.",
+  "@createSvgNote": {
+    "description": "Note of the SVG export."
+  },
+  "createPaper": "Paper",
+  "@createPaper": {
+    "description": "Label of the PDF paper."
+  },
+  "createPaperCode": "The code’s own size",
+  "@createPaperCode": {
+    "description": "Paper choice of a PDF: the page is as big as the code."
+  },
+  "createCodeSize": "Code size",
+  "@createCodeSize": {
+    "description": "Row of the PDF export: the width of the code."
+  },
+  "createCodeSizeDetail": "{cm} cm is the smallest that reads",
+  "@createCodeSizeDetail": {
+    "description": "Detail of the code size.",
+    "placeholders": {
+      "cm": {
+        "type": "String",
+        "example": "2.5"
+      }
+    }
+  },
+  "createLess": "Smaller",
+  "@createLess": {
+    "description": "Button of a stepper."
+  },
+  "createMore2": "Larger",
+  "@createMore2": {
+    "description": "Button of a stepper."
+  },
+  "createShare": "Share",
+  "@createShare": {
+    "description": "Export action."
+  },
+  "createPhotos": "Photos",
+  "@createPhotos": {
+    "description": "Export action: saves to the photo library."
+  },
+  "createFiles": "Files",
+  "@createFiles": {
+    "description": "Export action: saves a file."
+  },
+  "createCopy": "Copy",
+  "@createCopy": {
+    "description": "Export action."
+  },
+  "createPrint": "Print",
+  "@createPrint": {
+    "description": "Export action."
+  },
+  "createFileSaved": "File saved",
+  "@createFileSaved": {
+    "description": "Notice after an export is saved."
+  },
+  "createImageCopied": "Image copied",
+  "@createImageCopied": {
+    "description": "Notice after a PNG is copied."
+  },
+  "createSvgCopied": "SVG copied",
+  "@createSvgCopied": {
+    "description": "Notice after an SVG is copied as text."
+  },
+  "createExportFailed": "Could not make the file",
+  "@createExportFailed": {
+    "description": "Notice when an export fails."
   }
 }

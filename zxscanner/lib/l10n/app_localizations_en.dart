@@ -1047,7 +1047,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createContrastAdvice =>
-      'Keep the code darker than the background, 4:1 or more, so every camera reads it.';
+      'Keep the code darker than the background, 3:1 or more, so every camera reads it.';
 
   @override
   String get createBuiltIn => 'Built in';
@@ -1142,4 +1142,164 @@ class AppLocalizationsEn extends AppLocalizations {
   String createDeleteStyleNamed(String name) {
     return 'Delete “$name”';
   }
+
+  @override
+  String get createExport => 'Export';
+
+  @override
+  String get createCheck => 'Check';
+
+  @override
+  String get createCheckOk => 'Ready to print';
+
+  @override
+  String get createCheckWarn => 'Reads, but not everywhere';
+
+  @override
+  String get createCheckBad => 'Does not read';
+
+  @override
+  String get createCheckReads => 'Reads back';
+
+  @override
+  String get createCheckReadsDetail =>
+      'flutter_zxing read it and got the same data';
+
+  @override
+  String get createCheckNotReads => 'Does not read back';
+
+  @override
+  String get createCheckNotReadsDetail =>
+      'Try a plainer style or more contrast';
+
+  @override
+  String createCheckLogoTooBig(String hides, String restores) {
+    return 'The logo hides $hides % of the code; error correction restores at most $restores %';
+  }
+
+  @override
+  String createCheckContrast(String ratio) {
+    return 'Contrast $ratio : 1 at the lightest point';
+  }
+
+  @override
+  String get createCheckContrastOk => 'Above 3 : 1, so phone cameras read it';
+
+  @override
+  String get createCheckContrastLow =>
+      'Below 3 : 1: older phones and dim light may miss it';
+
+  @override
+  String get createCheckInverted =>
+      'A light code on a dark ground: some readers miss it';
+
+  @override
+  String createCheckLogo(String hides) {
+    return 'The logo hides $hides % of the code';
+  }
+
+  @override
+  String createCheckLogoRestores(String restores) {
+    return 'Error correction restores up to $restores %';
+  }
+
+  @override
+  String get createCheckLogoUnknown =>
+      'This format does not say how much it restores';
+
+  @override
+  String createCheckSize(String cm) {
+    return 'Prints from $cm cm wide';
+  }
+
+  @override
+  String createCheckSizeDetail(int px) {
+    return 'At arm’s length; $px px on a screen';
+  }
+
+  @override
+  String createCheckSummary(String ratio, String cm) {
+    return 'Reads back · contrast $ratio : 1 · from $cm cm';
+  }
+
+  @override
+  String get createFixContrast => 'Use darker colours';
+
+  @override
+  String get createFixLogoSmaller => 'Make the logo smaller';
+
+  @override
+  String get createFixLogoRemove => 'Remove the logo';
+
+  @override
+  String get createFixClassic => 'Back to the classic style';
+
+  @override
+  String get createExportAnyway => 'Export as it is';
+
+  @override
+  String get createExportOff => 'Export stays off until the code reads.';
+
+  @override
+  String get createImageSize => 'Size';
+
+  @override
+  String get createBackgroundAsStyled => 'As styled';
+
+  @override
+  String get createFrameAndText => 'Frame and text';
+
+  @override
+  String get createFileName => 'File name';
+
+  @override
+  String get createSvgNote =>
+      'Vector: sharp at any size, for designers and print shops.';
+
+  @override
+  String get createPaper => 'Paper';
+
+  @override
+  String get createPaperCode => 'The code’s own size';
+
+  @override
+  String get createCodeSize => 'Code size';
+
+  @override
+  String createCodeSizeDetail(String cm) {
+    return '$cm cm is the smallest that reads';
+  }
+
+  @override
+  String get createLess => 'Smaller';
+
+  @override
+  String get createMore2 => 'Larger';
+
+  @override
+  String get createShare => 'Share';
+
+  @override
+  String get createPhotos => 'Photos';
+
+  @override
+  String get createFiles => 'Files';
+
+  @override
+  String get createCopy => 'Copy';
+
+  @override
+  String get createPrint => 'Print';
+
+  @override
+  String get createFileSaved => 'File saved';
+
+  @override
+  String get createImageCopied => 'Image copied';
+
+  @override
+  String get createSvgCopied => 'SVG copied';
+
+  @override
+  String get createExportFailed => 'Could not make the file';
 }

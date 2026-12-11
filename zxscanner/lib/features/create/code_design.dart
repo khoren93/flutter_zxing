@@ -18,6 +18,9 @@ enum FrameCorners { square, small, large }
 /// The built-in signs a logo can be.
 enum LogoSign { wifi, link, phone, mail }
 
+/// The logo sizes offered, as a fraction of the code's width.
+const List<double> logoSizes = <double>[0.12, 0.18, 0.22, 0.28];
+
 /// A logo: a built-in sign or the user's picture (a PNG, at most 256 px).
 @immutable
 final class LogoDesign {

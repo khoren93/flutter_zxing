@@ -148,7 +148,7 @@ void main() {
     expect(find.byType(StylePage), findsNothing);
     // Not a named style any more: red is not in Dots.
     expect(find.text('Style'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Save'));
+    await tester.tap(find.bySemanticsLabel('Export'));
     await tester.pumpAndSettle();
     final Map<String, Object?> style = savedStyle((await rows(c)).single);
     expect(style['modules'], 'circle');
@@ -227,7 +227,7 @@ void main() {
     expect(find.textContaining('rises to M'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Done'));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Save'));
+    await tester.tap(find.bySemanticsLabel('Export'));
     await tester.pumpAndSettle();
     final Map<String, Object?> style = savedStyle((await rows(c)).single);
     expect(style['logo'], <String, Object?>{
@@ -255,7 +255,7 @@ void main() {
     expect(find.byKey(const ValueKey<String>('create-style')), findsNothing);
     await tester.tap(find.bySemanticsLabel('Soft'));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Save').first);
+    await tester.tap(find.bySemanticsLabel('Export'));
     await tester.pumpAndSettle();
     expect(savedStyle((await rows(c)).single)['modules'], 'rounded');
   });

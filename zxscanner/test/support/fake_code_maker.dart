@@ -7,8 +7,8 @@ import 'package:zxscanner/platform/code_maker.dart';
 import 'codes.dart';
 
 /// [CodeMaker] without the engine: every code is a blank 21 × 21 matrix,
-/// and a "picture" is the payload's text, read back as it was written
-/// unless [unreadable].
+/// and a "picture" is the payload's text (bytes in base64 after `bytes:`),
+/// read back as it was written unless [unreadable].
 class FakeCodeMaker implements CodeMaker {
   /// The specs encoded, in order.
   final List<CodeSpec> encoded = <CodeSpec>[];
@@ -31,7 +31,16 @@ class FakeCodeMaker implements CodeMaker {
       height: 21,
       modules: Uint8List(21 * 21),
       quietZone: 1,
-      text: spec.payload,
+      text: switch (spec.bytes) {
+        final Uint8List bytes => 'bytes:${base64Encode(bytes)}',
+        null => spec.payload,
+      },
+      // As the engine: a logo raises a QR code's error correction.
+      errorCorrection: spec.format == BarcodeFormat.qrCode
+          ? style.logo?.neededErrorCorrection ??
+                spec.errorCorrection ??
+                ErrorCorrection.medium
+          : null,
     );
   }
 
@@ -55,6 +64,20 @@ class FakeCodeMaker implements CodeMaker {
   }) async => Uint8List.fromList(utf8.encode('%PDF ${symbol.text}'));
 
   @override
-  Future<Barcode?> read(Uint8List png) async =>
-      unreadable ? null : qr(utf8.decode(png));
+  Future<Barcode?> read(Uint8List png) async {
+    if (unreadable) {
+      return null;
+    }
+    final String text = utf8.decode(png);
+    if (text.startsWith('bytes:')) {
+      final Barcode code = qr('');
+      return Barcode(
+        format: code.format,
+        text: '',
+        bytes: base64Decode(text.substring(6)),
+        position: code.position,
+      );
+    }
+    return qr(text);
+  }
 }

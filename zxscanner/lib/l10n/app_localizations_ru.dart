@@ -1062,7 +1062,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get createContrastAdvice =>
-      'Код должен быть темнее фона, от 4:1, чтобы его читала любая камера.';
+      'Код должен быть темнее фона, от 3:1, чтобы его читала любая камера.';
 
   @override
   String get createBuiltIn => 'Готовые';
@@ -1157,4 +1157,165 @@ class AppLocalizationsRu extends AppLocalizations {
   String createDeleteStyleNamed(String name) {
     return 'Удалить «$name»';
   }
+
+  @override
+  String get createExport => 'Экспорт';
+
+  @override
+  String get createCheck => 'Проверка';
+
+  @override
+  String get createCheckOk => 'Готов к печати';
+
+  @override
+  String get createCheckWarn => 'Читается, но не везде';
+
+  @override
+  String get createCheckBad => 'Не читается';
+
+  @override
+  String get createCheckReads => 'Читается';
+
+  @override
+  String get createCheckReadsDetail =>
+      'flutter_zxing прочитал его и получил те же данные';
+
+  @override
+  String get createCheckNotReads => 'Не читается обратно';
+
+  @override
+  String get createCheckNotReadsDetail =>
+      'Попробуйте стиль проще или больше контраста';
+
+  @override
+  String createCheckLogoTooBig(String hides, String restores) {
+    return 'Логотип закрывает $hides % кода, а коррекция ошибок восстанавливает не больше $restores %';
+  }
+
+  @override
+  String createCheckContrast(String ratio) {
+    return 'Контраст $ratio : 1 в самом светлом месте';
+  }
+
+  @override
+  String get createCheckContrastOk =>
+      'Выше 3 : 1, камеры телефонов его прочитают';
+
+  @override
+  String get createCheckContrastLow =>
+      'Ниже 3 : 1: старые телефоны и тусклый свет могут его не прочитать';
+
+  @override
+  String get createCheckInverted =>
+      'Светлый код на тёмном фоне: некоторые сканеры его не видят';
+
+  @override
+  String createCheckLogo(String hides) {
+    return 'Логотип закрывает $hides % кода';
+  }
+
+  @override
+  String createCheckLogoRestores(String restores) {
+    return 'Коррекция ошибок восстанавливает до $restores %';
+  }
+
+  @override
+  String get createCheckLogoUnknown =>
+      'Этот формат не сообщает, сколько он восстанавливает';
+
+  @override
+  String createCheckSize(String cm) {
+    return 'Печатается от $cm см в ширину';
+  }
+
+  @override
+  String createCheckSizeDetail(int px) {
+    return 'С вытянутой руки; $px пикс. на экране';
+  }
+
+  @override
+  String createCheckSummary(String ratio, String cm) {
+    return 'Читается · контраст $ratio : 1 · от $cm см';
+  }
+
+  @override
+  String get createFixContrast => 'Сделать цвета темнее';
+
+  @override
+  String get createFixLogoSmaller => 'Уменьшить логотип';
+
+  @override
+  String get createFixLogoRemove => 'Убрать логотип';
+
+  @override
+  String get createFixClassic => 'Вернуть классический стиль';
+
+  @override
+  String get createExportAnyway => 'Экспортировать как есть';
+
+  @override
+  String get createExportOff => 'Экспорт недоступен, пока код не читается.';
+
+  @override
+  String get createImageSize => 'Размер';
+
+  @override
+  String get createBackgroundAsStyled => 'Как в стиле';
+
+  @override
+  String get createFrameAndText => 'Рамка и текст';
+
+  @override
+  String get createFileName => 'Имя файла';
+
+  @override
+  String get createSvgNote =>
+      'Вектор: чёткий в любом размере, для дизайнеров и типографий.';
+
+  @override
+  String get createPaper => 'Бумага';
+
+  @override
+  String get createPaperCode => 'По размеру кода';
+
+  @override
+  String get createCodeSize => 'Размер кода';
+
+  @override
+  String createCodeSizeDetail(String cm) {
+    return '$cm см — самый маленький, что читается';
+  }
+
+  @override
+  String get createLess => 'Меньше';
+
+  @override
+  String get createMore2 => 'Больше';
+
+  @override
+  String get createShare => 'Поделиться';
+
+  @override
+  String get createPhotos => 'Фото';
+
+  @override
+  String get createFiles => 'Файлы';
+
+  @override
+  String get createCopy => 'Копировать';
+
+  @override
+  String get createPrint => 'Печать';
+
+  @override
+  String get createFileSaved => 'Файл сохранён';
+
+  @override
+  String get createImageCopied => 'Картинка скопирована';
+
+  @override
+  String get createSvgCopied => 'SVG скопирован';
+
+  @override
+  String get createExportFailed => 'Не удалось создать файл';
 }

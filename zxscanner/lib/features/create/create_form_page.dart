@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
 import '../../app/layout.dart';
+import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../platform/code_files.dart';
 import '../../platform/code_maker.dart';
@@ -20,6 +21,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../import/import_start.dart' show showNotice;
+import 'code_check.dart';
 import 'code_design.dart';
 import 'code_image.dart';
 import 'create_data.dart';
@@ -27,6 +29,7 @@ import 'create_draft.dart';
 import 'create_fields.dart';
 import 'create_kinds.dart';
 import 'create_widgets.dart';
+import 'export_sheet.dart';
 import 'style_editor.dart';
 
 /// A kind's form (boards ZxsCreateForm and ZxsCreateDesktop): the live code
@@ -68,6 +71,10 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   /// Set once a save was tried: every problem is shown then.
   bool _showAll = false;
   bool _saving = false;
+
+  /// The History row of this code as it is now, once saved: an export
+  /// saves it once, and My codes takes the same row.
+  (CodeSpec, CodeDesign, CodeRow)? _saved;
 
   CreateDraft get draft => _draft;
   CodeDesign get design => _design;
@@ -202,8 +209,35 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
 
   bool get _ready => _build.ok && _encodeError == null && _symbol != null;
 
-  Future<void> _save({required bool mine}) async {
-    if (!_build.ok || _encodeError != null) {
+  /// Saves the code into History once for what it is now; [mine] puts it
+  /// into My codes too.
+  Future<CodeRow?> _saveOnce({bool mine = false}) async {
+    final CodeSpec? spec = _spec;
+    if (spec == null) {
+      return null;
+    }
+    final (CodeSpec, CodeDesign, CodeRow)? saved = _saved;
+    if (saved != null && saved.$1 == spec && saved.$2 == _design) {
+      if (mine) {
+        await ref.read(libraryProvider).addMyCode(saved.$3.id);
+      }
+      return saved.$3;
+    }
+    final CodeDesign design = _design;
+    final CodeRow row = await saveMadeCode(
+      ref.read(historyProvider),
+      ref.read(libraryProvider),
+      draft: _draft,
+      build: _build,
+      design: design,
+      mine: mine,
+    );
+    _saved = (spec, design, row);
+    return row;
+  }
+
+  Future<void> _saveMine() async {
+    if (!_ready) {
       setState(() => _showAll = true);
       return;
     }
@@ -212,20 +246,86 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     }
     setState(() => _saving = true);
     try {
-      await saveMadeCode(
-        ref.read(historyProvider),
-        ref.read(libraryProvider),
-        draft: _draft,
-        build: _build,
-        design: _design,
-        mine: mine,
-      );
+      await _saveOnce(mine: true);
       if (mounted) {
-        showNotice(
-          context,
-          mine ? context.l10n.createAddedToMine : context.l10n.createSaved,
-        );
+        showNotice(context, context.l10n.createAddedToMine);
       }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
+  }
+
+  bool get _fixedStyle => _draft.kind == CreateKind.swiss;
+
+  /// The design the check looks at: a QR-bill is black on white.
+  CodeDesign get _checkedDesign => _fixedStyle ? const CodeDesign() : _design;
+
+  Future<CodeCheck> _checkWith(CodeSpec spec, CodeDesign design) async {
+    final CodeMaker maker = ref.read(codeMakerProvider);
+    final BarcodeStyle style = _fixedStyle
+        ? BarcodeStyle.swissQrBill
+        : design.toStyle();
+    final BarcodeSymbol symbol = await encodeCached(maker, spec, style);
+    return CodeCheck.run(
+      maker,
+      spec: spec,
+      symbol: symbol,
+      style: style,
+      design: _fixedStyle ? const CodeDesign() : design,
+    );
+  }
+
+  /// Checks the code, shows the check unless all is well, saves it into
+  /// History and opens the export.
+  Future<void> _export() async {
+    final CodeSpec? spec = _spec;
+    if (!_ready || spec == null) {
+      setState(() => _showAll = true);
+      return;
+    }
+    if (_saving) {
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      CodeCheck check = await _checkWith(spec, _checkedDesign);
+      if (!mounted) {
+        return;
+      }
+      if (check.verdict != CheckLevel.ok) {
+        final bool go = await showCheck(
+          context,
+          spec: spec,
+          design: _checkedDesign,
+          check: check,
+          fixed: _fixedStyle,
+          run: (CodeDesign d) => _checkWith(spec, d),
+          onDesign: setDesign,
+        );
+        if (!go || !mounted) {
+          return;
+        }
+        check = await _checkWith(spec, _checkedDesign);
+        if (check.verdict == CheckLevel.bad || !mounted) {
+          return;
+        }
+      }
+      final CodeRow? row = await _saveOnce();
+      if (row == null || !mounted) {
+        return;
+      }
+      await showExport(
+        context,
+        ExportJob(
+          spec: spec,
+          design: _design,
+          check: check,
+          fixed: _fixedStyle,
+          fileName: exportFileName(row.title, _draft.kind.name),
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() => _saving = false);
@@ -281,8 +381,8 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     final Widget footer = _Footer(
       ready: _ready,
       saving: _saving,
-      onSave: () => unawaited(_save(mine: false)),
-      onMine: () => unawaited(_save(mine: true)),
+      onExport: () => unawaited(_export()),
+      onMine: () => unawaited(_saveMine()),
     );
     final String title = tileName(l, _draft.kind);
     final double bottom = MediaQuery.paddingOf(context).bottom;
@@ -787,18 +887,18 @@ class _Preview extends StatelessWidget {
   }
 }
 
-/// Save to My codes and Save, or the problems first.
+/// Save to My codes and Export, or the problems first.
 class _Footer extends StatelessWidget {
   const _Footer({
     required this.ready,
     required this.saving,
-    required this.onSave,
+    required this.onExport,
     required this.onMine,
   });
 
   final bool ready;
   final bool saving;
-  final VoidCallback onSave;
+  final VoidCallback onExport;
   final VoidCallback onMine;
 
   @override
@@ -808,6 +908,7 @@ class _Footer extends StatelessWidget {
     return Row(
       children: <Widget>[
         Expanded(
+          flex: 3,
           child: ZxButton(
             label: l.createSaveToMine,
             icon: ZxIcons.star,
@@ -817,12 +918,13 @@ class _Footer extends StatelessWidget {
         ),
         const SizedBox(width: space2),
         Expanded(
+          flex: 2,
           child: ZxButton(
-            label: l.createSave,
+            label: l.createExport,
             kind: ZxButtonKind.primary,
-            icon: ZxIcons.check,
+            icon: ZxIcons.share,
             expand: true,
-            onPressed: on ? onSave : null,
+            onPressed: on ? onExport : null,
           ),
         ),
       ],
