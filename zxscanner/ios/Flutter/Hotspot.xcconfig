@@ -1,13 +1,8 @@
 // Joining a Wi-Fi network from its code (NEHotspotConfiguration) needs the
 // Hotspot Configuration capability on the App ID of the Apple team that
 // signs the app. Off until that team has it: then set
-// ZXS_HOTSPOT_CONFIGURATION to YES, which signs with Runner.entitlements and
-// tells the app (Info.plist, ZXSHotspotConfiguration) to offer "Join".
+// ZXS_HOTSPOT_CONFIGURATION to YES, which signs with the Hotspot
+// entitlement (Runner/Runner.entitlements, Runner/RunnerHotspot*.entitlements,
+// see Entitlements.xcconfig) and tells the app (Info.plist,
+// ZXSHotspotConfiguration) to offer "Join".
 ZXS_HOTSPOT_CONFIGURATION = NO
-// The entitlements by both switches, this one and ZXS_APP_GROUP
-// (AppGroup.xcconfig).
-ZXS_ENTITLEMENTS_YES_NO = Runner/Runner.entitlements
-ZXS_ENTITLEMENTS_NO_NO =
-ZXS_ENTITLEMENTS_YES_YES = Runner/RunnerHotspotAppGroup.entitlements
-ZXS_ENTITLEMENTS_NO_YES = Runner/RunnerAppGroup.entitlements
-CODE_SIGN_ENTITLEMENTS = $(ZXS_ENTITLEMENTS_$(ZXS_HOTSPOT_CONFIGURATION)_$(ZXS_APP_GROUP))

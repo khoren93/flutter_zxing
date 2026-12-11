@@ -28,6 +28,7 @@
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		7CF6BE9BB7D376FE53FD08E1 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = C855245EF4514ED986625D09 /* AppShortcuts.strings */; };
 		8147DF9F0212E722FDA056DB /* ScanWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F118F07C403E416C61699AA7 /* ScanWidget.swift */; };
+		9349D804554EB05A6DDBA016 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A5C2D48AC21C0CC788D0877D /* PrivacyInfo.xcprivacy */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		1C0A1C0A1C0A1C0A1C0A0001 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 1C0A1C0A1C0A1C0A1C0A0002 /* AppIcon.icon */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -35,8 +36,10 @@
 		98757CF6D90B165C92FECFA9 /* ScanIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88F59E83220E0C3D1FE06502 /* ScanIntent.swift */; };
 		9B6E105254E966EB2C0856DB /* SpotlightChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEB947F6A824009A76EE7E63 /* SpotlightChannel.swift */; };
 		9F141340CA86363621AF2CEA /* WidgetShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8746934CE07E7A4EC6BAA4 /* WidgetShelf.swift */; };
+		A2601A2FD236AAFE4943DCEE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 78B71C668E42BDDC0448F600 /* PrivacyInfo.xcprivacy */; };
 		AEF737D4FE8970E3B6740707 /* EntryIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E0B8DEA767B583B204DA9A0 /* EntryIntents.swift */; };
 		C10EE04414D6AD0C497DA86E /* Widgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A5C96CA73A5C1C16E30C1AD /* Widgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CEAFD5E3215D293509F425F2 /* ICloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 797CB0655D5FBFF7E3E39D3B /* ICloudSync.swift */; };
 		D0893C36FF0CF2E142ADE0A2 /* EntryOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C303450181513C2DD873BCB /* EntryOpener.swift */; };
 		E2CA0B9D57FF22F59E23BF0B /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1ACE86D06FCF0A7C8DF32E96 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E6D0A824DFB4D2656CC926E2 /* ScanIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88F59E83220E0C3D1FE06502 /* ScanIntent.swift */; };
@@ -93,6 +96,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		07836C221F36CD56C50645FA /* ICloud.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = ICloud.xcconfig; path = Flutter/ICloud.xcconfig; sourceTree = "<group>"; };
 		0E8746934CE07E7A4EC6BAA4 /* WidgetShelf.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetShelf.swift; sourceTree = "<group>"; };
 		10EB87564AB08B4083110F06 /* AppShortcuts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
@@ -101,6 +105,7 @@
 		18366B1E3E3A281ABCA910FB /* hy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = hy; path = hy.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		1ACE86D06FCF0A7C8DF32E96 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		1E39101F2FB1BDCB61378B25 /* ru */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		1E411AC5E98C4E076AC717EF /* RunnerAppGroupICloud.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = RunnerAppGroupICloud.entitlements; sourceTree = "<group>"; };
 		1EAB00228ADC0E16A1F7BAA4 /* Widgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Widgets.entitlements; sourceTree = "<group>"; };
 		25C1F576E6DFAA26721EC5C1 /* ShareExtension.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = ShareExtension.xcconfig; sourceTree = "<group>"; };
 		2F1E71D7C7ED060E3B4054EF /* ShareExtension.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
@@ -119,12 +124,15 @@
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		78B71C668E42BDDC0448F600 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
+		797CB0655D5FBFF7E3E39D3B /* ICloudSync.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ICloudSync.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		88F59E83220E0C3D1FE06502 /* ScanIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScanIntent.swift; sourceTree = "<group>"; };
 		8B54AF03A317F6190747E3BB /* Widgets.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Widgets.xcconfig; sourceTree = "<group>"; };
 		8C303450181513C2DD873BCB /* EntryOpener.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EntryOpener.swift; sourceTree = "<group>"; };
 		8CCDA475534E0A6EA3B6EAC0 /* hy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = hy; path = hy.lproj/Localizable.strings; sourceTree = "<group>"; };
+		8DC3B1E3B3BE164B488DCC79 /* RunnerICloud.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = RunnerICloud.entitlements; sourceTree = "<group>"; };
 		8E0B8DEA767B583B204DA9A0 /* EntryIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EntryIntents.swift; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
@@ -134,12 +142,16 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A5C2D48AC21C0CC788D0877D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		ADB94866856A449408032A31 /* RunnerHotspotICloud.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = RunnerHotspotICloud.entitlements; sourceTree = "<group>"; };
+		BDDAEF8F49DFC112816B53AB /* Entitlements.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = Entitlements.xcconfig; path = Flutter/Entitlements.xcconfig; sourceTree = "<group>"; };
 		C106A007D3426FBD6147F005 /* WidgetsChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetsChannel.swift; sourceTree = "<group>"; };
 		C732D3D3AD35AC585C62C52B /* hy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = hy; path = hy.lproj/Localizable.strings; sourceTree = "<group>"; };
 		CF831E359BE5DB1D3726A7CE /* ZXScannerWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ZXScannerWidgets.swift; sourceTree = "<group>"; };
 		DB7BCCC598EE64FBFC9BE162 /* ScanControl.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScanControl.swift; sourceTree = "<group>"; };
 		DEB947F6A824009A76EE7E63 /* SpotlightChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpotlightChannel.swift; sourceTree = "<group>"; };
 		E1E91DC140C5DB9B9495CCA2 /* AppGroup.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = AppGroup.xcconfig; path = Flutter/AppGroup.xcconfig; sourceTree = "<group>"; };
+		E773C48637B62CD98CD57974 /* RunnerHotspotAppGroupICloud.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = RunnerHotspotAppGroupICloud.entitlements; sourceTree = "<group>"; };
 		E874A7268637287706A84F9D /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		EC053454473291A281D47AA4 /* RunnerHotspotAppGroup.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = RunnerHotspotAppGroup.entitlements; sourceTree = "<group>"; };
 		F118F07C403E416C61699AA7 /* ScanWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScanWidget.swift; sourceTree = "<group>"; };
@@ -206,6 +218,7 @@
 				F79FE7C30CBD62279041F35D /* ShareViewController.swift */,
 				68C4CE4ABBF9C2BA78FAE316 /* Info.plist */,
 				2F1E71D7C7ED060E3B4054EF /* ShareExtension.entitlements */,
+				A5C2D48AC21C0CC788D0877D /* PrivacyInfo.xcprivacy */,
 			);
 			name = ShareExtension;
 			path = ShareExtension;
@@ -220,6 +233,8 @@
 				7AFA3C8E1D35360C0083082E /* Release.xcconfig */,
 				9740EEB31CF90195004384FC /* Generated.xcconfig */,
 				E1E91DC140C5DB9B9495CCA2 /* AppGroup.xcconfig */,
+				07836C221F36CD56C50645FA /* ICloud.xcconfig */,
+				BDDAEF8F49DFC112816B53AB /* Entitlements.xcconfig */,
 			);
 			name = Flutter;
 			sourceTree = "<group>";
@@ -273,6 +288,12 @@
 				DEB947F6A824009A76EE7E63 /* SpotlightChannel.swift */,
 				A59B0CA66874F2F032F7D16D /* Localizable.strings */,
 				C855245EF4514ED986625D09 /* AppShortcuts.strings */,
+				797CB0655D5FBFF7E3E39D3B /* ICloudSync.swift */,
+				78B71C668E42BDDC0448F600 /* PrivacyInfo.xcprivacy */,
+				8DC3B1E3B3BE164B488DCC79 /* RunnerICloud.entitlements */,
+				ADB94866856A449408032A31 /* RunnerHotspotICloud.entitlements */,
+				1E411AC5E98C4E076AC717EF /* RunnerAppGroupICloud.entitlements */,
+				E773C48637B62CD98CD57974 /* RunnerHotspotAppGroupICloud.entitlements */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -422,6 +443,7 @@
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				473082F595437ECFD31C7894 /* Localizable.strings in Resources */,
 				7CF6BE9BB7D376FE53FD08E1 /* AppShortcuts.strings in Resources */,
+				A2601A2FD236AAFE4943DCEE /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -437,6 +459,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9349D804554EB05A6DDBA016 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -516,6 +539,7 @@
 				2329EA8D6DBCA5FD54076601 /* WidgetShelf.swift in Sources */,
 				371CCB053BA53763CB901973 /* WidgetsChannel.swift in Sources */,
 				9B6E105254E966EB2C0856DB /* SpotlightChannel.swift in Sources */,
+				CEAFD5E3215D293509F425F2 /* ICloudSync.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

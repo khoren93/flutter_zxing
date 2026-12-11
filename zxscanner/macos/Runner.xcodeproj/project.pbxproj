@@ -21,6 +21,7 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
+		15762C462C5C6EA14F9793D2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1ADA3887AF25C1EB10A32FEF /* PrivacyInfo.xcprivacy */; };
 		331C80D8294CF71000263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C80D7294CF71000263BE5 /* RunnerTests.swift */; };
 		335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335BBD1A22A9A15E00E9071D /* GeneratedPluginRegistrant.swift */; };
 		33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F02044A3C60003C045 /* AppDelegate.swift */; };
@@ -32,6 +33,7 @@
 		763120A02DF34BF7EB2EB3F5 /* SharedInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBEA4566AC1AE6599EB6A655 /* SharedInbox.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		A4754E2F4717C57532E65E2B /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 24859C072CA849E4C3F85E08 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E702CDBD3E71CB5D33A2F268 /* ICloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8154A5F90EE687B39EA08400 /* ICloudSync.swift */; };
 		F49C4E00204B92B131C97FCF /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25882E860BD6AE6E16E16AF0 /* ShareViewController.swift */; };
 /* End PBXBuildFile section */
 
@@ -84,6 +86,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		1ADA3887AF25C1EB10A32FEF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		24859C072CA849E4C3F85E08 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		25882E860BD6AE6E16E16AF0 /* ShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		331C80D5294CF71000263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -108,12 +111,18 @@
 		65DB041F442CDA7769A973EA /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		8154A5F90EE687B39EA08400 /* ICloudSync.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ICloudSync.swift; path = ../../ios/Runner/ICloudSync.swift; sourceTree = "<group>"; };
 		81B45DE91EA09EAF54048DA2 /* ShareExtension.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
+		8E987F2AB3B78A52F0A39E41 /* DebugProfileAppGroupICloud.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = DebugProfileAppGroupICloud.entitlements; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		A1D79777102C3130697D846D /* ICloud.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = ICloud.xcconfig; sourceTree = "<group>"; };
 		A3187E277FC586CA9467C6B5 /* ShareExtensionAppGroup.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ShareExtensionAppGroup.entitlements; sourceTree = "<group>"; };
 		B2308B7F82EC5B232DCA14EE /* ReleaseAppGroup.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ReleaseAppGroup.entitlements; sourceTree = "<group>"; };
 		CCA6143BBBF6ABC33BBFE3C3 /* ShareExtension.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = ShareExtension.xcconfig; sourceTree = "<group>"; };
+		D4F2964CC45F044655D2D1E1 /* DebugProfileICloud.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = DebugProfileICloud.entitlements; sourceTree = "<group>"; };
 		DBEA4566AC1AE6599EB6A655 /* SharedInbox.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SharedInbox.swift; sourceTree = "<group>"; };
+		EA9B360936A837BDD487F418 /* ReleaseAppGroupICloud.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ReleaseAppGroupICloud.entitlements; sourceTree = "<group>"; };
+		F5AB884DFEED3923F4805E8F /* ReleaseICloud.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ReleaseICloud.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -158,6 +167,7 @@
 				7AFA3C8E1D35360C0083082E /* Release.xcconfig */,
 				333000ED22D3DE5D00554162 /* Warnings.xcconfig */,
 				63F2E7D010DA544B12D26EB8 /* AppGroup.xcconfig */,
+				A1D79777102C3130697D846D /* ICloud.xcconfig */,
 			);
 			path = Configs;
 			sourceTree = "<group>";
@@ -220,6 +230,12 @@
 				DBEA4566AC1AE6599EB6A655 /* SharedInbox.swift */,
 				5FBC9EC78D984A51C65E12EA /* DebugProfileAppGroup.entitlements */,
 				B2308B7F82EC5B232DCA14EE /* ReleaseAppGroup.entitlements */,
+				8154A5F90EE687B39EA08400 /* ICloudSync.swift */,
+				1ADA3887AF25C1EB10A32FEF /* PrivacyInfo.xcprivacy */,
+				D4F2964CC45F044655D2D1E1 /* DebugProfileICloud.entitlements */,
+				8E987F2AB3B78A52F0A39E41 /* DebugProfileAppGroupICloud.entitlements */,
+				F5AB884DFEED3923F4805E8F /* ReleaseICloud.entitlements */,
+				EA9B360936A837BDD487F418 /* ReleaseAppGroupICloud.entitlements */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -377,6 +393,7 @@
 				1C0A1C0A1C0A1C0A1C0A0011 /* AppIcon.icon in Resources */,
 				33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */,
 				33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */,
+				15762C462C5C6EA14F9793D2 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -447,6 +464,7 @@
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
 				335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */,
 				4577B4BF8F9EA284D697F8BD /* SharedInbox.swift in Sources */,
+				E702CDBD3E71CB5D33A2F268 /* ICloudSync.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

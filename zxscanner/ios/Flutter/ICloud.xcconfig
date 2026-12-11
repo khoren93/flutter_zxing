@@ -1,0 +1,12 @@
+// Sync through iCloud keeps its files in the app's iCloud container
+// (Runner/ICloudSync.swift). The container needs the iCloud capability with
+// iCloud Documents on the App ID com.markosyan.zxscanner, and the container
+// iCloud.com.markosyan.zxscanner, in the Apple team that signs the app. Off
+// until that team has it: then set ZXS_ICLOUD to YES, which signs with the
+// iCloud entitlements (Runner/*ICloud.entitlements, see Entitlements.xcconfig)
+// and tells the app the container (Info.plist, ZXSICloudContainer). Off,
+// Settings › Sync says iCloud is not set up in this build.
+ZXS_ICLOUD = NO
+ZXS_ICLOUD_CONTAINER_YES = iCloud.com.markosyan.zxscanner
+ZXS_ICLOUD_CONTAINER_NO =
+ZXS_ICLOUD_CONTAINER = $(ZXS_ICLOUD_CONTAINER_$(ZXS_ICLOUD))

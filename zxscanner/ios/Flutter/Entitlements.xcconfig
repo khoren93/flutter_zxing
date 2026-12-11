@@ -1,0 +1,15 @@
+// The app's entitlements by its three switches:
+// ZXS_HOTSPOT_CONFIGURATION (Hotspot.xcconfig), ZXS_APP_GROUP
+// (AppGroup.xcconfig) and ZXS_ICLOUD (ICloud.xcconfig), in that order. Each
+// file holds the entitlements of the switches that are on; with all three
+// off the app has none. A change to one switch's entitlements goes into
+// every file that has it.
+ZXS_ENTITLEMENTS_NO_NO_NO =
+ZXS_ENTITLEMENTS_YES_NO_NO = Runner/Runner.entitlements
+ZXS_ENTITLEMENTS_NO_YES_NO = Runner/RunnerAppGroup.entitlements
+ZXS_ENTITLEMENTS_YES_YES_NO = Runner/RunnerHotspotAppGroup.entitlements
+ZXS_ENTITLEMENTS_NO_NO_YES = Runner/RunnerICloud.entitlements
+ZXS_ENTITLEMENTS_YES_NO_YES = Runner/RunnerHotspotICloud.entitlements
+ZXS_ENTITLEMENTS_NO_YES_YES = Runner/RunnerAppGroupICloud.entitlements
+ZXS_ENTITLEMENTS_YES_YES_YES = Runner/RunnerHotspotAppGroupICloud.entitlements
+CODE_SIGN_ENTITLEMENTS = $(ZXS_ENTITLEMENTS_$(ZXS_HOTSPOT_CONFIGURATION)_$(ZXS_APP_GROUP)_$(ZXS_ICLOUD))

@@ -1,3 +1,5 @@
 #include "Generated.xcconfig"
 #include "AppGroup.xcconfig"
 #include "Hotspot.xcconfig"
+#include "ICloud.xcconfig"
+#include "Entitlements.xcconfig"
