@@ -7,7 +7,8 @@ name: Flutter CI
 # Every push to main and pull request: lint, and every test on Linux. The
 # engine is built only when its sources change: the build hook's output is
 # cached. "Run workflow" (any branch, before a release) adds the engine on
-# macOS and Windows and on the lowest supported Flutter.
+# macOS and Windows, on the lowest supported Flutter, and every test on the
+# lowest versions the dependencies allow.
 #
 # packages/ has a workflow of its own; zxscanner/ and website/ have none here
 # (pages.yml publishes the site).
@@ -251,6 +252,48 @@ jobs:
 
       - name: Run engine tests
         run: flutter test --tags native
+
+      # The first failure stops the whole run: the other jobs would only burn
+      # CI minutes on a run that has already failed.
+      - name: Cancel the run
+        if: failure()
+        shell: bash
+        run: gh run cancel ${{ github.run_id }} --repo ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # By hand only: every test on the lowest versions pubspec.yaml allows
+  # (flutter pub downgrade), so that a lower bound too low for the code, or
+  # for today's Dart, shows before users resolve it.
+  lowest-dependencies:
+    name: "Lowest dependencies"
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Get the lowest dependencies
+        run: flutter pub downgrade
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: corpus
+          path: build/fixtures/corpus
+
+      - name: Analyze
+        run: flutter analyze --no-pub
+
+      - name: Test
+        run: flutter test
 
       # The first failure stops the whole run: the other jobs would only burn
       # CI minutes on a run that has already failed.

@@ -45,7 +45,9 @@ dependencies:
   flutter:
     sdk: flutter
   hooks: ">=2.0.2 <3.0.0"
-  image: ^4.1.0
+  # 4.3.0 and later: older ones pull archive < 3.6.1, which does not build
+  # with today's Dart (the CI job "Lowest dependencies" checks it).
+  image: ^4.3.0
   # Plurals and dates of the scanner's texts (ScannerLocalizations).
   # flutter_localizations, which apps use next to it, pins intl: 0.20.2 on
   # Flutter 3.41, ^0.20.3 later; any 0.20 matches both.

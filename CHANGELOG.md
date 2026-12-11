@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Requires `image` 4.3.0 or later: older versions do not build with
+  today's Dart.
 * The 3.x API stays in 5.0, still deprecated, together with the `camera`
   plugin its `ReaderWidget` uses; it will be removed in a later major
   version, not in 5.0 as announced.
