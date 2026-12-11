@@ -764,6 +764,49 @@ class HistoryRepository {
     );
   });
 
+  /// Deletes the batch [id]: the folder and the codes in it, which keep
+  /// their folder so [restoreBatch] can bring both back. The ids of the
+  /// codes deleted.
+  Future<List<String>> deleteBatch(String id) => _db.transaction(() async {
+    final List<String> ids = <String>[
+      for (final CodeRow c
+          in await (_db.select(_db.codes)..where(
+                ($CodesTable c) => c.folderId.equals(id) & c.deletedAt.isNull(),
+              ))
+              .get())
+        c.id,
+    ];
+    if (ids.isNotEmpty) {
+      await delete(ids);
+    }
+    final DateTime now = _db.now();
+    await (_db.update(_db.folders)
+          ..where(($FoldersTable f) => f.id.equals(id) & f.deletedAt.isNull()))
+        .write(
+          FoldersCompanion(
+            deletedAt: Value<DateTime?>(now),
+            updatedAt: Value<DateTime>(now),
+          ),
+        );
+    return ids;
+  });
+
+  /// Brings back the batch [id] and its codes [ids] that [deleteBatch]
+  /// deleted: Undo.
+  Future<void> restoreBatch(String id, Iterable<String> ids) =>
+      _db.transaction(() async {
+        await (_db.update(_db.folders)..where(
+              ($FoldersTable f) => f.id.equals(id) & f.deletedAt.isNotNull(),
+            ))
+            .write(
+              FoldersCompanion(
+                deletedAt: const Value<DateTime?>(null),
+                updatedAt: Value<DateTime>(_db.now()),
+              ),
+            );
+        await restore(ids);
+      });
+
   // -------------------------------------------------------------------------
   // Tags.
 

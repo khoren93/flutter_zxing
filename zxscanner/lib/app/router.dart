@@ -146,6 +146,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
             import: state.uri.queryParameters['mode'] == 'import',
             scope: ExportScope.values
                 .asNameMap()[state.uri.queryParameters['scope']],
+            folderId: state.uri.queryParameters['folder'],
             selected: switch (state.extra) {
               final List<String> ids => ids,
               _ => const <String>[],

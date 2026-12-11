@@ -47,6 +47,9 @@ enum ExportScope {
 
   /// The codes selected in History.
   selected,
+
+  /// The codes of one folder: a batch.
+  folder,
 }
 
 /// Where the column matches of other apps' tables are kept, by the names
@@ -61,6 +64,7 @@ class TransferPage extends ConsumerStatefulWidget {
     this.import = false,
     this.scope,
     this.selected = const <String>[],
+    this.folderId,
     super.key,
   });
 
@@ -73,6 +77,9 @@ class TransferPage extends ConsumerStatefulWidget {
   /// The ids selected in History.
   final List<String> selected;
 
+  /// The folder (a batch) to export; it is the choice the page opens on.
+  final String? folderId;
+
   @override
   ConsumerState<TransferPage> createState() => TransferPageState();
 }
@@ -80,9 +87,12 @@ class TransferPage extends ConsumerStatefulWidget {
 /// The state of [TransferPage]; tests read it.
 class TransferPageState extends ConsumerState<TransferPage> {
   late bool importing = widget.import;
-  late ExportScope scope = widget.selected.isNotEmpty
+  late ExportScope scope = widget.folderId != null
+      ? ExportScope.folder
+      : widget.selected.isNotEmpty
       ? ExportScope.selected
-      : widget.scope == ExportScope.selected
+      : widget.scope == ExportScope.selected ||
+            widget.scope == ExportScope.folder
       ? ExportScope.all
       : widget.scope ?? ExportScope.all;
   ExportFormat format = ExportFormat.csv;
@@ -114,11 +124,15 @@ class TransferPageState extends ConsumerState<TransferPage> {
     final int selected = widget.selected.isEmpty
         ? 0
         : (await _ids(ExportScope.selected))!.length;
+    final int folder = widget.folderId == null
+        ? 0
+        : (await _ids(ExportScope.folder))!.length;
     if (mounted) {
       setState(() {
         counts[ExportScope.all] = all;
         counts[ExportScope.shown] = shown;
         counts[ExportScope.selected] = selected;
+        counts[ExportScope.folder] = folder;
       });
     }
   }
@@ -135,6 +149,13 @@ class TransferPageState extends ConsumerState<TransferPage> {
           c.id,
       ],
       ExportScope.selected => history.withRepeats(widget.selected),
+      ExportScope.folder => <String>[
+        if (widget.folderId case final String id)
+          for (final CodeRow c in await history.list(
+            HistoryFilter(folderId: id),
+          ))
+            c.id,
+      ],
     };
   }
 
@@ -369,6 +390,18 @@ class TransferPageState extends ConsumerState<TransferPage> {
                   ? null
                   : () => setState(() => scope = ExportScope.selected),
             ),
+          if (widget.folderId case final String id)
+            _ScopeRow(
+              title: l10n.transferBatch,
+              detail: <String>[
+                ?_folderName(id),
+                count(ExportScope.folder),
+              ].join(' · '),
+              on: _scope == ExportScope.folder,
+              onTap: backup
+                  ? null
+                  : () => setState(() => scope = ExportScope.folder),
+            ),
         ],
       ),
       ZxSectionLabel(l10n.transferFormat),
@@ -423,6 +456,12 @@ class TransferPageState extends ConsumerState<TransferPage> {
       _Foot(l10n.transferExportFoot),
     ];
   }
+
+  /// The name of the folder [id], once read.
+  String? _folderName(String id) => <FolderCount?>[
+    ...?ref.watch(folderCountsProvider).value,
+    null,
+  ].firstWhere((FolderCount? f) => f == null || f.folder.id == id)?.folder.name;
 
   List<Widget> _import(BuildContext context) {
     final AppLocalizations l10n = context.l10n;

@@ -1035,6 +1035,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resultBatchFoot => 'Нажмите на код, чтобы открыть его страницу';
 
   @override
+  String get historyOpenBatch => 'Открыть как пакет';
+
+  @override
   String get resultClose => 'Закрыть';
 
   @override
@@ -3345,6 +3348,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get transferSelected => 'Выбранные';
+
+  @override
+  String get transferBatch => 'Этот пакет';
 
   @override
   String transferCodes(int count) {

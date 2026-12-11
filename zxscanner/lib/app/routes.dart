@@ -25,11 +25,17 @@ const String historyFoldersPath = '/history/folders';
 
 /// Export and import of History: [import] opens on Import, [scope] picks
 /// the codes to export (`shown` or `selected`; the selected ids go along
-/// as the route's extra).
-String historyTransferPath({bool import = false, String? scope}) {
+/// as the route's extra); [folder] exports the codes of one folder, a
+/// batch.
+String historyTransferPath({
+  bool import = false,
+  String? scope,
+  String? folder,
+}) {
   final Map<String, String> query = <String, String>{
     if (import) 'mode': 'import',
     'scope': ?scope,
+    'folder': ?folder,
   };
   return Uri(
     path: '/history/export',

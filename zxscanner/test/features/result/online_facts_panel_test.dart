@@ -90,4 +90,20 @@ void main() {
     await _answer(tester);
     expect(find.text('Pencil HB', skipOffstage: false), findsOneWidget);
   });
+
+  testWidgets('a periodical has no service, so nothing says it is off', (
+    WidgetTester tester,
+  ) async {
+    // ISSN 0317-8471 as an EAN-13.
+    await pumpResult(
+      tester,
+      ResultCode.read(code('9770317847001', format: BarcodeFormat.ean13)),
+    );
+    expect(find.text('ISSN 0317-8471', skipOffstage: false), findsWidgets);
+    expect(
+      find.text('Online details are off', skipOffstage: false),
+      findsNothing,
+    );
+    expect(find.text('Look up', skipOffstage: false), findsNothing);
+  });
 }

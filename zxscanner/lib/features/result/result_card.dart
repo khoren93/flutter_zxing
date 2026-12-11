@@ -203,11 +203,11 @@ final class ResultOnline {
     required this.service,
     required this.title,
     required this.detail,
-    this.query,
+    required this.query,
   });
 
-  /// The number to look up; `null` for a kind no service knows.
-  final FactsQuery? query;
+  /// The number to look up.
+  final FactsQuery query;
 
   /// What the details are: "Product".
   final String label;

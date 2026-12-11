@@ -1025,6 +1025,9 @@ class AppLocalizationsHy extends AppLocalizations {
   String get resultBatchFoot => 'Հպեք կոդին՝ դրա էջը բացելու համար';
 
   @override
+  String get historyOpenBatch => 'Բացել որպես փաթեթ';
+
+  @override
   String get resultClose => 'Փակել';
 
   @override
@@ -3297,6 +3300,9 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get transferSelected => 'Ընտրվածները';
+
+  @override
+  String get transferBatch => 'Այս փաթեթը';
 
   @override
   String transferCodes(int count) {

@@ -12,7 +12,6 @@ import '../../app/routes.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../platform/capabilities.dart';
-import '../../platform/online_facts.dart';
 import '../../platform/system_actions.dart';
 import '../../ui/buttons.dart';
 import '../../ui/icons.dart';
@@ -186,10 +185,7 @@ class _ResultViewState extends ConsumerState<ResultView> {
       if (card.quick.isNotEmpty) _Quick(card.quick, onRun: _run),
       if (card.chips.isNotEmpty) _Chips(card.chips, onRun: _run),
       if (card.online case final ResultOnline online)
-        if (online.query case final FactsQuery query)
-          OnlineFactsPanel(online, query)
-        else
-          _OnlinePanel(online),
+        OnlineFactsPanel(online, online.query),
     ];
     final List<Widget> fields = <Widget>[
       if (card.fields.isNotEmpty) _Fields(card.fields, onRun: _run),
@@ -941,64 +937,6 @@ class ResultChip extends StatelessWidget {
   }
 }
 
-/// Details from a service on the internet, off until turned on (board
-/// ZxsResultProduct, "off").
-class _OnlinePanel extends StatelessWidget {
-  const _OnlinePanel(this.online);
-
-  final ResultOnline online;
-
-  @override
-  Widget build(BuildContext context) {
-    final ZxTheme zx = ZxTheme.of(context);
-    final ZxColors c = zx.colors;
-    return Semantics(
-      container: true,
-      child: Container(
-        padding: const EdgeInsets.all(space4),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radiusLg),
-          border: Border.all(color: c.line, width: 1.5),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            // The badge goes under the label when large text leaves no
-            // room beside it.
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: space2,
-              runSpacing: space1,
-              children: <Widget>[
-                Text(
-                  online.label.toUpperCase(),
-                  style: zx.text.caption.copyWith(color: c.inkMuted),
-                ),
-                OnlineBadge(label: online.service),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              online.title,
-              style: zx.text.bodyStrong.copyWith(height: 22 / 16, color: c.ink),
-            ),
-            const SizedBox(height: space1),
-            Text(
-              online.detail,
-              style: zx.text.rowDetail.copyWith(
-                fontSize: 14,
-                height: 20 / 14,
-                color: c.inkMuted,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Fields and notes.
 
@@ -1334,11 +1272,24 @@ class _HistoryPart extends StatelessWidget {
               title: note,
               detail: ScannerLocalizations.of(context).note,
             ),
-          if (code.folder case final String folder)
+          // The folder opens as a batch: its codes, export, check-in.
+          if ((code.folder, row.folderId) case (
+            final String folder,
+            final String folderId,
+          ))
             ZxRow(
               leading: icon(ZxIcons.folder),
               title: folder,
               detail: l10n.resultFolder,
+              chevron: true,
+              onTap: () => unawaited(
+                context.push(
+                  batchPath(
+                    folderId,
+                    fromHistory: HistoryLockGate.covers(context),
+                  ),
+                ),
+              ),
             ),
           if (code.tags.isNotEmpty)
             ZxRow(

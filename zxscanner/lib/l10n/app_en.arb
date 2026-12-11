@@ -1437,6 +1437,10 @@
   "@resultBatchFoot": {
     "description": "Under the codes of a batch."
   },
+  "historyOpenBatch": "Open as a batch",
+  "@historyOpenBatch": {
+    "description": "Folder menu: show the folder's codes as one batch, with export and check-in"
+  },
   "resultClose": "Close",
   "@resultClose": {
     "description": "Closes the code shown large."
@@ -4528,6 +4532,10 @@
   "transferSelected": "The selected ones",
   "@transferSelected": {
     "description": "Export the codes selected in History"
+  },
+  "transferBatch": "This batch",
+  "@transferBatch": {
+    "description": "Export the codes of the batch (a folder) the page was opened from"
   },
   "transferCodes": "{count, plural, =0{no codes} one{1 code} other{{count} codes}}",
   "@transferCodes": {
