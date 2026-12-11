@@ -8,6 +8,16 @@ enum FieldInput { text, multiline, number, decimal, phone, email, url, secret }
 
 typedef Label = String Function(AppLocalizations l);
 
+/// A field that holds a date, with a picker beside it; the date can still
+/// be typed.
+enum FieldDate {
+  /// `2027-03-14 18:30`, or the day only, `2027-03-14`.
+  dateTime,
+
+  /// GS1's `YYMMDD`: `271231`.
+  gs1,
+}
+
 /// A choice of a [ChoiceSpec].
 final class Choice {
   const Choice(this.value, this.label);
@@ -41,10 +51,14 @@ final class TextSpec extends FieldSpec {
     this.unit,
     this.optional = false,
     this.mono = false,
+    this.date,
     super.when,
   });
 
   final FieldInput input;
+
+  /// A date, picked or typed.
+  final FieldDate? date;
 
   /// An example in the empty field.
   final Label? hint;
@@ -296,6 +310,7 @@ List<FieldSpec> fieldsOf(CreateKind kind) => switch (kind) {
       'start',
       (AppLocalizations l) => l.createFieldStart,
       mono: true,
+      date: FieldDate.dateTime,
       hint: (AppLocalizations l) => '2027-03-14 18:30',
       help: (AppLocalizations l) => l.createHelpDateTime,
     ),
@@ -303,6 +318,7 @@ List<FieldSpec> fieldsOf(CreateKind kind) => switch (kind) {
       'end',
       (AppLocalizations l) => l.createFieldEnd,
       mono: true,
+      date: FieldDate.dateTime,
       optional: true,
       hint: (AppLocalizations l) => '2027-03-14 20:00',
     ),
@@ -649,6 +665,7 @@ List<FieldSpec> fieldsOf(CreateKind kind) => switch (kind) {
       (AppLocalizations l) => l.createFieldExpiry,
       input: FieldInput.number,
       mono: true,
+      date: FieldDate.gs1,
       optional: true,
       hint: (AppLocalizations l) => '271231',
       help: (AppLocalizations l) => l.createHelpExpiry,
@@ -727,3 +744,32 @@ String _two(int v) => v.toString().padLeft(2, '0');
 String formatDateTime(DateTime t) =>
     '${t.year.toString().padLeft(4, '0')}-${_two(t.month)}-${_two(t.day)} '
     '${_two(t.hour)}:${_two(t.minute)}';
+
+/// `2027-03-14`: how the form writes a day.
+String formatDay(DateTime t) =>
+    '${t.year.toString().padLeft(4, '0')}-${_two(t.month)}-${_two(t.day)}';
+
+/// `271231`: a day as GS1 writes it (application identifier 17).
+String formatGs1Date(DateTime t) =>
+    '${_two(t.year % 100)}${_two(t.month)}${_two(t.day)}';
+
+/// The day of a GS1 `YYMMDD`, or `null`. A day of `00`, the end of the
+/// month in GS1, is read as its first day; years run from 2000.
+DateTime? parseGs1Date(String text) {
+  final RegExpMatch? m = RegExp(r'^(\d{2})(\d{2})(\d{2})$')
+      .firstMatch(text.trim());
+  if (m == null) {
+    return null;
+  }
+  final int month = int.parse(m[2]!);
+  final int day = int.parse(m[3]!);
+  if (month < 1 || month > 12 || day > 31) {
+    return null;
+  }
+  final DateTime t = DateTime(
+    2000 + int.parse(m[1]!),
+    month,
+    day == 0 ? 1 : day,
+  );
+  return t.month == month ? t : null;
+}

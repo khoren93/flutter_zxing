@@ -8,6 +8,7 @@ import '../../data/history.dart';
 import '../../data/providers.dart';
 import '../../ui/buttons.dart';
 import '../../ui/controls.dart';
+import '../../ui/date_pickers.dart';
 import '../../ui/dropdown.dart';
 import '../../ui/icons.dart';
 import '../../ui/surfaces.dart';
@@ -68,6 +69,21 @@ class _FiltersSheetState extends ConsumerState<FiltersSheet> {
         .countEntries(_query.filter(DateTime.now()));
     if (mounted && asked == _asked) {
       setState(() => _count = count);
+    }
+  }
+
+  /// Asks for the first and the last day in the app's date range picker;
+  /// cancelled, the time filter stays as it was.
+  Future<void> _pickDates() async {
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    final DateTimeRange? range = await pickDateRange(
+      context,
+      initial: _query.range,
+      last: today,
+    );
+    if (range != null && mounted) {
+      _change(_query.copyWith(when: HistoryWhen.range, range: () => range));
     }
   }
 
@@ -151,11 +167,27 @@ class _FiltersSheetState extends ConsumerState<FiltersSheet> {
                     (HistoryWhen.today, l10n.historyToday),
                     (HistoryWhen.week, l10n.historyLast7Days),
                     (HistoryWhen.month, l10n.historyLast30Days),
+                    (
+                      HistoryWhen.range,
+                      _query.when == HistoryWhen.range
+                          ? whenLabel(context, _query)!
+                          : l10n.historyPickDates,
+                    ),
                   ])
                 ZxDropdownItem<HistoryWhen>(w, label, icon: ZxIcons.calendar),
             ],
-            onChanged: (HistoryWhen w) => _change(_query.copyWith(when: w)),
+            onChanged: (HistoryWhen w) => w == HistoryWhen.range
+                ? unawaited(_pickDates())
+                : _change(_query.copyWith(when: w)),
           ),
+          if (_query.when == HistoryWhen.range)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: HistoryTextButton(
+                label: l10n.historyChangeDates,
+                onPressed: () => unawaited(_pickDates()),
+              ),
+            ),
           const SizedBox(height: 18),
           SheetLabel(l10n.historyFolder),
           ZxDropdown<String>(

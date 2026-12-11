@@ -127,6 +127,19 @@ void main() {
         await titles(HistoryFilter(since: DateTime.utc(2026, 12, 6, 9, 0, 2))),
         <String>['4006381333931', 'Studio'],
       );
+      expect(
+        await titles(HistoryFilter(before: DateTime.utc(2026, 12, 6, 9, 0, 3))),
+        <String>['Studio', 'https://a.example'],
+      );
+      expect(
+        await titles(
+          HistoryFilter(
+            since: DateTime.utc(2026, 12, 6, 9, 0, 2),
+            before: DateTime.utc(2026, 12, 6, 9, 0, 3),
+          ),
+        ),
+        <String>['Studio'],
+      );
     });
 
     test('search finds entries and counts them by kind', () async {

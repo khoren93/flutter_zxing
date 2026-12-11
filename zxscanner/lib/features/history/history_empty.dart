@@ -125,12 +125,7 @@ List<String> historyFilterNames(
         HistorySource.file => l10n.historySourceFile,
         _ => l10n.historyCreated,
       },
-    if (query.when != HistoryWhen.any)
-      switch (query.when) {
-        HistoryWhen.today => l10n.historyToday,
-        HistoryWhen.week => l10n.historyLast7Days,
-        _ => l10n.historyLast30Days,
-      },
+    ?whenLabel(context, query),
     if (query.folderId != null)
       folders
               .where((FolderCount f) => f.folder.id == query.folderId)

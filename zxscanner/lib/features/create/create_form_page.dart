@@ -14,6 +14,7 @@ import '../../platform/code_files.dart';
 import '../../platform/code_maker.dart';
 import '../../ui/buttons.dart';
 import '../../ui/controls.dart';
+import '../../ui/date_pickers.dart';
 import '../../ui/dropdown.dart';
 import '../../ui/fields.dart';
 import '../../ui/icons.dart';
@@ -84,6 +85,13 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   /// saves it once, and My codes takes the same row.
   (CodeSpec, CodeDesign, CodeRow)? _saved;
 
+  /// The id of the made code being edited, once its values are in the
+  /// form: saving puts the code in its place instead of adding one.
+  String? _editing;
+
+  /// Whether the form edits a made code.
+  bool get editing => _editing != null;
+
   CreateDraft get draft => _draft;
   CodeDesign get design => _design;
 
@@ -126,6 +134,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
       _build = buildDraft(_draft);
       _design = saved.style;
       _designPicked = true;
+      _editing = row.id;
     });
   }
 
@@ -268,6 +277,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
       build: _build,
       design: design,
       mine: mine,
+      replacing: _editing,
     );
     _saved = (spec, design, row);
     return row;
@@ -286,6 +296,28 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
       await _saveOnce(mine: true);
       if (mounted) {
         showNotice(context, context.l10n.createAddedToMine);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
+  }
+
+  /// Saves the code being edited in its place.
+  Future<void> _saveChanges() async {
+    if (!_ready) {
+      setState(() => _showAll = true);
+      return;
+    }
+    if (_saving) {
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await _saveOnce();
+      if (mounted) {
+        showNotice(context, context.l10n.createChangesSaved);
       }
     } finally {
       if (mounted) {
@@ -418,8 +450,9 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     final Widget footer = _Footer(
       ready: _ready,
       saving: _saving,
+      editing: editing,
       onExport: () => unawaited(_export()),
-      onMine: () => unawaited(_saveMine()),
+      onMine: () => unawaited(editing ? _saveChanges() : _saveMine()),
     );
     final String title = tileName(l, _draft.kind);
     final double bottom = MediaQuery.paddingOf(context).bottom;
@@ -644,6 +677,13 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
               shown ? _revealed.remove(spec.id) : _revealed.add(spec.id);
             }),
           ),
+        if (spec.date != null)
+          ZxIconButton(
+            icon: ZxIcons.calendar,
+            tooltip: l.createPickDate,
+            flat: true,
+            onPressed: () => unawaited(_pickDate(spec)),
+          ),
         if (_draft.kind == CreateKind.wifi && spec.id == 'password')
           ZxIconButton(
             icon: ZxIcons.refresh,
@@ -658,6 +698,49 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
           ),
       ],
     );
+  }
+
+  /// Fills the date field [spec] from the pickers: a day and a time, or
+  /// the day only for an all-day event and a GS1 date.
+  Future<void> _pickDate(TextSpec spec) async {
+    final String now = _draft.value(spec.id);
+    final String? picked;
+    switch (spec.date) {
+      case FieldDate.gs1:
+        final DateTime? day = await pickDate(
+          context,
+          initial: parseGs1Date(now),
+        );
+        picked = day == null ? null : formatGs1Date(day);
+      case FieldDate.dateTime when _draft.value('allDay') == 'true':
+        final DateTime? day = await pickDate(
+          context,
+          initial: parseFormDateTime(now) ?? _startOf(spec),
+        );
+        picked = day == null ? null : formatDay(day);
+      case FieldDate.dateTime:
+        final DateTime? time = await pickDateTime(
+          context,
+          initial: parseFormDateTime(now) ?? _startOf(spec),
+        );
+        picked = time == null ? null : formatDateTime(time);
+      case null:
+        picked = null;
+    }
+    if (picked == null || !mounted) {
+      return;
+    }
+    _controller(spec.id).text = picked;
+    _set(spec.id, picked);
+  }
+
+  /// Where the end of an event starts its picker: an hour after its start.
+  DateTime? _startOf(TextSpec spec) {
+    if (spec.id != 'end') {
+      return null;
+    }
+    final DateTime? start = parseFormDateTime(_draft.value('start'));
+    return start?.add(const Duration(hours: 1));
   }
 
   Widget _choice(BuildContext context, ChoiceSpec spec) {
@@ -930,12 +1013,16 @@ class _Footer extends StatelessWidget {
   const _Footer({
     required this.ready,
     required this.saving,
+    required this.editing,
     required this.onExport,
     required this.onMine,
   });
 
   final bool ready;
   final bool saving;
+
+  /// A made code is edited: the first button saves it in its place.
+  final bool editing;
   final VoidCallback onExport;
   final VoidCallback onMine;
 
@@ -948,8 +1035,8 @@ class _Footer extends StatelessWidget {
         Expanded(
           flex: 3,
           child: ZxButton(
-            label: l.createSaveToMine,
-            icon: ZxIcons.star,
+            label: editing ? l.createSaveChanges : l.createSaveToMine,
+            icon: editing ? ZxIcons.check : ZxIcons.star,
             expand: true,
             onPressed: on ? onMine : null,
           ),

@@ -1647,6 +1647,14 @@
   "@historyLast30Days": {
     "description": "Time filter."
   },
+  "historyPickDates": "Pick dates…",
+  "@historyPickDates": {
+    "description": "Time filter: opens a calendar to pick the first and the last day."
+  },
+  "historyChangeDates": "Change dates",
+  "@historyChangeDates": {
+    "description": "Button under the time filter: picks other days."
+  },
   "historyFolder": "Folder",
   "@historyFolder": {
     "description": "Heading of the folder filter and field, and a column."
@@ -3639,6 +3647,30 @@
   "createEdit": "Edit",
   "@createEdit": {
     "description": "Button that opens the form of a made code."
+  },
+  "createPickDate": "Pick a date",
+  "@createPickDate": {
+    "description": "Button in a date field that opens a calendar."
+  },
+  "createSaveChanges": "Save changes",
+  "@createSaveChanges": {
+    "description": "Button of a made code being edited: saves it in its place."
+  },
+  "createChangesSaved": "Changes saved",
+  "@createChangesSaved": {
+    "description": "Notice after an edited code is saved."
+  },
+  "createOnThePage": "On the page",
+  "@createOnThePage": {
+    "description": "Option of a PDF on paper: one code or a page full of copies."
+  },
+  "createOnePerPage": "One",
+  "@createOnePerPage": {
+    "description": "One code on the page of a PDF."
+  },
+  "createFillPage": "Fill the page",
+  "@createFillPage": {
+    "description": "A PDF page full of copies of the code."
   },
   "createBrightnessUp": "Brightness is up while this is open",
   "@createBrightnessUp": {

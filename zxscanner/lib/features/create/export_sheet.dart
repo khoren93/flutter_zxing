@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -320,6 +321,54 @@ enum ExportFormat { png, svg, pdf }
 /// Paper of a PDF: the code's own size or a sheet.
 enum ExportPaper { code, a4, letter, a5 }
 
+/// A page full of copies of [spec], each [width] mm wide, in a grid with
+/// [gap] mm between the codes to cut along, centred on [paper]: the
+/// library's label sheet with the code in its style and no captions.
+/// `null` for a code of bytes, which the sheet cannot hold.
+BarcodeLabelSheet? fillPageSheet(
+  CodeSpec spec,
+  BarcodeSymbol symbol,
+  BarcodeStyle style,
+  PaperSize paper,
+  double width, {
+  double margin = 10,
+  double gap = 5,
+}) {
+  if (spec.payload == null) {
+    return null;
+  }
+  final int q = symbol.quietZone;
+  final bool text = (symbol.text ?? '').isNotEmpty;
+  // The code's height for its width, as the sheet lays it out: the
+  // quiet zone around, and the digits under the bars of a linear code.
+  final double height =
+      width *
+      (symbol.height + 2 * q + (text ? 12 : 0)) /
+      (symbol.width + 2 * q);
+  int fit(double room, double size) =>
+      math.max(1, ((room + gap) / (size + gap)).floor());
+  final int columns = fit(paper.width - 2 * margin, width);
+  final int rows = fit(paper.height - 2 * margin, height);
+  final double usedWide = columns * width + (columns - 1) * gap;
+  final double usedHigh = rows * height + (rows - 1) * gap;
+  return BarcodeLabelSheet(
+    paper: paper,
+    columns: columns,
+    rows: rows,
+    margin: EdgeInsets.symmetric(
+      horizontal: math.max(0, (paper.width - usedWide) / 2),
+      vertical: math.max(0, (paper.height - usedHigh) / 2),
+    ),
+    columnGap: gap,
+    rowGap: gap,
+    padding: 0,
+    caption: false,
+    codeSize: math.max(width, height),
+    writer: spec.writer,
+    style: style,
+  );
+}
+
 /// The PNG sizes offered, in pixels.
 const List<int> pngSizes = <int>[512, 1024, 2048];
 
@@ -381,6 +430,9 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   bool _transparent = false;
   late bool _frame = widget.job.design.frame != null;
   ExportPaper _paper = ExportPaper.code;
+
+  /// A sheet of paper full of copies, not one code in its middle.
+  bool _fill = false;
   late double _widthCm = _startWidth;
   late final TextEditingController _name = TextEditingController(
     text: widget.job.fileName,
@@ -456,12 +508,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
           'image/svg+xml',
         ),
         ExportFormat.pdf => (
-          await maker.pdf(
-            symbol,
-            style,
-            width: _widthCm * 10,
-            paper: _paperSize,
-          ),
+          await _pdf(maker, symbol, style),
           'pdf',
           'application/pdf',
         ),
@@ -479,6 +526,30 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
         setState(() => _busy = false);
       }
     }
+  }
+
+  /// Whether the page can be filled: on a sheet of paper, with a code
+  /// of text.
+  bool get _canFill => _paperSize != null && widget.job.spec.payload != null;
+
+  bool get _filling => _fill && _canFill;
+
+  Future<Uint8List> _pdf(
+    CodeMaker maker,
+    BarcodeSymbol symbol,
+    BarcodeStyle style,
+  ) async {
+    final PaperSize? paper = _paperSize;
+    final BarcodeLabelSheet? sheet = _filling && paper != null
+        ? fillPageSheet(widget.job.spec, symbol, style, paper, _widthCm * 10)
+        : null;
+    if (sheet == null) {
+      return maker.pdf(symbol, style, width: _widthCm * 10, paper: paper);
+    }
+    return maker.labelSheetPdf(
+      sheet,
+      List<String>.filled(sheet.labelsPerPage, widget.job.spec.payload!),
+    );
   }
 
   @override
@@ -733,9 +804,23 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
                         : null,
                   ),
                 ),
+                if (_canFill)
+                  ZxRow(
+                    title: l.createOnThePage,
+                    trailing: ZxSegmented<bool>(
+                      semanticLabel: l.createOnThePage,
+                      segments: <ZxSegment<bool>>[
+                        ZxSegment<bool>(false, l.createOnePerPage),
+                        ZxSegment<bool>(true, l.createFillPage),
+                      ],
+                      value: _fill,
+                      onChanged: (bool v) => setState(() => _fill = v),
+                    ),
+                  ),
               ],
             ),
-            ?frameRow,
+            // The copies of a full page go without the frame and its text.
+            if (!_filling) ?frameRow,
             name,
           ],
         },

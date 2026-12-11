@@ -1192,6 +1192,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyLast30Days => 'Last 30 days';
 
   @override
+  String get historyPickDates => 'Pick dates…';
+
+  @override
+  String get historyChangeDates => 'Change dates';
+
+  @override
   String get historyFolder => 'Folder';
 
   @override
@@ -2649,6 +2655,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createEdit => 'Edit';
+
+  @override
+  String get createPickDate => 'Pick a date';
+
+  @override
+  String get createSaveChanges => 'Save changes';
+
+  @override
+  String get createChangesSaved => 'Changes saved';
+
+  @override
+  String get createOnThePage => 'On the page';
+
+  @override
+  String get createOnePerPage => 'One';
+
+  @override
+  String get createFillPage => 'Fill the page';
 
   @override
   String get createBrightnessUp => 'Brightness is up while this is open';
