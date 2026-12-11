@@ -24,6 +24,7 @@ final class TransferCode {
     this.longitude,
     this.sourceDetail,
     this.design,
+    this.picture,
     this.id,
   });
 
@@ -48,6 +49,9 @@ final class TransferCode {
   final String? sourceDetail;
   final String? design;
 
+  /// The picture of the code as scanned (`code_picture.dart`).
+  final Uint8List? picture;
+
   /// The code's id where it came from: a backup links My codes by it.
   final String? id;
 
@@ -71,6 +75,7 @@ final class TransferCode {
     longitude: withPlaces ? longitude : null,
     sourceDetail: sourceDetail,
     design: design,
+    picture: picture,
     id: withId ? id : null,
   );
 
@@ -92,6 +97,7 @@ final class TransferCode {
       other.longitude == longitude &&
       other.sourceDetail == sourceDetail &&
       other.design == design &&
+      listEquals(other.picture, picture) &&
       other.id == id;
 
   @override
@@ -215,6 +221,7 @@ class TransferRepository {
           longitude: c.longitude,
           sourceDetail: c.sourceDetail,
           design: c.design,
+          picture: c.picture,
         ),
     ];
   }
@@ -299,38 +306,42 @@ class TransferRepository {
   /// Puts [codes] into History, oldest first so the order stays. A code
   /// already there is skipped: the same text, format and time, or, for a
   /// code whose file gave no time, the same text and format. Folders and
-  /// tags are found by name, or made.
-  Future<ImportSummary> importCodes(List<TransferCode> codes) =>
-      _db.transaction(() async {
-        final _Import run = await _Import.start(_db);
-        for (final TransferCode code in codes.reversed) {
-          await run.put(code);
-        }
-        return (added: run.added, skipped: run.skipped);
-      });
+  /// tags are found by name, or made. Without [pictures] (Settings ›
+  /// Privacy), the pictures of the codes are left out.
+  Future<ImportSummary> importCodes(
+    List<TransferCode> codes, {
+    bool pictures = true,
+  }) => _db.transaction(() async {
+    final _Import run = await _Import.start(_db, pictures: pictures);
+    for (final TransferCode code in codes.reversed) {
+      await run.put(code);
+    }
+    return (added: run.added, skipped: run.skipped);
+  });
 
   /// Puts a [backup] into History: its folders and tags (also empty ones),
   /// its codes as [importCodes] does, its Create styles and My codes. A
   /// style with the same name and look is kept once; a code already in My
-  /// codes stays once.
-  Future<ImportSummary> restore(Backup backup) => _db.transaction(() async {
-    final _Import run = await _Import.start(_db);
-    for (final String name in backup.folders) {
-      await run.folder(name);
-    }
-    for (final String name in backup.tags) {
-      await run.tag(name);
-    }
-    for (final TransferCode code in backup.codes.reversed) {
-      await run.put(code);
-    }
-    await _restoreStyles(backup.styles);
-    await _restoreMyCodes(<String>[
-      for (final String id in backup.myCodes)
-        if (run.ids[id] case final String mapped) mapped,
-    ]);
-    return (added: run.added, skipped: run.skipped);
-  });
+  /// codes stays once. Without [pictures], as [importCodes].
+  Future<ImportSummary> restore(Backup backup, {bool pictures = true}) =>
+      _db.transaction(() async {
+        final _Import run = await _Import.start(_db, pictures: pictures);
+        for (final String name in backup.folders) {
+          await run.folder(name);
+        }
+        for (final String name in backup.tags) {
+          await run.tag(name);
+        }
+        for (final TransferCode code in backup.codes.reversed) {
+          await run.put(code);
+        }
+        await _restoreStyles(backup.styles);
+        await _restoreMyCodes(<String>[
+          for (final String id in backup.myCodes)
+            if (run.ids[id] case final String mapped) mapped,
+        ]);
+        return (added: run.added, skipped: run.skipped);
+      });
 
   Future<void> _restoreStyles(List<TransferStyle> styles) async {
     final List<StylePresetRow> have = await (_db.select(
@@ -397,9 +408,15 @@ class TransferRepository {
 /// One import as it runs: the folders and tags found so far by name, and
 /// the ids codes of the file got here.
 class _Import {
-  _Import(this._db, this._history, this._folders, this._lastFolder);
+  _Import(
+    this._db,
+    this._history,
+    this._folders,
+    this._lastFolder, {
+    required this.pictures,
+  });
 
-  static Future<_Import> start(AppDatabase db) async {
+  static Future<_Import> start(AppDatabase db, {required bool pictures}) async {
     final List<FolderRow> folders = await (db.select(
       db.folders,
     )..where(($FoldersTable f) => f.deletedAt.isNull())).get();
@@ -409,10 +426,19 @@ class _Import {
         last = f.position;
       }
     }
-    return _Import(db, HistoryRepository(db), <String, String>{
-      for (final FolderRow f in folders) f.name.toLowerCase(): f.id,
-    }, last);
+    return _Import(
+      db,
+      HistoryRepository(db),
+      <String, String>{
+        for (final FolderRow f in folders) f.name.toLowerCase(): f.id,
+      },
+      last,
+      pictures: pictures,
+    );
   }
+
+  /// Whether the pictures of the codes are kept.
+  final bool pictures;
 
   final AppDatabase _db;
   final HistoryRepository _history;
@@ -498,6 +524,7 @@ class _Import {
             latitude: Value<double?>(code.latitude),
             longitude: Value<double?>(code.longitude),
             design: Value<String?>(code.design),
+            picture: Value<Uint8List?>(pictures ? code.picture : null),
           ),
         );
     final Set<String> tagIds = <String>{

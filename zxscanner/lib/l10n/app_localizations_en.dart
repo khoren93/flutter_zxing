@@ -1618,6 +1618,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsImages => 'Pictures of the codes';
 
   @override
+  String get settingsImagesDetail =>
+      'Only the code, as scanned; off deletes them';
+
+  @override
   String get settingsPlace => 'Save the place';
 
   @override

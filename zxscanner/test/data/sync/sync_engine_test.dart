@@ -28,6 +28,7 @@ class _Device {
     _Clock clock, {
     Duration skew = Duration.zero,
     int compactAfter = 16,
+    bool keepPictures = true,
   }) : db = AppDatabase(
          NativeDatabase.memory(),
          clock: () => clock.read(skew),
@@ -38,6 +39,7 @@ class _Device {
       device: 'device-$name',
       platform: 'android',
       compactAfter: compactAfter,
+      keepPictures: keepPictures,
     );
   }
 
@@ -55,15 +57,17 @@ class _Device {
     return outcome;
   }
 
-  Future<CodeRow> add(String payload, {String? folderId}) => history.add(
-    NewCode(
-      origin: CodeOrigin.camera,
-      format: 'qrCode',
-      payload: payload,
-      title: payload,
-      folderId: folderId,
-    ),
-  );
+  Future<CodeRow> add(String payload, {String? folderId, Uint8List? picture}) =>
+      history.add(
+        NewCode(
+          origin: CodeOrigin.camera,
+          format: 'qrCode',
+          payload: payload,
+          title: payload,
+          folderId: folderId,
+          picture: picture,
+        ),
+      );
 
   Future<CodeRow> code(String id) => (db.select(
     db.codes,
@@ -426,6 +430,81 @@ void main() {
     expect((await a.sync(store)).sent, 1);
   });
 
+  group('pictures of the codes', () {
+    final Uint8List picture = Uint8List.fromList(<int>[1, 0, 3, 0, 1, 0xA0]);
+
+    test('travel with their codes', () async {
+      final CodeRow code = await a.add('pictured', picture: picture);
+      await converge();
+      expect((await b.code(code.id)).picture, picture);
+      final String file = store.files.values.first.$1;
+      expect(file, contains('"picture":"${base64Encode(picture)}"'));
+    });
+
+    test('a device that keeps none takes none and sends none, and leaves '
+        'those of the others', () async {
+      final _Device off = _Device('off', clock, keepPictures: false);
+      addTearDown(off.db.close);
+      final CodeRow code = await a.add('pictured', picture: picture);
+      await converge(<_Device>[a, off]);
+      expect((await off.code(code.id)).picture, isNull);
+
+      // An edit there goes out without the field.
+      await off.history.edit(code.id, title: 'renamed');
+      final int before = store.files.length;
+      await off.sync(store);
+      expect(store.files.length, before + 1);
+      final String sent = store.files.entries
+          .where(
+            (MapEntry<String, (String, DateTime)> f) =>
+                f.key.contains('device-off'),
+          )
+          .last
+          .value
+          .$1;
+      expect(sent, isNot(contains('"picture"')));
+
+      await converge(<_Device>[a, off]);
+      final CodeRow onA = await a.code(code.id);
+      expect(onA.title, 'renamed');
+      expect(onA.picture, picture);
+    });
+
+    test('a file from before pictures leaves the picture here', () async {
+      final CodeRow code = await a.add('pictured', picture: picture);
+      await a.sync(store);
+      final Map<String, Object?> old = <String, Object?>{
+        ...(await a.code(code.id)).toJson(serializer: const _Epoch()),
+        'title': 'from an older version',
+        'updatedAt': clock.time
+            .add(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
+      }..remove('picture');
+      await store.write(
+        const SyncFileName(
+          device: 'old',
+          seq: 1,
+          full: false,
+          platform: 'ios',
+        ).name,
+        SyncChangeset(
+          device: 'old',
+          platform: 'ios',
+          seq: 1,
+          full: false,
+          at: clock.time,
+          rows: <String, List<Map<String, Object?>>>{
+            'codes': <Map<String, Object?>>[old],
+          },
+        ).encode(),
+      );
+      await a.sync(store);
+      final CodeRow onA = await a.code(code.id);
+      expect(onA.title, 'from an older version');
+      expect(onA.picture, picture);
+    });
+  });
+
   group('incomingWins', () {
     Map<String, Object?> row(int at, {int? deleted, String title = ''}) =>
         <String, Object?>{
@@ -524,4 +603,19 @@ void main() {
       expect(SyncJournal.fromJson('junk').mark, isNull);
     });
   });
+}
+
+/// Times as epoch milliseconds, as sync files carry them.
+class _Epoch extends ValueSerializer {
+  const _Epoch();
+
+  @override
+  T fromJson<T>(dynamic json) => throw UnimplementedError();
+
+  @override
+  dynamic toJson<T>(T value) => switch (value) {
+    final DateTime t => t.toUtc().millisecondsSinceEpoch,
+    final Uint8List b => base64Encode(b),
+    _ => value,
+  };
 }

@@ -16,13 +16,14 @@ In short:
 ZXScanner keeps these in its own database on your device (in a web browser, in the browser's storage for the site):
 
 - **History:** the codes you scan and make, with their format, kind, title, the time, and what you add yourself: notes, folders, tags and favourites.
+- **Pictures of the codes:** a scanned code keeps a picture of the code alone, so History shows exactly what was scanned: the dots of a QR or Data Matrix code as read, or the code cut out of the camera image, never what was around it. Settings › Privacy and lock › Pictures of the codes turns this off and deletes them.
 - **My codes** and your saved code styles, including any logo picture you add to a style.
 - **Check-in lists and check-ins**, when you use the Check-in mode.
 - **Settings**, such as the theme, the language and which codes to read. Settings never leave the device, not even with sync.
 - **Answers from online features** (see below): what a service said about a product, book or vehicle number. An answer is reused for 30 days before the number is asked again; Clear History deletes it.
 - **A random device id**, made by the app the first time it needs one. It is used to tell your devices apart in check-ins and sync. It is not taken from your hardware and identifies nothing outside the app.
 
-The camera image is used only to find codes, on the device. ZXScanner does not record or keep camera pictures, and it does not keep the photos, files, PDFs or screen areas you read codes from. A PDF password you type is used once and not kept.
+The camera image is used only to find codes, on the device. ZXScanner does not record or keep camera pictures, beyond the picture of a code itself described above, and it does not keep the photos, files, PDFs or screen areas you read codes from. A PDF password you type is used once and not kept.
 
 ### How long History keeps codes
 
@@ -65,7 +66,7 @@ Sync keeps History on your devices through cloud storage of your own. It does no
 - **Google Drive:** ZXScanner asks Google only for access to its own hidden app folder in your Drive (the `drive.appdata` permission). It cannot see your other files. Google tells the app the address of the account you sign in with, which is shown on the Sync page and kept on the device. On macOS, Windows and Linux the sign-in token is kept in the app's database on the device. [Google privacy policy](https://policies.google.com/privacy).
 - **iCloud** (iPhone, iPad and Mac, where offered): the data goes to ZXScanner's own space in your iCloud. [Apple privacy policy](https://www.apple.com/legal/privacy/).
 
-What is synced: your codes with their contents, notes, folders, tags, favourites and places (if any), My codes, code styles (with their logos) and check-ins. Each sync file is named with the device's random id and its kind of system (such as `ios` or `web`), so the Sync page can list your devices. The files are not encrypted by ZXScanner beyond what Google and Apple apply to your storage. Settings are not synced.
+What is synced: your codes with their contents, notes, folders, tags, favourites, places and pictures (if any), My codes, code styles (with their logos) and check-ins. Each sync file is named with the device's random id and its kind of system (such as `ios` or `web`), so the Sync page can list your devices. The files are not encrypted by ZXScanner beyond what Google and Apple apply to your storage. Settings are not synced.
 
 Turning sync off stops it. Signing out of Google also revokes ZXScanner's access to your Drive.
 

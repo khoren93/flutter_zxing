@@ -241,6 +241,7 @@ class SyncNotifier extends StoredNotifier<SyncSettings> {
         db,
         device: ref.read(deviceIdProvider),
         platform: _services.platform,
+        keepPictures: ref.read(privacyProvider).images,
       ).run(_services.store(at, interactive: interactive), journal);
       store.write(_journalKey, <String, Object?>{
         ...outcome.journal.toJson(),

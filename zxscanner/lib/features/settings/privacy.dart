@@ -32,7 +32,8 @@ final class PrivacySettings {
   /// How long codes stay in History.
   final Retention keep;
 
-  /// Pictures of the codes are kept with them.
+  /// Pictures of the codes are kept with them: the code alone as it was
+  /// scanned (`code_picture.dart`), never what was around it.
   final bool images;
 
   /// Where a code was scanned is kept with it; off by default. The location
@@ -93,8 +94,13 @@ class PrivacyNotifier extends StoredNotifier<PrivacySettings> {
     return sweep();
   }
 
-  /// Keeps pictures of the codes or not.
-  void setImages(bool on) => save(state.copyWith(images: on));
+  /// Keeps pictures of the codes or not; off deletes those kept.
+  Future<void> setImages(bool on) async {
+    save(state.copyWith(images: on));
+    if (!on) {
+      await ref.read(historyProvider).deletePictures();
+    }
+  }
 
   /// Keeps the place of each scan or not.
   void setPlace(bool on) => save(state.copyWith(place: on));

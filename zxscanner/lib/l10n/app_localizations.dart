@@ -2719,6 +2719,12 @@ abstract class AppLocalizations {
   /// **'Pictures of the codes'**
   String get settingsImages;
 
+  /// Under settingsImages: the picture is the code alone, never the surroundings; turning the switch off deletes the pictures kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the code, as scanned; off deletes them'**
+  String get settingsImagesDetail;
+
   /// Keeps where each code was scanned.
   ///
   /// In en, this message translates to:

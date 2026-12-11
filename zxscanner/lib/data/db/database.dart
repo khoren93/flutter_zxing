@@ -71,7 +71,7 @@ class AppDatabase extends _$AppDatabase {
   String newId() => _newId();
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -84,6 +84,9 @@ class AppDatabase extends _$AppDatabase {
       // 4: online facts kept for later, without the internet.
       from3To4: (Migrator m, Schema4 schema) =>
           m.createTable(schema.onlineFacts),
+      // 5: the picture of each code as it was scanned.
+      from4To5: (Migrator m, Schema5 schema) =>
+          m.addColumn(schema.codes, schema.codes.picture),
     ),
     beforeOpen: (OpeningDetails details) async {
       await customStatement('PRAGMA foreign_keys = ON');

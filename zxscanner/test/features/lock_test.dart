@@ -311,7 +311,9 @@ void main() {
     await _go(tester, container, settingsPrivacyPath);
     Future<void> clear() async {
       final Finder button = find.text('Clear History');
-      await tester.ensureVisible(button);
+      // Into the middle of the page: its end is under the tab bar.
+      await Scrollable.ensureVisible(tester.element(button), alignment: 0.5);
+      await tester.pump();
       await tester.tap(button);
       await _settle(tester);
       await tester.tap(find.text('Clear'));

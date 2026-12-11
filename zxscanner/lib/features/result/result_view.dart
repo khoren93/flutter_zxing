@@ -23,6 +23,7 @@ import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../history/history_lock.dart';
 import '../history/history_sheets.dart';
+import '../history/kept_thumbnail.dart';
 import '../history/note_sheet.dart';
 import '../import/import_start.dart' show showNotice;
 import 'link_check.dart';
@@ -474,7 +475,11 @@ class _Hero extends StatelessWidget {
     );
     // From 150 % text the picture goes above the title (board ZxsA11yText).
     final bool large = isLargeText(context);
-    final Widget picture = BarcodeThumbnail(code.barcode, size: 96);
+    final Widget picture = KeptThumbnail(
+      code.barcode,
+      picture: code.row?.picture,
+      size: 96,
+    );
     if (large) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1453,7 +1458,7 @@ class ResultDetailsView extends ConsumerWidget {
             children: _spaced(<Widget>[
               Row(
                 children: <Widget>[
-                  BarcodeThumbnail(b, size: 120),
+                  KeptThumbnail(b, picture: row?.picture, size: 120),
                   const SizedBox(width: space4),
                   Expanded(
                     child: Column(

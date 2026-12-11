@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +8,7 @@ import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/preferences.dart';
+import '../../data/code_picture.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
 import '../../data/providers.dart';
@@ -149,8 +152,13 @@ class ScanActions {
 
   final Ref _ref;
 
-  /// Handles [barcode], read from [origin].
-  Future<void> taken(Barcode barcode, CodeOrigin origin) async {
+  /// Handles [barcode], read from [origin]. [cutOut] gives the camera's
+  /// cut-out of the code, kept as its picture where it is needed.
+  Future<void> taken(
+    Barcode barcode,
+    CodeOrigin origin, {
+    Future<ui.Image?> Function()? cutOut,
+  }) async {
     final ScanBehaviour behaviour = _ref.read(scanBehaviourProvider);
     final SystemActions system = _ref.read(systemActionsProvider);
     final NewCode? entry = scannedCode(barcode, origin);
@@ -171,7 +179,10 @@ class ScanActions {
         unawaited(system.openLink(url));
       }
     }
-    await _save(entry);
+    final Uint8List? picture = _ref.read(picturesProvider)
+        ? await pictureOf(barcode, cutOut: cutOut)
+        : null;
+    await _save(scannedCode(barcode, origin, picture: picture) ?? entry);
   }
 
   /// Puts [entry] into History, and its place once known when Place is on:

@@ -2219,6 +2219,10 @@
   "@settingsImages": {
     "description": "Keeps a picture of each code with it."
   },
+  "settingsImagesDetail": "Only the code, as scanned; off deletes them",
+  "@settingsImagesDetail": {
+    "description": "Under settingsImages: the picture is the code alone, never the surroundings; turning the switch off deletes the pictures kept."
+  },
   "settingsPlace": "Save the place",
   "@settingsPlace": {
     "description": "Keeps where each code was scanned."

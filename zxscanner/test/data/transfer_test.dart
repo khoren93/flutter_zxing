@@ -8,15 +8,20 @@ import 'package:zxscanner/data/history.dart';
 import 'package:zxscanner/data/library.dart';
 import 'package:zxscanner/data/transfer.dart';
 import 'package:zxscanner/features/transfer/code_table.dart';
+import 'package:zxscanner/features/transfer/codes_json.dart';
 import 'package:zxscanner/features/transfer/tables.dart';
 import 'package:zxscanner/features/transfer/transfer_files.dart';
 
 import '../support/fake_code_maker.dart';
 import 'support.dart';
 
+/// The picture of a scanned code, as History keeps it.
+final Uint8List _picture = Uint8List.fromList(<int>[1, 0, 2, 0, 2, 0x90]);
+
 /// A History with a bit of everything: repeats, a favourite, a note, a
-/// folder, tags, a place, bytes, a created code with its design, text that
-/// needs quoting, a control character and a formula-looking payload.
+/// folder, tags, a place, bytes, a picture, a created code with its design,
+/// text that needs quoting, a control character and a formula-looking
+/// payload.
 Future<void> _seed(AppDatabase db) async {
   final HistoryRepository h = HistoryRepository(db);
   final FolderRow work = await h.addFolder('Work');
@@ -24,7 +29,7 @@ Future<void> _seed(AppDatabase db) async {
   final TagRow office = await h.tag('office');
   await h.tag('unused');
   final CodeRow link = await h.add(
-    const NewCode(
+    NewCode(
       origin: CodeOrigin.camera,
       format: 'qrCode',
       payload: 'https://pub.dev',
@@ -33,6 +38,7 @@ Future<void> _seed(AppDatabase db) async {
       note: 'Line one\nline "two", with a comma',
       latitude: 40.1811,
       longitude: 44.5136,
+      picture: _picture,
     ),
   );
   await h.edit(link.id, favourite: true, folderId: Value<String?>(work.id));
@@ -116,6 +122,7 @@ void main() {
         longitude: places ? c.longitude : null,
         sourceDetail: full ? c.sourceDetail : null,
         design: full ? c.design : null,
+        picture: full ? c.picture : null,
       ),
   ];
 
@@ -186,6 +193,41 @@ void main() {
       expect(again.styles, hasLength(1));
       expect(again.myCodes, hasLength(1));
       expect(again.folders, a.folders);
+    });
+
+    test('pictures travel in JSON and backups, not in tables', () async {
+      final String backup = utf8.decode(await export(ExportFormat.backup));
+      expect(backup, contains('"picture": "${base64Encode(_picture)}"'));
+      expect(
+        utf8.decode(await export(ExportFormat.json)),
+        contains('"picture"'),
+      );
+      expect(
+        utf8.decode(await export(ExportFormat.csv)),
+        isNot(contains(base64Encode(_picture))),
+      );
+
+      // Restored with pictures off, none is kept.
+      final Backup read = readZxJson(backup) as Backup;
+      expect(
+        read.codes.where((TransferCode c) => c.picture != null),
+        hasLength(1),
+      );
+      await TransferRepository(to).restore(read, pictures: false);
+      expect(
+        (await TransferRepository(
+          to,
+        ).codes()).map((TransferCode c) => c.picture),
+        everyElement(isNull),
+      );
+    });
+
+    test('a file from before pictures reads without them', () {
+      final Object read = readZxJson(
+        '{"app":"ZXScanner","type":"codes","version":1,'
+        '"codes":[{"text":"a","format":"qrCode"}]}',
+      );
+      expect((read as List<TransferCode>).single.picture, isNull);
     });
 
     test('without notes and places the file carries neither', () async {

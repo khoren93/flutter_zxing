@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,9 +9,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
 import '../../app/layout.dart';
+import '../../app/preferences.dart';
 import '../../app/routes.dart';
 import '../../app/shell.dart';
 import '../../data/check_ins.dart';
+import '../../data/code_picture.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
 import '../../data/providers.dart';
@@ -34,6 +37,7 @@ import 'camera_choice.dart';
 import 'check_in.dart';
 import 'check_in_sheet.dart';
 import 'code_formats.dart';
+import 'recent_captures.dart';
 import 'scan_behaviour.dart';
 import 'scan_mode.dart';
 import 'scanner_look.dart';
@@ -146,6 +150,9 @@ class _CameraScanState extends ConsumerState<CameraScan> {
     options: ref.read(readFormatsProvider).cameraOptions,
   )..formats = ref.read(readFormatsProvider).formats;
 
+  /// For the pictures of the codes taken.
+  late final RecentCaptures _captures;
+
   /// Bumped for a fresh scanner over the same camera.
   int _round = 0;
 
@@ -158,6 +165,7 @@ class _CameraScanState extends ConsumerState<CameraScan> {
     super.initState();
     _choice = ref.read(cameraChoiceProvider.notifier);
     _controller.addListener(_onCamera);
+    _captures = RecentCaptures(_controller);
     // Not now on onboarding's camera step: photos and files at once.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && ref.read(sourcesRequestedProvider.notifier).take()) {
@@ -169,6 +177,7 @@ class _CameraScanState extends ConsumerState<CameraScan> {
   @override
   void dispose() {
     _noticeEnd?.cancel();
+    _captures.dispose();
     _controller
       ..removeListener(_onCamera)
       ..dispose();
@@ -220,7 +229,15 @@ class _CameraScanState extends ConsumerState<CameraScan> {
   /// A code taken in single mode: saved, and copied or opened as the
   /// settings say. The result shows whatever the app does with it.
   ScanVerdict? _taken(Barcode barcode) {
-    unawaited(ref.read(scanActionsProvider).taken(barcode, CodeOrigin.camera));
+    unawaited(
+      ref
+          .read(scanActionsProvider)
+          .taken(
+            barcode,
+            CodeOrigin.camera,
+            cutOut: _captures.cutOutOf(barcode),
+          ),
+    );
     return null;
   }
 
@@ -302,6 +319,12 @@ class _CameraScanState extends ConsumerState<CameraScan> {
     if (items.isEmpty) {
       return;
     }
+    // The scanner owns the cut-outs and lets them go with this round.
+    final bool pictures = ref.read(picturesProvider);
+    final List<ui.Image?> cutOuts = <ui.Image?>[
+      for (final CollectedBarcode item in items)
+        if (pictures) item.cutOut?.clone() else null,
+    ];
     final AppLocalizations l10n = context.l10n;
     final MaterialLocalizations dates = MaterialLocalizations.of(context);
     final DateTime now = DateTime.now();
@@ -310,12 +333,30 @@ class _CameraScanState extends ConsumerState<CameraScan> {
         '${dates.formatTimeOfDay(TimeOfDay.fromDateTime(now), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))}';
     final HistoryRepository history = ref.read(historyProvider);
     final FolderRow folder = await history.addFolder(l10n.batchFolder(when));
-    final List<NewCode> codes = <NewCode>[
-      for (final CollectedBarcode item in items.reversed)
-        if (scannedCode(item.barcode, CodeOrigin.camera, folderId: folder.id)
-            case final NewCode code)
-          code,
-    ];
+    final List<NewCode> codes = <NewCode>[];
+    for (int i = items.length - 1; i >= 0; i--) {
+      final ui.Image? cutOut = cutOuts[i];
+      final Barcode barcode = items[i].barcode;
+      final Uint8List? picture = pictures
+          ? await pictureOf(
+              barcode,
+              cutOut: cutOut == null ? null : () async => cutOut,
+            )
+          : null;
+      // pictureOf disposes what it was given, not a cut-out it had no use for.
+      if (cutOut != null && !BarcodeThumbnail.needsCutOut(barcode)) {
+        cutOut.dispose();
+      }
+      if (scannedCode(
+            barcode,
+            CodeOrigin.camera,
+            folderId: folder.id,
+            picture: picture,
+          )
+          case final NewCode code) {
+        codes.add(code);
+      }
+    }
     await history.addAll(codes);
     if (!mounted) {
       return;

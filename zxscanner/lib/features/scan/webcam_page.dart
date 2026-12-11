@@ -22,6 +22,7 @@ import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import 'camera_choice.dart';
 import 'code_formats.dart';
+import 'recent_captures.dart';
 import 'scan_behaviour.dart';
 import 'scanner_look.dart';
 import 'webcam_session.dart';
@@ -61,6 +62,9 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
   );
   List<ScannerCamera> _cameras = const <ScannerCamera>[];
 
+  /// For the pictures of the codes taken.
+  late final RecentCaptures _captures;
+
   /// Whether the cameras were listed again once one ran: browsers name
   /// their cameras only after the user allowed one.
   bool _listedRunning = false;
@@ -68,12 +72,14 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
   @override
   void initState() {
     super.initState();
+    _captures = RecentCaptures(_controller);
     _controller.addListener(_onCamera);
     unawaited(_listCameras());
   }
 
   @override
   void dispose() {
+    _captures.dispose();
     _controller
       ..removeListener(_onCamera)
       ..dispose();
@@ -101,7 +107,15 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
       return null;
     }
     ref.read(webcamSessionProvider.notifier).add(barcode, DateTime.now());
-    unawaited(ref.read(scanActionsProvider).taken(barcode, CodeOrigin.camera));
+    unawaited(
+      ref
+          .read(scanActionsProvider)
+          .taken(
+            barcode,
+            CodeOrigin.camera,
+            cutOut: _captures.cutOutOf(barcode),
+          ),
+    );
     return ScanVerdict.accept(
       title: codeTitle(barcode),
       message: context.l10n.webcamAdded,

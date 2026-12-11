@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/scanner.dart';
 
+import '../../app/preferences.dart';
+import '../../data/code_picture.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
 import '../../data/providers.dart';
@@ -253,6 +255,9 @@ class ImportSession extends Notifier<ImportState> {
     }
     final List<int> kept = <int>[];
     final List<NewCode> codes = <NewCode>[];
+    // From pictures, PDFs and the screen only a matrix code's modules are
+    // kept: there is no cut-out of a camera frame.
+    final bool pictures = ref.read(picturesProvider);
     for (int i = 0; i < found.length; i++) {
       final FoundCode code = found[i];
       final NewCode? entry = scannedCode(
@@ -265,6 +270,7 @@ class ImportSession extends Notifier<ImportState> {
         },
         folderId: folder,
         sourceDetail: labels.where(code),
+        picture: pictures ? ModulePicture.of(code.barcode)?.bytes : null,
       );
       if (entry != null) {
         kept.add(i);

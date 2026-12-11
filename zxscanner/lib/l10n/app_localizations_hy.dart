@@ -1615,6 +1615,10 @@ class AppLocalizationsHy extends AppLocalizations {
   String get settingsImages => 'Կոդերի նկարները';
 
   @override
+  String get settingsImagesDetail =>
+      'Միայն կոդը՝ ինչպես սկանավորվել է. անջատելը ջնջում է դրանք';
+
+  @override
   String get settingsPlace => 'Պահպանել վայրը';
 
   @override

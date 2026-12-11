@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart' show Characters, StringCharacters;
 import 'package:flutter_zxing/content.dart';
 
@@ -6,12 +8,16 @@ import 'history.dart';
 
 /// The History entry of a code read from [origin], or `null` for a code
 /// History must not keep (D-04): a driver's licence. A one-time password is
-/// kept without its secret: only who it is for.
+/// kept without its secret: only who it is for, and no picture, which
+/// would hold the secret.
+///
+/// [picture] is the code as scanned (`pictureOf`), when pictures are kept.
 NewCode? scannedCode(
   Barcode barcode,
   CodeOrigin origin, {
   String? folderId,
   String? sourceDetail,
+  Uint8List? picture,
 }) {
   final BarcodeContent content = barcode.content;
   if (content is DriverLicenseContent) {
@@ -27,6 +33,7 @@ NewCode? scannedCode(
     title: codeTitle(barcode),
     folderId: folderId,
     sourceDetail: sourceDetail,
+    picture: secret ? null : picture,
   );
 }
 

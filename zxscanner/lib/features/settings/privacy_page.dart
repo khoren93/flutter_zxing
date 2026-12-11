@@ -66,8 +66,9 @@ class PrivacyPage extends ConsumerWidget {
             SettingsSwitchRow(
               icon: ZxIcons.image,
               title: l10n.settingsImages,
+              detail: l10n.settingsImagesDetail,
               value: privacy.images,
-              onChanged: notifier.setImages,
+              onChanged: (bool on) => unawaited(_images(context, ref, on)),
             ),
             SettingsSwitchRow(
               icon: ZxIcons.pin,
@@ -132,6 +133,15 @@ Future<void> _keep(
     return;
   }
   await ref.read(privacyProvider.notifier).setKeep(to);
+}
+
+/// Keeps pictures of the codes or not. Off deletes the pictures kept, so a
+/// locked History asks its owner first.
+Future<void> _images(BuildContext context, WidgetRef ref, bool on) async {
+  if (!on && !await unlockedByOwner(context, ref)) {
+    return;
+  }
+  await ref.read(privacyProvider.notifier).setImages(on);
 }
 
 /// Whether History may be changed now: it is not locked, or its owner has

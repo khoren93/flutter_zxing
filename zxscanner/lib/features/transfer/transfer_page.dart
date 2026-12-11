@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
+import '../../app/preferences.dart';
 import '../../app/routes.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
@@ -200,10 +201,14 @@ class TransferPageState extends ConsumerState<TransferPage> {
     });
     try {
       final TransferRepository transfer = ref.read(transferProvider);
+      final bool pictures = ref.read(picturesProvider);
       final ImportSummary? done = switch (readImport(bytes)) {
-        BackupRead(:final Backup backup) => await transfer.restore(backup),
+        BackupRead(:final Backup backup) => await transfer.restore(
+          backup,
+          pictures: pictures,
+        ),
         CodesRead(:final List<TransferCode> codes) =>
-          await transfer.importCodes(codes),
+          await transfer.importCodes(codes, pictures: pictures),
         TableRead(:final List<List<String>> rows) => switch (await _match(
           rows,
         )) {
