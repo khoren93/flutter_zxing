@@ -36,9 +36,10 @@ import java.util.concurrent.Executors
 /**
  * The system's own screens for what the app does with a code, over the
  * channel `zxscanner/system`: the new-contact and new-event screens, joining
- * Wi‑Fi, the eSIM settings, the print dialog, the photo library and the
- * window's brightness. Answers are "done", "cancelled" or "failed" (Wi‑Fi:
- * "joined", "saved", "cancelled", "failed").
+ * Wi‑Fi, the eSIM settings, the print dialog, the photo library, the
+ * window's brightness, and the phone's biometric sensors. Answers are
+ * "done", "cancelled" or "failed" (Wi‑Fi: "joined", "saved", "cancelled",
+ * "failed").
  */
 class SystemChannel(private val activity: Activity, messenger: BinaryMessenger) {
   private val channel = MethodChannel(messenger, "zxscanner/system")
@@ -55,6 +56,7 @@ class SystemChannel(private val activity: Activity, messenger: BinaryMessenger) 
   private fun handle(call: MethodCall, result: MethodChannel.Result) {
     when (call.method) {
       "abilities" -> result.success(mapOf("wifi" to canJoinWifi(), "esim" to canAddEsim()))
+      "biometricKinds" -> result.success(biometricKinds())
       "joinWifi" -> joinWifi(call, result)
       "addContact" -> result.success(start(contactIntent(call)))
       "addEvent" -> result.success(start(eventIntent(call)))
@@ -185,6 +187,19 @@ class SystemChannel(private val activity: Activity, messenger: BinaryMessenger) 
 
   private fun wifiManager(): WifiManager? =
     activity.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+
+  /**
+   * The phone's biometric sensors, to name the History lock's button:
+   * Android does not say which kind unlocks.
+   */
+  private fun biometricKinds(): Map<String, Boolean> {
+    val pm = activity.packageManager
+    return mapOf(
+      "fingerprint" to pm.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT),
+      "face" to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+        pm.hasSystemFeature(PackageManager.FEATURE_FACE)),
+    )
+  }
 
   private fun canJoinWifi(): Boolean =
     wifiManager() != null && activity.packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI)

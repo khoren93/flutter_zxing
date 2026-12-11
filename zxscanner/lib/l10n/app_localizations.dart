@@ -2473,10 +2473,10 @@ abstract class AppLocalizations {
   /// **'{count} on'**
   String settingsOnlineSomeOn(int count);
 
-  /// The page and row of what History keeps. Becomes 'Privacy and lock' with the History lock (C3-04).
+  /// The page and row of what History keeps and the History lock.
   ///
   /// In en, this message translates to:
-  /// **'Privacy'**
+  /// **'Privacy and lock'**
   String get settingsPrivacy;
 
   /// Section label and the title of the About page.
@@ -5346,6 +5346,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The app may not add to Photos: allow it in Settings'**
   String get actionPhotosDenied;
+
+  /// Title of the lock screen over History.
+  ///
+  /// In en, this message translates to:
+  /// **'History is locked'**
+  String get lockTitle;
+
+  /// Text under the lock screen's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock to see your codes. Scanning works without it, and new codes still land here.'**
+  String get lockBody;
+
+  /// Lock screen button on an iPhone or iPad with Face ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with Face ID'**
+  String get lockWithFaceId;
+
+  /// Lock screen button on a device with Touch ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with Touch ID'**
+  String get lockWithTouchId;
+
+  /// Lock screen button on an Android phone with a fingerprint sensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with fingerprint'**
+  String get lockWithFingerprint;
+
+  /// Lock screen button on an Android phone with face unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with face'**
+  String get lockWithFace;
+
+  /// Lock screen button on Windows.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with Windows Hello'**
+  String get lockWithHello;
+
+  /// Lock screen button where the device's passcode or several kinds of biometrics unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get lockUnlock;
+
+  /// Second lock screen button: the system's prompt, to enter the passcode instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the device passcode'**
+  String get lockUsePasscode;
+
+  /// Second lock screen button on a Mac: the system's prompt, to enter the password instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your password'**
+  String get lockUsePassword;
+
+  /// Shown when the face, the finger or the passcode was not recognised.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recognised. Try again.'**
+  String get lockFailed;
+
+  /// Shown when the system stops asking after too many failed tries.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Unlock the device, then try again.'**
+  String get lockLockedOut;
+
+  /// Why the app asks, in the system's Face ID, Touch ID, fingerprint or Windows Hello prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock to see your History'**
+  String get lockReason;
+
+  /// Title of the system's fingerprint prompt on Android.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock History'**
+  String get lockPromptTitle;
+
+  /// Section of Settings › Privacy and lock with the History lock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get lockSection;
+
+  /// Switch: History asks for Face ID, Touch ID, a fingerprint, Windows Hello or the passcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock History'**
+  String get lockHistory;
+
+  /// Line under Lock History with Face ID.
+  ///
+  /// In en, this message translates to:
+  /// **'With Face ID. Scanning works without it'**
+  String get lockDetailFaceId;
+
+  /// Line under Lock History with Touch ID.
+  ///
+  /// In en, this message translates to:
+  /// **'With Touch ID. Scanning works without it'**
+  String get lockDetailTouchId;
+
+  /// Line under Lock History on Android with a fingerprint sensor.
+  ///
+  /// In en, this message translates to:
+  /// **'With your fingerprint. Scanning works without it'**
+  String get lockDetailFingerprint;
+
+  /// Line under Lock History on Android with face unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'With your face. Scanning works without it'**
+  String get lockDetailFace;
+
+  /// Line under Lock History on Android with several kinds of biometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'With biometrics or the passcode. Scanning works without it'**
+  String get lockDetailBiometrics;
+
+  /// Line under Lock History on Windows.
+  ///
+  /// In en, this message translates to:
+  /// **'With Windows Hello. Scanning works without it'**
+  String get lockDetailHello;
+
+  /// Line under Lock History on a device without biometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'With the device passcode. Scanning works without it'**
+  String get lockDetailPasscode;
+
+  /// Line under Lock History on Linux and in the browser, where the app cannot ask for biometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this system'**
+  String get lockUnavailableSystem;
+
+  /// Line under Lock History on a device without a passcode or biometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a screen lock on this device to use it'**
+  String get lockUnavailableDevice;
+
+  /// Dropdown: how long the app may be away before History locks again.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after'**
+  String get lockAfter;
+
+  /// Lock after: as soon as the app is left.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately'**
+  String get lockAfterImmediately;
+
+  /// Lock after: minutes away.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} minute} other{{count} minutes}}'**
+  String lockAfterMinutes(int count);
+
+  /// Lock after: an hour away.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get lockAfterHour;
+
+  /// Value of the Privacy and lock row while History is locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get lockLocked;
+
+  /// Value of the Privacy and lock row while History is unlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked'**
+  String get lockUnlocked;
 }
 
 class _AppLocalizationsDelegate

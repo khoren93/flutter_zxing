@@ -40,11 +40,25 @@ const String settingsAboutPath = '/settings/about';
 /// The first-run pages, shown once.
 const String welcomePath = '/welcome';
 
-/// The result page of one code, wherever it was opened from.
-String resultPath(String id) => '/result/$id';
+/// The result page of one code, wherever it was opened from; one opened
+/// from History locks with it.
+String resultPath(String id, {bool fromHistory = false}) =>
+    _from('/result/$id', fromHistory: fromHistory);
 
-/// The technical details of one code.
-String resultDetailsPath(String id) => '/result/$id/details';
+/// The technical details of one code; locks with History when opened from
+/// it.
+String resultDetailsPath(String id, {bool fromHistory = false}) =>
+    _from('/result/$id/details', fromHistory: fromHistory);
+
+/// The query that marks a page opened from History.
+const String fromHistoryQuery = 'from';
+
+String _from(String path, {required bool fromHistory}) =>
+    fromHistory ? '$path?$fromHistoryQuery=history' : path;
+
+/// Whether the page at [uri] was opened from History.
+bool openedFromHistory(Uri uri) =>
+    uri.queryParameters[fromHistoryQuery] == 'history';
 
 /// The codes of a batch: a folder of History as one result.
 String batchPath(String folderId) => '/batch/$folderId';

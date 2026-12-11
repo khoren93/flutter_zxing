@@ -8,6 +8,7 @@ import '../data/db/database.dart';
 import '../data/providers.dart';
 import '../features/import/import_models.dart';
 import '../features/scan/quick_scan.dart';
+import '../features/settings/lock.dart';
 import '../platform/desktop_menu.dart';
 import '../platform/import_sources.dart';
 import '../platform/screen_area.dart';
@@ -16,9 +17,10 @@ import 'router.dart';
 import 'routes.dart';
 
 /// Runs the menu bar item: shows it in the app's language, keeps its
-/// recent codes, and does what it asks, also while the window is hidden:
-/// a screen area or the clipboard is read straight into History, the first
-/// code copied, and a notification tells what was found.
+/// recent codes (none while History has its lock on), and does what it
+/// asks, also while the window is hidden: a screen area or the clipboard is
+/// read straight into History, the first code copied, and a notification
+/// tells what was found.
 class DesktopMenuHost extends ConsumerStatefulWidget {
   const DesktopMenuHost({required this.child, super.key});
 
@@ -33,6 +35,7 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
   final List<StreamSubscription<Object>> _subscriptions =
       <StreamSubscription<Object>>[];
   Locale? _shownIn;
+  List<CodeRow> _rows = const <CodeRow>[];
 
   @override
   void initState() {
@@ -50,18 +53,30 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
       )
       ..add(
         ref.read(historyProvider).watch().listen((List<CodeRow> rows) {
-          unawaited(
-            _menu.setRecent(<RecentCode>[
-              for (final CodeRow row in rows.take(3))
-                if (row.payload.isNotEmpty)
-                  RecentCode(
-                    title: row.title.isEmpty ? row.payload : row.title,
-                    text: row.payload,
-                  ),
-            ]),
-          );
+          _rows = rows;
+          _showRecent();
         }),
       );
+    ref.listenManual(
+      lockSettingsProvider.select((LockSettings s) => s.on),
+      (bool? was, bool on) => _showRecent(),
+    );
+  }
+
+  /// The last codes in the menu; none while History is locked.
+  void _showRecent() {
+    final bool locked = ref.read(lockSettingsProvider).on;
+    unawaited(
+      _menu.setRecent(<RecentCode>[
+        if (!locked)
+          for (final CodeRow row in _rows.take(3))
+            if (row.payload.isNotEmpty)
+              RecentCode(
+                title: row.title.isEmpty ? row.payload : row.title,
+                text: row.payload,
+              ),
+      ]),
+    );
   }
 
   @override

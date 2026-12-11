@@ -14,6 +14,7 @@ import 'package:zxscanner/platform/code_files.dart';
 import 'package:zxscanner/platform/code_maker.dart';
 import 'package:zxscanner/platform/code_readers.dart';
 import 'package:zxscanner/platform/desktop_menu.dart';
+import 'package:zxscanner/platform/device_lock.dart';
 import 'package:zxscanner/platform/import_sources.dart';
 import 'package:zxscanner/platform/location.dart';
 import 'package:zxscanner/platform/scanners.dart';
@@ -26,6 +27,7 @@ import '../data/support.dart';
 import 'fake_capabilities.dart';
 import 'fake_code_files.dart';
 import 'fake_code_maker.dart';
+import 'fake_device_lock.dart';
 import 'fake_import.dart';
 import 'fake_location.dart';
 import 'fake_scanners.dart';
@@ -57,6 +59,7 @@ Future<ProviderContainer> pumpApp(
   CodeMaker? maker,
   CodeFiles? files,
   ScreenBrightness? brightness,
+  DeviceLock? deviceLock,
 }) async {
   tester.view
     ..physicalSize = size
@@ -87,6 +90,7 @@ Future<ProviderContainer> pumpApp(
       screenBrightnessProvider.overrideWithValue(
         brightness ?? FakeScreenBrightness(),
       ),
+      deviceLockProvider.overrideWithValue(deviceLock ?? FakeDeviceLock()),
     ],
   );
   if (onboarded) {

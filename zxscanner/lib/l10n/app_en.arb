@@ -2049,9 +2049,9 @@
       }
     }
   },
-  "settingsPrivacy": "Privacy",
+  "settingsPrivacy": "Privacy and lock",
   "@settingsPrivacy": {
-    "description": "The page and row of what History keeps. Becomes 'Privacy and lock' with the History lock (C3-04)."
+    "description": "The page and row of what History keeps and the History lock."
   },
   "settingsAboutApp": "About",
   "@settingsAboutApp": {
@@ -4337,5 +4337,134 @@
   "actionPhotosDenied": "The app may not add to Photos: allow it in Settings",
   "@actionPhotosDenied": {
     "description": "Notice when the user keeps the photo library closed to the app."
+  },
+  "lockTitle": "History is locked",
+  "@lockTitle": {
+    "description": "Title of the lock screen over History."
+  },
+  "lockBody": "Unlock to see your codes. Scanning works without it, and new codes still land here.",
+  "@lockBody": {
+    "description": "Text under the lock screen's title."
+  },
+  "lockWithFaceId": "Unlock with Face ID",
+  "@lockWithFaceId": {
+    "description": "Lock screen button on an iPhone or iPad with Face ID."
+  },
+  "lockWithTouchId": "Unlock with Touch ID",
+  "@lockWithTouchId": {
+    "description": "Lock screen button on a device with Touch ID."
+  },
+  "lockWithFingerprint": "Unlock with fingerprint",
+  "@lockWithFingerprint": {
+    "description": "Lock screen button on an Android phone with a fingerprint sensor."
+  },
+  "lockWithFace": "Unlock with face",
+  "@lockWithFace": {
+    "description": "Lock screen button on an Android phone with face unlock."
+  },
+  "lockWithHello": "Unlock with Windows Hello",
+  "@lockWithHello": {
+    "description": "Lock screen button on Windows."
+  },
+  "lockUnlock": "Unlock",
+  "@lockUnlock": {
+    "description": "Lock screen button where the device's passcode or several kinds of biometrics unlock."
+  },
+  "lockUsePasscode": "Use the device passcode",
+  "@lockUsePasscode": {
+    "description": "Second lock screen button: the system's prompt, to enter the passcode instead."
+  },
+  "lockUsePassword": "Use your password",
+  "@lockUsePassword": {
+    "description": "Second lock screen button on a Mac: the system's prompt, to enter the password instead."
+  },
+  "lockFailed": "Not recognised. Try again.",
+  "@lockFailed": {
+    "description": "Shown when the face, the finger or the passcode was not recognised."
+  },
+  "lockLockedOut": "Too many tries. Unlock the device, then try again.",
+  "@lockLockedOut": {
+    "description": "Shown when the system stops asking after too many failed tries."
+  },
+  "lockReason": "Unlock to see your History",
+  "@lockReason": {
+    "description": "Why the app asks, in the system's Face ID, Touch ID, fingerprint or Windows Hello prompt."
+  },
+  "lockPromptTitle": "Unlock History",
+  "@lockPromptTitle": {
+    "description": "Title of the system's fingerprint prompt on Android."
+  },
+  "lockSection": "Lock",
+  "@lockSection": {
+    "description": "Section of Settings › Privacy and lock with the History lock."
+  },
+  "lockHistory": "Lock History",
+  "@lockHistory": {
+    "description": "Switch: History asks for Face ID, Touch ID, a fingerprint, Windows Hello or the passcode."
+  },
+  "lockDetailFaceId": "With Face ID. Scanning works without it",
+  "@lockDetailFaceId": {
+    "description": "Line under Lock History with Face ID."
+  },
+  "lockDetailTouchId": "With Touch ID. Scanning works without it",
+  "@lockDetailTouchId": {
+    "description": "Line under Lock History with Touch ID."
+  },
+  "lockDetailFingerprint": "With your fingerprint. Scanning works without it",
+  "@lockDetailFingerprint": {
+    "description": "Line under Lock History on Android with a fingerprint sensor."
+  },
+  "lockDetailFace": "With your face. Scanning works without it",
+  "@lockDetailFace": {
+    "description": "Line under Lock History on Android with face unlock."
+  },
+  "lockDetailBiometrics": "With biometrics or the passcode. Scanning works without it",
+  "@lockDetailBiometrics": {
+    "description": "Line under Lock History on Android with several kinds of biometrics."
+  },
+  "lockDetailHello": "With Windows Hello. Scanning works without it",
+  "@lockDetailHello": {
+    "description": "Line under Lock History on Windows."
+  },
+  "lockDetailPasscode": "With the device passcode. Scanning works without it",
+  "@lockDetailPasscode": {
+    "description": "Line under Lock History on a device without biometrics."
+  },
+  "lockUnavailableSystem": "Not available on this system",
+  "@lockUnavailableSystem": {
+    "description": "Line under Lock History on Linux and in the browser, where the app cannot ask for biometrics."
+  },
+  "lockUnavailableDevice": "Set a screen lock on this device to use it",
+  "@lockUnavailableDevice": {
+    "description": "Line under Lock History on a device without a passcode or biometrics."
+  },
+  "lockAfter": "Lock after",
+  "@lockAfter": {
+    "description": "Dropdown: how long the app may be away before History locks again."
+  },
+  "lockAfterImmediately": "Immediately",
+  "@lockAfterImmediately": {
+    "description": "Lock after: as soon as the app is left."
+  },
+  "lockAfterMinutes": "{count, plural, one{{count} minute} other{{count} minutes}}",
+  "@lockAfterMinutes": {
+    "description": "Lock after: minutes away.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockAfterHour": "1 hour",
+  "@lockAfterHour": {
+    "description": "Lock after: an hour away."
+  },
+  "lockLocked": "Locked",
+  "@lockLocked": {
+    "description": "Value of the Privacy and lock row while History is locked."
+  },
+  "lockUnlocked": "Unlocked",
+  "@lockUnlocked": {
+    "description": "Value of the Privacy and lock row while History is unlocked."
   }
 }
