@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/create/create_page.dart';
 import '../features/history/history_page.dart';
 import '../features/import/import_page.dart';
+import '../features/result/batch_page.dart';
 import '../features/result/result_page.dart';
 import '../features/scan/scan_page.dart';
 import '../features/scan/webcam_page.dart';
@@ -56,6 +57,18 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         path: resultPath(':id'),
         builder: (BuildContext context, GoRouterState state) =>
             ResultPage(id: state.pathParameters['id']!),
+        routes: <RouteBase>[
+          GoRoute(
+            path: 'details',
+            builder: (BuildContext context, GoRouterState state) =>
+                ResultDetailsPage(id: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: batchPath(':id'),
+        builder: (BuildContext context, GoRouterState state) =>
+            BatchPage(folderId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: settingsPath,

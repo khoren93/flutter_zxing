@@ -22,5 +22,11 @@ const String settingsPath = '/settings';
 /// The result page of one code, wherever it was opened from.
 String resultPath(String id) => '/result/$id';
 
+/// The technical details of one code.
+String resultDetailsPath(String id) => '/result/$id/details';
+
+/// The codes of a batch: a folder of History as one result.
+String batchPath(String folderId) => '/batch/$folderId';
+
 /// Every component on one page; debug builds only.
 const String componentsPath = '/debug/components';

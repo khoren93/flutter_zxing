@@ -442,4 +442,588 @@ class AppLocalizationsHy extends AppLocalizations {
   String importPart(String file) {
     return '$file · հատված';
   }
+
+  @override
+  String get resultCopy => 'Պատճենել';
+
+  @override
+  String get resultShare => 'Կիսվել';
+
+  @override
+  String get resultShowAsCode => 'Ցույց տալ կոդով';
+
+  @override
+  String get resultSearch => 'Որոնել';
+
+  @override
+  String get resultSearchWeb => 'Որոնել համացանցում';
+
+  @override
+  String get resultOpen => 'Բացել';
+
+  @override
+  String resultOpenIn(String service) {
+    return 'Բացել $service-ում';
+  }
+
+  @override
+  String get resultOpenAnyway => 'Միևնույնն է բացել';
+
+  @override
+  String get resultOpenFailed => 'Այստեղ բացելու միջոց չկա';
+
+  @override
+  String get resultCopyAddress => 'Պատճենել հասցեն';
+
+  @override
+  String get resultLinkSafe => 'Թվում է՝ բացելն անվտանգ է';
+
+  @override
+  String get resultLinkEncrypted => 'Գաղտնագրված կապ';
+
+  @override
+  String get resultLinkHttps => 'Հասցեն սկսվում է https-ով';
+
+  @override
+  String get resultLinkEncryptedNotWho =>
+      'Գաղտնագրումը ոչինչ չի ասում կայքի տիրոջ մասին';
+
+  @override
+  String get resultLinkHttp => 'Բացվում է առանց https-ի';
+
+  @override
+  String get resultLinkHttpDetail =>
+      'Նույն ցանցում գտնվողները կտեսնեն ձեր մուտքագրածը';
+
+  @override
+  String get resultLinkNotEncrypted => 'Գաղտնագրված չէ';
+
+  @override
+  String get resultLinkPlainLetters => 'Հասցեում սովորական տառեր են';
+
+  @override
+  String get resultLinkPlainLettersDetail =>
+      'Չկան տառեր, որոնք միայն նման են ուրիշներին';
+
+  @override
+  String get resultLinkOneAlphabet => 'Նմանվող տառեր չկան';
+
+  @override
+  String resultLinkOpensAs(String address) {
+    return 'Դիտարկիչը այն կբացի որպես $address';
+  }
+
+  @override
+  String get resultLinkUnshorten => 'Իմանալ, թե ուր է տանում';
+
+  @override
+  String resultLinkUnshortenDetail(String host) {
+    return 'Հարցնում է $host-ին՝ առանց էջը բացելու';
+  }
+
+  @override
+  String get resultLinkSafeBrowsing => 'Google Safe Browsing';
+
+  @override
+  String get resultLinkSafeBrowsingDetail =>
+      'Ստուգված չէ․ հասցեն ուղարկվում է Google-ին';
+
+  @override
+  String get resultLinkShort => 'Կարճ հղումը թաքցնում է, թե ուր է տանում';
+
+  @override
+  String get resultLinkDeceptive => 'Հասցեն այն չէ, ինչ թվում է';
+
+  @override
+  String get resultScriptCyrillic => 'կիրիլյան';
+
+  @override
+  String get resultScriptGreek => 'հունական';
+
+  @override
+  String get resultScriptArmenian => 'հայկական';
+
+  @override
+  String get resultScriptOther => 'օտար';
+
+  @override
+  String resultLinkLookalikeLetter(String letter, String script, String latin) {
+    return '«$letter»-ը $script տառ է, ոչ թե լատինական «$latin»';
+  }
+
+  @override
+  String resultLinkMixedLetter(String letter, String script) {
+    return '«$letter»-ը $script տառ է լատինականների մեջ';
+  }
+
+  @override
+  String resultLinkLookalikeWord(String word, String script) {
+    return '«$word»-ի ամեն տառ $script է, ոչ թե լատինական';
+  }
+
+  @override
+  String resultLinkRealAddress(String address) {
+    return 'Իրական հասցեն է՝ $address';
+  }
+
+  @override
+  String resultLinkUserInfo(String host, String name) {
+    return 'Կբացվի $host-ը, ոչ թե $name-ը';
+  }
+
+  @override
+  String get resultLinkUserInfoDetail =>
+      'Հասցեում @-ից առաջ գրվածը պարզապես անուն է';
+
+  @override
+  String get resultCopyPassword => 'Պատճենել գաղտնաբառը';
+
+  @override
+  String get resultCopyNetwork => 'Պատճենել ցանցի անունը';
+
+  @override
+  String get resultWifiJoin => 'Միանալ ցանցին';
+
+  @override
+  String get resultWifiConnected => 'Միացված է';
+
+  @override
+  String resultWifiConnectedTo(String network) {
+    return 'Միացված է $network-ին';
+  }
+
+  @override
+  String resultWifiShareText(String network, String password) {
+    return 'Wi‑Fi $network, գաղտնաբառ՝ $password';
+  }
+
+  @override
+  String get resultWifiJoinFailed =>
+      'Չհաջողվեց միանալ։ Պատճենեք գաղտնաբառը և միացեք համակարգի կարգավորումներում։';
+
+  @override
+  String get resultWifiWeb =>
+      'Դիտարկիչը չի կարող միանալ ցանցին։ Պատճենեք գաղտնաբառը կամ սկանավորեք կոդը հեռախոսի հավելվածով։';
+
+  @override
+  String get resultWifiManual =>
+      'Միացեք համակարգի Wi‑Fi կարգավորումներում՝ նախ պատճենելով գաղտնաբառը։';
+
+  @override
+  String get resultNetwork => 'Ցանց';
+
+  @override
+  String get resultPassword => 'Գաղտնաբառ';
+
+  @override
+  String get resultSecurity => 'Պաշտպանություն';
+
+  @override
+  String get resultHidden => 'Թաքնված';
+
+  @override
+  String get resultYes => 'Այո';
+
+  @override
+  String get resultNo => 'Ոչ';
+
+  @override
+  String get resultAddContact => 'Ավելացնել կոնտակտներում';
+
+  @override
+  String get resultCall => 'Զանգել';
+
+  @override
+  String get resultMessage => 'Գրել';
+
+  @override
+  String get resultContactNote =>
+      'Ոչինչ չի ավելացվի, քանի դեռ չեք սեղմել «Ավելացնել»․ քարտը կբացվի Կոնտակտներում՝ վերջին անգամ նայելու համար։';
+
+  @override
+  String get resultAddEvent => 'Ավելացնել օրացույցում';
+
+  @override
+  String get resultWriteEmail => 'Գրել նամակ';
+
+  @override
+  String get resultTo => 'Ում';
+
+  @override
+  String get resultSubject => 'Թեմա';
+
+  @override
+  String get resultMessageText => 'Հաղորդագրություն';
+
+  @override
+  String get resultWriteMessage => 'Գրել հաղորդագրություն';
+
+  @override
+  String get resultOpenMaps => 'Բացել քարտեզում';
+
+  @override
+  String get resultLatitude => 'Լայնություն';
+
+  @override
+  String get resultLongitude => 'Երկայնություն';
+
+  @override
+  String get resultAltitude => 'Բարձրություն';
+
+  @override
+  String resultMetres(String value) {
+    return '$value մ';
+  }
+
+  @override
+  String get resultQuery => 'Որոնում';
+
+  @override
+  String get resultGeoNote => 'Քարտեզը չի բեռնվում, քանի դեռ չեք խնդրել։';
+
+  @override
+  String get resultCopyAmount => 'Պատճենել գումարը';
+
+  @override
+  String get resultCopyReference => 'Պատճենել հղման համարը';
+
+  @override
+  String get resultCorrespondentAccount => 'Թղթակցային հաշիվ';
+
+  @override
+  String get resultAmount => 'Գումար';
+
+  @override
+  String get resultCurrency => 'Արժույթ';
+
+  @override
+  String get resultCopyDetails => 'Պատճենել վավերապայմանները';
+
+  @override
+  String get resultPayUpi => 'Վճարել UPI-ով';
+
+  @override
+  String get resultCopyPix => 'Պատճենել Pix կոդը';
+
+  @override
+  String get resultDue => 'Վճարման ժամկետ';
+
+  @override
+  String get resultPaymentNote =>
+      'ZXScanner-ը երբեք ինքը չի վճարում։ Այն կարդում է վավերապայմանները և փոխանցում ձեր բանկի հավելվածին։';
+
+  @override
+  String get resultPaymentProblems => 'Ստուգեք վավերապայմանները վճարելուց առաջ';
+
+  @override
+  String get resultPaymentAddsUp => 'Վավերապայմանները համընկնում են';
+
+  @override
+  String get resultIbanRight => 'IBAN-ի ստուգիչ գումարը ճիշտ է';
+
+  @override
+  String get resultUpiRight => 'UPI ID-ն ճիշտ է գրված';
+
+  @override
+  String get resultAmountRead => 'Գումարը և արժույթը կարդացված են';
+
+  @override
+  String resultIssueEmpty(String field) {
+    return '«$field» դաշտը բացակայում է';
+  }
+
+  @override
+  String resultIssueChecksum(String field) {
+    return '$field․ ստուգիչ թվերը չեն համընկնում';
+  }
+
+  @override
+  String resultIssueTooLong(String field) {
+    return '$field․ չափազանց երկար է';
+  }
+
+  @override
+  String resultIssueRange(String field) {
+    return '$field․ թույլատրելի սահմաններից դուրս է';
+  }
+
+  @override
+  String resultIssueConflict(String field) {
+    return '$field․ չի համապատասխանում մյուս վավերապայմաններին';
+  }
+
+  @override
+  String resultIssueInvalid(String field) {
+    return '$field․ անվավեր արժեք';
+  }
+
+  @override
+  String get resultAddAuthenticator => 'Ավելացնել նույնականացուցիչում';
+
+  @override
+  String get resultAlgorithm => 'Ալգորիթմ';
+
+  @override
+  String resultOtpNote(String who) {
+    return 'Սա գաղտնիք է․ Պատմության մեջ պահվում է միայն $who-ն և հաշիվը, երբեք՝ գաղտնիքը։';
+  }
+
+  @override
+  String get resultOtpNotKept =>
+      'Պատմության մեջ պահված է միայն, թե ում համար է կոդը, առանց գաղտնիքի։ Կրկին սկանավորեք կոդը՝ նույնականացուցիչում ավելացնելու համար։';
+
+  @override
+  String get resultCopyCode => 'Պատճենել կոդը';
+
+  @override
+  String get resultSmdp => 'SM-DP+ հասցե';
+
+  @override
+  String get resultActivationCode => 'Ակտիվացման կոդ';
+
+  @override
+  String get resultEsimNote =>
+      'eSIM ավելացնելու համար բացեք հեռախոսի eSIM կարգավորումները և տեղադրեք կամ սկանավորեք այս կոդը։';
+
+  @override
+  String get resultOpenWallet => 'Բացել դրամապանակը';
+
+  @override
+  String get resultLabel => 'Պիտակ';
+
+  @override
+  String get resultCryptoNote =>
+      'Կրկին ստուգեք հասցեն դրամապանակում․ վճարումը հնարավոր չէ չեղարկել։';
+
+  @override
+  String get resultDppNote =>
+      'Ավելացրեք սարքը համակարգի Wi‑Fi կարգավորումներից․ դրանք իրենք են սկանավորում այս կոդը։';
+
+  @override
+  String get resultSmartHomeNote =>
+      'Ավելացրեք սարքը խելացի տան հավելվածում․ այն ինքն է սկանավորում այս կոդը։';
+
+  @override
+  String get resultCopyBooking => 'Պատճենել ամրագրումը';
+
+  @override
+  String get resultFlightStatus => 'Չվերթի կարգավիճակը';
+
+  @override
+  String get resultFlight => 'Չվերթ';
+
+  @override
+  String get resultLicenseHidden =>
+      'Անունը և ծննդյան ամսաթիվը թաքնված են, քանի դեռ չեք խնդրել․ Պատմության մեջ չեն պահվում';
+
+  @override
+  String get resultShowAll => 'Ցույց տալ ամբողջը';
+
+  @override
+  String get resultName => 'Անուն';
+
+  @override
+  String get resultIssued => 'Տրված է';
+
+  @override
+  String get resultLicenseNotKept =>
+      'Վարորդական իրավունքը երբեք չի պահվում Պատմության մեջ։';
+
+  @override
+  String get resultRegion => 'Տարածաշրջան';
+
+  @override
+  String get resultCheckDigitUnused =>
+      'Չի համընկնում․ Հյուսիսային Ամերիկայից դուրս հաճախ չի օգտագործվում';
+
+  @override
+  String get resultCheckDigitWrong => 'Սխալ';
+
+  @override
+  String get resultOnlineOff => 'Առցանց տվյալներն անջատված են';
+
+  @override
+  String resultOnlineSends(String service) {
+    return 'Երբ դրանք միացված են, ուղարկվում է միայն համարը՝ $service-ին։';
+  }
+
+  @override
+  String get resultPrefix => 'Նախածանց';
+
+  @override
+  String get resultPrefixDetail =>
+      'Որտեղ է տրվել համարը, ոչ թե որտեղ է արտադրվել';
+
+  @override
+  String resultExpiredOn(String date) {
+    return 'Ժամկետը լրացել է $date';
+  }
+
+  @override
+  String get resultExpiredDetail =>
+      'Պիտանիության ժամկետն անցել է․ ստուգեք նախքան օգտագործելը։';
+
+  @override
+  String get resultCopyFields => 'Պատճենել դաշտերը';
+
+  @override
+  String get resultCopyBytes => 'Պատճենել բայթերը';
+
+  @override
+  String get resultSaveFile => 'Պահպանել ֆայլը';
+
+  @override
+  String get resultAsRead => 'Ինչպես կարդացվել է';
+
+  @override
+  String get resultFavouriteAdd => 'Ավելացնել ընտրյալներում';
+
+  @override
+  String get resultFavouriteRemove => 'Հեռացնել ընտրյալներից';
+
+  @override
+  String get resultScanned => 'Սկանավորված';
+
+  @override
+  String get resultCreated => 'Ստեղծված';
+
+  @override
+  String get resultOnline => 'Առցանց';
+
+  @override
+  String get resultFromCamera => 'Տեսախցիկ';
+
+  @override
+  String get resultFromImage => 'Պատկեր';
+
+  @override
+  String get resultFromPdf => 'PDF';
+
+  @override
+  String get resultFromScreen => 'Էկրանի հատված';
+
+  @override
+  String get resultFromShared => 'Ուղարկված հավելվածին';
+
+  @override
+  String get resultFromCreated => 'Ստեղծված «Ստեղծում»-ում';
+
+  @override
+  String get resultFromImported => 'Արտահանման ֆայլից';
+
+  @override
+  String get resultFolder => 'Թղթապանակ';
+
+  @override
+  String get resultTags => 'Պիտակներ';
+
+  @override
+  String get resultDetails => 'Տեխնիկական մանրամասներ';
+
+  @override
+  String get resultDetailsHint => 'Ձևաչափ, սխալների ուղղում, բայթեր';
+
+  @override
+  String get resultMissing => 'Այս կոդն այլևս Պատմության մեջ չէ։';
+
+  @override
+  String get resultContent => 'Բովանդակություն';
+
+  @override
+  String get resultVersion => 'Տարբերակ';
+
+  @override
+  String get resultEcLevel => 'Սխալների ուղղում';
+
+  @override
+  String get resultTurned => 'Պտույտ';
+
+  @override
+  String get resultMirrored => 'Հայելային';
+
+  @override
+  String get resultInverted => 'Շրջված գույներ';
+
+  @override
+  String get resultSequence => 'Բաղադրյալ կոդ';
+
+  @override
+  String resultSequencePart(int index, int count) {
+    return 'Մաս $index՝ $count-ից';
+  }
+
+  @override
+  String get resultAimId => 'AIM ID';
+
+  @override
+  String get resultAimDetail =>
+      'Դրանով սկաներներն ու PLC-ները տարբերում են ձևաչափերը';
+
+  @override
+  String get resultRead => 'Կարդացվել է';
+
+  @override
+  String get resultDetailsNotKept =>
+      'Պատմությունը պահում է ձևաչափը և տեքստը․ տարբերակը և սխալների ուղղումը հայտնի են միայն սկանավորումից անմիջապես հետո։';
+
+  @override
+  String get resultCopyText => 'Պատճենել տեքստը';
+
+  @override
+  String get resultBatchEmpty => 'Այս թղթապանակում կոդեր չկան։';
+
+  @override
+  String get resultBatchFoot => 'Հպեք կոդին՝ դրա էջը բացելու համար';
+
+  @override
+  String get resultClose => 'Փակել';
+
+  @override
+  String resultToday(String time) {
+    return 'Այսօր, $time';
+  }
+
+  @override
+  String resultYesterday(String time) {
+    return 'Երեկ, $time';
+  }
+
+  @override
+  String resultBytes(int count) {
+    return 'Բայթեր · $count';
+  }
+
+  @override
+  String resultExpiresIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Լրանում է $count օրից',
+      one: 'Լրանում է վաղը',
+      zero: 'Լրանում է այսօր',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String resultCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count կոդ',
+      one: '$count կոդ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String resultScans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count սկանավորում',
+      one: '$count սկանավորում',
+    );
+    return '$_temp0';
+  }
 }

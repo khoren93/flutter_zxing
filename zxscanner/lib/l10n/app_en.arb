@@ -602,5 +602,847 @@
         "example": "IMG_2041.jpg"
       }
     }
+  },
+  "resultCopy": "Copy",
+  "@resultCopy": {
+    "description": "Copies a value of the result."
+  },
+  "resultShare": "Share",
+  "@resultShare": {
+    "description": "Shares the result."
+  },
+  "resultShowAsCode": "Show as code",
+  "@resultShowAsCode": {
+    "description": "Shows the code large, to scan it from the screen."
+  },
+  "resultSearch": "Search",
+  "@resultSearch": {
+    "description": "Searches the web for a text."
+  },
+  "resultSearchWeb": "Search the web",
+  "@resultSearchWeb": {
+    "description": "Searches the web for a product number."
+  },
+  "resultOpen": "Open",
+  "@resultOpen": {
+    "description": "Opens a link."
+  },
+  "resultOpenIn": "Open in {service}",
+  "@resultOpenIn": {
+    "description": "Opens a link in the app of a known service.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "WhatsApp"
+      }
+    }
+  },
+  "resultOpenAnyway": "Open anyway",
+  "@resultOpenAnyway": {
+    "description": "Opens a link the check found deceptive."
+  },
+  "resultOpenFailed": "Nothing here can open this",
+  "@resultOpenFailed": {
+    "description": "No app could open the link."
+  },
+  "resultCopyAddress": "Copy address",
+  "@resultCopyAddress": {
+    "description": "Copies a link or a wallet address."
+  },
+  "resultLinkSafe": "Looks safe to open",
+  "@resultLinkSafe": {
+    "description": "Headline of the link check when nothing was found."
+  },
+  "resultLinkEncrypted": "Encrypted connection",
+  "@resultLinkEncrypted": {
+    "description": "The link uses https."
+  },
+  "resultLinkHttps": "The address starts with https",
+  "@resultLinkHttps": {
+    "description": "Under resultLinkEncrypted."
+  },
+  "resultLinkEncryptedNotWho": "Encryption says nothing about who runs the site",
+  "@resultLinkEncryptedNotWho": {
+    "description": "Under resultLinkEncrypted when the link deceives."
+  },
+  "resultLinkHttp": "Opens without https",
+  "@resultLinkHttp": {
+    "description": "The link uses http."
+  },
+  "resultLinkHttpDetail": "Others on the same network can see what you type",
+  "@resultLinkHttpDetail": {
+    "description": "Under resultLinkHttp."
+  },
+  "resultLinkNotEncrypted": "Not encrypted",
+  "@resultLinkNotEncrypted": {
+    "description": "Headline of the link check for an http link."
+  },
+  "resultLinkPlainLetters": "Plain letters in the address",
+  "@resultLinkPlainLetters": {
+    "description": "The host has only ASCII letters."
+  },
+  "resultLinkPlainLettersDetail": "Nothing that only looks like another letter",
+  "@resultLinkPlainLettersDetail": {
+    "description": "Under resultLinkPlainLetters."
+  },
+  "resultLinkOneAlphabet": "No look-alike letters",
+  "@resultLinkOneAlphabet": {
+    "description": "The host has letters of one alphabet other than Latin, none of them pretending to be Latin."
+  },
+  "resultLinkOpensAs": "The browser opens it as {address}",
+  "@resultLinkOpensAs": {
+    "description": "Under resultLinkOneAlphabet: the Punycode form of the host.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "xn--e1afmkfd.xn--p1ai"
+      }
+    }
+  },
+  "resultLinkUnshorten": "Find out where it leads",
+  "@resultLinkUnshorten": {
+    "description": "An online check of a short link, off by default."
+  },
+  "resultLinkUnshortenDetail": "Asks {host} without opening the page",
+  "@resultLinkUnshortenDetail": {
+    "description": "Under resultLinkUnshorten.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "bit.ly"
+      }
+    }
+  },
+  "resultLinkSafeBrowsing": "Google Safe Browsing",
+  "@resultLinkSafeBrowsing": {
+    "description": "An online check of a link, off by default. A product name."
+  },
+  "resultLinkSafeBrowsingDetail": "Not checked: it sends the address to Google",
+  "@resultLinkSafeBrowsingDetail": {
+    "description": "Under resultLinkSafeBrowsing."
+  },
+  "resultLinkShort": "A short link hides where it leads",
+  "@resultLinkShort": {
+    "description": "Headline of the link check for a link shortener."
+  },
+  "resultLinkDeceptive": "Not the address it seems",
+  "@resultLinkDeceptive": {
+    "description": "Headline of the link check when the address deceives."
+  },
+  "resultScriptCyrillic": "Cyrillic",
+  "@resultScriptCyrillic": {
+    "description": "An alphabet, as an adjective before \"letter\" in resultLinkLookalikeLetter."
+  },
+  "resultScriptGreek": "Greek",
+  "@resultScriptGreek": {
+    "description": "An alphabet, as resultScriptCyrillic."
+  },
+  "resultScriptArmenian": "Armenian",
+  "@resultScriptArmenian": {
+    "description": "An alphabet, as resultScriptCyrillic."
+  },
+  "resultScriptOther": "foreign",
+  "@resultScriptOther": {
+    "description": "An alphabet not named, as resultScriptCyrillic."
+  },
+  "resultLinkLookalikeLetter": "«{letter}» is a {script} letter, not Latin «{latin}»",
+  "@resultLinkLookalikeLetter": {
+    "description": "A letter of the host only looks Latin.",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "а"
+      },
+      "script": {
+        "type": "String",
+        "example": "Cyrillic"
+      },
+      "latin": {
+        "type": "String",
+        "example": "a"
+      }
+    }
+  },
+  "resultLinkMixedLetter": "«{letter}» is a {script} letter among Latin ones",
+  "@resultLinkMixedLetter": {
+    "description": "A letter of another alphabet among Latin letters.",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "ж"
+      },
+      "script": {
+        "type": "String",
+        "example": "Cyrillic"
+      }
+    }
+  },
+  "resultLinkLookalikeWord": "Every letter of «{word}» is {script}, not Latin",
+  "@resultLinkLookalikeWord": {
+    "description": "A part of the host is all in another alphabet whose letters look Latin.",
+    "placeholders": {
+      "word": {
+        "type": "String",
+        "example": "сосо"
+      },
+      "script": {
+        "type": "String",
+        "example": "Cyrillic"
+      }
+    }
+  },
+  "resultLinkRealAddress": "The real address is {address}",
+  "@resultLinkRealAddress": {
+    "description": "Under a look-alike letter: the Punycode host.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "xn--pple-43d.com"
+      }
+    }
+  },
+  "resultLinkUserInfo": "Opens {host}, not {name}",
+  "@resultLinkUserInfo": {
+    "description": "A name before @ in the link hides the real host.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "evil.example"
+      },
+      "name": {
+        "type": "String",
+        "example": "bank.com"
+      }
+    }
+  },
+  "resultLinkUserInfoDetail": "What stands before @ in an address is only a name",
+  "@resultLinkUserInfoDetail": {
+    "description": "Under resultLinkUserInfo."
+  },
+  "resultCopyPassword": "Copy password",
+  "@resultCopyPassword": {
+    "description": "Copies a Wi-Fi password."
+  },
+  "resultCopyNetwork": "Copy network name",
+  "@resultCopyNetwork": {
+    "description": "Copies the name of an open Wi-Fi network."
+  },
+  "resultWifiJoin": "Join network",
+  "@resultWifiJoin": {
+    "description": "Joins the Wi-Fi network."
+  },
+  "resultWifiConnected": "Connected",
+  "@resultWifiConnected": {
+    "description": "The Wi-Fi network was joined."
+  },
+  "resultWifiConnectedTo": "Connected to {network}",
+  "@resultWifiConnectedTo": {
+    "description": "The Wi-Fi network was joined.",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Studio 5G"
+      }
+    }
+  },
+  "resultWifiShareText": "Wi‑Fi {network}, password {password}",
+  "@resultWifiShareText": {
+    "description": "The text shared for a Wi-Fi network.",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Studio 5G"
+      },
+      "password": {
+        "type": "String",
+        "example": "secret12"
+      }
+    }
+  },
+  "resultWifiJoinFailed": "Could not join the network. Copy the password and join in the system's settings.",
+  "@resultWifiJoinFailed": {
+    "description": "Joining the Wi-Fi network failed."
+  },
+  "resultWifiWeb": "A browser cannot join a network. Copy the password, or scan the code with the phone app.",
+  "@resultWifiWeb": {
+    "description": "In a browser, under a Wi-Fi network."
+  },
+  "resultWifiManual": "Join it in the system's Wi‑Fi settings: copy the password first.",
+  "@resultWifiManual": {
+    "description": "Where the app cannot join a Wi-Fi network itself."
+  },
+  "resultNetwork": "Network",
+  "@resultNetwork": {
+    "description": "Field: the name of a Wi-Fi network."
+  },
+  "resultPassword": "Password",
+  "@resultPassword": {
+    "description": "Field: a Wi-Fi password."
+  },
+  "resultSecurity": "Security",
+  "@resultSecurity": {
+    "description": "Field: how a Wi-Fi network is secured."
+  },
+  "resultHidden": "Hidden",
+  "@resultHidden": {
+    "description": "Field: whether a Wi-Fi network hides its name."
+  },
+  "resultYes": "Yes",
+  "@resultYes": {
+    "description": "A yes-or-no field."
+  },
+  "resultNo": "No",
+  "@resultNo": {
+    "description": "A yes-or-no field."
+  },
+  "resultAddContact": "Add to contacts",
+  "@resultAddContact": {
+    "description": "Hands a contact to the system."
+  },
+  "resultCall": "Call",
+  "@resultCall": {
+    "description": "Calls a phone number."
+  },
+  "resultMessage": "Message",
+  "@resultMessage": {
+    "description": "Writes a text message to a contact; a short button."
+  },
+  "resultContactNote": "Nothing is added until you tap Add: the card opens in Contacts for a last look.",
+  "@resultContactNote": {
+    "description": "Under a contact."
+  },
+  "resultAddEvent": "Add to calendar",
+  "@resultAddEvent": {
+    "description": "Hands an event to the system."
+  },
+  "resultWriteEmail": "Write email",
+  "@resultWriteEmail": {
+    "description": "Opens the e-mail app."
+  },
+  "resultTo": "To",
+  "@resultTo": {
+    "description": "Field: the recipient of an e-mail or a text message."
+  },
+  "resultSubject": "Subject",
+  "@resultSubject": {
+    "description": "Field: the subject of an e-mail."
+  },
+  "resultMessageText": "Message",
+  "@resultMessageText": {
+    "description": "Field: the text of a message or a payment."
+  },
+  "resultWriteMessage": "Write message",
+  "@resultWriteMessage": {
+    "description": "Opens the messages app."
+  },
+  "resultOpenMaps": "Open in Maps",
+  "@resultOpenMaps": {
+    "description": "Opens a place in a map app."
+  },
+  "resultLatitude": "Latitude",
+  "@resultLatitude": {
+    "description": "Field of a place."
+  },
+  "resultLongitude": "Longitude",
+  "@resultLongitude": {
+    "description": "Field of a place."
+  },
+  "resultAltitude": "Altitude",
+  "@resultAltitude": {
+    "description": "Field of a place."
+  },
+  "resultMetres": "{value} m",
+  "@resultMetres": {
+    "description": "An altitude in metres.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "120.5"
+      }
+    }
+  },
+  "resultQuery": "Search",
+  "@resultQuery": {
+    "description": "Field: what a place link searches for."
+  },
+  "resultGeoNote": "No map is loaded until you ask.",
+  "@resultGeoNote": {
+    "description": "Under a place."
+  },
+  "resultCopyAmount": "Copy amount",
+  "@resultCopyAmount": {
+    "description": "Copies the amount of a payment."
+  },
+  "resultCopyReference": "Copy reference",
+  "@resultCopyReference": {
+    "description": "Copies the reference of a Swiss QR-bill."
+  },
+  "resultCorrespondentAccount": "Correspondent account",
+  "@resultCorrespondentAccount": {
+    "description": "Field of a Russian payment (ГОСТ)."
+  },
+  "resultAmount": "Amount",
+  "@resultAmount": {
+    "description": "Field: the amount of a payment."
+  },
+  "resultCurrency": "Currency",
+  "@resultCurrency": {
+    "description": "Field: the currency of a payment."
+  },
+  "resultCopyDetails": "Copy details",
+  "@resultCopyDetails": {
+    "description": "Copies all the details of a payment."
+  },
+  "resultPayUpi": "Pay with UPI",
+  "@resultPayUpi": {
+    "description": "Hands a UPI payment to a payment app."
+  },
+  "resultCopyPix": "Copy Pix code",
+  "@resultCopyPix": {
+    "description": "Copies a Pix copy-and-paste code."
+  },
+  "resultDue": "Due",
+  "@resultDue": {
+    "description": "Field: when a payment is due."
+  },
+  "resultPaymentNote": "ZXScanner never pays. It reads the details and hands them to your bank’s app.",
+  "@resultPaymentNote": {
+    "description": "Under a payment."
+  },
+  "resultPaymentProblems": "Check the details before paying",
+  "@resultPaymentProblems": {
+    "description": "Headline of the payment check when it found problems."
+  },
+  "resultPaymentAddsUp": "The details add up",
+  "@resultPaymentAddsUp": {
+    "description": "Headline of the payment check when nothing was found."
+  },
+  "resultIbanRight": "IBAN checksum is right",
+  "@resultIbanRight": {
+    "description": "A finding of the payment check."
+  },
+  "resultUpiRight": "UPI ID is well formed",
+  "@resultUpiRight": {
+    "description": "A finding of the payment check."
+  },
+  "resultAmountRead": "Amount and currency are read",
+  "@resultAmountRead": {
+    "description": "A finding of the payment check."
+  },
+  "resultIssueEmpty": "{field} is missing",
+  "@resultIssueEmpty": {
+    "description": "A problem of a payment: a field is missing.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "IBAN"
+      }
+    }
+  },
+  "resultIssueChecksum": "{field}: the check digits do not add up",
+  "@resultIssueChecksum": {
+    "description": "A problem of a payment.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "IBAN"
+      }
+    }
+  },
+  "resultIssueTooLong": "{field} is too long",
+  "@resultIssueTooLong": {
+    "description": "A problem of a payment.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "Reference"
+      }
+    }
+  },
+  "resultIssueRange": "{field} is out of range",
+  "@resultIssueRange": {
+    "description": "A problem of a payment.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "Amount"
+      }
+    }
+  },
+  "resultIssueConflict": "{field} does not fit the other details",
+  "@resultIssueConflict": {
+    "description": "A problem of a payment.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "Reference"
+      }
+    }
+  },
+  "resultIssueInvalid": "{field} is not valid",
+  "@resultIssueInvalid": {
+    "description": "A problem of a payment.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "BIC"
+      }
+    }
+  },
+  "resultAddAuthenticator": "Add to authenticator",
+  "@resultAddAuthenticator": {
+    "description": "Hands a one-time password to an authenticator app."
+  },
+  "resultAlgorithm": "Algorithm",
+  "@resultAlgorithm": {
+    "description": "Field of a one-time password."
+  },
+  "resultOtpNote": "A secret: History keeps only {who} and the account, never the secret itself.",
+  "@resultOtpNote": {
+    "description": "Under a one-time password just read.",
+    "placeholders": {
+      "who": {
+        "type": "String",
+        "example": "GitHub"
+      }
+    }
+  },
+  "resultOtpNotKept": "History keeps only who this code is for, never its secret. Scan the code again to add it to an authenticator.",
+  "@resultOtpNotKept": {
+    "description": "A one-time password opened from History."
+  },
+  "resultCopyCode": "Copy code",
+  "@resultCopyCode": {
+    "description": "Copies an activation or setup code."
+  },
+  "resultSmdp": "SM-DP+ address",
+  "@resultSmdp": {
+    "description": "Field of an eSIM: the server that holds it."
+  },
+  "resultActivationCode": "Activation code",
+  "@resultActivationCode": {
+    "description": "The label of an eSIM code as read."
+  },
+  "resultEsimNote": "To add it, open the eSIM settings of the phone and paste or scan this code there.",
+  "@resultEsimNote": {
+    "description": "Under an eSIM."
+  },
+  "resultOpenWallet": "Open wallet",
+  "@resultOpenWallet": {
+    "description": "Hands a crypto payment to a wallet app."
+  },
+  "resultLabel": "Label",
+  "@resultLabel": {
+    "description": "Field of a crypto payment."
+  },
+  "resultCryptoNote": "Check the address again in the wallet: a payment cannot be undone.",
+  "@resultCryptoNote": {
+    "description": "Under a crypto payment."
+  },
+  "resultDppNote": "Add the device from the system's Wi‑Fi settings: they scan this code themselves.",
+  "@resultDppNote": {
+    "description": "Under a Wi-Fi Easy Connect device."
+  },
+  "resultSmartHomeNote": "Add the device in your smart home app: it scans this code itself.",
+  "@resultSmartHomeNote": {
+    "description": "Under a smart home device."
+  },
+  "resultCopyBooking": "Copy booking",
+  "@resultCopyBooking": {
+    "description": "Copies the booking reference of a boarding pass."
+  },
+  "resultFlightStatus": "Flight status",
+  "@resultFlightStatus": {
+    "description": "Searches the web for a flight."
+  },
+  "resultFlight": "Flight",
+  "@resultFlight": {
+    "description": "Field of a boarding pass."
+  },
+  "resultLicenseHidden": "Name and birth date stay hidden until you ask; never kept in History",
+  "@resultLicenseHidden": {
+    "description": "Under a driver's license before Show all."
+  },
+  "resultShowAll": "Show all",
+  "@resultShowAll": {
+    "description": "Shows the hidden fields of a driver's license."
+  },
+  "resultName": "Name",
+  "@resultName": {
+    "description": "Field: a person's name."
+  },
+  "resultIssued": "Issued",
+  "@resultIssued": {
+    "description": "Field: when a document was issued."
+  },
+  "resultLicenseNotKept": "A driver’s license is never kept in History.",
+  "@resultLicenseNotKept": {
+    "description": "Under a driver's license."
+  },
+  "resultRegion": "Region",
+  "@resultRegion": {
+    "description": "Field of a vehicle: where it was made."
+  },
+  "resultCheckDigitUnused": "Does not add up: often unused outside North America",
+  "@resultCheckDigitUnused": {
+    "description": "The check digit of a VIN."
+  },
+  "resultCheckDigitWrong": "Wrong",
+  "@resultCheckDigitWrong": {
+    "description": "The check digit of a product number."
+  },
+  "resultOnlineOff": "Online details are off",
+  "@resultOnlineOff": {
+    "description": "A product, book or vehicle: details from the internet are not looked up."
+  },
+  "resultOnlineSends": "When they are on, only the number is sent, to {service}.",
+  "@resultOnlineSends": {
+    "description": "Under resultOnlineOff.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Open Food Facts"
+      }
+    }
+  },
+  "resultPrefix": "Prefix",
+  "@resultPrefix": {
+    "description": "Field of a product number: the country of its GS1 office."
+  },
+  "resultPrefixDetail": "Where the number was issued, not where it was made",
+  "@resultPrefixDetail": {
+    "description": "Under resultPrefix."
+  },
+  "resultExpiredOn": "Expired on {date}",
+  "@resultExpiredOn": {
+    "description": "GS1: the expiry date has passed.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 31, 2025"
+      }
+    }
+  },
+  "resultExpiredDetail": "The use-by date has passed: check before you use it.",
+  "@resultExpiredDetail": {
+    "description": "Under resultExpiredOn."
+  },
+  "resultCopyFields": "Copy fields",
+  "@resultCopyFields": {
+    "description": "Copies the fields of GS1 data."
+  },
+  "resultCopyBytes": "Copy bytes",
+  "@resultCopyBytes": {
+    "description": "Copies bytes as hex."
+  },
+  "resultSaveFile": "Save file",
+  "@resultSaveFile": {
+    "description": "Saves binary data as a file."
+  },
+  "resultAsRead": "As read",
+  "@resultAsRead": {
+    "description": "Label of the text as the code holds it."
+  },
+  "resultFavouriteAdd": "Add to favourites",
+  "@resultFavouriteAdd": {
+    "description": "Marks the code a favourite."
+  },
+  "resultFavouriteRemove": "Remove from favourites",
+  "@resultFavouriteRemove": {
+    "description": "Unmarks a favourite."
+  },
+  "resultScanned": "Scanned",
+  "@resultScanned": {
+    "description": "Tag of a code that was read, not made."
+  },
+  "resultCreated": "Created",
+  "@resultCreated": {
+    "description": "Tag of a code made in Create."
+  },
+  "resultOnline": "Online",
+  "@resultOnline": {
+    "description": "Mark of something that sends data to the internet."
+  },
+  "resultFromCamera": "Camera",
+  "@resultFromCamera": {
+    "description": "How a code was read."
+  },
+  "resultFromImage": "Picture",
+  "@resultFromImage": {
+    "description": "How a code was read: from a photo or file."
+  },
+  "resultFromPdf": "PDF",
+  "@resultFromPdf": {
+    "description": "How a code was read."
+  },
+  "resultFromScreen": "Screen area",
+  "@resultFromScreen": {
+    "description": "How a code was read."
+  },
+  "resultFromShared": "Shared to the app",
+  "@resultFromShared": {
+    "description": "How a code came."
+  },
+  "resultFromCreated": "Made in Create",
+  "@resultFromCreated": {
+    "description": "How a code came."
+  },
+  "resultFromImported": "From an export file",
+  "@resultFromImported": {
+    "description": "How a code came."
+  },
+  "resultFolder": "Folder",
+  "@resultFolder": {
+    "description": "The folder of a code in History."
+  },
+  "resultTags": "Tags",
+  "@resultTags": {
+    "description": "The tags of a code in History."
+  },
+  "resultDetails": "Technical details",
+  "@resultDetails": {
+    "description": "Opens the technical details of a code."
+  },
+  "resultDetailsHint": "Format, error correction, bytes",
+  "@resultDetailsHint": {
+    "description": "Under resultDetails."
+  },
+  "resultMissing": "This code is no longer in History.",
+  "@resultMissing": {
+    "description": "The result page of a deleted code."
+  },
+  "resultContent": "Content",
+  "@resultContent": {
+    "description": "Technical details: the kind of content."
+  },
+  "resultVersion": "Version",
+  "@resultVersion": {
+    "description": "Technical details: the symbol version."
+  },
+  "resultEcLevel": "Error correction",
+  "@resultEcLevel": {
+    "description": "Technical details: the error correction level."
+  },
+  "resultTurned": "Turned",
+  "@resultTurned": {
+    "description": "Technical details: how far the code was rotated."
+  },
+  "resultMirrored": "Mirrored",
+  "@resultMirrored": {
+    "description": "Technical details: whether the code was mirrored."
+  },
+  "resultInverted": "Inverted colours",
+  "@resultInverted": {
+    "description": "Technical details: light on dark."
+  },
+  "resultSequence": "Structured append",
+  "@resultSequence": {
+    "description": "Technical details: a part of a message in several codes."
+  },
+  "resultSequencePart": "Part {index} of {count}",
+  "@resultSequencePart": {
+    "description": "Technical details: which part.",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "1"
+      },
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "resultAimId": "AIM ID",
+  "@resultAimId": {
+    "description": "Technical details: the symbology identifier."
+  },
+  "resultAimDetail": "Read by scanners and PLCs to tell formats apart",
+  "@resultAimDetail": {
+    "description": "Under resultAimId."
+  },
+  "resultRead": "Read",
+  "@resultRead": {
+    "description": "Technical details: how and when the code was read."
+  },
+  "resultDetailsNotKept": "History keeps the format and the text: the version and error correction are known only right after a scan.",
+  "@resultDetailsNotKept": {
+    "description": "Technical details of a code from History."
+  },
+  "resultCopyText": "Copy text",
+  "@resultCopyText": {
+    "description": "Copies the text of a code."
+  },
+  "resultBatchEmpty": "No codes in this folder.",
+  "@resultBatchEmpty": {
+    "description": "A batch without codes."
+  },
+  "resultBatchFoot": "Tap a code to open its page",
+  "@resultBatchFoot": {
+    "description": "Under the codes of a batch."
+  },
+  "resultClose": "Close",
+  "@resultClose": {
+    "description": "Closes the code shown large."
+  },
+  "resultToday": "Today, {time}",
+  "@resultToday": {
+    "description": "When a code was read.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:22"
+      }
+    }
+  },
+  "resultYesterday": "Yesterday, {time}",
+  "@resultYesterday": {
+    "description": "When a code was read.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "18:30"
+      }
+    }
+  },
+  "resultBytes": "Bytes · {count}",
+  "@resultBytes": {
+    "description": "Label of the bytes of a code.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "38"
+      }
+    }
+  },
+  "resultExpiresIn": "{count, plural, =0{Expires today} =1{Expires tomorrow} other{Expires in {count} days}}",
+  "@resultExpiresIn": {
+    "description": "GS1: the expiry date is close.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "resultCodes": "{count, plural, one{{count} code} other{{count} codes}}",
+  "@resultCodes": {
+    "description": "How many different codes a batch has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "9"
+      }
+    }
+  },
+  "resultScans": "{count, plural, one{{count} scan} other{{count} scans}}",
+  "@resultScans": {
+    "description": "How many scans a batch has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
   }
 }
