@@ -23,7 +23,11 @@ enum LockAfter {
 /// ZxsSettingsPrivacy).
 @immutable
 final class LockSettings {
-  const LockSettings({this.on = false, this.after = LockAfter.minute});
+  const LockSettings({
+    this.on = false,
+    this.after = LockAfter.minute,
+    this.hideInSwitcher = true,
+  });
 
   /// History asks for Face ID, Touch ID, a fingerprint, Windows Hello or
   /// the device's passcode. Off by default.
@@ -32,15 +36,25 @@ final class LockSettings {
   /// How long the app may be away before History locks again.
   final LockAfter after;
 
-  LockSettings copyWith({bool? on, LockAfter? after}) =>
-      LockSettings(on: on ?? this.on, after: after ?? this.after);
+  /// While the lock is on, the system's app switcher shows the app covered.
+  final bool hideInSwitcher;
+
+  LockSettings copyWith({bool? on, LockAfter? after, bool? hideInSwitcher}) =>
+      LockSettings(
+        on: on ?? this.on,
+        after: after ?? this.after,
+        hideInSwitcher: hideInSwitcher ?? this.hideInSwitcher,
+      );
 
   @override
   bool operator ==(Object other) =>
-      other is LockSettings && other.on == on && other.after == after;
+      other is LockSettings &&
+      other.on == on &&
+      other.after == after &&
+      other.hideInSwitcher == hideInSwitcher;
 
   @override
-  int get hashCode => Object.hash(on, after);
+  int get hashCode => Object.hash(on, after, hideInSwitcher);
 }
 
 /// The lock of History; kept between launches.
@@ -65,6 +79,7 @@ class LockSettingsNotifier extends StoredNotifier<LockSettings> {
     return LockSettings(
       on: readBool(map, 'on', d.on),
       after: LockAfter.values.asNameMap()[map['after']] ?? d.after,
+      hideInSwitcher: readBool(map, 'hideInSwitcher', d.hideInSwitcher),
     );
   }
 
@@ -72,6 +87,7 @@ class LockSettingsNotifier extends StoredNotifier<LockSettings> {
   Object encode(LockSettings value) => <String, Object?>{
     'on': value.on,
     'after': value.after.name,
+    'hideInSwitcher': value.hideInSwitcher,
   };
 
   /// Locks History or not. The page asks the owner first
@@ -80,7 +96,19 @@ class LockSettingsNotifier extends StoredNotifier<LockSettings> {
 
   /// Locks History again after [after] away.
   void setAfter(LockAfter after) => save(state.copyWith(after: after));
+
+  /// Covers the app in the system's app switcher while the lock is on.
+  void setHideInSwitcher(bool hide) =>
+      save(state.copyWith(hideInSwitcher: hide));
 }
+
+/// Whether the system's app switcher shows the app covered now: while the
+/// lock is on and the owner wants it.
+final Provider<bool> hideInSwitcherProvider = Provider<bool>(
+  (Ref ref) => ref.watch(
+    lockSettingsProvider.select((LockSettings s) => s.on && s.hideInSwitcher),
+  ),
+);
 
 /// How this device checks its owner, or `null` when it cannot; checked
 /// again each time the app comes back, as the user may have set a

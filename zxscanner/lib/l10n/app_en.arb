@@ -5020,5 +5020,13 @@
   "syncProblemFailed": "Sync did not finish",
   "@syncProblemFailed": {
     "description": "Sync stopped for another reason."
+  },
+  "lockHideInSwitcher": "Hide in the app switcher",
+  "@lockHideInSwitcher": {
+    "description": "A switch of the History lock"
+  },
+  "lockHideInSwitcherDetail": "While the lock is on, the switcher shows the app covered",
+  "@lockHideInSwitcherDetail": {
+    "description": "What the switch does"
   }
 }

@@ -235,6 +235,28 @@ void main() {
     await _end(tester);
   });
 
+  testWidgets('the app switcher shows the app covered while locked', (
+    WidgetTester tester,
+  ) async {
+    final FakeDeviceLock lock = FakeDeviceLock(answer: UnlockResult.unlocked);
+    final ProviderContainer container = await _app(tester, lock);
+    expect(container.read(hideInSwitcherProvider), isTrue);
+    await _go(tester, container, settingsPrivacyPath);
+    final Finder hide = _switch('Hide in the app switcher');
+    await tester.ensureVisible(hide);
+    await tester.tap(hide);
+    await _settle(tester);
+    expect(container.read(hideInSwitcherProvider), isFalse);
+
+    container.read(lockSettingsProvider.notifier)
+      ..setHideInSwitcher(true)
+      ..setOn(false);
+    expect(container.read(hideInSwitcherProvider), isFalse, reason: 'off');
+    await _settle(tester);
+    expect(_switch('Hide in the app switcher'), findsNothing);
+    await _end(tester);
+  });
+
   testWidgets('turning the lock on asks first and is kept', (
     WidgetTester tester,
   ) async {
@@ -281,6 +303,7 @@ void main() {
     expect(container.read(settingsStoreProvider)['lock'], <String, Object?>{
       'on': true,
       'after': 'minutes5',
+      'hideInSwitcher': true,
     });
 
     // The main page says whether History is open.

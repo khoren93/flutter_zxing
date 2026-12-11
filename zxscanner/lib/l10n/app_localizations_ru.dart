@@ -3769,4 +3769,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get syncProblemFailed => 'Синхронизация не завершилась';
+
+  @override
+  String get lockHideInSwitcher => 'Скрывать в переключателе приложений';
+
+  @override
+  String get lockHideInSwitcherDetail =>
+      'Пока блокировка включена, переключатель показывает приложение закрытым';
 }

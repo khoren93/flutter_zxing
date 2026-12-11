@@ -81,7 +81,23 @@ class SystemChannel(
       )
       "takeShared" -> if (shared != null) shared.take(result) else result.success(emptyList<Any>())
       "updateWidgets" -> WidgetStore.save(activity, call.arguments) { result.success(null) }
+      "hideInSwitcher" -> {
+        hideInSwitcher(call.argument<Boolean>("hide") == true)
+        result.success(null)
+      }
       else -> result.notImplemented()
+    }
+  }
+
+  /**
+   * Keeps the app's screen out of Recents while History is locked. Android
+   * 13 can leave out only the picture; older versions could do it only by
+   * forbidding screenshots too, which would stop people keeping their codes,
+   * so they show the picture.
+   */
+  private fun hideInSwitcher(hide: Boolean) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      activity.setRecentsScreenshotEnabled(!hide)
     }
   }
 

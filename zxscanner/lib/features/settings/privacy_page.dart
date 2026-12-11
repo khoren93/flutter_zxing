@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/l10n.dart';
 import '../../data/providers.dart';
 import '../../platform/device_lock.dart';
+import '../../platform/switcher_cover.dart';
 import '../../ui/buttons.dart';
 import '../../ui/dropdown.dart';
 import '../../ui/icons.dart';
@@ -212,6 +213,16 @@ class LockGroup extends ConsumerWidget {
               ],
               onChanged: ref.read(lockSettingsProvider.notifier).setAfter,
             ),
+          ),
+        if (available && lock.on && ref.watch(switcherCoverProvider).supported)
+          SettingsSwitchRow(
+            icon: ZxIcons.eyeOff,
+            title: l10n.lockHideInSwitcher,
+            detail: l10n.lockHideInSwitcherDetail,
+            value: lock.hideInSwitcher,
+            onChanged: ref
+                .read(lockSettingsProvider.notifier)
+                .setHideInSwitcher,
           ),
       ],
     );

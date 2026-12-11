@@ -3708,4 +3708,11 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get syncProblemFailed => 'Համաժամեցումը չավարտվեց';
+
+  @override
+  String get lockHideInSwitcher => 'Թաքցնել հավելվածների փոխանջատիչում';
+
+  @override
+  String get lockHideInSwitcherDetail =>
+      'Քանի դեռ կողպումը միացված է, փոխանջատիչը ցույց է տալիս հավելվածը ծածկված';
 }

@@ -9,9 +9,11 @@ import 'package:material_ui/material_ui.dart';
 import 'app/app.dart';
 import 'app/routes.dart';
 import 'data/settings.dart';
+import 'features/settings/lock.dart';
 import 'features/settings/privacy.dart';
 import 'features/settings/sync.dart';
 import 'platform/entry_links.dart';
+import 'platform/switcher_cover.dart';
 import 'platform/system_actions.dart';
 
 /// [arguments] may hold a link to open (`zxscanner://…`) on Windows and
@@ -54,6 +56,13 @@ Future<void> main(List<String> arguments) async {
   if (PlatformDispatcher.instance.defaultRouteName != callerScanPath) {
     unawaited(
       container.read(privacyProvider.notifier).sweep().catchError((_) => 0),
+    );
+    // The app switcher shows the app covered while History is locked.
+    container.listen<bool>(
+      hideInSwitcherProvider,
+      (bool? was, bool hide) =>
+          unawaited(container.read(switcherCoverProvider).set(hide: hide)),
+      fireImmediately: true,
     );
     // Sync, when the user turned it on, without asking to sign in.
     unawaited(container.read(syncProvider.notifier).syncOnLaunch());

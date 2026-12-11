@@ -3697,4 +3697,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncProblemFailed => 'Sync did not finish';
+
+  @override
+  String get lockHideInSwitcher => 'Hide in the app switcher';
+
+  @override
+  String get lockHideInSwitcherDetail =>
+      'While the lock is on, the switcher shows the app covered';
 }

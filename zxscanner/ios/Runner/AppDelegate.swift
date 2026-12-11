@@ -58,6 +58,13 @@ final class SystemChannel: NSObject, CNContactViewControllerDelegate,
   /// The brightness before the app raised it, while it is raised.
   private var savedBrightness: CGFloat?
 
+  /// Whether the app switcher's picture of the app is covered: while
+  /// History is locked.
+  private var hideInSwitcher = false
+
+  /// What covers the app while it is away and [hideInSwitcher].
+  private var cover: UIView?
+
   init(messenger: FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: "zxscanner/system", binaryMessenger: messenger)
     super.init()
@@ -93,6 +100,10 @@ final class SystemChannel: NSObject, CNContactViewControllerDelegate,
       printPdf(args, result)
     case "takeShared":
       result(SharedInbox.take())
+    case "hideInSwitcher":
+      hideInSwitcher = args["hide"] as? Bool ?? false
+      if !hideInSwitcher { uncover() }
+      result(nil)
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -262,6 +273,14 @@ final class SystemChannel: NSObject, CNContactViewControllerDelegate,
     if let saved = savedBrightness {
       screen.brightness = saved
     }
+    // The system takes the switcher's picture after this: covered first.
+    if hideInSwitcher, cover == nil, let window = keyWindow() {
+      let blur = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
+      blur.frame = window.bounds
+      blur.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+      window.addSubview(blur)
+      cover = blur
+    }
   }
 
   @objc private func back() {
@@ -269,6 +288,19 @@ final class SystemChannel: NSObject, CNContactViewControllerDelegate,
       savedBrightness = screen.brightness
       screen.brightness = 1
     }
+    uncover()
+  }
+
+  private func uncover() {
+    cover?.removeFromSuperview()
+    cover = nil
+  }
+
+  private func keyWindow() -> UIWindow? {
+    let windows = UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .flatMap { $0.windows }
+    return windows.first { $0.isKeyWindow } ?? windows.first
   }
 
   // MARK: Photos and printing

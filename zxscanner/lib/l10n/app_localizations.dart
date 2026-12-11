@@ -6216,6 +6216,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync did not finish'**
   String get syncProblemFailed;
+
+  /// A switch of the History lock
+  ///
+  /// In en, this message translates to:
+  /// **'Hide in the app switcher'**
+  String get lockHideInSwitcher;
+
+  /// What the switch does
+  ///
+  /// In en, this message translates to:
+  /// **'While the lock is on, the switcher shows the app covered'**
+  String get lockHideInSwitcherDetail;
 }
 
 class _AppLocalizationsDelegate
