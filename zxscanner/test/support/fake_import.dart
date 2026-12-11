@@ -107,16 +107,27 @@ class FakeImportSources implements ImportSources {
   /// to pick; `null` answers at once.
   Completer<void>? photosOpen;
 
+  /// How many times each source was asked.
+  int photosAsked = 0;
+  int filesAsked = 0;
+  int clipboardAsked = 0;
+
   @override
   Future<List<ImportFile>> photos() async {
+    photosAsked++;
     await photosOpen?.future;
     return nextPhotos;
   }
 
   @override
-  Future<List<ImportFile>> files() async => nextFiles;
+  Future<List<ImportFile>> files() async {
+    filesAsked++;
+    return nextFiles;
+  }
 
   @override
-  Future<List<ImportFile>> clipboard(String name) async =>
-      nextClipboard?.call(name) ?? const <ImportFile>[];
+  Future<List<ImportFile>> clipboard(String name) async {
+    clipboardAsked++;
+    return nextClipboard?.call(name) ?? const <ImportFile>[];
+  }
 }

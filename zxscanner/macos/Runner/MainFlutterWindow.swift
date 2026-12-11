@@ -16,6 +16,7 @@ class MainFlutterWindow: NSWindow {
     RegisterGeneratedPlugins(registry: flutterViewController)
     desktopMenu = DesktopMenu(
       messenger: flutterViewController.engine.binaryMessenger, window: self)
+    EntryLinks.shared.attach(messenger: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
   }

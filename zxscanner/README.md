@@ -46,6 +46,38 @@ On the web the app is a PWA. `make build-web` serves CanvasKit from the build in
 
 The line icons of the interface are SVG path data in `lib/ui/icons.dart`, drawn by the library's `ScannerIcon`. To add one, copy its path data there; `ScannerIconData` reads `M`, `L`, `H`, `V`, `A`, `C`, `Q` and `Z`, so write `S` and `T` as `C` and `Q`, and circles and rectangles as paths.
 
+## Links from outside
+
+Every way into the app from outside opens a link of one scheme, `zxscanner://`: widgets, Shortcuts and Spotlight on iOS, launcher shortcuts and the Quick Settings tile on Android, other apps and the browser. `lib/app/entry_links.dart` maps each link to a route; a link it does not know, or with an id that cannot be one, opens Scan.
+
+| Link | Opens |
+|---|---|
+| `zxscanner://scan` | Scan |
+| `zxscanner://scan/photo`, `/files`, `/paste`, `/area` | Scan, then the photo picker, the file picker, the clipboard or a screen area |
+| `zxscanner://scan/webcam` | the webcam |
+| `zxscanner://history?q=<words>` | History, searching for the words (`q` is optional) |
+| `zxscanner://history/folders` | the folders of History |
+| `zxscanner://create`, `zxscanner://mine` | Create, with My codes |
+| `zxscanner://create/kinds` | every kind of code |
+| `zxscanner://create/<kind>?service=<service>` | the form of a kind, such as `wifi` or `wifi-dpp` (`service` for a link) |
+| `zxscanner://mine/<id>` | one of My codes, full screen |
+| `zxscanner://result/<id>`, `zxscanner://result/<id>/details` | a code of History, or its details |
+| `zxscanner://batch/<folderId>` | a saved batch |
+| `zxscanner://settings`, `zxscanner://settings/<formats\|online\|privacy\|about>` | Settings, or one of its pages |
+
+A page from a link opens over its section, so Back leads there. Before onboarding is done, a link opens onboarding.
+
+How each system hands the link over:
+
+- **Android, iOS:** the scheme is registered in `AndroidManifest.xml` and `Info.plist`, and Flutter's deep linking passes the link to the router.
+- **macOS:** the scheme is in `Info.plist`; `AppDelegate.swift` keeps the link until the app asks for it over `zxscanner/entry`.
+- **Windows, Linux:** the system starts the app with the link as its argument, and `main` reads it. A build registers the scheme when it is installed:
+  - Windows, in the registry: `HKEY_CURRENT_USER\Software\Classes\zxscanner` with the value `URL Protocol` set to an empty string, and `shell\open\command` set to `"<path>\zxscanner.exe" "%1"`.
+  - Linux, in the `.desktop` file: `MimeType=x-scheme-handler/zxscanner;` and `Exec=zxscanner %u`, then `xdg-mime default <file>.desktop x-scheme-handler/zxscanner`.
+
+  Each link starts a new window there, because the app is not yet a single instance.
+- **Web:** the address is the route (`#/history`). The installed app also owns `web+zxscanner://` links through the manifest's `protocol_handlers`, which open `#/open?link=<link>`; `#/open/<link without the scheme>`, such as `#/open/history?q=tea`, works too.
+
 ## App icon
 
 The icon is drawn by `tool/icons.py` from the mark of the design canvas, so every platform gets the same shape. To redraw it after a change, run `make icons` from this folder (needs Google Chrome and Pillow).

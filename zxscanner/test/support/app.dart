@@ -14,6 +14,7 @@ import 'package:zxscanner/platform/code_files.dart';
 import 'package:zxscanner/platform/code_maker.dart';
 import 'package:zxscanner/platform/code_readers.dart';
 import 'package:zxscanner/platform/desktop_menu.dart';
+import 'package:zxscanner/platform/entry_links.dart';
 import 'package:zxscanner/platform/import_sources.dart';
 import 'package:zxscanner/platform/location.dart';
 import 'package:zxscanner/platform/scanners.dart';
@@ -57,6 +58,7 @@ Future<ProviderContainer> pumpApp(
   CodeMaker? maker,
   CodeFiles? files,
   ScreenBrightness? brightness,
+  EntryLinks? links,
 }) async {
   tester.view
     ..physicalSize = size
@@ -87,6 +89,7 @@ Future<ProviderContainer> pumpApp(
       screenBrightnessProvider.overrideWithValue(
         brightness ?? FakeScreenBrightness(),
       ),
+      entryLinksProvider.overrideWithValue(links ?? const NoEntryLinks()),
     ],
   );
   if (onboarded) {
