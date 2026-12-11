@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:zxscanner/app/router.dart';
+import 'package:zxscanner/app/routes.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/history.dart';
 import 'package:zxscanner/data/providers.dart';
@@ -104,6 +105,33 @@ void main() {
 
   Uint8List bytes(String name) => Uint8List.fromList(utf8.encode(name));
 
+  testWidgets('the recent codes fold repeats, as History does', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await app(tester, FakeScreenArea());
+    await tester.runAsync(
+      () => c.read(historyProvider).addAll(<NewCode>[
+        const NewCode(
+          origin: CodeOrigin.camera,
+          format: 'qrCode',
+          payload: 'a',
+        ),
+        for (int i = 0; i < 3; i++)
+          const NewCode(
+            origin: CodeOrigin.camera,
+            format: 'qrCode',
+            payload: 'b',
+          ),
+      ]),
+    );
+    await until(tester, () => menu.recent.length > 1);
+    expect(
+      <String>[for (final RecentCode r in menu.recent) r.text],
+      <String>['b', 'a'],
+    );
+    await closeApp(tester);
+  });
+
   testWidgets(
     'the macOS menu shows in the app language and lists recent codes',
     (WidgetTester tester) async {
@@ -166,6 +194,8 @@ void main() {
     menu.openedIn.add(id!);
     await tester.pumpAndSettle();
     expect(c.read(routerProvider).state.uri.path, '/result/$id');
+    // An old notification is a way into History: it locks with it.
+    expect(openedFromHistory(c.read(routerProvider).state.uri), isTrue);
     await closeApp(tester);
   });
 

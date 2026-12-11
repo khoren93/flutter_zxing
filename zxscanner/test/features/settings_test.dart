@@ -153,6 +153,18 @@ void main() {
           NewCode(origin: CodeOrigin.camera, format: 'qrCode', payload: p),
       ]),
     );
+    // A product looked up online says what was scanned.
+    final AppDatabase db = container.read(databaseProvider);
+    await tester.runAsync(
+      () => db
+          .into(db.onlineFacts)
+          .insert(
+            OnlineFactsCompanion.insert(
+              key: 'product:5901234123457',
+              fetchedAt: DateTime.utc(2026),
+            ),
+          ),
+    );
     await _open(tester, container, settingsPrivacyPath);
     expect(tester.widget<ZxSwitch>(_switch('Save the place')).value, isFalse);
     await tester.tap(_switch('Save the place'));
@@ -187,6 +199,7 @@ void main() {
     await tester.tap(find.text('Clear'));
     await tester.pumpAndSettle();
     expect(await tester.runAsync(history.list), isEmpty);
+    expect(await tester.runAsync(db.select(db.onlineFacts).get), isEmpty);
     expect(find.text('History is clear'), findsOneWidget);
   });
 

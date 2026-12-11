@@ -168,12 +168,24 @@ final class SyncChangeset {
     if (rows is! Map<String, Object?>) {
       throw const FormatException('No rows');
     }
+    final (Object? device, Object? seq, Object? at) = (
+      json['device'],
+      json['seq'],
+      json['at'],
+    );
+    if (device is! String || seq is! int || at is! int) {
+      // Broken, not newer: the engine skips it rather than failing on it.
+      throw const FormatException('No device, number or time');
+    }
     return SyncChangeset(
-      device: json['device']! as String,
-      platform: (json['platform'] as String?) ?? 'unknown',
-      seq: json['seq']! as int,
+      device: device,
+      platform: switch (json['platform']) {
+        final String p => p,
+        _ => 'unknown',
+      },
+      seq: seq,
       full: json['full'] == true,
-      at: DateTime.fromMillisecondsSinceEpoch(json['at']! as int, isUtc: true),
+      at: DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
       rows: <String, List<Map<String, Object?>>>{
         for (final MapEntry<String, Object?> table in rows.entries)
           if (table.value is List)

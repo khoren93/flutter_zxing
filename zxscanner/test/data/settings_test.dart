@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:drift/drift.dart' show Batch;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -216,4 +218,51 @@ void main() {
     expect(await history.list(), isEmpty);
     expect(await history.clear(), 0);
   });
+
+  test(
+    'cleared and expired codes keep nothing but the deletion mark',
+    () async {
+      final ProviderContainer app = await launch();
+      final HistoryRepository history = app.read(historyProvider);
+      final CodeRow old = await history.add(
+        NewCode(
+          origin: CodeOrigin.camera,
+          format: 'qrCode',
+          payload: 'WIFI:S:home;P:secret;;',
+          bytes: Uint8List.fromList(<int>[1, 2]),
+          title: 'home',
+          note: 'the password',
+          sourceDetail: 'photo.png',
+          latitude: 40.18,
+          longitude: 44.51,
+        ),
+      );
+      await db.customStatement(
+        'UPDATE codes SET created_at = created_at - ?',
+        <Object>[const Duration(days: 366).inMilliseconds],
+      );
+      final CodeRow kept = await history.add(
+        const NewCode(
+          origin: CodeOrigin.camera,
+          format: 'qrCode',
+          payload: 'b',
+        ),
+      );
+      await app.read(privacyProvider.notifier).setKeep(Retention.year);
+      await history.clear();
+      for (final String id in <String>[old.id, kept.id]) {
+        final CodeRow row = await (db.select(
+          db.codes,
+        )..where(($CodesTable c) => c.id.equals(id))).getSingle();
+        expect(row.deletedAt, isNotNull);
+        expect(row.payload, isEmpty);
+        expect(row.bytes, isNull);
+        expect(row.title, isEmpty);
+        expect(row.note, isNull);
+        expect(row.sourceDetail, isNull);
+        expect(row.latitude, isNull);
+        expect(row.longitude, isNull);
+      }
+    },
+  );
 }

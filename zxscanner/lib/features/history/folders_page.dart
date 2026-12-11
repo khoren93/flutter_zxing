@@ -17,6 +17,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../settings/lock.dart';
 import 'history_sheets.dart';
 import 'history_state.dart';
 
@@ -341,6 +342,10 @@ class HistorySideFolders extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Folder names and counts are History too.
+    if (ref.watch(historyLockedProvider)) {
+      return const SizedBox.shrink();
+    }
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
     final AppLocalizations l10n = context.l10n;

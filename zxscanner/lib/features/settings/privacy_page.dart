@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
+import '../../data/online_facts.dart';
 import '../../data/providers.dart';
 import '../../platform/device_lock.dart';
 import '../../platform/switcher_cover.dart';
@@ -95,6 +96,8 @@ class PrivacyPage extends ConsumerWidget {
       return;
     }
     await ref.read(historyProvider).clear();
+    // The answers kept by number tell what was scanned too.
+    await ref.read(onlineFactsProvider).clear();
     if (context.mounted) {
       showNotice(context, context.l10n.settingsCleared);
     }

@@ -956,6 +956,23 @@ class HistoryRepository {
     ];
     if (ids.isNotEmpty) {
       await delete(ids);
+      // No Undo here: the marks keep only what sync needs.
+      for (final List<String> chunk in _chunks(ids)) {
+        await (_db.update(
+          _db.codes,
+        )..where(($CodesTable c) => c.id.isIn(chunk))).write(
+          const CodesCompanion(
+            payload: Value<String>(''),
+            bytes: Value<Uint8List?>(null),
+            title: Value<String>(''),
+            note: Value<String?>(null),
+            sourceDetail: Value<String?>(null),
+            latitude: Value<double?>(null),
+            longitude: Value<double?>(null),
+            design: Value<String?>(null),
+          ),
+        );
+      }
     }
     return ids.length;
   });
