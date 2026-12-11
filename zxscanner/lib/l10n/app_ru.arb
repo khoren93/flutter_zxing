@@ -430,6 +430,7 @@
   "settingsPrivacyKeeps": "Что хранит История",
   "settingsKeep": "Хранить коды",
   "settingsKeepDetail": "Более старые удаляются; избранное и Мои коды остаются",
+  "settingsKeepSynced": "Синхронизация включена: коды хранятся, пока вы их не удалите",
   "settingsKeepForever": "Всегда",
   "settingsKeepYear": "1 год",
   "settingsKeepMonths3": "3 месяца",

@@ -9,6 +9,7 @@ import 'package:zxscanner/data/history.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/data/settings.dart';
 import 'package:zxscanner/data/sync/sync_format.dart';
+import 'package:zxscanner/features/settings/privacy.dart';
 import 'package:zxscanner/features/settings/sync.dart';
 import 'package:zxscanner/platform/sync/sync_services.dart';
 import 'package:zxscanner/ui/controls.dart';
@@ -272,6 +273,53 @@ void main() {
       () => withClock(Clock.fixed(later), sync.syncQuietly),
     );
     expect(services.interactive, isFalse);
+    await _end(tester);
+  });
+
+  testWidgets('synced History is kept until the user deletes codes', (
+    WidgetTester tester,
+  ) async {
+    final FakeSyncServices services = FakeSyncServices();
+    final ProviderContainer container = await _sync(tester, services);
+    final PrivacyNotifier privacy = container.read(privacyProvider.notifier);
+    await tester.runAsync(() => privacy.setKeep(Retention.month));
+    // A code from long ago.
+    await tester.runAsync(() async {
+      await container
+          .read(historyProvider)
+          .add(
+            const NewCode(
+              origin: CodeOrigin.camera,
+              format: 'qrCode',
+              payload: 'old',
+            ),
+          );
+      await container
+          .read(databaseProvider)
+          .customUpdate('UPDATE codes SET created_at = 0');
+    });
+
+    await tester.tap(find.text('Turn on sync'));
+    await _settle(tester);
+    expect(container.read(privacyProvider).keep, Retention.forever);
+
+    // Even a period chosen before does not delete synced codes.
+    await tester.runAsync(() => privacy.setKeep(Retention.month));
+    expect(await tester.runAsync(privacy.sweep), 0);
+    expect(
+      await tester.runAsync(
+        () =>
+            container.read(historyProvider).countEntries(const HistoryFilter()),
+      ),
+      1,
+    );
+
+    container.read(routerProvider).go(settingsPrivacyPath);
+    await _settle(tester);
+    expect(
+      find.text('Sync is on: codes stay until you delete them'),
+      findsOneWidget,
+    );
     await _end(tester);
   });
 }

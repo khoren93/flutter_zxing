@@ -430,6 +430,7 @@
   "settingsPrivacyKeeps": "Ինչ է պահում Պատմությունը",
   "settingsKeep": "Պահել կոդերը",
   "settingsKeepDetail": "Ավելի հինները ջնջվում են, ընտրյալներն ու Իմ կոդերը մնում են",
+  "settingsKeepSynced": "Համաժամեցումը միացված է. կոդերը մնում են, մինչև դուք դրանք ջնջեք",
   "settingsKeepForever": "Միշտ",
   "settingsKeepYear": "1 տարի",
   "settingsKeepMonths3": "3 ամիս",

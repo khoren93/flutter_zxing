@@ -1621,6 +1621,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Более старые удаляются; избранное и Мои коды остаются';
 
   @override
+  String get settingsKeepSynced =>
+      'Синхронизация включена: коды хранятся, пока вы их не удалите';
+
+  @override
   String get settingsKeepForever => 'Всегда';
 
   @override

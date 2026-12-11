@@ -1596,6 +1596,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Older codes go; favourites and My codes stay';
 
   @override
+  String get settingsKeepSynced =>
+      'Sync is on: codes stay until you delete them';
+
+  @override
   String get settingsKeepForever => 'Forever';
 
   @override

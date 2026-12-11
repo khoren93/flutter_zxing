@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/history.dart';
 import '../../data/providers.dart';
 import '../../data/settings.dart';
+import 'sync.dart';
 
 /// How long History keeps a code.
 enum Retention {
@@ -99,7 +100,7 @@ class PrivacyNotifier extends StoredNotifier<PrivacySettings> {
   void setPlace(bool on) => save(state.copyWith(place: on));
 
   /// Deletes the codes older than the retention period; at launch and when
-  /// the period changes. Returns how many went.
+  /// the period changes; never while sync is on. Returns how many went.
   Future<int> sweep() async {
     // The database's clock, which tests set.
     final DateTime now = ref.read(databaseProvider).now();
@@ -107,7 +108,9 @@ class PrivacyNotifier extends StoredNotifier<PrivacySettings> {
     // Codes deleted a day ago or more are past any Undo: their content goes.
     await history.purgeDeletedBefore(now.subtract(const Duration(days: 1)));
     final Duration? age = state.keep.age;
-    if (age == null) {
+    // While sync is on, History is kept until the user deletes codes: a
+    // period here would delete them on every synced device.
+    if (age == null || ref.read(syncProvider).on) {
       return 0;
     }
     return history.deleteOlderThan(now.subtract(age));

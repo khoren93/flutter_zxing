@@ -2677,6 +2677,12 @@ abstract class AppLocalizations {
   /// **'Older codes go; favourites and My codes stay'**
   String get settingsKeepDetail;
 
+  /// Under settingsKeep while sync is on: the period is not used.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is on: codes stay until you delete them'**
+  String get settingsKeepSynced;
+
   /// History keeps codes forever.
   ///
   /// In en, this message translates to:

@@ -12,6 +12,7 @@ import '../../data/sync/sync_format.dart';
 import '../../platform/sync/google_auth.dart';
 import '../../platform/sync/sync_services.dart';
 import '../scan/check_in.dart';
+import 'privacy.dart';
 
 /// Sync (Settings › Sync, board ZxsHistorySync): off until the user turns
 /// it on, then History, folders, tags, styles, My codes and check-ins go to
@@ -172,7 +173,8 @@ class SyncNotifier extends StoredNotifier<SyncSettings> {
     }
   }
 
-  /// Signs in when the place needs it, turns sync on, and syncs; also
+  /// Signs in when the place needs it, turns sync on, keeps History
+  /// forever ([Retention.forever]), and syncs; also
   /// signs in again after [SyncProblem.signedOut]. Does nothing when the
   /// user cancels the sign-in.
   Future<void> turnOn() async {
@@ -206,6 +208,8 @@ class SyncNotifier extends StoredNotifier<SyncSettings> {
         running: false,
       ),
     );
+    // Synced History stays until the user deletes codes.
+    await ref.read(privacyProvider.notifier).setKeep(Retention.forever);
     await syncNow();
   }
 

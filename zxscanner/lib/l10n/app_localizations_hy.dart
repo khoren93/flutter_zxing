@@ -1593,6 +1593,10 @@ class AppLocalizationsHy extends AppLocalizations {
       'Ավելի հինները ջնջվում են, ընտրյալներն ու Իմ կոդերը մնում են';
 
   @override
+  String get settingsKeepSynced =>
+      'Համաժամեցումը միացված է. կոդերը մնում են, մինչև դուք դրանք ջնջեք';
+
+  @override
   String get settingsKeepForever => 'Միշտ';
 
   @override

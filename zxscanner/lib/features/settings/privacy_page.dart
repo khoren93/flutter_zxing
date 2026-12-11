@@ -20,6 +20,7 @@ import 'lock.dart';
 import 'privacy.dart';
 import 'settings_page.dart';
 import 'settings_scaffold.dart';
+import 'sync.dart';
 
 /// Settings › Privacy and lock (board ZxsSettingsPrivacy): the History
 /// lock, what History keeps, and Clear History.
@@ -31,6 +32,9 @@ class PrivacyPage extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
     final PrivacySettings privacy = ref.watch(privacyProvider);
     final PrivacyNotifier notifier = ref.read(privacyProvider.notifier);
+    final bool synced = ref.watch(
+      syncProvider.select((SyncSettings s) => s.on),
+    );
     return SettingsScaffold(
       title: l10n.settingsPrivacy,
       children: <Widget>[
@@ -42,7 +46,9 @@ class PrivacyPage extends ConsumerWidget {
             ZxRow(
               leading: const ZxIconTile(ZxIcons.history),
               title: l10n.settingsKeep,
-              detail: l10n.settingsKeepDetail,
+              detail: synced
+                  ? l10n.settingsKeepSynced
+                  : l10n.settingsKeepDetail,
               trailing: ZxDropdown<Retention>(
                 inline: true,
                 semanticLabel: l10n.settingsKeep,
@@ -51,8 +57,10 @@ class PrivacyPage extends ConsumerWidget {
                   for (final Retention r in Retention.values)
                     ZxDropdownItem<Retention>(r, retentionLabel(l10n, r)),
                 ],
-                onChanged: (Retention r) =>
-                    unawaited(_keep(context, ref, privacy.keep, r)),
+                onChanged: synced
+                    ? null
+                    : (Retention r) =>
+                          unawaited(_keep(context, ref, privacy.keep, r)),
               ),
             ),
             SettingsSwitchRow(

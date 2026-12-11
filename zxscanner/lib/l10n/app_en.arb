@@ -2191,6 +2191,10 @@
   "@settingsKeepDetail": {
     "description": "Under settingsKeep."
   },
+  "settingsKeepSynced": "Sync is on: codes stay until you delete them",
+  "@settingsKeepSynced": {
+    "description": "Under settingsKeep while sync is on: the period is not used."
+  },
   "settingsKeepForever": "Forever",
   "@settingsKeepForever": {
     "description": "History keeps codes forever."
