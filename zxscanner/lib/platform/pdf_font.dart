@@ -11,7 +11,8 @@ import 'pdf_font/pdf_font_store.dart';
 
 /// The font for the Cyrillic and Armenian letters of the app's PDFs: not in
 /// the app, downloaded from the library's site when the user agrees, and
-/// kept on the device (see `tool/pdf_font.sh` of the repository).
+/// kept on the device, on the web until the page is closed (see
+/// `tool/pdf_font.sh` of the repository).
 const String pdfFontSite = 'khoren.dev';
 
 /// The size of the font the site serves, for the question before the
