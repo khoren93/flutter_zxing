@@ -78,8 +78,16 @@ enum CreateKind {
       BarcodeFormat.pdf417,
     ],
     anyFormat => writableFormats,
+    text => textFormats,
     _ => anyTextFormats,
   };
+
+  /// The format menu ends with "More formats…", which opens [anyFormat]
+  /// with the same text. Not for a payment, whose scheme names the format,
+  /// GS1 data, whose meaning a plain text would lose, a file, or Any
+  /// format itself.
+  bool get offersMoreFormats =>
+      !isPayment && this != gs1 && this != file && this != anyFormat;
 }
 
 /// The formats that hold any text: a link, a network, a card.
@@ -90,6 +98,28 @@ const List<BarcodeFormat> anyTextFormats = <BarcodeFormat>[
   BarcodeFormat.pdf417,
   BarcodeFormat.microQrCode,
   BarcodeFormat.rmqrCode,
+];
+
+/// The barcodes that hold text, if a short one or in a restricted set of
+/// characters: plain text may be drawn in them. A link, a network or a
+/// card keeps to 2D codes, which phones' cameras act on; any of them can
+/// still go into a barcode through Any format.
+const List<BarcodeFormat> textBarcodes = <BarcodeFormat>[
+  BarcodeFormat.code128,
+  BarcodeFormat.code39,
+  BarcodeFormat.code39Extended,
+  BarcodeFormat.code93,
+  BarcodeFormat.codabar,
+  BarcodeFormat.telepen,
+];
+
+/// The formats of plain text: the 2D codes that hold text, then the
+/// barcodes that do.
+const List<BarcodeFormat> textFormats = <BarcodeFormat>[
+  ...anyTextFormats,
+  BarcodeFormat.compactPdf417,
+  BarcodeFormat.microPdf417,
+  ...textBarcodes,
 ];
 
 /// Every format the library writes, once each: the generic names that

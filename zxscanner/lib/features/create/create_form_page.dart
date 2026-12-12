@@ -4,10 +4,12 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/rendering.dart';
 import 'package:flutter_zxing/scanner.dart' show LinkService, ScannerIcon;
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
 import '../../app/layout.dart';
+import '../../app/routes.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../platform/code_files.dart';
@@ -32,6 +34,7 @@ import 'create_fields.dart';
 import 'create_kinds.dart';
 import 'create_widgets.dart';
 import 'export_sheet.dart';
+import 'format_fit.dart';
 import 'frame_caption.dart';
 import 'service_picker.dart';
 import 'service_preset.dart';
@@ -46,10 +49,19 @@ class CreateFormPage extends ConsumerStatefulWidget {
     this.service,
     this.from,
     this.app = false,
+    this.format,
+    this.data,
     super.key,
   });
 
   final CreateKind kind;
+
+  /// The format the form starts with, when [kind] has it.
+  final BarcodeFormat? format;
+
+  /// For Any format: the text it starts with, carried over from another
+  /// kind's "More formats…".
+  final String? data;
 
   /// For a link: the service it opens, picked in the list of kinds.
   final LinkService? service;
@@ -114,6 +126,15 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     _base = _defaultOf(ref.read(savedStylesProvider).value) ?? _base;
     _design = _base;
     _start(widget.kind);
+    if (widget.format case final BarcodeFormat format
+        when widget.kind.formats.contains(format)) {
+      _draft = _draft.withFormat(format);
+    }
+    if (widget.data case final String data
+        when widget.kind == CreateKind.anyFormat && data.isNotEmpty) {
+      _draft = _draft.withValue('data', data);
+    }
+    _build = buildDraft(_draft);
     if (widget.kind == CreateKind.link &&
         (widget.app || widget.service != null)) {
       _draft = _draft.withValue('linkTo', 'service');
@@ -249,6 +270,27 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     _build = buildDraft(_draft);
     _encodeError = null;
   });
+
+  /// "More formats…": Any format, with this code's text and format when
+  /// there is a text already.
+  void _moreFormats() {
+    final BarcodeFormat format = writableFormats.contains(_draft.format)
+        ? _draft.format
+        : writableFormats.first;
+    unawaited(
+      context.push(
+        createFormPath(CreateKind.anyFormat.name, format: format.name),
+        extra: _build.payload,
+      ),
+    );
+  }
+
+  /// The text the format menu checks each format against: what is
+  /// encoded, or for Any format what is typed, which the chosen format may
+  /// refuse.
+  String? get _fitText => _draft.kind == CreateKind.anyFormat
+      ? _draft.value('data')
+      : _build.payload;
 
   /// Updates the style; the style editor calls it.
   void setDesign(CodeDesign design) => setState(() {
@@ -576,6 +618,8 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
       shownProblems: _shownProblems.length,
       encodeError: _encodeError,
       onFormat: _setFormat,
+      fitText: _fitText,
+      onMoreFormats: _draft.kind.offersMoreFormats ? _moreFormats : null,
       onEncoded: (BarcodeSymbol? symbol, Object? error) => setState(() {
         _symbol = symbol;
         _encodeError = error;
@@ -1056,6 +1100,8 @@ class _Preview extends StatelessWidget {
     required this.encodeError,
     required this.onFormat,
     required this.onEncoded,
+    this.fitText,
+    this.onMoreFormats,
   });
 
   /// Fills the height it is given, the code as large as it fits: the
@@ -1070,6 +1116,32 @@ class _Preview extends StatelessWidget {
   final Object? encodeError;
   final ValueChanged<BarcodeFormat> onFormat;
   final void Function(BarcodeSymbol? symbol, Object? error) onEncoded;
+
+  /// The text each format of the menu is checked against: one that surely
+  /// cannot hold it is greyed out with the reason.
+  final String? fitText;
+
+  /// The last item of the menu, "More formats…"; `null` for none.
+  final VoidCallback? onMoreFormats;
+
+  /// A format of the menu: greyed out, with the reason, when it surely
+  /// cannot hold [fitText]. The chosen one stays as it is: the preview
+  /// says what is wrong.
+  ZxDropdownItem<BarcodeFormat?> _formatItem(
+    AppLocalizations l,
+    BarcodeFormat f,
+  ) {
+    final String? text = fitText;
+    final FitProblem? problem = f == draft.format || text == null
+        ? null
+        : fitProblem(f, text);
+    return ZxDropdownItem<BarcodeFormat?>(
+      f,
+      f.displayName,
+      enabled: problem == null,
+      detail: problem == null ? null : fitReason(l, problem),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1176,17 +1248,24 @@ class _Preview extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              if (formats.length > 1)
+              if (formats.length > 1 || onMoreFormats != null)
                 Flexible(
-                  child: ZxDropdown<BarcodeFormat>(
+                  // `null` stands for "More formats…".
+                  child: ZxDropdown<BarcodeFormat?>(
                     inline: true,
                     semanticLabel: l.createFormat,
                     value: draft.format,
-                    items: <ZxDropdownItem<BarcodeFormat>>[
-                      for (final BarcodeFormat f in formats)
-                        ZxDropdownItem<BarcodeFormat>(f, f.displayName),
+                    menuWidth: 300,
+                    items: <ZxDropdownItem<BarcodeFormat?>>[
+                      for (final BarcodeFormat f in formats) _formatItem(l, f),
+                      if (onMoreFormats != null)
+                        ZxDropdownItem<BarcodeFormat?>(
+                          null,
+                          l.createMoreFormats,
+                        ),
                     ],
-                    onChanged: onFormat,
+                    onChanged: (BarcodeFormat? f) =>
+                        f == null ? onMoreFormats?.call() : onFormat(f),
                   ),
                 )
               else

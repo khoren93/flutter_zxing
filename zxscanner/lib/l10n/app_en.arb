@@ -2139,6 +2139,20 @@
   "@settingsFormatsNote": {
     "description": "Note at the end of Codes to read."
   },
+  "settingsFormatsTotal": "Reads {kinds, plural, =1{1 kind} other{{kinds} kinds}}, {formats, plural, =1{1 format} other{{formats} formats}}",
+  "@settingsFormatsTotal": {
+    "description": "Under the All / Only these switch of Codes to read: how many kinds of code are read, and how many formats they include (a kind like EAN / UPC includes EAN-13, EAN-8, UPC-A, UPC-E and ISBN).",
+    "placeholders": {
+      "kinds": {
+        "type": "int",
+        "example": "17"
+      },
+      "formats": {
+        "type": "int",
+        "example": "34"
+      }
+    }
+  },
   "settingsOnlineHeadline": "Off until you turn them on",
   "@settingsOnlineHeadline": {
     "description": "Heading of the Online features page."
@@ -2739,6 +2753,166 @@
   "createCannotHoldDetail": "Shorten the text or pick another format.",
   "@createCannotHoldDetail": {
     "description": "Under createCannotHold."
+  },
+  "createMoreFormats": "More formats…",
+  "@createMoreFormats": {
+    "description": "Last item of the format menu of a code: opens Any format with the same text."
+  },
+  "createByFormat": "By format",
+  "@createByFormat": {
+    "description": "Section at the bottom of the Create tab: a tile for every format the app makes."
+  },
+  "createFormatHintQrCode": "Any text · links, Wi-Fi, payments",
+  "@createFormatHintQrCode": {
+    "description": "Second line of the qrCode tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintMicroQrCode": "Up to 35 digits · tiny parts",
+  "@createFormatHintMicroQrCode": {
+    "description": "Second line of the microQrCode tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintRmqrCode": "Short text · narrow labels",
+  "@createFormatHintRmqrCode": {
+    "description": "Second line of the rmqrCode tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintDataMatrix": "Any text · parts, medicine",
+  "@createFormatHintDataMatrix": {
+    "description": "Second line of the dataMatrix tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintAztec": "Any text · tickets, boarding passes",
+  "@createFormatHintAztec": {
+    "description": "Second line of the aztec tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintAztecRune": "A number 0–255 · sorting marks",
+  "@createFormatHintAztecRune": {
+    "description": "Second line of the aztecRune tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintPdf417": "Any text · IDs, shipping",
+  "@createFormatHintPdf417": {
+    "description": "Second line of the pdf417 tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintCompactPdf417": "Any text · narrow labels",
+  "@createFormatHintCompactPdf417": {
+    "description": "Second line of the compactPdf417 tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintMicroPdf417": "Short text · small labels",
+  "@createFormatHintMicroPdf417": {
+    "description": "Second line of the microPdf417 tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintCode128": "Text · shipping, warehouses",
+  "@createFormatHintCode128": {
+    "description": "Second line of the code128 tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintCode39": "Capitals, digits · industry, IDs",
+  "@createFormatHintCode39": {
+    "description": "Second line of the code39 tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintCode39Extended": "English text · industry",
+  "@createFormatHintCode39Extended": {
+    "description": "Second line of the code39Extended tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintCode93": "English text · post, logistics",
+  "@createFormatHintCode93": {
+    "description": "Second line of the code93 tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintCodabar": "Digits between A–D · libraries, blood banks",
+  "@createFormatHintCodabar": {
+    "description": "Second line of the codabar tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintItf": "Digits · cartons",
+  "@createFormatHintItf": {
+    "description": "Second line of the itf tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintEan13": "12–13 digits · shop products",
+  "@createFormatHintEan13": {
+    "description": "Second line of the ean13 tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintEan8": "7–8 digits · small products",
+  "@createFormatHintEan8": {
+    "description": "Second line of the ean8 tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintUpcA": "11–12 digits · products in North America",
+  "@createFormatHintUpcA": {
+    "description": "Second line of the upcA tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintUpcE": "6–8 digits · small products in North America",
+  "@createFormatHintUpcE": {
+    "description": "Second line of the upcE tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintIsbn": "ISBN · books",
+  "@createFormatHintIsbn": {
+    "description": "Second line of the isbn tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintDataBarOmni": "GTIN · fresh food",
+  "@createFormatHintDataBarOmni": {
+    "description": "Second line of the dataBarOmni tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintDataBarStacked": "GTIN · small packs",
+  "@createFormatHintDataBarStacked": {
+    "description": "Second line of the dataBarStacked tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintDataBarStackedOmni": "GTIN · fruit and vegetables",
+  "@createFormatHintDataBarStackedOmni": {
+    "description": "Second line of the dataBarStackedOmni tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintDataBarLimited": "GTIN · small items",
+  "@createFormatHintDataBarLimited": {
+    "description": "Second line of the dataBarLimited tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintDataBarExpanded": "GS1 data · weighed food, coupons",
+  "@createFormatHintDataBarExpanded": {
+    "description": "Second line of the dataBarExpanded tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintDataBarExpandedStacked": "GS1 data · coupons",
+  "@createFormatHintDataBarExpandedStacked": {
+    "description": "Second line of the dataBarExpandedStacked tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintCode32": "8 digits · medicine in Italy",
+  "@createFormatHintCode32": {
+    "description": "Second line of the code32 tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintPzn": "7 digits · medicine in Germany",
+  "@createFormatHintPzn": {
+    "description": "Second line of the pzn tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintTelepen": "English text · libraries",
+  "@createFormatHintTelepen": {
+    "description": "Second line of the telepen tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintTelepenAlpha": "English text · libraries",
+  "@createFormatHintTelepenAlpha": {
+    "description": "Second line of the telepenAlpha tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintTelepenNumeric": "Digits · libraries",
+  "@createFormatHintTelepenNumeric": {
+    "description": "Second line of the telepenNumeric tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFormatHintDxFilmEdge": "DX number · photo film",
+  "@createFormatHintDxFilmEdge": {
+    "description": "Second line of the dxFilmEdge tile in By format of the Create tab: what goes in the code · where it is used. Short."
+  },
+  "createFitTooLong": "Too long",
+  "@createFitTooLong": {
+    "description": "Next to a greyed-out format in the format menu: the text is too long for it."
+  },
+  "createFitDigits": "Digits only",
+  "@createFitDigits": {
+    "description": "Next to a greyed-out format in the format menu: it holds digits only."
+  },
+  "createFitCode39": "Capitals, digits and - . $ / + % only",
+  "@createFitCode39": {
+    "description": "Next to a greyed-out Code 39 in the format menu: the characters it holds."
+  },
+  "createFitAscii": "English letters, digits and signs only",
+  "@createFitAscii": {
+    "description": "Next to a greyed-out format in the format menu: it holds ASCII only (no accents, no other alphabets)."
+  },
+  "createFitLatin1": "Latin letters, digits and signs only",
+  "@createFitLatin1": {
+    "description": "Next to a greyed-out Code 128 in the format menu: it holds Latin-1 only (accented Latin letters too)."
+  },
+  "createFitCodabar": "A–D at both ends, digits and - $ : / . + between",
+  "@createFitCodabar": {
+    "description": "Next to a greyed-out Codabar in the format menu: what it holds."
   },
   "createSave": "Save",
   "@createSave": {

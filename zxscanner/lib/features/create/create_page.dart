@@ -17,6 +17,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import 'by_format.dart';
 import 'code_image.dart';
 import 'create_data.dart';
 import 'create_kinds.dart';
@@ -24,7 +25,7 @@ import 'create_widgets.dart';
 import 'labels/many_codes_page.dart' show ManyCodesEntry;
 
 /// The Create tab (board ZxsCreateHome): my codes, the kinds made most
-/// often, and the codes made lately.
+/// often, the codes made lately, and every format ([byFormatSlivers]).
 class CreatePage extends ConsumerWidget {
   const CreatePage({super.key});
 
@@ -39,59 +40,74 @@ class CreatePage extends ConsumerWidget {
     return ZxPage(
       title: l.sectionCreate,
       actions: sectionActions(context),
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(
-          side,
-          0,
-          side,
-          20 + MediaQuery.paddingOf(context).bottom,
-        ),
-        children: <Widget>[
-          CreateSection(l.createMyCodes),
-          const SizedBox(height: space2),
-          if (mine.isEmpty) const _FirstMyCode() else _MyCodes(codes: mine),
-          const SizedBox(height: space4),
-          CreateSection(
-            l.createNewCode,
-            link: l.createAllKinds,
-            onLink: () => context.push(createKindsPath),
-          ),
-          const SizedBox(height: space2),
-          TileGrid(
-            children: <Widget>[
-              for (final CreateKind k in frequentKinds) ...<Widget>[
-                KindTile(
-                  icon: k.isPayment ? ZxIcons.wallet : k.icon,
-                  label: tileName(l, k),
-                  onTap: () => context.push(createFormPath(k.name)),
+      child: CustomScrollView(
+        slivers: <Widget>[
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              side,
+              0,
+              side,
+              20 + MediaQuery.paddingOf(context).bottom,
+            ),
+            sliver: SliverMainAxisGroup(
+              slivers: <Widget>[
+                SliverList.list(
+                  children: <Widget>[
+                    CreateSection(l.createMyCodes),
+                    const SizedBox(height: space2),
+                    if (mine.isEmpty)
+                      const _FirstMyCode()
+                    else
+                      _MyCodes(codes: mine),
+                    const SizedBox(height: space4),
+                    CreateSection(
+                      l.createNewCode,
+                      link: l.createAllKinds,
+                      onLink: () => context.push(createKindsPath),
+                    ),
+                    const SizedBox(height: space2),
+                    TileGrid(
+                      children: <Widget>[
+                        for (final CreateKind k in frequentKinds) ...<Widget>[
+                          KindTile(
+                            icon: k.isPayment ? ZxIcons.wallet : k.icon,
+                            label: tileName(l, k),
+                            onTap: () => context.push(createFormPath(k.name)),
+                          ),
+                          // Apps and services right after links: a link to a profile.
+                          if (k == CreateKind.link)
+                            KindTile(
+                              key: const ValueKey<String>('create-app'),
+                              icon: ZxIcons.device,
+                              label: l.createKindApp,
+                              onTap: () => context.push(createAppPath),
+                            ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: space3),
+                    const ManyCodesEntry(),
+                    if (lately.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: space4),
+                      CreateSection(
+                        l.createMadeLately,
+                        link: l.createInHistory,
+                        onLink: () => context.go(AppSection.history.path),
+                      ),
+                      const SizedBox(height: space2),
+                      ZxGroup(
+                        children: <Widget>[
+                          for (final CodeRow row in lately.take(5))
+                            _MadeRow(row: row),
+                        ],
+                      ),
+                    ],
+                  ],
                 ),
-                // Apps and services right after links: a link to a profile.
-                if (k == CreateKind.link)
-                  KindTile(
-                    key: const ValueKey<String>('create-app'),
-                    icon: ZxIcons.device,
-                    label: l.createKindApp,
-                    onTap: () => context.push(createAppPath),
-                  ),
+                ...byFormatSlivers(context),
               ],
-            ],
+            ),
           ),
-          const SizedBox(height: space3),
-          const ManyCodesEntry(),
-          if (lately.isNotEmpty) ...<Widget>[
-            const SizedBox(height: space4),
-            CreateSection(
-              l.createMadeLately,
-              link: l.createInHistory,
-              onLink: () => context.go(AppSection.history.path),
-            ),
-            const SizedBox(height: space2),
-            ZxGroup(
-              children: <Widget>[
-                for (final CodeRow row in lately.take(5)) _MadeRow(row: row),
-              ],
-            ),
-          ],
         ],
       ),
     );

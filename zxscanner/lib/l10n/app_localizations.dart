@@ -2599,6 +2599,12 @@ abstract class AppLocalizations {
   /// **'Fewer kinds read a little faster and give fewer false reads from printed text. Photos and files always try every kind.'**
   String get settingsFormatsNote;
 
+  /// Under the All / Only these switch of Codes to read: how many kinds of code are read, and how many formats they include (a kind like EAN / UPC includes EAN-13, EAN-8, UPC-A, UPC-E and ISBN).
+  ///
+  /// In en, this message translates to:
+  /// **'Reads {kinds, plural, =1{1 kind} other{{kinds} kinds}}, {formats, plural, =1{1 format} other{{formats} formats}}'**
+  String settingsFormatsTotal(int kinds, int formats);
+
   /// Heading of the Online features page.
   ///
   /// In en, this message translates to:
@@ -3444,6 +3450,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shorten the text or pick another format.'**
   String get createCannotHoldDetail;
+
+  /// Last item of the format menu of a code: opens Any format with the same text.
+  ///
+  /// In en, this message translates to:
+  /// **'More formats…'**
+  String get createMoreFormats;
+
+  /// Section at the bottom of the Create tab: a tile for every format the app makes.
+  ///
+  /// In en, this message translates to:
+  /// **'By format'**
+  String get createByFormat;
+
+  /// Second line of the qrCode tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Any text · links, Wi-Fi, payments'**
+  String get createFormatHintQrCode;
+
+  /// Second line of the microQrCode tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 35 digits · tiny parts'**
+  String get createFormatHintMicroQrCode;
+
+  /// Second line of the rmqrCode tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Short text · narrow labels'**
+  String get createFormatHintRmqrCode;
+
+  /// Second line of the dataMatrix tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Any text · parts, medicine'**
+  String get createFormatHintDataMatrix;
+
+  /// Second line of the aztec tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Any text · tickets, boarding passes'**
+  String get createFormatHintAztec;
+
+  /// Second line of the aztecRune tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'A number 0–255 · sorting marks'**
+  String get createFormatHintAztecRune;
+
+  /// Second line of the pdf417 tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Any text · IDs, shipping'**
+  String get createFormatHintPdf417;
+
+  /// Second line of the compactPdf417 tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Any text · narrow labels'**
+  String get createFormatHintCompactPdf417;
+
+  /// Second line of the microPdf417 tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Short text · small labels'**
+  String get createFormatHintMicroPdf417;
+
+  /// Second line of the code128 tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Text · shipping, warehouses'**
+  String get createFormatHintCode128;
+
+  /// Second line of the code39 tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Capitals, digits · industry, IDs'**
+  String get createFormatHintCode39;
+
+  /// Second line of the code39Extended tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'English text · industry'**
+  String get createFormatHintCode39Extended;
+
+  /// Second line of the code93 tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'English text · post, logistics'**
+  String get createFormatHintCode93;
+
+  /// Second line of the codabar tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits between A–D · libraries, blood banks'**
+  String get createFormatHintCodabar;
+
+  /// Second line of the itf tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits · cartons'**
+  String get createFormatHintItf;
+
+  /// Second line of the ean13 tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'12–13 digits · shop products'**
+  String get createFormatHintEan13;
+
+  /// Second line of the ean8 tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'7–8 digits · small products'**
+  String get createFormatHintEan8;
+
+  /// Second line of the upcA tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'11–12 digits · products in North America'**
+  String get createFormatHintUpcA;
+
+  /// Second line of the upcE tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'6–8 digits · small products in North America'**
+  String get createFormatHintUpcE;
+
+  /// Second line of the isbn tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'ISBN · books'**
+  String get createFormatHintIsbn;
+
+  /// Second line of the dataBarOmni tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'GTIN · fresh food'**
+  String get createFormatHintDataBarOmni;
+
+  /// Second line of the dataBarStacked tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'GTIN · small packs'**
+  String get createFormatHintDataBarStacked;
+
+  /// Second line of the dataBarStackedOmni tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'GTIN · fruit and vegetables'**
+  String get createFormatHintDataBarStackedOmni;
+
+  /// Second line of the dataBarLimited tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'GTIN · small items'**
+  String get createFormatHintDataBarLimited;
+
+  /// Second line of the dataBarExpanded tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'GS1 data · weighed food, coupons'**
+  String get createFormatHintDataBarExpanded;
+
+  /// Second line of the dataBarExpandedStacked tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'GS1 data · coupons'**
+  String get createFormatHintDataBarExpandedStacked;
+
+  /// Second line of the code32 tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'8 digits · medicine in Italy'**
+  String get createFormatHintCode32;
+
+  /// Second line of the pzn tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'7 digits · medicine in Germany'**
+  String get createFormatHintPzn;
+
+  /// Second line of the telepen tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'English text · libraries'**
+  String get createFormatHintTelepen;
+
+  /// Second line of the telepenAlpha tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'English text · libraries'**
+  String get createFormatHintTelepenAlpha;
+
+  /// Second line of the telepenNumeric tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits · libraries'**
+  String get createFormatHintTelepenNumeric;
+
+  /// Second line of the dxFilmEdge tile in By format of the Create tab: what goes in the code · where it is used. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'DX number · photo film'**
+  String get createFormatHintDxFilmEdge;
+
+  /// Next to a greyed-out format in the format menu: the text is too long for it.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long'**
+  String get createFitTooLong;
+
+  /// Next to a greyed-out format in the format menu: it holds digits only.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits only'**
+  String get createFitDigits;
+
+  /// Next to a greyed-out Code 39 in the format menu: the characters it holds.
+  ///
+  /// In en, this message translates to:
+  /// **'Capitals, digits and - . \$ / + % only'**
+  String get createFitCode39;
+
+  /// Next to a greyed-out format in the format menu: it holds ASCII only (no accents, no other alphabets).
+  ///
+  /// In en, this message translates to:
+  /// **'English letters, digits and signs only'**
+  String get createFitAscii;
+
+  /// Next to a greyed-out Code 128 in the format menu: it holds Latin-1 only (accented Latin letters too).
+  ///
+  /// In en, this message translates to:
+  /// **'Latin letters, digits and signs only'**
+  String get createFitLatin1;
+
+  /// Next to a greyed-out Codabar in the format menu: what it holds.
+  ///
+  /// In en, this message translates to:
+  /// **'A–D at both ends, digits and - \$ : / . + between'**
+  String get createFitCodabar;
 
   /// Saves the made code into History.
   ///

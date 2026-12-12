@@ -1,4 +1,4 @@
-import 'package:flutter_zxing/scanner.dart' show LinkService;
+import 'package:flutter_zxing/scanner.dart' show BarcodeFormat, LinkService;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,7 +41,15 @@ class _KindsPageState extends State<KindsPage> {
     for (final CreateGroup group in CreateGroup.values) {
       final List<CreateKind> kinds = <CreateKind>[
         for (final CreateKind k in CreateKind.values)
-          if (k.group == group && _matches(kindName(l, k))) k,
+          if (k.group == group &&
+              (_matches(kindName(l, k)) ||
+                  // "Code 128" finds Any format, which makes it.
+                  (k == CreateKind.anyFormat &&
+                      _query.isNotEmpty &&
+                      k.formats.any(
+                        (BarcodeFormat f) => _matches(f.displayName),
+                      ))))
+            k,
       ];
       if (kinds.isNotEmpty) {
         groups.add(

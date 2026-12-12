@@ -84,7 +84,7 @@ void main() {
     final ProviderContainer container = await pumpApp(
       tester,
       scanners: scanners,
-      size: const Size(390, 1000),
+      size: const Size(390, 1400),
     );
     expect(scanners.controller!.formats, isNull);
     expect(scanners.controller!.options.tryInvert, isTrue);

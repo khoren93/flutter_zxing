@@ -1551,6 +1551,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Fewer kinds read a little faster and give fewer false reads from printed text. Photos and files always try every kind.';
 
   @override
+  String settingsFormatsTotal(int kinds, int formats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      kinds,
+      locale: localeName,
+      other: '$kinds kinds',
+      one: '1 kind',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      formats,
+      locale: localeName,
+      other: '$formats formats',
+      one: '1 format',
+    );
+    return 'Reads $_temp0, $_temp1';
+  }
+
+  @override
   String get settingsOnlineHeadline => 'Off until you turn them on';
 
   @override
@@ -2017,6 +2034,131 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get createCannotHoldDetail =>
       'Shorten the text or pick another format.';
+
+  @override
+  String get createMoreFormats => 'More formats…';
+
+  @override
+  String get createByFormat => 'By format';
+
+  @override
+  String get createFormatHintQrCode => 'Any text · links, Wi-Fi, payments';
+
+  @override
+  String get createFormatHintMicroQrCode => 'Up to 35 digits · tiny parts';
+
+  @override
+  String get createFormatHintRmqrCode => 'Short text · narrow labels';
+
+  @override
+  String get createFormatHintDataMatrix => 'Any text · parts, medicine';
+
+  @override
+  String get createFormatHintAztec => 'Any text · tickets, boarding passes';
+
+  @override
+  String get createFormatHintAztecRune => 'A number 0–255 · sorting marks';
+
+  @override
+  String get createFormatHintPdf417 => 'Any text · IDs, shipping';
+
+  @override
+  String get createFormatHintCompactPdf417 => 'Any text · narrow labels';
+
+  @override
+  String get createFormatHintMicroPdf417 => 'Short text · small labels';
+
+  @override
+  String get createFormatHintCode128 => 'Text · shipping, warehouses';
+
+  @override
+  String get createFormatHintCode39 => 'Capitals, digits · industry, IDs';
+
+  @override
+  String get createFormatHintCode39Extended => 'English text · industry';
+
+  @override
+  String get createFormatHintCode93 => 'English text · post, logistics';
+
+  @override
+  String get createFormatHintCodabar =>
+      'Digits between A–D · libraries, blood banks';
+
+  @override
+  String get createFormatHintItf => 'Digits · cartons';
+
+  @override
+  String get createFormatHintEan13 => '12–13 digits · shop products';
+
+  @override
+  String get createFormatHintEan8 => '7–8 digits · small products';
+
+  @override
+  String get createFormatHintUpcA => '11–12 digits · products in North America';
+
+  @override
+  String get createFormatHintUpcE =>
+      '6–8 digits · small products in North America';
+
+  @override
+  String get createFormatHintIsbn => 'ISBN · books';
+
+  @override
+  String get createFormatHintDataBarOmni => 'GTIN · fresh food';
+
+  @override
+  String get createFormatHintDataBarStacked => 'GTIN · small packs';
+
+  @override
+  String get createFormatHintDataBarStackedOmni =>
+      'GTIN · fruit and vegetables';
+
+  @override
+  String get createFormatHintDataBarLimited => 'GTIN · small items';
+
+  @override
+  String get createFormatHintDataBarExpanded =>
+      'GS1 data · weighed food, coupons';
+
+  @override
+  String get createFormatHintDataBarExpandedStacked => 'GS1 data · coupons';
+
+  @override
+  String get createFormatHintCode32 => '8 digits · medicine in Italy';
+
+  @override
+  String get createFormatHintPzn => '7 digits · medicine in Germany';
+
+  @override
+  String get createFormatHintTelepen => 'English text · libraries';
+
+  @override
+  String get createFormatHintTelepenAlpha => 'English text · libraries';
+
+  @override
+  String get createFormatHintTelepenNumeric => 'Digits · libraries';
+
+  @override
+  String get createFormatHintDxFilmEdge => 'DX number · photo film';
+
+  @override
+  String get createFitTooLong => 'Too long';
+
+  @override
+  String get createFitDigits => 'Digits only';
+
+  @override
+  String get createFitCode39 => 'Capitals, digits and - . \$ / + % only';
+
+  @override
+  String get createFitAscii => 'English letters, digits and signs only';
+
+  @override
+  String get createFitLatin1 => 'Latin letters, digits and signs only';
+
+  @override
+  String get createFitCodabar =>
+      'A–D at both ends, digits and - \$ : / . + between';
 
   @override
   String get createSave => 'Save';

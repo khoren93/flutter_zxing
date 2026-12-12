@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_zxing/scanner.dart' show BarcodeFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
@@ -19,6 +20,7 @@ class FormatsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
+    final ZxTheme zx = ZxTheme.of(context);
     final ReadFormats formats = ref.watch(readFormatsProvider);
     final ReadFormatsNotifier notifier = ref.read(readFormatsProvider.notifier);
     return SettingsScaffold(
@@ -34,6 +36,17 @@ class FormatsPage extends ConsumerWidget {
           ],
           value: formats.all,
           onChanged: notifier.readAll,
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: space1),
+          child: Text(
+            l10n.settingsFormatsTotal(
+              formats.families.length,
+              CodeFamily.formatCount(formats.families),
+            ),
+            key: const ValueKey<String>('formats-total'),
+            style: zx.text.rowDetail.copyWith(color: zx.colors.inkMuted),
+          ),
         ),
         _Families(
           label: l10n.settingsFormats2d,
@@ -68,7 +81,8 @@ class FormatsPage extends ConsumerWidget {
   }
 }
 
-/// The chips of the 2D codes or of the barcodes, with how many are read.
+/// The chips of the 2D codes or of the barcodes, with how many are read,
+/// and under them what the families of several formats include.
 class _Families extends ConsumerWidget {
   const _Families({
     required this.label,
@@ -114,6 +128,31 @@ class _Families extends ConsumerWidget {
               ),
           ],
         ),
+        const SizedBox(height: space2),
+        for (final CodeFamily f in families)
+          if (f.includes.length > 1)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(space1, 2, space1, 2),
+              child: Text.rich(
+                TextSpan(
+                  children: <InlineSpan>[
+                    TextSpan(
+                      text: f.label,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: zx.colors.ink,
+                      ),
+                    ),
+                    TextSpan(
+                      text:
+                          ': ${<String>[for (final BarcodeFormat v in f.includes) v.displayName].join(', ')}',
+                    ),
+                  ],
+                ),
+                key: ValueKey<String>('formats-includes-${f.name}'),
+                style: zx.text.rowDetail.copyWith(color: zx.colors.inkMuted),
+              ),
+            ),
       ],
     );
   }
