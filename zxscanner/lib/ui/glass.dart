@@ -2,6 +2,17 @@ import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
+import 'tokens.dart';
+
+/// The colours of what the app draws on [ZxGlass]: the dark theme, with
+/// Increase Contrast as in [zx], and the accent chosen in Settings, whatever
+/// the app's own theme is.
+ZxColors glassColors(ZxTheme zx) =>
+    (zx.highContrast ? ZxColors.darkHighContrast : ZxColors.dark).withAccent(
+      zx.accent,
+      dark: true,
+      highContrast: zx.highContrast,
+    );
 
 /// The glass of everything the app draws over the camera: always dark, with
 /// the library's blur, colour and edge, so the app's bar and the scanner's

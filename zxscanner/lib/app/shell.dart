@@ -250,13 +250,13 @@ class _Tab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
-    final ZxColors c = zx.colors;
-    final Color ink = overCamera
-        ? (current ? lockColor : const Color(0x9EFFFFFF))
-        : (current ? c.lockInk : c.inkMuted);
-    final Color? fill = current
-        ? (overCamera ? const Color(0x292EE6B5) : c.lockSoft)
-        : null;
+    // Over the camera the bar is dark glass in both themes; the current tab
+    // takes the accent in either case (board ZxsNavPhone).
+    final ZxColors c = overCamera ? glassColors(zx) : zx.colors;
+    final Color ink = current
+        ? c.lockInk
+        : (overCamera ? const Color(0x9EFFFFFF) : c.inkMuted);
+    final Color? fill = current ? c.lockSoft : null;
     // Tab labels grow to 135 % only; a long press shows one large.
     return CappedText(
       label: sectionLabel(context, section),
@@ -273,7 +273,7 @@ class _Tab extends StatelessWidget {
           decoration: ShapeDecoration(
             color: fill,
             shape: StadiumBorder(
-              side: current && zx.highContrast && !overCamera
+              side: current && zx.highContrast
                   ? BorderSide(color: c.lockInk, width: 2)
                   : BorderSide.none,
             ),
