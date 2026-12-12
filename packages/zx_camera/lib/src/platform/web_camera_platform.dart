@@ -440,6 +440,9 @@ final class _WebCamera implements PlatformCamera {
   late final web.EventListener _onUnmute;
   late CameraView _view;
   bool _isOn = false;
+
+  /// How long [start] waits for the first frame, as the other platforms do.
+  static const _patience = Duration(seconds: 15);
   bool _isClosed = false;
 
   @override
@@ -479,19 +482,29 @@ final class _WebCamera implements PlatformCamera {
     _track.enabled = true;
     _isOn = true;
     _video.srcObject = _stream;
+    final waited = Stopwatch()..start();
     try {
-      await _video.play().toDart;
+      await _video.play().toDart.timeout(_patience);
+      while (_video.videoWidth == 0 && _isOn && !_isClosed) {
+        if (waited.elapsed >= _patience) {
+          throw TimeoutException(null);
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 16));
+      }
     } on Object catch (error) {
       // Stopped meanwhile: play() gives up.
       if (!_isOn) {
         return;
       }
-      _isOn = false;
-      _track.enabled = false;
-      throw _exception(error);
-    }
-    while (_video.videoWidth == 0 && _isOn && !_isClosed) {
-      await Future<void>.delayed(const Duration(milliseconds: 16));
+      await stop();
+      // As the other platforms do: the camera is closed, and opened again,
+      // only once this has completed.
+      throw error is TimeoutException
+          ? const ZxCameraException(
+              ZxCameraErrorCode.failed,
+              'The camera delivers no frames.',
+            )
+          : _exception(error);
     }
     if (!_isOn) {
       return;
