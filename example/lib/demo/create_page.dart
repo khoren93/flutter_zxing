@@ -341,16 +341,7 @@ class _CreatePageState extends State<CreatePage> {
 
   /// The error correction chosen, unless it is too little for the logo (a
   /// level picked before the logo was added): then Auto, the logo's.
-  ErrorCorrection? get _level {
-    final ErrorCorrection? ecc = _ecc;
-    final BarcodeLogo? logo = _style.logo;
-    return ecc != null &&
-            logo != null &&
-            _format == BarcodeFormat.qrCode &&
-            ecc.index < logo.neededErrorCorrection.index
-        ? null
-        : ecc;
-  }
+  ErrorCorrection? get _level => _style.errorCorrectionFor(_format, _ecc);
 
   /// Whether linear barcodes show their digits under the bars.
   bool _textUnderBars = true;
@@ -361,15 +352,10 @@ class _CreatePageState extends State<CreatePage> {
 
   /// The level Auto picks, in words: M for a QR code, or what its logo
   /// needs.
-  String? get _autoLevel {
-    if (_format != BarcodeFormat.qrCode) {
-      return null;
-    }
-    final BarcodeLogo? logo = _style.logo;
-    final ErrorCorrection level =
-        logo?.neededErrorCorrection ?? ErrorCorrection.medium;
-    return eccLabel(_format, level);
-  }
+  String? get _autoLevel => switch (_style.autoErrorCorrection(_format)) {
+    final ErrorCorrection level => eccLabel(_format, level),
+    null => null,
+  };
 
   /// Changes state from the page's parts, which are separate widgets.
   void _update(VoidCallback change) => setState(change);
@@ -1500,9 +1486,7 @@ class _EccMenu extends StatelessWidget {
     final ErrorCorrection? ecc = page._level;
     final bool qr = format.symbology == BarcodeFormat.qrCode;
     // Under a logo, the levels it needs and more.
-    final ErrorCorrection? least = format == BarcodeFormat.qrCode
-        ? page._style.logo?.neededErrorCorrection
-        : null;
+    final ErrorCorrection? least = page._style.leastErrorCorrection(format);
     String label(ErrorCorrection e) {
       final String level = eccLabel(format, e);
       return qr ? '$level  ·  ${_qrRecovery['LMQH'.indexOf(level)]}' : level;

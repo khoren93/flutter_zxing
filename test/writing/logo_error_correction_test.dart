@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
+import 'package:flutter_zxing/src/rendering/logo_symbol.dart';
 import 'package:flutter_zxing/src/rendering/symbol_shapes.dart';
 import 'package:flutter_zxing/src/writing/creator_options.dart';
 import 'package:flutter_zxing/src/writing/symbol_layout.dart';
@@ -74,6 +75,81 @@ void main() {
       writerCreatorOptions(const BarcodeWriter(BarcodeFormat.dataMatrix)),
       isNot(contains('ecLevel')),
     );
+  });
+
+  group('a level chosen by the user', () {
+    const BarcodeFormat qr = BarcodeFormat.qrCode;
+    const BarcodeStyle plain = BarcodeStyle.classic;
+    final BarcodeStyle small = BarcodeStyle(
+      logo: BarcodeLogo(image, size: 0.12),
+    );
+    final BarcodeStyle large = BarcodeStyle(logo: BarcodeLogo(image));
+
+    test('Auto: M, or what the logo needs; nothing for other formats', () {
+      expect(plain.autoErrorCorrection(qr), ErrorCorrection.medium);
+      expect(
+        plain.autoErrorCorrection(BarcodeFormat.qrCodeModel2),
+        ErrorCorrection.medium,
+      );
+      expect(small.autoErrorCorrection(qr), ErrorCorrection.medium);
+      expect(large.autoErrorCorrection(qr), ErrorCorrection.high);
+      expect(plain.autoErrorCorrection(BarcodeFormat.aztec), isNull);
+      expect(large.autoErrorCorrection(BarcodeFormat.pdf417), isNull);
+      expect(plain.autoErrorCorrection(BarcodeFormat.ean13), isNull);
+      // As the style encodes it.
+      expect(
+        writerUnderLogo(const BarcodeWriter(qr), large.logo).errorCorrection,
+        large.autoErrorCorrection(qr),
+      );
+    });
+
+    test('the least a logo allows', () {
+      expect(plain.leastErrorCorrection(qr), isNull);
+      expect(small.leastErrorCorrection(qr), ErrorCorrection.medium);
+      expect(large.leastErrorCorrection(qr), ErrorCorrection.high);
+      expect(large.leastErrorCorrection(BarcodeFormat.aztec), isNull);
+    });
+
+    test('kept, unless too little for the logo: then Auto', () {
+      for (final ErrorCorrection e in ErrorCorrection.values) {
+        expect(plain.errorCorrectionFor(qr, e), e);
+        expect(
+          plain.errorCorrectionFor(BarcodeFormat.aztec, e),
+          e,
+          reason: 'Aztec has levels of its own',
+        );
+      }
+      expect(plain.errorCorrectionFor(qr, null), isNull);
+      expect(small.errorCorrectionFor(qr, ErrorCorrection.low), isNull);
+      expect(
+        small.errorCorrectionFor(qr, ErrorCorrection.medium),
+        ErrorCorrection.medium,
+      );
+      expect(large.errorCorrectionFor(qr, ErrorCorrection.quartile), isNull);
+      expect(
+        large.errorCorrectionFor(qr, ErrorCorrection.high),
+        ErrorCorrection.high,
+      );
+      // A logo the user lowered on purpose keeps the level it allows.
+      expect(
+        BarcodeStyle(
+          logo: BarcodeLogo(image, errorCorrection: ErrorCorrection.medium),
+        ).errorCorrectionFor(qr, ErrorCorrection.medium),
+        ErrorCorrection.medium,
+      );
+      // Formats without error correction: none.
+      expect(
+        plain.errorCorrectionFor(
+          BarcodeFormat.dataMatrix,
+          ErrorCorrection.high,
+        ),
+        isNull,
+      );
+      expect(
+        plain.errorCorrectionFor(BarcodeFormat.code128, ErrorCorrection.low),
+        isNull,
+      );
+    });
   });
 
   // The largest logo of each level, and the default logo.
