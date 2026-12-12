@@ -256,6 +256,23 @@ void main() {
     expect(historyTitle(file, buildDraft(file)), 'key.bin');
   });
 
+  test('a link to a service is titled by its user name', () {
+    String title(String service, String value) {
+      final CreateDraft d = draftOf(CreateKind.link, <String, String>{
+        'linkTo': 'service',
+        'service': service,
+        'value': value,
+      });
+      return historyTitle(d, buildDraft(d));
+    }
+
+    expect(title('telegram', '@durov'), 't.me/durov');
+    expect(title('instagram', '@flutter.dev'), 'instagram.com/flutter.dev');
+    expect(title('whatsApp', '+374 91 234567'), 'wa.me/37491234567');
+    expect(title('tikTok', 'khoren'), 'tiktok.com/@khoren');
+    expect(title('googleMaps', 'Yerevan'), 'google.com');
+  });
+
   test('form times', () {
     expect(
       parseFormDateTime('2027-03-14 18:30'),

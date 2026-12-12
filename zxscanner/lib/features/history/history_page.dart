@@ -13,6 +13,7 @@ import '../../app/routes.dart';
 import '../../app/shell.dart';
 import '../../data/history.dart';
 import '../../data/providers.dart';
+import '../../data/scanned.dart' show rowTitle;
 import '../../ui/controls.dart';
 import '../../ui/fields.dart';
 import '../../ui/icons.dart';
@@ -312,7 +313,8 @@ class HistoryPageState extends ConsumerState<HistoryPage> {
 
   String _title(HistoryEntry e) => switch (e.batch) {
     final BatchSummary b => b.name,
-    null => e.code.title.isEmpty ? formatLabel(e.code.format) : e.code.title,
+    null =>
+      e.code.title.isEmpty ? formatLabel(e.code.format) : rowTitle(e.code),
   };
 
   /// The actions of one entry, for a long press or a right click.

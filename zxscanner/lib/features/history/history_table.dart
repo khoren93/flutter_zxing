@@ -12,6 +12,7 @@ import '../../app/l10n.dart';
 import '../../app/routes.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
+import '../../data/scanned.dart' show rowTitle;
 import '../../ui/buttons.dart';
 import '../../ui/controls.dart';
 import '../../ui/fields.dart';
@@ -249,7 +250,7 @@ class _TableRow extends StatelessWidget {
         ? '${batch.name} · ${l10n.resultCodes(batch.codes)}'
         : code.title.isEmpty
         ? formatLabel(code.format)
-        : code.title;
+        : rowTitle(code);
     final String kind = batch != null
         ? l10n.scanModeBatch
         : code.origin == CodeOrigin.created

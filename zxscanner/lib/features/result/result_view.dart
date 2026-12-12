@@ -20,6 +20,8 @@ import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../create/create_data.dart' show specOfRow;
+import '../create/create_page.dart' show CodeThumb;
 import '../history/history_lock.dart';
 import '../history/history_sheets.dart';
 import '../history/kept_thumbnail.dart';
@@ -476,11 +478,7 @@ class _Hero extends StatelessWidget {
     );
     // From 150 % text the picture goes above the title (board ZxsA11yText).
     final bool large = isLargeText(context);
-    final Widget picture = KeptThumbnail(
-      code.barcode,
-      picture: code.row?.picture,
-      size: 96,
-    );
+    final Widget picture = codePicture(code.barcode, code.row, size: 96);
     if (large) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -495,6 +493,18 @@ class _Hero extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The picture of [barcode] on the result page: a code made in Create
+/// drawn as it was designed, its colours and logo, like Create's lists
+/// show it; any other code as History kept it ([KeptThumbnail]).
+Widget codePicture(Barcode barcode, CodeRow? row, {required double size}) {
+  if (row != null &&
+      row.origin == CodeOrigin.created &&
+      specOfRow(row) != null) {
+    return CodeThumb(row: row, size: size);
+  }
+  return KeptThumbnail(barcode, picture: row?.picture, size: size);
 }
 
 /// The format and its AIM identifier, in mono on mint.
@@ -1438,7 +1448,7 @@ class ResultDetailsView extends ConsumerWidget {
             children: _spaced(<Widget>[
               Row(
                 children: <Widget>[
-                  KeptThumbnail(b, picture: row?.picture, size: 120),
+                  codePicture(b, row, size: 120),
                   const SizedBox(width: space4),
                   Expanded(
                     child: Column(

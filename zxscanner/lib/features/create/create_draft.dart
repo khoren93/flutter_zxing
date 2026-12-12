@@ -673,8 +673,7 @@ String historyKind(CreateDraft draft, DraftBuild build) => switch (draft.kind) {
 /// characters.
 String historyTitle(CreateDraft draft, DraftBuild build) {
   final String text = switch (build.content) {
-    UrlContent(:final Uri url) when url.host.isNotEmpty =>
-      url.host.replaceFirst(RegExp(r'^www\.'), ''),
+    UrlContent(:final Uri url) when url.host.isNotEmpty => linkTitle(url),
     WifiContent(:final String ssid) => ssid,
     ContactContent(:final String? name, :final String? organization) =>
       name ?? organization ?? '',
