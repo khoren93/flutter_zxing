@@ -5447,5 +5447,64 @@
   "settingsOpenAtLoginSystem": "Turn it on in Settings › Apps › Startup",
   "@settingsOpenAtLoginSystem": {
     "description": "Line under Open at login on Windows (Store package), where Windows itself turns it on; a tap opens that page of Windows Settings."
+  },
+  "createEcc": "Error correction",
+  "@createEcc": {
+    "description": "Row title in Create's style controls: the QR error correction level."
+  },
+  "createEccAuto": "Auto · {level}",
+  "@createEccAuto": {
+    "description": "The Auto choice of the error correction menu, with the level it picks (a letter such as M, or a percentage for Aztec).",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "createEccAutoDetail": "Recommended",
+  "@createEccAutoDetail": {
+    "description": "Second line of the Auto choice of the error correction menu."
+  },
+  "createEccAutoLogo": "Recommended: what the logo needs",
+  "@createEccAutoLogo": {
+    "description": "Second line of the Auto choice when a logo decides the level."
+  },
+  "createEccRestores": "Restores {percent} % of the code",
+  "@createEccRestores": {
+    "description": "Second line of a QR error correction level in its menu.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "createEccDetail": "More reads when scratched or under a logo; less keeps the code sparse",
+  "@createEccDetail": {
+    "description": "Line under the Error correction row."
+  },
+  "createEccTooLow": "{chosen} is too little for this logo: {level} is used",
+  "@createEccTooLow": {
+    "description": "Line under the Error correction row when the chosen level is below what the logo needs. chosen and level are level letters.",
+    "placeholders": {
+      "chosen": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "createEccFixed": "{level}, as the payment standard asks",
+  "@createEccFixed": {
+    "description": "Line under the Error correction row of a SEPA or Swiss QR-bill code, whose level is fixed.",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "createEccAutoPlain": "Auto",
+  "@createEccAutoPlain": {
+    "description": "The Auto choice of the error correction menu for formats whose level the app does not know in advance (Aztec, PDF417)."
   }
 }

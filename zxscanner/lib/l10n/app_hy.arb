@@ -1118,5 +1118,14 @@
   "settingsOpenAtLoginTray": "Լուռ գործարկվում է համակարգային սկուտեղում",
   "settingsOpenAtLoginWindow": "Բացում է իր պատուհանը համակարգ մուտք գործելիս",
   "settingsOpenAtLoginApproval": "Թույլատրեք Համակարգի կարգավորումներ › Մուտքի տարրեր բաժնում",
-  "settingsOpenAtLoginSystem": "Միացրեք Կարգավորումներ › Հավելվածներ › Գործարկում բաժնում"
+  "settingsOpenAtLoginSystem": "Միացրեք Կարգավորումներ › Հավելվածներ › Գործարկում բաժնում",
+  "createEcc": "Սխալների ուղղում",
+  "createEccAuto": "Ավտո · {level}",
+  "createEccAutoDetail": "Խորհուրդ է տրվում",
+  "createEccAutoLogo": "Խորհուրդ է տրվում՝ որքան պետք է լոգոյին",
+  "createEccRestores": "Վերականգնում է կոդի {percent} %-ը",
+  "createEccDetail": "Ավելին՝ կարդացվում է քերծվածքներով և լոգոյի տակ, պակասը՝ կոդն ավելի նոսր է",
+  "createEccTooLow": "{chosen}-ը քիչ է այս լոգոյի համար՝ օգտագործվում է {level}",
+  "createEccFixed": "{level}, ինչպես պահանջում է վճարման ստանդարտը",
+  "createEccAutoPlain": "Ավտո"
 }

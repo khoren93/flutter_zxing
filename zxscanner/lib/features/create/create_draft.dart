@@ -147,11 +147,19 @@ final class DraftBuild {
   /// Encode as GS1.
   final bool gs1;
 
-  /// The error correction the kind asks for: EPC wants M.
+  /// The error correction the kind asks for ([fixedErrorCorrection]).
   final ErrorCorrection? errorCorrection;
 
   bool get ok => problems.isEmpty && (payload != null || bytes != null);
 }
+
+/// The error correction a standard fixes for codes of [kind]: EPC (SEPA)
+/// and the Swiss QR-bill want M. `null` for the others, which take the
+/// level of their design.
+ErrorCorrection? fixedErrorCorrection(CreateKind? kind) =>
+    kind == CreateKind.sepa || kind == CreateKind.swiss
+    ? ErrorCorrection.medium
+    : null;
 
 /// Builds [draft]: the library's content and its checks for every kind,
 /// the form's own checks for the rest.
@@ -175,9 +183,7 @@ DraftBuild buildDraft(CreateDraft draft) {
     bytes: b.problems.isEmpty ? draft.bytes : null,
     content: b.problems.isEmpty ? content : null,
     gs1: draft.kind == CreateKind.gs1,
-    errorCorrection: draft.kind == CreateKind.sepa
-        ? ErrorCorrection.medium
-        : null,
+    errorCorrection: fixedErrorCorrection(draft.kind),
   );
 }
 

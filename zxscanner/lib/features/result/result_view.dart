@@ -12,6 +12,7 @@ import '../../app/routes.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../platform/capabilities.dart';
+import '../../platform/code_maker.dart' show CodeSpec;
 import '../../platform/system_actions.dart';
 import '../../ui/buttons.dart';
 import '../../ui/icons.dart';
@@ -1536,13 +1537,18 @@ Future<void> showResultCode(BuildContext context, ResultCode code) {
   final BarcodeFormat format = b.format.canWrite
       ? b.format
       : BarcodeFormat.qrCode;
+  final String kind = ScannerLocalizations.of(context).kindOf(code.content);
+  // A code made in Create is shown in its style, frame and all, with its
+  // error correction.
+  final CodeRow? row = code.row;
+  final CodeSpec? made = row != null && row.origin == CodeOrigin.created
+      ? specOfRow(row)
+      : null;
   final BarcodeWriter writer = BarcodeWriter(
     format,
     gs1: b.contentType == BarcodeContentType.gs1,
+    errorCorrection: format.hasErrorCorrection ? made?.errorCorrection : null,
   );
-  final String kind = ScannerLocalizations.of(context).kindOf(code.content);
-  // A code made in Create is shown in its style, frame and all.
-  final CodeRow? row = code.row;
   final BarcodeStyle style = row != null && row.origin == CodeOrigin.created
       ? CodeDesign.decode(row.design).toStyle()
       : BarcodeStyle.classic;

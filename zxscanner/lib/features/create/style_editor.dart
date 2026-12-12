@@ -25,6 +25,7 @@ import '../../ui/tokens.dart';
 import 'code_design.dart';
 import 'code_image.dart';
 import 'create_widgets.dart';
+import 'error_correction_row.dart';
 import 'logo_image.dart';
 
 /// A style the user saved: its row and its design.
@@ -143,11 +144,25 @@ class StyleControls extends ConsumerStatefulWidget {
   const StyleControls({
     required this.design,
     required this.onChanged,
+    this.caption,
+    this.format = BarcodeFormat.qrCode,
+    this.fixedErrorCorrection,
     super.key,
   });
 
   final CodeDesign design;
   final ValueChanged<CodeDesign> onChanged;
+
+  /// The text the form suggests under the code ([suggestedCaption]): a
+  /// card puts it there in place of its sample.
+  final String? caption;
+
+  /// The code's format: the error correction row offers its levels.
+  final BarcodeFormat format;
+
+  /// The error correction the code's standard fixes (EPC: M): the row
+  /// shows it and cannot change it.
+  final ErrorCorrection? fixedErrorCorrection;
 
   @override
   ConsumerState<StyleControls> createState() => _StyleControlsState();
@@ -278,7 +293,11 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
   }
 
   /// A preset keeps the frame's text of this code: it is the code's own.
-  CodeDesign _apply(CodeDesign preset) {
+  CodeDesign _apply(CodeDesign style) {
+    // The error correction is the code's own too.
+    final CodeDesign preset = style.copyWith(
+      errorCorrection: () => d.errorCorrection,
+    );
     final FrameDesign? frame = d.frame;
     if (frame == null || !frame.hasText) {
       return preset;
@@ -291,11 +310,15 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
     );
   }
 
-  /// Whether [a] is [b] apart from the frame's text.
+  /// Whether [a] is [b] apart from the frame's text and the error
+  /// correction.
   static bool _same(CodeDesign a, CodeDesign b) {
     FrameDesign? plain(FrameDesign? f) => f?.copyWith(above: '', below: '');
-    return a.copyWith(frame: () => plain(a.frame)) ==
-        b.copyWith(frame: () => plain(b.frame));
+    return a.copyWith(
+          frame: () => plain(a.frame),
+          errorCorrection: () => null,
+        ) ==
+        b.copyWith(frame: () => plain(b.frame), errorCorrection: () => null);
   }
 
   List<Widget> _shape(BuildContext context) {
@@ -572,6 +595,15 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
           }),
         ),
       ],
+      if (widget.format.hasErrorCorrection) ...<Widget>[
+        const SizedBox(height: space4),
+        ErrorCorrectionRow(
+          design: d,
+          format: widget.format,
+          fixed: widget.fixedErrorCorrection,
+          onChanged: _set,
+        ),
+      ],
     ];
   }
 
@@ -583,15 +615,38 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
     String sample(FrameTemplate t) => switch (t) {
       FrameTemplate.none => '',
       FrameTemplate.scanMe => l.createScanMe,
-      FrameTemplate.profile => l.createProfileSample,
-      FrameTemplate.label => l.createLabelSample,
+      FrameTemplate.profile => widget.caption ?? l.createProfileSample,
+      FrameTemplate.label => widget.caption ?? l.createLabelSample,
     };
+    // Text no one wrote (a card's sample, the form's caption) is the
+    // card's own: another card puts its own in its place.
+    final Set<String> given = <String>{
+      l.createScanMe,
+      l.createProfileSample,
+      l.createLabelSample,
+      ?widget.caption,
+    };
+    CodeDesign written(CodeDesign design) {
+      final FrameDesign? frame = design.frame;
+      if (frame == null ||
+          !<String>{'', ...given}.contains(frame.above.trim()) ||
+          !<String>{'', ...given}.contains(frame.below.trim())) {
+        return design;
+      }
+      return design.copyWith(frame: () => frame.look);
+    }
+
     String name(FrameTemplate t) => switch (t) {
       FrameTemplate.none => l.createTemplateNone,
       FrameTemplate.scanMe => l.createScanMe,
       FrameTemplate.profile => l.createTemplateProfile,
       FrameTemplate.label => l.createTemplateLabel,
     };
+    // The code with a card's look: its text, or the card's own.
+    final CodeDesign mine = written(d);
+    final CodeDesign own = mine.copyWith(
+      frame: () => mine.frame?.hasText ?? false ? mine.frame : null,
+    );
     return <Widget>[
       CreateLabelled(
         label: l.createCardStyle,
@@ -605,15 +660,10 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
                 _PresetTile(
                   name: name(t),
                   // The code with this card, its text or the sample.
-                  design: t.apply(
-                    d.copyWith(
-                      frame: () => d.frame?.hasText ?? false ? d.frame : null,
-                    ),
-                    sample(t),
-                  ),
+                  design: t.apply(own, sample(t)),
                   showFrame: true,
                   selected: template == t,
-                  onTap: () => _set(t.apply(d, sample(t))),
+                  onTap: () => _set(t.apply(written(d), sample(t))),
                 ),
             ],
           ),
@@ -1094,9 +1144,21 @@ class _SaveStyleSheetState extends State<SaveStyleSheet> {
 /// The style of a code on its own page, on phones (board ZxsCreateStyle):
 /// the code on top, the controls under it. Done returns the style.
 class StylePage extends ConsumerStatefulWidget {
-  const StylePage({required this.design, required this.spec, super.key});
+  const StylePage({
+    required this.design,
+    required this.spec,
+    this.format = BarcodeFormat.qrCode,
+    this.caption,
+    super.key,
+  });
 
   final CodeDesign design;
+
+  /// The code's format, also while its form has problems.
+  final BarcodeFormat format;
+
+  /// The text the form suggests under the code.
+  final String? caption;
 
   /// The code being styled; `null` while its form has problems.
   final CodeSpec? spec;
@@ -1161,6 +1223,9 @@ class _StylePageState extends ConsumerState<StylePage> {
                   StyleControls(
                     design: _design,
                     onChanged: (CodeDesign d) => setState(() => _design = d),
+                    format: widget.spec?.format ?? widget.format,
+                    fixedErrorCorrection: widget.spec?.errorCorrection,
+                    caption: widget.caption,
                   ),
                 ],
               ),
@@ -1202,7 +1267,9 @@ class StyleStage extends StatelessWidget {
       child: Column(
         children: <Widget>[
           CodeImage(
-            spec: spec ?? _sample,
+            spec: (spec ?? _sample).withErrorCorrection(
+              design.errorCorrectionFor((spec ?? _sample).format),
+            ),
             style: design.toStyle(),
             size: size,
             semanticLabel: context.l10n.createPreviewLabel,
@@ -1222,9 +1289,12 @@ Future<CodeDesign?> editStyle(
   BuildContext context, {
   required CodeDesign design,
   required CodeSpec? spec,
+  BarcodeFormat format = BarcodeFormat.qrCode,
+  String? caption,
 }) => Navigator.of(context, rootNavigator: true).push<CodeDesign>(
   MaterialPageRoute<CodeDesign>(
     fullscreenDialog: true,
-    builder: (BuildContext context) => StylePage(design: design, spec: spec),
+    builder: (BuildContext context) =>
+        StylePage(design: design, spec: spec, format: format, caption: caption),
   ),
 );

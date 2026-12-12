@@ -32,6 +32,7 @@ import 'create_fields.dart';
 import 'create_kinds.dart';
 import 'create_widgets.dart';
 import 'export_sheet.dart';
+import 'frame_caption.dart';
 import 'style_editor.dart';
 
 /// A kind's form (boards ZxsCreateForm and ZxsCreateDesktop): the live code
@@ -168,10 +169,29 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   void _set(String id, String value) {
     setState(() {
       _touched.add(id);
-      _draft = _draft.withValue(id, value);
+      _follow(() => _draft = _draft.withValue(id, value));
       _build = buildDraft(_draft);
       _encodeError = null;
     });
+  }
+
+  /// Changes the form with [change]; the text under the code follows the
+  /// form while it is still the form's ([followCaption]).
+  void _follow(VoidCallback change) {
+    final String? before = suggestedCaption(_draft);
+    change();
+    final AppLocalizations l = context.l10n;
+    _design = followCaption(
+      _design,
+      before: before,
+      now: suggestedCaption(_draft),
+      samples: <String>{l.createProfileSample, l.createLabelSample},
+      fallback: switch (FrameTemplate.of(_design)) {
+        FrameTemplate.profile => l.createProfileSample,
+        FrameTemplate.label => l.createLabelSample,
+        _ => '',
+      },
+    );
   }
 
   void _setFormat(BarcodeFormat format) => setState(() {
@@ -215,14 +235,18 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     final CodeDesign? design = await editStyle(
       context,
       design: _design,
-      spec: _spec,
+      spec: _rawSpec,
+      format: _draft.format,
+      caption: suggestedCaption(_draft),
     );
     if (design != null && mounted) {
       setDesign(design);
     }
   }
 
-  CodeSpec? get _spec => _build.ok
+  /// The code with the error correction its kind's standard fixes, if
+  /// any: what the style editor and the check apply a design to.
+  CodeSpec? get _rawSpec => _build.ok
       ? CodeSpec(
           format: _draft.format,
           payload: _build.payload,
@@ -231,6 +255,10 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
           errorCorrection: _build.errorCorrection,
         )
       : null;
+
+  /// The code as it is drawn: with the error correction of its design.
+  CodeSpec? get _spec =>
+      _rawSpec?.withErrorCorrection(_design.errorCorrectionFor(_draft.format));
 
   /// The style the code is drawn with: a Swiss QR-bill always shows its
   /// cross and nothing else.
@@ -332,11 +360,14 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   /// The design the check looks at: a QR-bill is black on white.
   CodeDesign get _checkedDesign => _fixedStyle ? const CodeDesign() : _design;
 
-  Future<CodeCheck> _checkWith(CodeSpec spec, CodeDesign design) async {
+  Future<CodeCheck> _checkWith(CodeSpec raw, CodeDesign design) async {
     final CodeMaker maker = ref.read(codeMakerProvider);
     final BarcodeStyle style = _fixedStyle
         ? BarcodeStyle.swissQrBill
         : design.toStyle();
+    final CodeSpec spec = raw.withErrorCorrection(
+      design.errorCorrectionFor(raw.format),
+    );
     final BarcodeSymbol symbol = await encodeCached(maker, spec, style);
     return CodeCheck.run(
       maker,
@@ -350,7 +381,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   /// Checks the code, shows the check unless all is well, saves it into
   /// History and opens the export.
   Future<void> _export() async {
-    final CodeSpec? spec = _spec;
+    final CodeSpec? spec = _rawSpec;
     if (!_ready || spec == null) {
       setState(() => _showAll = true);
       return;
@@ -389,7 +420,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
       await showExport(
         context,
         ExportJob(
-          spec: spec,
+          spec: _spec ?? spec,
           design: _design,
           check: check,
           fixed: _fixedStyle,
@@ -506,6 +537,9 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
                             StyleControls(
                               design: _design,
                               onChanged: setDesign,
+                              format: _draft.format,
+                              fixedErrorCorrection: _build.errorCorrection,
+                              caption: suggestedCaption(_draft),
                             ),
                           ],
                         ]),

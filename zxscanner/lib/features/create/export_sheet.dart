@@ -209,7 +209,11 @@ class _CheckSheetState extends State<CheckSheet> {
                 border: Border.all(color: c.line, width: zx.edgeWidth),
               ),
               child: CodeImage(
-                spec: widget.spec,
+                spec: widget.fixed
+                    ? widget.spec
+                    : widget.spec.withErrorCorrection(
+                        _design.errorCorrectionFor(widget.spec.format),
+                      ),
                 style: widget.fixed
                     ? BarcodeStyle.swissQrBill
                     : _design.toStyle(),
