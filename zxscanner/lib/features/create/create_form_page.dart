@@ -1259,12 +1259,25 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l = context.l10n;
     final bool on = ready && !saving;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) => _buttons(
+        l,
+        on: on,
+        // A narrow code column: "Save", the star saying where to.
+        short: c.maxWidth < 330,
+      ),
+    );
+  }
+
+  Widget _buttons(AppLocalizations l, {required bool on, required bool short}) {
     return Row(
       children: <Widget>[
         Expanded(
           flex: 3,
           child: ZxButton(
-            label: editing ? l.createSaveChanges : l.createSaveToMine,
+            label: editing
+                ? l.createSaveChanges
+                : (short ? l.createSave : l.createSaveToMine),
             icon: editing ? ZxIcons.check : ZxIcons.star,
             expand: true,
             onPressed: on ? onMine : null,

@@ -178,7 +178,8 @@ void main() {
           expectReachable(tester, find.bySemanticsLabel('Export'), screen);
           expectReachable(
             tester,
-            find.bySemanticsLabel('Save to My codes'),
+            // "Save" in a narrow code column.
+            find.bySemanticsLabel(RegExp(r'^Save( to My codes)?$')),
             screen,
           );
           // The style is under the fields, in the same scrolling column.
