@@ -527,22 +527,6 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
         }
       }
     });
-    final bool swiss = _draft.kind == CreateKind.swiss;
-    final Widget preview = _Preview(
-      styleName: swiss ? null : _styleName(context),
-      onStyle: swiss || wide ? null : () => unawaited(_openStyle()),
-      spec: _spec,
-      style: _style,
-      draft: _draft,
-      problems: _build.problems.length,
-      shownProblems: _shownProblems.length,
-      encodeError: _encodeError,
-      onFormat: _setFormat,
-      onEncoded: (BarcodeSymbol? symbol, Object? error) => setState(() {
-        _symbol = symbol;
-        _encodeError = error;
-      }),
-    );
     final List<Widget> fields = _fields(context);
     final Widget footer = _Footer(
       ready: _ready,
@@ -554,59 +538,9 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     final String title = tileName(l, _draft.kind);
     final double bottom = MediaQuery.paddingOf(context).bottom;
     if (wide) {
-      return Scaffold(
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              CreateHeader(title: title),
-              Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(40, 8, 28, 40),
-                        children: _spaced(fields),
-                      ),
-                    ),
-                    Container(
-                      width: 440,
-                      decoration: BoxDecoration(
-                        border: Border(
-                          left: BorderSide(
-                            color: ZxTheme.of(context).colors.line,
-                            width: ZxTheme.of(context).edgeWidth,
-                          ),
-                        ),
-                      ),
-                      child: ListView(
-                        padding: const EdgeInsets.all(24),
-                        children: _spaced(<Widget>[
-                          preview,
-                          footer,
-                          if (!swiss) ...<Widget>[
-                            ZxSectionLabel(l.createStyle),
-                            StyleControls(
-                              design: _design,
-                              quietStandard: _symbol?.quietZone ?? 4,
-                              onChanged: setDesign,
-                              format: _draft.format,
-                              fixedErrorCorrection: _build.errorCorrection,
-                              caption: suggestedCaption(_draft),
-                            ),
-                          ],
-                        ]),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
+      return _wide(context, title: title, fields: fields, footer: footer);
     }
+    final Widget preview = _previewOf(context, wide: false);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -626,6 +560,131 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// The preview: in the column of the page, or filling the code's side
+  /// of a wide one ([fill]).
+  Widget _previewOf(
+    BuildContext context, {
+    required bool wide,
+    bool fill = false,
+  }) {
+    final bool swiss = _draft.kind == CreateKind.swiss;
+    return _Preview(
+      fill: fill,
+      styleName: swiss ? null : _styleName(context),
+      onStyle: swiss || wide ? null : () => unawaited(_openStyle()),
+      spec: _spec,
+      style: _style,
+      draft: _draft,
+      problems: _build.problems.length,
+      shownProblems: _shownProblems.length,
+      encodeError: _encodeError,
+      onFormat: _setFormat,
+      onEncoded: (BarcodeSymbol? symbol, Object? error) => setState(() {
+        _symbol = symbol;
+        _encodeError = error;
+      }),
+    );
+  }
+
+  /// A wide window and a phone in landscape (board ZxsCreateDesktop, the
+  /// landscape after the demo's): the fields and the style scroll on the
+  /// left; the code fills the height on the right, Export under it.
+  Widget _wide(
+    BuildContext context, {
+    required String title,
+    required List<Widget> fields,
+    required Widget footer,
+  }) {
+    final AppLocalizations l = context.l10n;
+    final ZxTheme zx = ZxTheme.of(context);
+    final bool swiss = _draft.kind == CreateKind.swiss;
+    // A phone in landscape has no height to spare for a title across the
+    // page: it scrolls away with the fields.
+    final bool short = isShortLayout(context);
+    final double side = pageSide(context);
+    final List<Widget> settings = <Widget>[
+      if (short) CreateHeader(title: title),
+      Padding(
+        padding: EdgeInsets.fromLTRB(side, short ? 0 : 8, 28, 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: _spaced(<Widget>[
+            ...fields,
+            if (!swiss) ...<Widget>[
+              ZxSectionLabel(l.createStyle),
+              StyleControls(
+                design: _design,
+                quietStandard: _symbol?.quietZone ?? 4,
+                onChanged: setDesign,
+                format: _draft.format,
+                fixedErrorCorrection: _build.errorCorrection,
+                caption: suggestedCaption(_draft),
+              ),
+            ],
+          ]),
+        ),
+      ),
+    ];
+    final Widget body = LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        final double codeWidth = (box.maxWidth * (short ? 0.5 : 0.42))
+            .clamp(260, 440)
+            .toDouble();
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Expanded(
+              child: ListView(
+                key: const ValueKey<String>('create-settings'),
+                padding: EdgeInsets.zero,
+                children: settings,
+              ),
+            ),
+            Container(
+              key: const ValueKey<String>('create-code'),
+              width: codeWidth,
+              padding: EdgeInsets.fromLTRB(
+                space4,
+                short ? space3 : space4,
+                space4,
+                short ? space3 : space5,
+              ),
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(color: zx.colors.line, width: zx.edgeWidth),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Expanded(child: _previewOf(context, wide: true, fill: true)),
+                  const SizedBox(height: space3),
+                  footer,
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    return Scaffold(
+      body: SafeArea(
+        // The code's side keeps clear of the home indicator; the fields
+        // scroll under it.
+        bottom: short,
+        child: short
+            ? body
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  CreateHeader(title: title),
+                  Expanded(child: body),
+                ],
+              ),
       ),
     );
   }
@@ -981,6 +1040,7 @@ class _Labelled extends StatelessWidget {
 /// The live code with its format, or why there is none yet.
 class _Preview extends StatelessWidget {
   const _Preview({
+    this.fill = false,
     required this.styleName,
     required this.onStyle,
     required this.spec,
@@ -992,6 +1052,10 @@ class _Preview extends StatelessWidget {
     required this.onFormat,
     required this.onEncoded,
   });
+
+  /// Fills the height it is given, the code as large as it fits: the
+  /// code's side of a wide page.
+  final bool fill;
 
   /// The name of the style, `null` when it has none.
   final String? styleName;
@@ -1016,7 +1080,7 @@ class _Preview extends StatelessWidget {
     final List<BarcodeFormat> formats = draft.kind.formats;
     // At least the code's place; taller with large text.
     Widget blocked(String title, String detail) => Container(
-      constraints: const BoxConstraints(minHeight: 200),
+      constraints: BoxConstraints(minHeight: fill ? 0 : 200),
       alignment: Alignment.center,
       padding: const EdgeInsets.all(space4),
       decoration: BoxDecoration(
@@ -1026,33 +1090,46 @@ class _Preview extends StatelessWidget {
       ),
       child: Semantics(
         liveRegion: true,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            ScannerIcon(
-              shownProblems > 0 || encodeError != null
-                  ? ZxIcons.warn
-                  : ZxIcons.qr,
-              size: 28,
-              color: shownProblems > 0 || encodeError != null
-                  ? c.danger
-                  : c.inkMuted,
-            ),
-            const SizedBox(height: space2),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: zx.text.bodyStrong.copyWith(color: c.ink),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              detail,
-              textAlign: TextAlign.center,
-              style: zx.text.rowDetail.copyWith(color: c.inkMuted),
-            ),
-          ],
+        child: _FitIf(
+          fill: fill,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ScannerIcon(
+                shownProblems > 0 || encodeError != null
+                    ? ZxIcons.warn
+                    : ZxIcons.qr,
+                size: 28,
+                color: shownProblems > 0 || encodeError != null
+                    ? c.danger
+                    : c.inkMuted,
+              ),
+              const SizedBox(height: space2),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: zx.text.bodyStrong.copyWith(color: c.ink),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                detail,
+                textAlign: TextAlign.center,
+                style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+    Widget image(double size) => CodeImage(
+      spec: spec!,
+      style: style,
+      size: size,
+      semanticLabel: l.createPreviewLabel,
+      onEncoded: onEncoded,
+      placeholder: encodeError == null
+          ? SizedBox(width: size, height: math.min(size, 196))
+          : blocked(l.createCannotHold, l.createCannotHoldDetail),
     );
     final Widget code = spec == null
         ? blocked(
@@ -1063,21 +1140,30 @@ class _Preview extends StatelessWidget {
           )
         : Container(
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(vertical: space4),
+            padding: const EdgeInsets.all(space4),
             decoration: BoxDecoration(
               color: c.surface,
               borderRadius: BorderRadius.circular(radiusLg),
             ),
-            child: CodeImage(
-              spec: spec,
-              style: style,
-              size: draft.format.isLinear ? 260 : 196,
-              semanticLabel: l.createPreviewLabel,
-              onEncoded: onEncoded,
-              placeholder: encodeError == null
-                  ? const SizedBox(height: 196)
-                  : blocked(l.createCannotHold, l.createCannotHoldDetail),
-            ),
+            child: fill
+                // As large as the side allows: a square for a 2D code, the
+                // width for a linear one; scaled down when a card's caption
+                // makes it taller than the room.
+                ? LayoutBuilder(
+                    builder: (BuildContext context, BoxConstraints box) {
+                      final double side = math.max(
+                        0,
+                        draft.format.isLinear
+                            ? box.maxWidth
+                            : math.min(box.maxWidth, box.maxHeight),
+                      );
+                      return FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: image(side),
+                      );
+                    },
+                  )
+                : image(draft.format.isLinear ? 260 : 196),
           );
     return Semantics(
       container: true,
@@ -1085,7 +1171,7 @@ class _Preview extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          code,
+          if (fill) Expanded(child: code) else code,
           const SizedBox(height: space2),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1137,6 +1223,18 @@ class _Preview extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [child] scaled down to the room it has when [fill] is on.
+class _FitIf extends StatelessWidget {
+  const _FitIf({required this.fill, required this.child});
+
+  final bool fill;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      fill ? FittedBox(fit: BoxFit.scaleDown, child: child) : child;
 }
 
 /// Save to My codes and Export, or the problems first.

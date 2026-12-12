@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
+import '../../app/layout.dart';
 import '../../app/routes.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
@@ -157,135 +158,143 @@ class BatchPage extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  space4,
-                  space2,
-                  space4,
-                  space5,
-                ),
-                children: <Widget>[
-                  if (batch) ...<Widget>[
-                    Row(
-                      children: <Widget>[
-                        ScannerIcon(ZxIcons.list, size: 16, color: c.inkMuted),
-                        const SizedBox(width: 6),
-                        Text(
-                          l10n.scanModeBatch.toUpperCase(),
-                          style: zx.text.caption.copyWith(color: c.inkMuted),
+              // One column a readable width: a phone in landscape has it in
+              // the middle.
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints box) => ListView(
+                  padding: EdgeInsets.fromLTRB(
+                    readableSide(box.maxWidth, space4),
+                    space2,
+                    readableSide(box.maxWidth, space4),
+                    space5 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  children: <Widget>[
+                    if (batch) ...<Widget>[
+                      Row(
+                        children: <Widget>[
+                          ScannerIcon(
+                            ZxIcons.list,
+                            size: 16,
+                            color: c.inkMuted,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            l10n.scanModeBatch.toUpperCase(),
+                            style: zx.text.caption.copyWith(color: c.inkMuted),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                    ],
+                    Semantics(
+                      container: true,
+                      header: true,
+                      child: Text(
+                        name,
+                        style: zx.text.largeTitle.copyWith(
+                          color: c.ink,
+                          fontSize: 28,
+                          height: 34 / 28,
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                  ],
-                  Semantics(
-                    container: true,
-                    header: true,
-                    child: Text(
-                      name,
-                      style: zx.text.largeTitle.copyWith(
-                        color: c.ink,
-                        fontSize: 28,
-                        height: 34 / 28,
                       ),
                     ),
-                  ),
-                  Text(
-                    '${l10n.resultCodes(items.length)} · '
-                    '${l10n.resultScans(scans)}',
-                    style: zx.text.hint.copyWith(color: c.inkMuted),
-                  ),
-                  const SizedBox(height: space4),
-                  if (items.isEmpty)
                     Text(
-                      l10n.resultBatchEmpty,
-                      style: zx.text.body.copyWith(color: c.inkMuted),
-                    )
-                  else ...<Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: ZxButton(
-                            label: l10n.transferExport,
-                            icon: ZxIcons.download,
-                            kind: ZxButtonKind.primary,
-                            large: true,
-                            expand: true,
-                            // The export page of History, on this batch.
-                            onPressed: () => unawaited(
-                              context.push(
-                                historyTransferPath(folder: folderId),
+                      '${l10n.resultCodes(items.length)} · '
+                      '${l10n.resultScans(scans)}',
+                      style: zx.text.hint.copyWith(color: c.inkMuted),
+                    ),
+                    const SizedBox(height: space4),
+                    if (items.isEmpty)
+                      Text(
+                        l10n.resultBatchEmpty,
+                        style: zx.text.body.copyWith(color: c.inkMuted),
+                      )
+                    else ...<Widget>[
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: ZxButton(
+                              label: l10n.transferExport,
+                              icon: ZxIcons.download,
+                              kind: ZxButtonKind.primary,
+                              large: true,
+                              expand: true,
+                              // The export page of History, on this batch.
+                              onPressed: () => unawaited(
+                                context.push(
+                                  historyTransferPath(folder: folderId),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: space3),
-                        Expanded(
-                          child: ZxButton(
-                            label: l10n.importCopyAll,
-                            large: true,
-                            expand: true,
-                            onPressed: () async {
-                              await system.copy(text);
-                              if (context.mounted) {
-                                showNotice(
-                                  context,
-                                  ScannerLocalizations.of(context).copied,
-                                );
-                              }
+                          const SizedBox(width: space3),
+                          Expanded(
+                            child: ZxButton(
+                              label: l10n.importCopyAll,
+                              large: true,
+                              expand: true,
+                              onPressed: () async {
+                                await system.copy(text);
+                                if (context.mounted) {
+                                  showNotice(
+                                    context,
+                                    ScannerLocalizations.of(context).copied,
+                                  );
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: space3),
+                      Wrap(
+                        spacing: space2,
+                        runSpacing: space2,
+                        children: <Widget>[
+                          if (folder != null)
+                            ResultChip(
+                              label: l10n.historyRename,
+                              icon: ZxIcons.text,
+                              onTap: () =>
+                                  unawaited(_rename(context, ref, folder)),
+                            ),
+                          ResultChip(
+                            label: l10n.checkInUseList,
+                            icon: ZxIcons.list,
+                            // The camera checks guests in against this batch.
+                            onTap: () {
+                              ref
+                                  .read(checkInListProvider.notifier)
+                                  .choose(folderId);
+                              ref
+                                  .read(scanModeProvider.notifier)
+                                  .choose(ScanMode.checkIn);
+                              context.go(AppSection.scan.path);
                             },
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: space3),
-                    Wrap(
-                      spacing: space2,
-                      runSpacing: space2,
-                      children: <Widget>[
-                        if (folder != null)
-                          ResultChip(
-                            label: l10n.historyRename,
-                            icon: ZxIcons.text,
-                            onTap: () =>
-                                unawaited(_rename(context, ref, folder)),
-                          ),
-                        ResultChip(
-                          label: l10n.checkInUseList,
-                          icon: ZxIcons.list,
-                          // The camera checks guests in against this batch.
-                          onTap: () {
-                            ref
-                                .read(checkInListProvider.notifier)
-                                .choose(folderId);
-                            ref
-                                .read(scanModeProvider.notifier)
-                                .choose(ScanMode.checkIn);
-                            context.go(AppSection.scan.path);
-                          },
-                        ),
-                        if (canShare)
-                          ResultChip(
-                            label: l10n.resultShare,
-                            icon: ZxIcons.share,
-                            onTap: () => unawaited(system.share(text)),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: space4),
-                    ZxGroup(
-                      children: <Widget>[
-                        for (final BatchItem item in items) _BatchRow(item),
-                      ],
-                    ),
-                    const SizedBox(height: space3),
-                    Text(
-                      l10n.resultBatchFoot,
-                      textAlign: TextAlign.center,
-                      style: zx.text.rowDetail.copyWith(color: c.inkMuted),
-                    ),
+                          if (canShare)
+                            ResultChip(
+                              label: l10n.resultShare,
+                              icon: ZxIcons.share,
+                              onTap: () => unawaited(system.share(text)),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: space4),
+                      ZxGroup(
+                        children: <Widget>[
+                          for (final BatchItem item in items) _BatchRow(item),
+                        ],
+                      ),
+                      const SizedBox(height: space3),
+                      Text(
+                        l10n.resultBatchFoot,
+                        textAlign: TextAlign.center,
+                        style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ],

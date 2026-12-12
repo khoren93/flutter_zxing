@@ -34,7 +34,12 @@ const double tabBarMargin = 16;
 /// Width of the side bar.
 const double sideBarWidth = 240;
 
-/// Tabs on a phone, a side bar from [wideLayoutMinWidth]; ⌘1–3 (Ctrl on
+/// Width of the rail of icons that takes the side bar's place in a window
+/// too narrow for it, such as a phone in landscape.
+const double sideRailWidth = 76;
+
+/// Tabs on a phone, a side bar from [wideLayoutMinWidth] and a rail of
+/// icons on a phone in landscape (see [isWideLayout]); ⌘1–3 (Ctrl on
 /// other systems) open the sections, ⌘, opens Settings and ⇧⌘A reads an
 /// area of the screen where the system can.
 class AppShell extends ConsumerWidget {
@@ -318,6 +323,9 @@ class _WideShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
+    // Icons only where the names do not fit: a phone in landscape, a
+    // narrow window.
+    final bool compact = isCompactSideBar(context);
     // Shortcuts are shown where there is usually a keyboard.
     final bool keyboard =
         kIsWeb ||
@@ -325,75 +333,107 @@ class _WideShell extends StatelessWidget {
         defaultTargetPlatform == TargetPlatform.windows ||
         defaultTargetPlatform == TargetPlatform.linux;
     final String mod = apple ? '⌘' : 'Ctrl+';
+    // The bar takes the left inset: the notch or the Dynamic Island of a
+    // phone in landscape sits beside its icons, not over a page.
+    final EdgeInsets safe = MediaQuery.viewPaddingOf(context);
+    final List<Widget> sections = <Widget>[
+      for (final AppSection section in AppSection.values)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: _SideItem(
+            icon: sectionIcon(section),
+            label: sectionLabel(context, section),
+            current: section.index == shell.currentIndex,
+            compact: compact,
+            shortcut: keyboard ? '$mod${section.index + 1}' : null,
+            onTap: () => onOpen(section.index),
+          ),
+        ),
+    ];
+    final Widget settings = _SideItem(
+      icon: ZxIcons.settings,
+      label: context.l10n.settings,
+      current: false,
+      compact: compact,
+      shortcut: keyboard ? '$mod,' : null,
+      onTap: () => context.push(settingsPath),
+    );
     return Scaffold(
       body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Container(
-            width: sideBarWidth,
+            key: ValueKey<String>(compact ? 'side-rail' : 'side-bar'),
+            width: (compact ? sideRailWidth : sideBarWidth) + safe.left,
+            padding: EdgeInsets.fromLTRB(
+              12 + safe.left,
+              compact
+                  ? math.max(12, safe.top + 8)
+                  : math.max(28, safe.top + 12),
+              12,
+              compact
+                  ? math.max(12, safe.bottom + 8)
+                  : math.max(20, safe.bottom + 8),
+            ),
             decoration: BoxDecoration(
               border: Border(
                 right: BorderSide(color: c.line, width: zx.edgeWidth),
               ),
             ),
-            child: SafeArea(
-              right: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 28, 12, 20),
-                child: Semantics(
-                  container: true,
-                  explicitChildNodes: true,
-                  role: SemanticsRole.navigation,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        child: Text(
-                          'ZXScanner',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: zx.text.heading.copyWith(color: c.ink),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      for (final AppSection section in AppSection.values)
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              role: SemanticsRole.navigation,
+              child: compact
+                  // The rail keeps its sections in the middle, under the
+                  // thumb, and Settings at the bottom.
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        const Spacer(),
+                        ...sections,
+                        const Spacer(),
+                        settings,
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: _SideItem(
-                            icon: sectionIcon(section),
-                            label: sectionLabel(context, section),
-                            current: section.index == shell.currentIndex,
-                            shortcut: keyboard
-                                ? '$mod${section.index + 1}'
-                                : null,
-                            onTap: () => onOpen(section.index),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Text(
+                            'ZXScanner',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: zx.text.heading.copyWith(color: c.ink),
                           ),
                         ),
-                      // History's folders, under the sections.
-                      Expanded(
-                        child:
-                            AppSection.values[shell.currentIndex] ==
-                                AppSection.history
-                            ? const Align(
-                                alignment: Alignment.topCenter,
-                                child: HistorySideFolders(),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                      _SideItem(
-                        icon: ZxIcons.settings,
-                        label: context.l10n.settings,
-                        current: false,
-                        shortcut: keyboard ? '$mod,' : null,
-                        onTap: () => context.push(settingsPath),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+                        const SizedBox(height: 20),
+                        ...sections,
+                        // History's folders, under the sections; with the
+                        // rail they are behind History's Folders chip.
+                        Expanded(
+                          child:
+                              AppSection.values[shell.currentIndex] ==
+                                  AppSection.history
+                              ? const Align(
+                                  alignment: Alignment.topCenter,
+                                  child: HistorySideFolders(),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                        settings,
+                      ],
+                    ),
             ),
           ),
-          Expanded(child: shell),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeLeft: true,
+              child: shell,
+            ),
+          ),
         ],
       ),
     );
@@ -406,12 +446,16 @@ class _SideItem extends StatelessWidget {
     required this.label,
     required this.current,
     required this.onTap,
+    this.compact = false,
     this.shortcut,
   });
 
   final ScannerIconData icon;
   final String label;
   final bool current;
+
+  /// The icon alone, its name in a tooltip: the rail.
+  final bool compact;
   final String? shortcut;
   final VoidCallback onTap;
 
@@ -424,12 +468,16 @@ class _SideItem extends StatelessWidget {
       onTap: onTap,
       selected: current,
       semanticLabel: label,
+      tooltip: compact
+          ? (shortcut == null ? label : '$label  $shortcut')
+          : null,
       excludeChildSemantics: true,
       focusRadius: BorderRadius.circular(radiusMd),
       builder: (BuildContext context, TapState state) => AnimatedContainer(
         duration: motion(context, motionFast),
-        height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        height: compact ? 48 : 44,
+        padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 12),
+        alignment: compact ? Alignment.center : null,
         decoration: ShapeDecoration(
           color: current
               ? c.lockSoft
@@ -441,22 +489,27 @@ class _SideItem extends StatelessWidget {
                 : BorderSide.none,
           ),
         ),
-        child: Row(
-          children: <Widget>[
-            ScannerIcon(icon, color: ink),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: zx.text.row.copyWith(color: ink),
+        child: compact
+            ? ScannerIcon(icon, color: ink)
+            : Row(
+                children: <Widget>[
+                  ScannerIcon(icon, color: ink),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: zx.text.row.copyWith(color: ink),
+                    ),
+                  ),
+                  if (shortcut != null)
+                    Text(
+                      shortcut!,
+                      style: zx.text.mono.copyWith(color: c.inkMuted),
+                    ),
+                ],
               ),
-            ),
-            if (shortcut != null)
-              Text(shortcut!, style: zx.text.mono.copyWith(color: c.inkMuted)),
-          ],
-        ),
       ),
     );
   }

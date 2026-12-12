@@ -8,6 +8,7 @@ import 'package:flutter_zxing/scanner.dart' show ScannerIcon, ScannerIconData;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
+import '../../app/layout.dart';
 import '../../data/db/database.dart';
 import '../../data/library.dart';
 import '../../data/providers.dart';
@@ -1379,10 +1380,9 @@ class _StylePageState extends ConsumerState<StylePage> {
               ),
             ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-                children: <Widget>[
-                  StyleStage(
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints box) {
+                  final Widget stage = StyleStage(
                     spec: widget.spec,
                     design: _design,
                     onEncoded: (BarcodeSymbol? symbol, Object? _) {
@@ -1391,17 +1391,49 @@ class _StylePageState extends ConsumerState<StylePage> {
                         setState(() => _quietStandard = symbol.quietZone);
                       }
                     },
-                  ),
-                  const SizedBox(height: space4),
-                  StyleControls(
+                  );
+                  final Widget controls = StyleControls(
                     design: _design,
                     quietStandard: _quietStandard,
                     onChanged: (CodeDesign d) => setState(() => _design = d),
                     format: widget.spec?.format ?? widget.format,
                     fixedErrorCorrection: widget.spec?.errorCorrection,
                     caption: widget.caption,
-                  ),
-                ],
+                  );
+                  // A phone turned to landscape: the code stays in sight
+                  // beside the controls instead of scrolling away above
+                  // them.
+                  if (box.maxWidth > box.maxHeight &&
+                      box.maxHeight < shortLayoutMaxHeight) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Expanded(
+                          flex: 2,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(20, 4, 8, 20),
+                            child: stage,
+                          ),
+                        ),
+                        Expanded(
+                          flex: 3,
+                          child: ListView(
+                            padding: const EdgeInsets.fromLTRB(12, 4, 20, 32),
+                            children: <Widget>[controls],
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+                    children: <Widget>[
+                      stage,
+                      const SizedBox(height: space4),
+                      controls,
+                    ],
+                  );
+                },
               ),
             ),
           ],

@@ -36,7 +36,7 @@ class _KindsPageState extends State<KindsPage> {
   Widget build(BuildContext context) {
     final AppLocalizations l = context.l10n;
     final ZxTheme zx = ZxTheme.of(context);
-    final bool wide = isWideLayout(context);
+    final double side = pageSide(context);
     final List<Widget> groups = <Widget>[];
     for (final CreateGroup group in CreateGroup.values) {
       final List<CreateKind> kinds = <CreateKind>[
@@ -111,9 +111,9 @@ class _KindsPageState extends State<KindsPage> {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
-                  wide ? 40 : 20,
+                  side,
                   4,
-                  wide ? 40 : 20,
+                  side,
                   20 + MediaQuery.paddingOf(context).bottom,
                 ),
                 children: <Widget>[

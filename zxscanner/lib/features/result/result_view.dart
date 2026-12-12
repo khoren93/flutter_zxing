@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
+import '../../app/layout.dart';
 import '../../app/routes.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
@@ -232,10 +233,15 @@ class _ResultViewState extends ConsumerState<ResultView> {
               child: LayoutBuilder(
                 builder: (BuildContext context, BoxConstraints box) {
                   final bool two = box.maxWidth >= resultTwoColumnsMinWidth;
+                  // One column stays a readable width: a phone in
+                  // landscape has it in the middle.
+                  final double edge = two
+                      ? 32
+                      : readableSide(box.maxWidth, space4);
                   final EdgeInsets padding = EdgeInsets.fromLTRB(
-                    two ? 32 : space4,
+                    edge,
                     space2,
-                    two ? 32 : space4,
+                    edge,
                     space5 + MediaQuery.paddingOf(context).bottom,
                   );
                   if (!two) {

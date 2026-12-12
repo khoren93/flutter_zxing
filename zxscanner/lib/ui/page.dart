@@ -28,7 +28,7 @@ class ZxPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Padding(
-              padding: isWideLayout(context)
+              padding: isWideLayout(context) && !isShortLayout(context)
                   ? const EdgeInsets.fromLTRB(40, 36, 40, 16)
                   : const EdgeInsets.fromLTRB(20, 14, 20, 12),
               child: Row(

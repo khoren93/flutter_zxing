@@ -31,7 +31,7 @@ class CreatePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l = context.l10n;
-    final bool wide = isWideLayout(context);
+    final double side = pageSide(context);
     final List<(MyCodeRow, CodeRow)> mine =
         ref.watch(myCodesProvider).value ?? const <(MyCodeRow, CodeRow)>[];
     final List<CodeRow> lately =
@@ -41,9 +41,9 @@ class CreatePage extends ConsumerWidget {
       actions: sectionActions(context),
       child: ListView(
         padding: EdgeInsets.fromLTRB(
-          wide ? 40 : 20,
+          side,
           0,
-          wide ? 40 : 20,
+          side,
           20 + MediaQuery.paddingOf(context).bottom,
         ),
         children: <Widget>[
