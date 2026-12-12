@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:go_router/go_router.dart';
@@ -56,9 +57,16 @@ class ScanPage extends ConsumerWidget {
     final Capabilities capabilities = ref.watch(capabilitiesProvider);
     if (capabilities.startsOnCamera) {
       // Not now on onboarding: the camera waits until the user starts it.
-      return ref.watch(cameraHeldProvider)
-          ? const CameraHeld()
-          : const CameraScan();
+      // Both are dark in either theme: the status bar's clock and icons
+      // are white over them.
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light.copyWith(
+          statusBarColor: const Color(0x00000000),
+        ),
+        child: ref.watch(cameraHeldProvider)
+            ? const CameraHeld()
+            : const CameraScan(),
+      );
     }
     final ZxTheme zx = ZxTheme.of(context);
     return ZxPage(

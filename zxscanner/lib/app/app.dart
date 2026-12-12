@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,8 +55,17 @@ class ZxScannerApp extends ConsumerWidget {
         // The menu bar item of a computer, while the app runs, the links
         // from outside, and History and My codes in the system's search
         // and widgets (Android, iOS).
-        final Widget app = EntryHost(
-          child: DesktopMenuHost(child: SystemSurfacesHost(child: child)),
+        // The status bar follows the theme: dark clock and icons on light
+        // pages, white on dark ones. Scan sets its own over the camera.
+        final Widget app = AnnotatedRegion<SystemUiOverlayStyle>(
+          value:
+              (Theme.of(context).brightness == Brightness.dark
+                      ? SystemUiOverlayStyle.light
+                      : SystemUiOverlayStyle.dark)
+                  .copyWith(statusBarColor: const Color(0x00000000)),
+          child: EntryHost(
+            child: DesktopMenuHost(child: SystemSurfacesHost(child: child)),
+          ),
         );
         // The canvas fonts write Latin only: other scripts get the system
         // font for every style.
