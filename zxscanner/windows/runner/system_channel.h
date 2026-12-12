@@ -6,13 +6,17 @@
 #include <flutter/method_channel.h>
 #include <windows.h>
 
+#include <cstdint>
 #include <map>
 #include <memory>
+#include <string>
+#include <vector>
 
 // The Windows part of the channel `zxscanner/system`
 // (lib/platform/system_actions.dart): joining a Wi-Fi network from its code
-// with the WLAN API. Contacts, events and PDFs go to their apps as files
-// from the Dart side.
+// with the WLAN API, and the scan sounds the Dart side made, played from
+// memory with PlaySound. Contacts, events and PDFs go to their apps as
+// files from the Dart side.
 class SystemChannel {
  public:
   // Posted to the window when a join ends, on the window's thread.
@@ -38,6 +42,9 @@ class SystemChannel {
   // The joins still running, by the number their message carries.
   std::map<WPARAM, std::unique_ptr<Result>> pending_;
   WPARAM next_id_ = 1;
+  // The scan sounds as WAV files, by name; PlaySound reads them while they
+  // play, so they stay as long as the channel.
+  std::map<std::string, std::vector<uint8_t>> sounds_;
 };
 
 #endif  // RUNNER_SYSTEM_CHANNEL_H_

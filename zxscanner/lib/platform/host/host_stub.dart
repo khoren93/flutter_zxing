@@ -10,6 +10,9 @@ Future<bool> handFile(
   bool view = false,
 }) async => false;
 
+/// Writes a temporary file: no files here.
+Future<String?> writeTempFile(String name, Uint8List bytes) async => null;
+
 /// Runs a program: no programs here.
 Future<CommandRun?> runCommand(String program, List<String> arguments) async =>
     null;

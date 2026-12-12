@@ -172,6 +172,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSound => 'Звук';
 
   @override
+  String get settingsTone => 'Сигнал';
+
+  @override
+  String get toneClassic => 'Классический сканер';
+
+  @override
+  String get toneSoft => 'Мягкий';
+
+  @override
+  String get toneChirp => 'Восходящий';
+
+  @override
+  String get toneTwice => 'Двойной';
+
+  @override
+  String get toneBlip => 'Короткий';
+
+  @override
+  String get toneBuzz => 'Ошибка';
+
+  @override
   String get settingsVibration => 'Вибрация';
 
   @override

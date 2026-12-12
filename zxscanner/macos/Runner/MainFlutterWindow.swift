@@ -1,3 +1,4 @@
+import AVFoundation
 import Carbon.HIToolbox
 import Cocoa
 import FlutterMacOS
@@ -33,6 +34,29 @@ class MainFlutterWindow: NSWindow {
   }
 }
 
+/// The scan sounds the Dart side made (lib/platform/scan_sound_player.dart),
+/// each kept in a player that is ready, so a sound starts the moment a code
+/// is read.
+final class ScanSounds {
+  private var players: [String: AVAudioPlayer] = [:]
+
+  func load(_ args: [String: Any]) {
+    guard let sounds = args["sounds"] as? [String: FlutterStandardTypedData] else { return }
+    for (name, wav) in sounds {
+      guard let player = try? AVAudioPlayer(data: wav.data) else { continue }
+      player.prepareToPlay()
+      players[name] = player
+    }
+  }
+
+  func play(_ name: String) {
+    guard let player = players[name] else { return }
+    player.stop()
+    player.currentTime = 0
+    player.play()
+  }
+}
+
 /// The Mac's part of the channel `zxscanner/system`
 /// (lib/platform/system_actions.dart): the print dialog for a PDF, as a
 /// sheet on the window, and the files shared to the app ([SharedInbox]).
@@ -41,6 +65,7 @@ class MainFlutterWindow: NSWindow {
 final class SystemChannel: NSObject {
   private let channel: FlutterMethodChannel
   private weak var window: NSWindow?
+  private let sounds = ScanSounds()
 
   init(messenger: FlutterBinaryMessenger, window: NSWindow) {
     channel = FlutterMethodChannel(name: "zxscanner/system", binaryMessenger: messenger)
@@ -60,6 +85,12 @@ final class SystemChannel: NSObject {
       printPdf(args, result)
     case "takeShared":
       result(SharedInbox.shared.take())
+    case "loadSounds":
+      sounds.load(args)
+      result(nil)
+    case "playSound":
+      sounds.play(args["name"] as? String ?? "")
+      result(nil)
     default:
       result(FlutterMethodNotImplemented)
     }

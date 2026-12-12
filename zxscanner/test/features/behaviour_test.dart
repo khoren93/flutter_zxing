@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +13,7 @@ import 'package:zxscanner/features/scan/scan_behaviour.dart';
 import 'package:zxscanner/features/scan/scan_mode.dart';
 import 'package:zxscanner/features/settings/privacy.dart';
 import 'package:zxscanner/platform/location.dart';
+import 'package:zxscanner/platform/scan_sounds.dart';
 import 'package:zxscanner/platform/system_actions.dart';
 import 'package:zxscanner/ui/controls.dart';
 import 'package:zxscanner/ui/dropdown.dart';
@@ -283,41 +283,84 @@ void main() {
   group('feedback', () {
     const ScannerTemplate template = ScannerTemplate.minimal();
 
-    test('on phones is the scanner’s own, as the settings say', () {
-      final FakeSystemActions system = FakeSystemActions();
-      final ScannerTemplate t = withFeedback(
-        template,
-        const ScanBehaviour(sound: false),
-        FakeCapabilities(),
-        system,
+    /// The haptics asked of the system while [body] runs.
+    List<String> haptics(void Function() body) {
+      final List<String> asked = <String>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (
+            MethodCall call,
+          ) async {
+            if (call.method.startsWith('HapticFeedback')) {
+              asked.add('${call.arguments}');
+            }
+            return null;
+          });
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null),
       );
-      expect(t.haptics, isTrue);
-      expect(t.sound, isFalse);
-      expect(t.onFeedback, isNull);
-    });
+      body();
+      return asked;
+    }
 
-    test('elsewhere is the app’s sound, high for a code and low for a '
+    test('is the app’s own: the chosen sound for a code, a buzz for a '
         'refusal', () {
+      TestWidgetsFlutterBinding.ensureInitialized();
       final FakeSystemActions system = FakeSystemActions();
       final ScannerTemplate t = withFeedback(
         template,
-        const ScanBehaviour(),
-        FakeCapabilities(canVibrate: false),
+        const ScanBehaviour(tone: ScanSound.chirp),
+        FakeCapabilities(),
         system,
       );
       expect(t.haptics, isFalse);
       expect(t.sound, isFalse);
-      t.onFeedback!(ScanFeedback.found);
-      t.onFeedback!(ScanFeedback.rejected);
-      expect(system.sounds, <bool>[true, false]);
+      final List<String> asked = haptics(() {
+        t.onFeedback!(ScanFeedback.found);
+        t.onFeedback!(ScanFeedback.accepted);
+        t.onFeedback!(ScanFeedback.rejected);
+        t.onFeedback!(ScanFeedback.warned);
+      });
+      expect(system.sounds, <ScanSound>[
+        ScanSound.chirp,
+        ScanSound.chirp,
+        ScanSound.buzz,
+        ScanSound.buzz,
+      ]);
+      expect(asked, <String>[
+        'HapticFeedbackType.mediumImpact',
+        'HapticFeedbackType.mediumImpact',
+        'null',
+        'HapticFeedbackType.heavyImpact',
+      ]);
+    });
 
-      withFeedback(
-        template,
-        const ScanBehaviour(sound: false),
-        FakeCapabilities(canVibrate: false),
-        system,
-      ).onFeedback!(ScanFeedback.found);
-      expect(system.sounds, hasLength(2), reason: 'sound off');
+    test('plays nothing with Sound off, and no haptic where the device '
+        'cannot vibrate or Vibration is off', () {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final FakeSystemActions system = FakeSystemActions();
+      final List<String> asked = haptics(() {
+        withFeedback(
+          template,
+          const ScanBehaviour(sound: false),
+          FakeCapabilities(),
+          system,
+        ).onFeedback!(ScanFeedback.found);
+        withFeedback(
+          template,
+          const ScanBehaviour(),
+          FakeCapabilities(canVibrate: false),
+          system,
+        ).onFeedback!(ScanFeedback.found);
+        withFeedback(
+          template,
+          const ScanBehaviour(vibration: false),
+          FakeCapabilities(),
+          system,
+        ).onFeedback!(ScanFeedback.found);
+      });
+      expect(system.sounds, <ScanSound>[ScanSound.classic, ScanSound.classic]);
+      expect(asked, hasLength(1));
     });
   });
 
@@ -414,6 +457,27 @@ void main() {
       expect(b.afterScan, AfterScan.openLinks);
       expect(b.repeatGap, const Duration(minutes: 1));
       expect(find.text('Skip for 1 min'), findsOneWidget);
+    });
+
+    testWidgets('the sound is chosen under Sound, kept, and heard when '
+        'picked', (WidgetTester tester) async {
+      final FakeSystemActions system = FakeSystemActions();
+      final ProviderContainer container = await pumpApp(tester, system: system);
+      await tester.tap(find.byType(SettingsButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Beep'), findsOneWidget);
+      expect(find.text('Classic scanner'), findsOneWidget);
+
+      await _pick<ScanSound>(tester, 'Rising chirp');
+      expect(system.sounds, <ScanSound>[ScanSound.chirp]);
+      expect(container.read(scanBehaviourProvider).tone, ScanSound.chirp);
+      expect(find.text('Rising chirp'), findsOneWidget);
+
+      await tester.tap(_switch('Sound'));
+      await tester.pumpAndSettle();
+      expect(find.text('Beep'), findsNothing);
+      expect(find.byType(ZxDropdown<ScanSound>), findsNothing);
+      expect(container.read(scanBehaviourProvider).tone, ScanSound.chirp);
     });
 
     testWidgets('Vibration is off where the device cannot vibrate', (

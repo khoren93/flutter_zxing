@@ -170,6 +170,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSound => 'Sound';
 
   @override
+  String get settingsTone => 'Beep';
+
+  @override
+  String get toneClassic => 'Classic scanner';
+
+  @override
+  String get toneSoft => 'Soft';
+
+  @override
+  String get toneChirp => 'Rising chirp';
+
+  @override
+  String get toneTwice => 'Double beep';
+
+  @override
+  String get toneBlip => 'Short blip';
+
+  @override
+  String get toneBuzz => 'Error buzz';
+
+  @override
   String get settingsVibration => 'Vibration';
 
   @override

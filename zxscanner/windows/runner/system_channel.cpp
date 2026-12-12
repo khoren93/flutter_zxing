@@ -1,6 +1,7 @@
 #include "system_channel.h"
 
 #include <flutter/standard_method_codec.h>
+#include <mmsystem.h>
 #include <wlanapi.h>
 
 #include <atomic>
@@ -227,6 +228,7 @@ SystemChannel::SystemChannel(flutter::BinaryMessenger* messenger, HWND window)
 }
 
 SystemChannel::~SystemChannel() {
+  PlaySound(nullptr, nullptr, 0);
   channel_->SetMethodCallHandler(nullptr);
 }
 
@@ -238,6 +240,38 @@ void SystemChannel::Handle(
         {flutter::EncodableValue("wifi"), flutter::EncodableValue(HasWifi())},
         {flutter::EncodableValue("esim"), flutter::EncodableValue(false)},
     }));
+    return;
+  }
+  if (call.method_name() == "loadSounds") {
+    // Loaded once: a sound playing keeps reading its bytes.
+    const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());
+    if (args != nullptr && sounds_.empty()) {
+      const auto sounds = args->find(flutter::EncodableValue("sounds"));
+      const auto* map = sounds == args->end()
+                            ? nullptr
+                            : std::get_if<flutter::EncodableMap>(&sounds->second);
+      if (map != nullptr) {
+        for (const auto& [name, wav] : *map) {
+          const auto* key = std::get_if<std::string>(&name);
+          const auto* bytes = std::get_if<std::vector<uint8_t>>(&wav);
+          if (key != nullptr && bytes != nullptr) {
+            sounds_[*key] = *bytes;
+          }
+        }
+      }
+    }
+    result->Success();
+    return;
+  }
+  if (call.method_name() == "playSound") {
+    const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());
+    const auto it = args == nullptr ? sounds_.end()
+                                    : sounds_.find(StringArgument(*args, "name"));
+    if (it != sounds_.end()) {
+      PlaySound(reinterpret_cast<LPCWSTR>(it->second.data()), nullptr,
+                SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
+    }
+    result->Success();
     return;
   }
   if (call.method_name() == "joinWifi") {

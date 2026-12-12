@@ -17,6 +17,7 @@ import 'package:zxscanner/features/scan/scan_behaviour.dart';
 import 'package:zxscanner/features/scan/scan_mode.dart';
 import 'package:zxscanner/features/settings/online.dart';
 import 'package:zxscanner/features/settings/privacy.dart';
+import 'package:zxscanner/platform/scan_sounds.dart';
 import 'package:zxscanner/ui/tokens.dart';
 
 import 'support.dart';
@@ -279,4 +280,30 @@ void main() {
       }
     },
   );
+
+  test('the scan sound survives a restart; one no longer offered goes back '
+      'to the classic beep', () async {
+    final ProviderContainer first = await launch();
+    expect(first.read(scanBehaviourProvider).tone, ScanSound.classic);
+    first
+        .read(scanBehaviourProvider.notifier)
+        .update((ScanBehaviour b) => b.copyWith(tone: ScanSound.blip));
+    await first.read(settingsStoreProvider).flush();
+    first.dispose();
+    final ProviderContainer next = await launch();
+    expect(next.read(scanBehaviourProvider).tone, ScanSound.blip);
+
+    final ScanBehaviourNotifier notifier = next.read(
+      scanBehaviourProvider.notifier,
+    );
+    expect(
+      notifier.decode(<String, Object?>{'tone': 'buzz'}).tone,
+      ScanSound.classic,
+    );
+    expect(
+      notifier.decode(<String, Object?>{'tone': 'gone'}).tone,
+      ScanSound.classic,
+    );
+    next.dispose();
+  });
 }

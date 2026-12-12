@@ -32,6 +32,9 @@ Future<bool> handFile(
   return true;
 }
 
+/// Writes a temporary file: browsers have no files.
+Future<String?> writeTempFile(String name, Uint8List bytes) async => null;
+
 /// Runs a program: browsers run none.
 Future<CommandRun?> runCommand(String program, List<String> arguments) async =>
     null;

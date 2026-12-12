@@ -12,6 +12,7 @@ import '../../app/routes.dart';
 import '../../app/version.dart';
 import '../../platform/capabilities.dart';
 import '../../platform/desktop_menu.dart';
+import '../../platform/scan_sounds.dart';
 import '../../platform/system_actions.dart';
 import '../../ui/controls.dart';
 import '../../ui/dropdown.dart';
@@ -122,6 +123,24 @@ class ScanningGroup extends ConsumerWidget {
                 update((ScanBehaviour b) => b.copyWith(sound: on)),
           ),
         ),
+        if (b.sound)
+          ZxRow(
+            leading: const ZxIconTile(ZxIcons.volume),
+            title: l10n.settingsTone,
+            trailing: ZxDropdown<ScanSound>(
+              inline: true,
+              semanticLabel: l10n.settingsTone,
+              value: b.tone,
+              items: <ZxDropdownItem<ScanSound>>[
+                for (final ScanSound tone in ScanSound.choices)
+                  ZxDropdownItem<ScanSound>(tone, toneName(l10n, tone)),
+              ],
+              onChanged: (ScanSound tone) {
+                ref.read(systemActionsProvider).scanSound(tone);
+                update((ScanBehaviour b) => b.copyWith(tone: tone));
+              },
+            ),
+          ),
         ZxRow(
           leading: const ZxIconTile(ZxIcons.vibrate),
           title: l10n.settingsVibration,
@@ -485,3 +504,13 @@ class AboutGroup extends ConsumerWidget {
     );
   }
 }
+
+/// The name of [tone] in Settings.
+String toneName(AppLocalizations l10n, ScanSound tone) => switch (tone) {
+  ScanSound.classic => l10n.toneClassic,
+  ScanSound.soft => l10n.toneSoft,
+  ScanSound.chirp => l10n.toneChirp,
+  ScanSound.twice => l10n.toneTwice,
+  ScanSound.blip => l10n.toneBlip,
+  ScanSound.buzz => l10n.toneBuzz,
+};
