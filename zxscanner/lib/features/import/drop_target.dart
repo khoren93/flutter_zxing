@@ -143,7 +143,7 @@ class _ImportDropTargetState extends ConsumerState<ImportDropTarget> {
                   decoration: BoxDecoration(
                     color: zx.colors.lockSoft,
                     borderRadius: BorderRadius.circular(radiusXl),
-                    border: Border.all(color: lockColor, width: 2),
+                    border: Border.all(color: zx.accent.fill, width: 2),
                   ),
                   alignment: Alignment.center,
                   child: Container(

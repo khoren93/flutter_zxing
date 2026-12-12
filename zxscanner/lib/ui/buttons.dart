@@ -7,7 +7,7 @@ import 'tokens.dart';
 
 /// How a [ZxButton] looks.
 enum ZxButtonKind {
-  /// The one main action: mint with dark text.
+  /// The one main action: the accent with dark text.
   primary,
 
   /// A strong action that is not the brand's: ink with light text.

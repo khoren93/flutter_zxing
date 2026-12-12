@@ -120,6 +120,7 @@ class _MyCodePageState extends ConsumerState<MyCodePage> {
     final ThemeData dark = buildTheme(
       brightness: Brightness.dark,
       highContrast: ZxTheme.of(context).highContrast,
+      accent: ZxTheme.of(context).accent,
       latin: usesLatinScript(Localizations.localeOf(context)),
     );
     return Theme(

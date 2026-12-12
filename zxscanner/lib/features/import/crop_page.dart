@@ -23,6 +23,7 @@ Future<void> showCropPage(BuildContext context) {
   final ThemeData dark = buildTheme(
     brightness: Brightness.dark,
     highContrast: ZxTheme.of(context).highContrast,
+    accent: ZxTheme.of(context).accent,
     latin: usesLatinScript(Localizations.localeOf(context)),
   );
   return Navigator.of(context, rootNavigator: true).push(
@@ -331,7 +332,7 @@ class _CropPageState extends ConsumerState<CropPage> {
                     borderRadius: BorderRadius.circular(radiusSm),
                     border: Border.all(
                       color: ring
-                          ? lockColor
+                          ? ZxTheme.of(context).accent.fill
                           : Colors.white.withValues(alpha: 0.92),
                       width: ring ? 3 : 1.5,
                     ),
@@ -353,7 +354,12 @@ class _CropPageState extends ConsumerState<CropPage> {
                 onPanUpdate: (DragUpdateDetails d) => _setPart(
                   _resized(_part, corner, inParts(d.delta), _minPart),
                 ),
-                child: CustomPaint(painter: _CornerMark(corner)),
+                child: CustomPaint(
+                  painter: _CornerMark(
+                    corner,
+                    color: ZxTheme.of(context).accent.fill,
+                  ),
+                ),
               ),
             ),
           ),
@@ -426,11 +432,14 @@ class _Dim extends CustomPainter {
   bool shouldRepaint(_Dim old) => old.photo != photo || old.frame != frame;
 }
 
-/// The mint mark of a corner, at the middle of its 44 × 44 handle.
+/// The accent mark of a corner, at the middle of its 44 × 44 handle.
 class _CornerMark extends CustomPainter {
-  const _CornerMark(this.corner);
+  const _CornerMark(this.corner, {required this.color});
 
   final _Corner corner;
+
+  /// The accent chosen in Settings.
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -443,7 +452,7 @@ class _CornerMark extends CustomPainter {
         ..lineTo(c.dx, c.dy)
         ..lineTo(c.dx + sx * 14, c.dy),
       Paint()
-        ..color = lockColor
+        ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4.5
         ..strokeCap = StrokeCap.round
@@ -452,7 +461,8 @@ class _CornerMark extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CornerMark old) => old.corner != corner;
+  bool shouldRepaint(_CornerMark old) =>
+      old.corner != corner || old.color != color;
 }
 
 /// No code in the part read: says so in place.

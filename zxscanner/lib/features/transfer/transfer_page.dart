@@ -701,7 +701,7 @@ class _DropBox extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radiusLg),
             side: BorderSide(
-              color: over ? lockColor : c.line,
+              color: over ? zx.accent.fill : c.line,
               width: over ? 2 : zx.edgeWidth,
             ),
           ),

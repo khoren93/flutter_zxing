@@ -86,7 +86,7 @@ class _ComponentsPageState extends ConsumerState<ComponentsPage> {
                 ('line', c.line),
                 ('ink', c.ink),
                 ('ink-muted', c.inkMuted),
-                ('lock', lockColor),
+                ('lock', zx.accent.fill),
                 ('lock-ink', c.lockInk),
                 ('lock-soft', c.lockSoft),
                 ('signal-ink', c.signalInk),
@@ -531,13 +531,15 @@ class _GlassSample extends StatelessWidget {
                             children: <Widget>[
                               ScannerIcon(
                                 icon,
-                                color: on ? lockColor : const Color(0x9EFFFFFF),
+                                color: on
+                                    ? glassColors(zx).lockInk
+                                    : const Color(0x9EFFFFFF),
                               ),
                               Text(
                                 label,
                                 style: zx.text.tab.copyWith(
                                   color: on
-                                      ? lockColor
+                                      ? glassColors(zx).lockInk
                                       : const Color(0x9EFFFFFF),
                                 ),
                               ),

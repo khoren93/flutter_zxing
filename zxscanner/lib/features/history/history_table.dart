@@ -262,7 +262,7 @@ class _TableRow extends StatelessWidget {
     final String folder = folderName ?? '—';
     final bool repeats = batch == null && entry.repeats > 1;
     final bool favourite = batch == null && entry.favourite;
-    final Color mark = searchMark(c);
+    final Color mark = searchMark(zx);
     return Tappable(
       onTap: onTap,
       selected: selected,

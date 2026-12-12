@@ -43,6 +43,8 @@ class CheckInSheet extends StatelessWidget {
     const ZxColors c = ZxColors.dark;
     final CheckInVerdict verdict = shown.verdict;
     final bool ok = verdict.kind == CheckInKind.admitted;
+    // A verdict, not a choice: admitted stays green whatever the accent, so
+    // a coral or pink accent is never mistaken for "not on the list".
     final Color fill = ok ? lockColor : signalColor;
     final Color onFill = ok ? onLockColor : onSignalColor;
     final String sub = switch (verdict.earlier) {
