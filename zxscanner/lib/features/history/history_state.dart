@@ -79,9 +79,6 @@ final class HistoryQuery {
   /// Whether anything at all narrows the list.
   bool get narrowed => searching || filterCount > 0;
 
-  /// The same filters without the search.
-  HistoryQuery get withoutText => copyWith(text: '');
-
   /// The repository's filter, with times counted from [now] in local time.
   /// With nothing narrowing History a saved batch is one entry (boards
   /// ZxsHistoryList, ZxsHistoryDesktop); a search or a filter lists the

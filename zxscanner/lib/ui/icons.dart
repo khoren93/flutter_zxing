@@ -480,42 +480,6 @@ abstract final class ZxIcons {
     stroke: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M10 7h1M10 10h1M10 13h1',
   );
 
-  /// `modules_square`
-  static const ScannerIconData modulesSquare = ScannerIconData(
-    fill: 'M3 3h5v5h-5ZM16 3h5v5h-5ZM9.5 9.5h5v5h-5ZM16 9.5h5v5h-5ZM3 16h5v5h-5ZM16 16h5v5h-5Z',
-  );
-
-  /// `modules_rounded`
-  static const ScannerIconData modulesRounded = ScannerIconData(
-    fill: 'M4.6 3H6.4A1.6 1.6 0 0 1 8 4.6V6.4A1.6 1.6 0 0 1 6.4 8H4.6A1.6 1.6 0 0 1 3 6.4V4.6A1.6 1.6 0 0 1 4.6 3ZM17.6 3H19.4A1.6 1.6 0 0 1 21 4.6V6.4A1.6 1.6 0 0 1 19.4 8H17.6A1.6 1.6 0 0 1 16 6.4V4.6A1.6 1.6 0 0 1 17.6 3ZM11.1 9.5H12.9A1.6 1.6 0 0 1 14.5 11.1V12.9A1.6 1.6 0 0 1 12.9 14.5H11.1A1.6 1.6 0 0 1 9.5 12.9V11.1A1.6 1.6 0 0 1 11.1 9.5ZM17.6 9.5H19.4A1.6 1.6 0 0 1 21 11.1V12.9A1.6 1.6 0 0 1 19.4 14.5H17.6A1.6 1.6 0 0 1 16 12.9V11.1A1.6 1.6 0 0 1 17.6 9.5ZM4.6 16H6.4A1.6 1.6 0 0 1 8 17.6V19.4A1.6 1.6 0 0 1 6.4 21H4.6A1.6 1.6 0 0 1 3 19.4V17.6A1.6 1.6 0 0 1 4.6 16ZM17.6 16H19.4A1.6 1.6 0 0 1 21 17.6V19.4A1.6 1.6 0 0 1 19.4 21H17.6A1.6 1.6 0 0 1 16 19.4V17.6A1.6 1.6 0 0 1 17.6 16Z',
-  );
-
-  /// `modules_dots`
-  static const ScannerIconData modulesDots = ScannerIconData(
-    fill: 'M3 5.5A2.5 2.5 0 1 0 8 5.5A2.5 2.5 0 1 0 3 5.5ZM16 5.5A2.5 2.5 0 1 0 21 5.5A2.5 2.5 0 1 0 16 5.5ZM9.5 12A2.5 2.5 0 1 0 14.5 12A2.5 2.5 0 1 0 9.5 12ZM16 12A2.5 2.5 0 1 0 21 12A2.5 2.5 0 1 0 16 12ZM3 18.5A2.5 2.5 0 1 0 8 18.5A2.5 2.5 0 1 0 3 18.5ZM16 18.5A2.5 2.5 0 1 0 21 18.5A2.5 2.5 0 1 0 16 18.5Z',
-  );
-
-  /// `eye_square`
-  static const ScannerIconData eyeSquare = ScannerIconData(
-    stroke: 'M4.5 4.5H19.5V19.5H4.5Z',
-    fill: 'M9 9H15V15H9Z',
-    strokeWidth: 3,
-  );
-
-  /// `eye_rounded`
-  static const ScannerIconData eyeRounded = ScannerIconData(
-    stroke: 'M9 4.5H15A4.5 4.5 0 0 1 19.5 9V15A4.5 4.5 0 0 1 15 19.5H9A4.5 4.5 0 0 1 4.5 15V9A4.5 4.5 0 0 1 9 4.5Z',
-    fill: 'M10.6 9H13.4A1.6 1.6 0 0 1 15 10.6V13.4A1.6 1.6 0 0 1 13.4 15H10.6A1.6 1.6 0 0 1 9 13.4V10.6A1.6 1.6 0 0 1 10.6 9Z',
-    strokeWidth: 3,
-  );
-
-  /// `eye_circle`
-  static const ScannerIconData eyeCircle = ScannerIconData(
-    stroke: 'M4.5 12A7.5 7.5 0 1 0 19.5 12A7.5 7.5 0 1 0 4.5 12Z',
-    fill: 'M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z',
-    strokeWidth: 3,
-  );
-
   /// `logo`
   static const ScannerIconData logo = ScannerIconData(
     stroke: 'M6 3H18A3 3 0 0 1 21 6V18A3 3 0 0 1 18 21H6A3 3 0 0 1 3 18V6A3 3 0 0 1 6 3ZM8.5 12A3.5 3.5 0 1 0 15.5 12A3.5 3.5 0 1 0 8.5 12Z',
@@ -622,12 +586,6 @@ abstract final class ZxIcons {
     'wifi': wifi,
     'xcircle': xcircle,
     'zip': zip,
-    'modules_square': modulesSquare,
-    'modules_rounded': modulesRounded,
-    'modules_dots': modulesDots,
-    'eye_square': eyeSquare,
-    'eye_rounded': eyeRounded,
-    'eye_circle': eyeCircle,
     'logo': logo,
     'frame': frame,
   };

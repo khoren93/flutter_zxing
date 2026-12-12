@@ -301,12 +301,6 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get back;
 
-  /// The title of the page of one code.
-  ///
-  /// In en, this message translates to:
-  /// **'Result'**
-  String get resultTitle;
-
   /// Settings section: language, theme and accent.
   ///
   /// In en, this message translates to:
@@ -2485,12 +2479,6 @@ abstract class AppLocalizations {
   /// **'Put a tag'**
   String get historyTagWith;
 
-  /// Hint for screen readers on a row of History.
-  ///
-  /// In en, this message translates to:
-  /// **'Swipe left to delete, right to add to favourites'**
-  String get historySwipeHint;
-
   /// Opens the kinds of code the camera reads.
   ///
   /// In en, this message translates to:
@@ -3781,12 +3769,6 @@ abstract class AppLocalizations {
   /// **'Save to My codes'**
   String get createSaveToMine;
 
-  /// Notice after saving a made code.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved to History'**
-  String get createSaved;
-
   /// Notice after saving to My codes.
   ///
   /// In en, this message translates to:
@@ -4464,12 +4446,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get createClose;
-
-  /// Button of the style editor: back to the classic style.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset'**
-  String get createReset;
 
   /// Button of the style editor that keeps the style.
   ///
@@ -5472,12 +5448,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick a list first'**
   String get checkInNoList;
-
-  /// Title of the sheet that picks the check-in list
-  ///
-  /// In en, this message translates to:
-  /// **'Guest list'**
-  String get checkInList;
 
   /// The button that picks another check-in list
   ///
@@ -6636,12 +6606,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Nothing to import} one{Import 1 code} other{Import {count} codes}}'**
   String transferImportButton(int count);
-
-  /// Shown for Export until it is built.
-  ///
-  /// In en, this message translates to:
-  /// **'Export comes in a later version.'**
-  String get historyExportSoon;
 
   /// Tray menu item (Windows, Linux): select an area of the screen and read its codes. Sentence case, as these menus write.
   ///

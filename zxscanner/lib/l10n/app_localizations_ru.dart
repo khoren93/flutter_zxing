@@ -143,9 +143,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get back => 'Назад';
 
   @override
-  String get resultTitle => 'Результат';
-
-  @override
   String get settingsAppearance => 'Оформление';
 
   @override
@@ -1512,10 +1509,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyTagWith => 'Поставить тег';
 
   @override
-  String get historySwipeHint =>
-      'Смахните влево, чтобы удалить, вправо — чтобы добавить в избранное';
-
-  @override
   String get settingsCodesToRead => 'Какие коды читать';
 
   @override
@@ -2249,9 +2242,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createSaveToMine => 'В Мои коды';
 
   @override
-  String get createSaved => 'Сохранено в Историю';
-
-  @override
   String get createAddedToMine => 'Добавлено в Мои коды';
 
   @override
@@ -2608,9 +2598,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get createClose => 'Закрыть';
-
-  @override
-  String get createReset => 'Сбросить';
 
   @override
   String get createDone => 'Готово';
@@ -3175,9 +3162,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get checkInNoList => 'Сначала выберите список';
-
-  @override
-  String get checkInList => 'Список гостей';
 
   @override
   String get checkInChangeList => 'Сменить список';
@@ -3991,10 +3975,6 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get historyExportSoon =>
-      'Экспорт появится в одной из следующих версий.';
 
   @override
   String get trayScanArea => 'Сканировать область экрана';
