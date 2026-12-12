@@ -28,6 +28,7 @@ import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../import/import_start.dart' show showNotice;
 import '../result/result_code.dart' show barcodeOfRow;
+import 'by_format.dart';
 import 'code_check.dart';
 import 'code_design.dart';
 import 'code_image.dart';
@@ -1309,6 +1310,11 @@ class _Preview extends StatelessWidget {
       f.displayName,
       enabled: problem == null,
       detail: problem == null ? null : fitReason(l, problem),
+      leading: SizedBox(
+        width: 40,
+        height: 32,
+        child: FormatSample(f, padding: 3, radius: 6),
+      ),
     );
   }
 

@@ -24,6 +24,7 @@ final class ZxDropdownItem<T> {
     this.enabled = true,
     this.short,
     this.keywords,
+    this.leading,
   });
 
   final T value;
@@ -39,6 +40,10 @@ final class ZxDropdownItem<T> {
   /// A second, quieter line.
   final String? detail;
   final ScannerIconData? icon;
+
+  /// A picture before the label in the list, in place of [icon]: a sample
+  /// of a code format.
+  final Widget? leading;
 
   /// `false` shows the choice greyed out, and it cannot be chosen: the
   /// arrows, Home, End and typing pass over it.
@@ -735,7 +740,10 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
             ),
             child: Row(
               children: <Widget>[
-                if (item.icon != null) ...<Widget>[
+                if (item.leading case final Widget leading) ...<Widget>[
+                  Opacity(opacity: item.enabled ? 1 : 0.4, child: leading),
+                  const SizedBox(width: 10),
+                ] else if (item.icon != null) ...<Widget>[
                   ScannerIcon(item.icon!, size: 20, color: ink),
                   const SizedBox(width: 10),
                 ],

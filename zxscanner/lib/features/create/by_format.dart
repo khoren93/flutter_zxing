@@ -168,7 +168,6 @@ class _FormatTile extends StatelessWidget {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
     final String hint = formatHint(l, format);
-    final String? sample = format.input?.example;
     final CreateKind kind = kindForFormat(format);
     return Tappable(
       key: ValueKey<String>('by-format-${format.name}'),
@@ -195,24 +194,7 @@ class _FormatTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               // The sample on white in both themes, as codes are printed.
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(space2),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFFFFF),
-                    borderRadius: BorderRadius.circular(radiusMd),
-                  ),
-                  child: sample == null
-                      ? null
-                      : FittedBox(
-                          child: CodeImage(
-                            spec: CodeSpec(format: format, payload: sample),
-                            style: _sampleStyle,
-                            size: 120,
-                          ),
-                        ),
-                ),
-              ),
+              Expanded(child: FormatSample(format)),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -243,6 +225,43 @@ class _FormatTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A small sample of [format] drawn by the library, on white in both
+/// themes, as codes are printed: in the By format tiles and the format
+/// menu of the form.
+class FormatSample extends StatelessWidget {
+  const FormatSample(
+    this.format, {
+    this.padding = space2,
+    this.radius = radiusMd,
+    super.key,
+  });
+
+  final BarcodeFormat format;
+  final double padding;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? sample = format.input?.example;
+    return Container(
+      padding: EdgeInsets.all(padding),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: sample == null
+          ? null
+          : FittedBox(
+              child: CodeImage(
+                spec: CodeSpec(format: format, payload: sample),
+                style: _sampleStyle,
+                size: 120,
+              ),
+            ),
     );
   }
 }
