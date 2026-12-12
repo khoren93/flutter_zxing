@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/rendering.dart';
-import 'package:flutter_zxing/scanner.dart' show ScannerIcon;
+import 'package:flutter_zxing/scanner.dart' show ScannerIcon, ScannerIconData;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
@@ -15,15 +15,18 @@ import '../../platform/code_files.dart';
 import '../../platform/code_maker.dart';
 import '../../platform/file_limits.dart';
 import '../../ui/buttons.dart';
+import '../../ui/color_picker.dart';
 import '../../ui/controls.dart';
 import '../../ui/fields.dart';
 import '../../ui/icons.dart';
+import '../../ui/slider.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import 'code_design.dart';
 import 'code_image.dart';
+import 'colours.dart';
 import 'create_widgets.dart';
 import 'logo_image.dart';
 
@@ -95,42 +98,6 @@ Future<void> saveStyle(
 /// The four parts of a style.
 enum StylePart { shape, colour, logo, frame }
 
-/// Solid colours of the modules: dark enough on white.
-const List<Color> codeColours = <Color>[
-  Color(0xFF0E1218),
-  Color(0xFF1F3A5F),
-  Color(0xFF00735D),
-  Color(0xFF6D28D9),
-  Color(0xFFB91C1C),
-  Color(0xFF9A3412),
-];
-
-/// Gradients of the modules.
-const List<(Color, Color)> codeGradients = <(Color, Color)>[
-  (Color(0xFF00A37A), Color(0xFF2563EB)),
-  (Color(0xFF7C3AED), Color(0xFFDB2777)),
-  (Color(0xFFC2410C), Color(0xFFB91C1C)),
-  (Color(0xFF0E1218), Color(0xFF1F3A5F)),
-];
-
-/// Backgrounds: white, transparent, cream, mint, dark.
-const List<Color> backgrounds = <Color>[
-  Color(0xFFFFFFFF),
-  Color(0x00000000),
-  Color(0xFFF6F1E7),
-  Color(0xFFE6FBF4),
-  Color(0xFF0E1218),
-];
-
-/// Card colours of a frame.
-const List<Color> cardColours = <Color>[
-  Color(0xFFFFFFFF),
-  Color(0xFF0E1218),
-  Color(0xFFE6FBF4),
-  Color(0xFFF6F1E7),
-  Color(0xFFE8EFFF),
-];
-
 /// The text a preset's small code holds.
 const CodeSpec _sample = CodeSpec(
   format: BarcodeFormat.qrCode,
@@ -143,11 +110,16 @@ class StyleControls extends ConsumerStatefulWidget {
   const StyleControls({
     required this.design,
     required this.onChanged,
+    this.quietStandard = 4,
     super.key,
   });
 
   final CodeDesign design;
   final ValueChanged<CodeDesign> onChanged;
+
+  /// The quiet zone the code's format needs, in modules: marked on the
+  /// slider, and what the design's `null` means. A QR code's by default.
+  final int quietStandard;
 
   @override
   ConsumerState<StyleControls> createState() => _StyleControlsState();
@@ -327,20 +299,40 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
         ),
       ),
       const SizedBox(height: space4),
-      ZxGroup(
-        children: <Widget>[
-          ZxRow(
-            title: l.createQuietZone,
-            detail: l.createQuietZoneDetail,
-            trailing: ZxSwitch(
-              value: d.quietZone,
-              semanticLabel: l.createQuietZone,
-              onChanged: (bool on) => _set(d.copyWith(quietZone: on)),
-            ),
-          ),
-        ],
-      ),
+      _quietZone(l),
     ];
+  }
+
+  /// The quiet zone in modules, the format's standard one marked.
+  Widget _quietZone(AppLocalizations l) {
+    final int standard = widget.quietStandard;
+    final int top = standard > quietZoneMax ? standard : quietZoneMax;
+    final int value = (d.quietZone ?? standard).clamp(0, top);
+    String words(double v) {
+      final int n = v.round();
+      final String modules = l.createQuietZoneModules(n);
+      return n == standard ? l.createQuietZoneStandard(modules) : modules;
+    }
+
+    return SliderRow(
+      label: l.createQuietZone,
+      value: words(value.toDouble()),
+      note: l.createQuietZoneDetail,
+      child: ZxSlider(
+        key: const ValueKey<String>('create-quiet-zone'),
+        value: value.toDouble(),
+        min: 0,
+        max: top.toDouble(),
+        step: 1,
+        mark: standard.toDouble(),
+        semanticLabel: l.createQuietZone,
+        valueLabel: words,
+        onChanged: (double v) {
+          final int n = v.round();
+          _set(d.copyWith(quietZone: () => n == standard ? null : n));
+        },
+      ),
+    );
   }
 
   List<Widget> _colour(BuildContext context) {
@@ -368,31 +360,53 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
         ),
       ),
       const SizedBox(height: space3),
-      Wrap(
-        spacing: space2,
-        runSpacing: space2,
-        children: <Widget>[
-          if (g == null)
-            for (final Color c in codeColours)
-              Swatch(
-                fill: c,
-                label: l.createColourLabel(colorHex(c).substring(3)),
-                selected: c == d.color,
-                onTap: () => _set(d.copyWith(color: c)),
-              )
-          else
+      if (g == null)
+        CreateColourPicker(
+          key: const ValueKey<String>('create-code-colour'),
+          value: d.color,
+          label: l.createCodeColour,
+          palette: codeColours,
+          onChanged: (Color c) => _set(d.copyWith(color: c)),
+        )
+      else ...<Widget>[
+        Wrap(
+          spacing: space2,
+          runSpacing: space2,
+          children: <Widget>[
             for (final (Color, Color) gr in codeGradients)
-              Swatch(
+              ZxSwatch(
                 fill: gr.$1,
                 second: gr.$2,
                 label: l.createColourLabel(
-                  '${colorHex(gr.$1).substring(3)}–${colorHex(gr.$2).substring(3)}',
+                  '${colorDigits(gr.$1)}–${colorDigits(gr.$2)}',
                 ),
                 selected: gr == g,
                 onTap: () => _set(d.copyWith(gradient: () => gr, color: gr.$1)),
               ),
-        ],
-      ),
+          ],
+        ),
+        const SizedBox(height: space3),
+        Wrap(
+          spacing: space2,
+          runSpacing: space2,
+          children: <Widget>[
+            CreateColourButton(
+              key: const ValueKey<String>('create-gradient-start'),
+              value: g.$1,
+              label: l.createGradientStart,
+              onChanged: (Color c) =>
+                  _set(d.copyWith(gradient: () => (c, g.$2), color: c)),
+            ),
+            CreateColourButton(
+              key: const ValueKey<String>('create-gradient-end'),
+              value: g.$2,
+              label: l.createGradientEnd,
+              onChanged: (Color c) =>
+                  _set(d.copyWith(gradient: () => (g.$1, c))),
+            ),
+          ],
+        ),
+      ],
       if (g != null) ...<Widget>[
         const SizedBox(height: space4),
         CreateLabelled(
@@ -420,20 +434,21 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
       const SizedBox(height: space4),
       CreateLabelled(
         label: l.createBackground,
-        child: Wrap(
-          spacing: space2,
-          runSpacing: space2,
-          children: <Widget>[
-            for (final Color c in backgrounds)
-              Swatch(
-                fill: c,
-                label: c.a == 0
-                    ? l.createTransparent
-                    : l.createColourLabel(colorHex(c).substring(3)),
-                selected: c == d.background,
-                onTap: () => _set(d.copyWith(background: c)),
-              ),
+        child: CreateColourPicker(
+          key: const ValueKey<String>('create-background'),
+          value: d.background,
+          label: l.createBackground,
+          palette: groundColours,
+          extras: <ZxColorExtra>[
+            ZxColorExtra(
+              label: l.createTransparent,
+              fill: const Color(0x00000000),
+              selected: d.background.a == 0,
+              onTap: () =>
+                  _set(d.copyWith(background: const Color(0x00000000))),
+            ),
           ],
+          onChanged: (Color c) => _set(d.copyWith(background: c)),
         ),
       ),
       const SizedBox(height: space4),
@@ -472,69 +487,118 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
           d.copyWith(
             logo: () => LogoDesign(
               image: png,
-              size: logo?.size ?? 0.22,
+              size: logo?.size ?? logoSize,
               clear: logo?.clear ?? true,
               round: logo?.round ?? false,
+              color: logo?.color,
             ),
           ),
         );
       }
     }
 
+    LogoDesign keep(LogoDesign next) => LogoDesign(
+      sign: next.sign,
+      image: next.image,
+      size: logo?.size ?? logoSize,
+      clear: logo?.clear ?? true,
+      round: logo?.round ?? false,
+      color: logo?.color,
+    );
+    final Color plate = logo?.color ?? d.color;
+    final double size = (logo?.size ?? logoSize).clamp(logoMin, logoMax);
+    String percent(double v) => '${(v * 100).round()} %';
     return <Widget>[
       CreateLabelled(
         label: l.createBuiltIn,
-        child: Wrap(
-          spacing: space2,
-          runSpacing: space2,
-          children: <Widget>[
-            ZxChip(
-              label: l.createNoLogo,
-              selected: logo == null,
-              onTap: () => _set(d.copyWith(logo: () => null)),
-            ),
-            for (final LogoSign s in LogoSign.values)
-              ZxChip(
-                label: switch (s) {
-                  LogoSign.wifi => 'Wi‑Fi',
-                  LogoSign.link => l.createKindLink,
-                  LogoSign.phone => l.createKindPhone,
-                  LogoSign.mail => l.createKindEmail,
-                },
-                selected: logo?.sign == s,
-                onTap: () => _set(
-                  d.copyWith(
-                    logo: () => LogoDesign(
-                      sign: s,
-                      size: logo?.size ?? 0.22,
-                      clear: logo?.clear ?? true,
-                      round: logo?.round ?? false,
-                    ),
-                  ),
-                ),
+        child: SizedBox(
+          // Two rows that scroll sideways.
+          height: 44 * 2 + space2,
+          child: GridView.count(
+            key: const ValueKey<String>('create-logo-signs'),
+            scrollDirection: Axis.horizontal,
+            crossAxisCount: 2,
+            mainAxisSpacing: space2,
+            crossAxisSpacing: space2,
+            children: <Widget>[
+              _LogoTile(
+                label: l.createNoLogo,
+                selected: logo == null,
+                icon: ZxIcons.close,
+                onTap: () => _set(d.copyWith(logo: () => null)),
               ),
-            ZxChip(
-              label: l.createYourImage,
-              selected: logo?.image != null,
-              onTap: () => unawaited(pick()),
-            ),
-          ],
+              _LogoTile(
+                label: l.createYourImage,
+                selected: logo?.image != null,
+                icon: ZxIcons.image,
+                onTap: () => unawaited(pick()),
+              ),
+              for (final LogoSign s in LogoSign.values)
+                _LogoTile(
+                  label: signName(l, s),
+                  selected: logo?.sign == s,
+                  sign: s,
+                  plate: plate,
+                  onTap: () =>
+                      _set(d.copyWith(logo: () => keep(LogoDesign(sign: s)))),
+                ),
+            ],
+          ),
         ),
       ),
       if (logo != null) ...<Widget>[
         const SizedBox(height: space4),
-        CreateLabelled(
+        SliderRow(
           label: l.createLogoSize,
-          child: ZxSegmented<double>(
-            segments: <ZxSegment<double>>[
-              for (final double s in logoSizes)
-                ZxSegment<double>(s, '${(s * 100).round()} %'),
-            ],
-            value: logo.size,
-            onChanged: (double s) =>
-                _set(d.copyWith(logo: () => logo.copyWith(size: s))),
+          value: percent(size),
+          child: ZxSlider(
+            key: const ValueKey<String>('create-logo-size'),
+            value: size,
+            min: logoMin,
+            max: logoMax,
+            step: 0.01,
+            semanticLabel: l.createLogoSize,
+            valueLabel: percent,
+            onChanged: (double v) =>
+                _set(d.copyWith(logo: () => logo.copyWith(size: v))),
           ),
         ),
+        const SizedBox(height: space2),
+        CreateNote(
+          text: l.createLogoNote(switch (BarcodeLogo(
+            const SignLogoImage(LogoSign.wifi),
+            size: size,
+          ).neededErrorCorrection) {
+            ErrorCorrection.medium => 'M',
+            ErrorCorrection.quartile => 'Q',
+            _ => 'H',
+          }),
+        ),
+        if (logo.sign != null) ...<Widget>[
+          const SizedBox(height: space4),
+          CreateLabelled(
+            label: l.createLogoColour,
+            child: CreateColourPicker(
+              key: const ValueKey<String>('create-logo-colour'),
+              value: plate,
+              label: l.createLogoColour,
+              palette: logoColours,
+              extras: <ZxColorExtra>[
+                ZxColorExtra(
+                  label: l.createSameAsCode,
+                  fill: d.color,
+                  icon: ZxIcons.link,
+                  selected: logo.color == null,
+                  onTap: () => _set(
+                    d.copyWith(logo: () => logo.copyWith(color: () => null)),
+                  ),
+                ),
+              ],
+              onChanged: (Color c) =>
+                  _set(d.copyWith(logo: () => logo.copyWith(color: () => c))),
+            ),
+          ),
+        ],
         const SizedBox(height: space4),
         ZxGroup(
           children: <Widget>[
@@ -559,17 +623,6 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
               ),
             ),
           ],
-        ),
-        const SizedBox(height: space4),
-        CreateNote(
-          text: l.createLogoNote(switch (BarcodeLogo(
-            const SignLogoImage(LogoSign.wifi),
-            size: logo.size,
-          ).neededErrorCorrection) {
-            ErrorCorrection.medium => 'M',
-            ErrorCorrection.quartile => 'Q',
-            _ => 'H',
-          }),
         ),
       ],
     ];
@@ -644,16 +697,19 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
         ],
       ),
       const SizedBox(height: space4),
-      CreateLabelled(
+      SliderRow(
         label: l.createTextSize,
-        child: ZxSegmented<FrameTextSize>(
-          segments: const <ZxSegment<FrameTextSize>>[
-            ZxSegment<FrameTextSize>(FrameTextSize.s, 'S'),
-            ZxSegment<FrameTextSize>(FrameTextSize.m, 'M'),
-            ZxSegment<FrameTextSize>(FrameTextSize.l, 'L'),
-          ],
-          value: f.textSize,
-          onChanged: (FrameTextSize s) => set(f.copyWith(textSize: s)),
+        value: '${(f.textSize * 100).round()} %',
+        child: ZxSlider(
+          key: const ValueKey<String>('create-text-size'),
+          value: f.textSize.clamp(frameTextMin, frameTextMax),
+          min: frameTextMin,
+          max: frameTextMax,
+          step: 0.01,
+          mark: frameTextSize,
+          semanticLabel: l.createTextSize,
+          valueLabel: (double v) => '${(v * 100).round()} %',
+          onChanged: (double v) => set(f.copyWith(textSize: v)),
         ),
       ),
       const SizedBox(height: space4),
@@ -693,18 +749,12 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
         const SizedBox(height: space4),
         CreateLabelled(
           label: l.createCardColour,
-          child: Wrap(
-            spacing: space2,
-            runSpacing: space2,
-            children: <Widget>[
-              for (final Color c in cardColours)
-                Swatch(
-                  fill: c,
-                  label: l.createColourLabel(colorHex(c).substring(3)),
-                  selected: c == f.cardColor,
-                  onTap: () => set(f.copyWith(cardColor: c)),
-                ),
-            ],
+          child: CreateColourPicker(
+            key: const ValueKey<String>('create-card-colour'),
+            value: f.cardColor,
+            label: l.createCardColour,
+            palette: groundColours,
+            onChanged: (Color c) => set(f.copyWith(cardColor: c)),
           ),
         ),
         const SizedBox(height: space4),
@@ -855,7 +905,7 @@ class _PresetTile extends StatelessWidget {
                     : CodeImage(
                         spec: _sample,
                         style: design
-                            .copyWith(frame: () => null, quietZone: false)
+                            .copyWith(frame: () => null, quietZone: () => 0)
                             .toStyle(),
                         size: 52,
                       ),
@@ -882,73 +932,138 @@ class _PresetTile extends StatelessWidget {
   }
 }
 
-/// A round colour to pick: a ring around the picked one.
-class Swatch extends StatelessWidget {
-  const Swatch({
-    required this.fill,
+/// The name of a built-in logo, for its tile.
+String signName(AppLocalizations l, LogoSign sign) => switch (sign) {
+  LogoSign.wifi => l.createKindWifi,
+  LogoSign.link => l.createKindLink,
+  LogoSign.web => l.createLogoWeb,
+  LogoSign.phone => l.createKindPhone,
+  LogoSign.mail => l.createKindEmail,
+  LogoSign.message => l.createLogoMessage,
+  LogoSign.location => l.createKindGeo,
+  LogoSign.contact => l.createKindContact,
+  LogoSign.payment => l.createKindPayment,
+  LogoSign.calendar => l.createKindEvent,
+  // The services' own names.
+  LogoSign.telegram => 'Telegram',
+  LogoSign.whatsapp => 'WhatsApp',
+  LogoSign.instagram => 'Instagram',
+  LogoSign.facebook => 'Facebook',
+  LogoSign.messenger => 'Messenger',
+  LogoSign.viber => 'Viber',
+  LogoSign.signal => 'Signal',
+  LogoSign.x => 'X',
+  LogoSign.youtube => 'YouTube',
+  LogoSign.tiktok => 'TikTok',
+  LogoSign.linkedin => 'LinkedIn',
+};
+
+/// A logo to pick, 44 wide: a built-in [sign] on its plate, or an [icon]
+/// (none, your image); ringed when chosen.
+class _LogoTile extends StatelessWidget {
+  const _LogoTile({
     required this.label,
     required this.selected,
     required this.onTap,
-    this.second,
-    super.key,
+    this.sign,
+    this.plate = signPlateColor,
+    this.icon,
   });
 
-  final Color fill;
-
-  /// The second colour of a gradient.
-  final Color? second;
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final LogoSign? sign;
+  final Color plate;
+  final ScannerIconData? icon;
 
   @override
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
-    final bool clear = fill.a == 0;
+    final LogoSign? sign = this.sign;
     return Tappable(
       onTap: onTap,
       selected: selected,
       semanticLabel: label,
       tooltip: label,
       excludeChildSemantics: true,
-      builder: (BuildContext context, TapState state) => Container(
-        width: 44,
-        height: 44,
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: selected
-                ? (zx.highContrast ? c.lockInk : zx.accent.fill)
-                : const Color(0x00000000),
-            width: 2.5,
+      focusRadius: BorderRadius.circular(radiusMd),
+      builder: (BuildContext context, TapState state) => PressFade(
+        state: state,
+        child: Container(
+          width: 44,
+          height: 44,
+          padding: const EdgeInsets.all(4),
+          decoration: ShapeDecoration(
+            color: c.raised,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(radiusMd),
+              side: selected
+                  ? BorderSide(
+                      color: zx.highContrast ? c.lockInk : zx.accent.fill,
+                      width: 2.5,
+                    )
+                  : BorderSide(color: c.line, width: zx.edgeWidth),
+            ),
           ),
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: clear ? c.raised : (second == null ? fill : null),
-            gradient: second == null
-                ? null
-                : LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: <Color>[fill, second!],
-                  ),
-            border: Border.all(color: c.line, width: zx.edgeWidth),
-          ),
-          child: clear
-              ? Center(
-                  child: ScannerIcon(
-                    ZxIcons.close,
-                    size: 18,
-                    color: c.inkMuted,
-                  ),
-                )
-              : null,
+          alignment: Alignment.center,
+          child: sign == null
+              ? ScannerIcon(icon!, size: 20, color: c.ink)
+              : CustomPaint(
+                  size: const Size.square(30),
+                  painter: SignPainter(sign, plate),
+                ),
         ),
       ),
+    );
+  }
+}
+
+/// A slider under its label, its value at the end of the label, and an
+/// optional note under it.
+class SliderRow extends StatelessWidget {
+  const SliderRow({
+    required this.label,
+    required this.value,
+    required this.child,
+    this.note,
+    super.key,
+  });
+
+  final String label;
+  final String value;
+  final Widget child;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        // The slider says both to screen readers.
+        ExcludeSemantics(
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  label,
+                  style: zx.text.label.copyWith(color: c.inkMuted),
+                ),
+              ),
+              Text(
+                value,
+                style: zx.text.label.copyWith(letterSpacing: 0, color: c.ink),
+              ),
+            ],
+          ),
+        ),
+        child,
+        if (note != null)
+          Text(note!, style: zx.text.rowDetail.copyWith(color: c.inkMuted)),
+      ],
     );
   }
 }
@@ -1027,7 +1142,7 @@ class _SaveStyleSheetState extends State<SaveStyleSheet> {
               child: CodeImage(
                 spec: _sample,
                 style: _design
-                    .copyWith(frame: () => null, quietZone: false)
+                    .copyWith(frame: () => null, quietZone: () => 0)
                     .toStyle(),
                 size: 60,
               ),
@@ -1108,6 +1223,9 @@ class StylePage extends ConsumerStatefulWidget {
 class _StylePageState extends ConsumerState<StylePage> {
   late CodeDesign _design = widget.design;
 
+  /// The quiet zone the code's format needs, once it is encoded.
+  int _quietStandard = 4;
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l = context.l10n;
@@ -1156,10 +1274,20 @@ class _StylePageState extends ConsumerState<StylePage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                 children: <Widget>[
-                  StyleStage(spec: widget.spec, design: _design),
+                  StyleStage(
+                    spec: widget.spec,
+                    design: _design,
+                    onEncoded: (BarcodeSymbol? symbol, Object? _) {
+                      if (symbol != null &&
+                          symbol.quietZone != _quietStandard) {
+                        setState(() => _quietStandard = symbol.quietZone);
+                      }
+                    },
+                  ),
                   const SizedBox(height: space4),
                   StyleControls(
                     design: _design,
+                    quietStandard: _quietStandard,
                     onChanged: (CodeDesign d) => setState(() => _design = d),
                   ),
                 ],
@@ -1179,12 +1307,16 @@ class StyleStage extends StatelessWidget {
     required this.design,
     this.size = 176,
     this.below,
+    this.onEncoded,
     super.key,
   });
 
   final CodeSpec? spec;
   final CodeDesign design;
   final double size;
+
+  /// Called with the symbol shown, as [CodeImage.onEncoded].
+  final void Function(BarcodeSymbol? symbol, Object? error)? onEncoded;
 
   /// Shown under the code: whether it reads.
   final Widget? below;
@@ -1206,6 +1338,7 @@ class StyleStage extends StatelessWidget {
             style: design.toStyle(),
             size: size,
             semanticLabel: context.l10n.createPreviewLabel,
+            onEncoded: onEncoded,
           ),
           if (below != null) ...<Widget>[
             const SizedBox(height: space3),

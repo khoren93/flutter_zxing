@@ -98,10 +98,11 @@ void main() {
       expect(d.frame!.lettering, FrameLettering.bold);
       expect(d.logo!.round, isFalse);
       // Written back without the new keys: an earlier version reads it as
-      // it was.
+      // it was. The text size M is the default, so it is left out too.
       final Map<String, Object?> style =
           (jsonDecode(before) as Map<String, Object?>)['style']!
               as Map<String, Object?>;
+      (style['frame']! as Map<String, Object?>).remove('textSize');
       expect(jsonDecode(d.encode()), style);
     });
 
@@ -113,6 +114,111 @@ void main() {
       expect(d.logo!.round, isFalse);
       expect(d.frame!.lettering, FrameLettering.bold);
       expect(d.frame!.shadow, isFalse);
+    });
+  });
+
+  group('slider values and logo colours', () {
+    test('new values go there and back, only the ones set', () {
+      const CodeDesign design = CodeDesign(
+        quietZone: 2,
+        logo: LogoDesign(
+          sign: LogoSign.telegram,
+          size: 0.17,
+          color: Color(0xFF229ED9),
+        ),
+        frame: FrameDesign(above: 'Hi', textSize: 0.13),
+      );
+      final Map<String, Object?> json = design.toJson();
+      expect(json['quietZone'], isTrue, reason: 'earlier versions read it');
+      expect(json['quietModules'], 2);
+      expect((json['logo']! as Map<String, Object?>)['color'], '#ff229ed9');
+      expect((json['frame']! as Map<String, Object?>)['textSize'], 0.13);
+      expect(CodeDesign.decode(design.encode()), design);
+
+      // The defaults write no new keys.
+      final Map<String, Object?> plain = const CodeDesign(
+        logo: LogoDesign(sign: LogoSign.wifi),
+        frame: FrameDesign(),
+      ).toJson();
+      expect(plain.containsKey('quietModules'), isFalse);
+      expect(
+        (plain['logo']! as Map<String, Object?>).containsKey('color'),
+        isFalse,
+      );
+      expect(
+        (plain['frame']! as Map<String, Object?>).containsKey('textSize'),
+        isFalse,
+      );
+    });
+
+    test('no quiet zone is written as earlier versions wrote it', () {
+      const CodeDesign none = CodeDesign(quietZone: 0);
+      expect(none.toJson()['quietZone'], isFalse);
+      expect(none.toJson().containsKey('quietModules'), isFalse);
+      expect(CodeDesign.decode(none.encode()).quietZone, 0);
+      expect(none.toStyle().quietZone, isFalse);
+    });
+
+    test('earlier S, M, L, sizes and the quiet zone switch load', () {
+      CodeDesign read(Map<String, Object?> json) => CodeDesign.fromJson(json);
+      double text(String size) => read(<String, Object?>{
+        'frame': <String, Object?>{'textSize': size},
+      }).frame!.textSize;
+      expect(text('s'), 0.07);
+      expect(text('m'), 0.09);
+      expect(text('l'), 0.11);
+      expect(text('xl'), frameTextSize);
+      expect(read(const <String, Object?>{'quietZone': false}).quietZone, 0);
+      expect(
+        read(const <String, Object?>{'quietZone': true}).quietZone,
+        isNull,
+      );
+      expect(read(const <String, Object?>{}).quietZone, isNull);
+      for (final double size in logoSizes) {
+        expect(
+          read(<String, Object?>{
+            'logo': <String, Object?>{'sign': 'mail', 'size': size},
+          }).logo!.size,
+          size,
+        );
+      }
+      // Out of the slider's bounds: brought in.
+      expect(
+        read(const <String, Object?>{
+          'logo': <String, Object?>{'sign': 'mail', 'size': 0.9},
+          'frame': <String, Object?>{'textSize': 0.5},
+        }).logo!.size,
+        logoMax,
+      );
+    });
+
+    test('the library gets the margin, text size and logo colour', () {
+      const CodeDesign design = CodeDesign(
+        color: Color(0xFF6D28D9),
+        quietZone: 6,
+        logo: LogoDesign(sign: LogoSign.youtube),
+        frame: FrameDesign(below: '@x', textSize: 0.14),
+      );
+      final BarcodeStyle style = design.toStyle();
+      expect(style.quietZone, isTrue);
+      expect(style.quietZoneSize, 6);
+      expect(style.caption!.size, 0.14);
+      // Follows the code's colour until one is picked.
+      expect(
+        style.logo!.image,
+        const SignLogoImage(LogoSign.youtube, color: Color(0xFF6D28D9)),
+      );
+      expect(
+        design
+            .copyWith(
+              logo: () => design.logo!.copyWith(color: () => Colors.red),
+            )
+            .toStyle()
+            .logo!
+            .image,
+        const SignLogoImage(LogoSign.youtube, color: Colors.red),
+      );
+      expect(const CodeDesign().toStyle().quietZoneSize, isNull);
     });
   });
 
@@ -235,6 +341,19 @@ void main() {
         const SignLogoImage(LogoSign.wifi, round: true),
       );
       expect(sign[3], 0);
+
+      // A sign is drawn as wide as it is asked for, so an export is sharp.
+      for (final double ratio in <double>[1, 3, 9]) {
+        final ImageStream stream = const SignLogoImage(LogoSign.instagram)
+            .resolve(ImageConfiguration(devicePixelRatio: ratio));
+        final Completer<ImageInfo> done = Completer<ImageInfo>();
+        stream.addListener(
+          ImageStreamListener((ImageInfo info, bool _) => done.complete(info)),
+        );
+        final ImageInfo info = await done.future;
+        expect(info.image.width, (SignLogoImage.side * ratio).round());
+        expect(info.scale, ratio);
+      }
     });
   });
 }

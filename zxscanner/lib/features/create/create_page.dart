@@ -120,7 +120,7 @@ class CodeThumb extends StatelessWidget {
               child: CodeImage(
                 spec: spec,
                 style: SavedDesign.decode(row.design).style
-                    .copyWith(frame: () => null, quietZone: false)
+                    .copyWith(frame: () => null, quietZone: () => 0)
                     .toStyle(),
                 size: size - inset * 2,
               ),

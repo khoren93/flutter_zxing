@@ -2405,6 +2405,70 @@ class AppLocalizationsHy extends AppLocalizations {
       'Դատարկ եզր, որով տեսախցիկը գտնում է կոդը';
 
   @override
+  String createQuietZoneModules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count մոդուլ',
+      zero: 'Առանց եզրի',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String createQuietZoneStandard(String value) {
+    return '$value, ստանդարտ';
+  }
+
+  @override
+  String get createLogoColour => 'Լոգոյի գույնը';
+
+  @override
+  String get createSameAsCode => 'Ինչպես կոդը';
+
+  @override
+  String get createGradientStart => 'Սկիզբ';
+
+  @override
+  String get createGradientEnd => 'Վերջ';
+
+  @override
+  String get createLogoWeb => 'Կայք';
+
+  @override
+  String get createLogoMessage => 'Հաղորդագրություն';
+
+  @override
+  String get colourCustom => 'Այլ…';
+
+  @override
+  String get colourTitle => 'Ձեր գույնը';
+
+  @override
+  String get colourHue => 'Երանգ';
+
+  @override
+  String get colourSaturation => 'Հագեցվածություն';
+
+  @override
+  String get colourBrightness => 'Պայծառություն';
+
+  @override
+  String get colourHex => 'Hex կոդ';
+
+  @override
+  String get colourHexProblem => 'Վեց տասնվեցական թվանշան, օրինակ՝ 1F3A5F';
+
+  @override
+  String get colourRecent => 'Վերջինները';
+
+  @override
+  String get colourBefore => 'Նախկինը';
+
+  @override
+  String get colourAfter => 'Նորը';
+
+  @override
   String get createCodeColour => 'Կոդի գույնը';
 
   @override

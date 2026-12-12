@@ -54,6 +54,35 @@ void main() {
     });
   }
 
+  test('every built-in logo reads back, small and large, at 300 and '
+      '1200 px', () async {
+    final CreateDraft link = validSamples[CreateKind.link]!.$1;
+    final DraftBuild build = buildDraft(link);
+    final CodeSpec spec = CodeSpec(format: link.format, payload: build.payload);
+    for (final LogoSign sign in LogoSign.values) {
+      for (final double size in <double>[logoMin, logoMax]) {
+        final CodeDesign design = CodeDesign(
+          modules: ModuleShape.rounded,
+          quietZone: 2,
+          logo: LogoDesign(
+            sign: sign,
+            size: size,
+            color: sign.index.isEven ? null : const Color(0xFF229ED9),
+            round: sign.index % 3 == 0,
+          ),
+        );
+        final BarcodeStyle style = design.toStyle();
+        final BarcodeSymbol symbol = await maker.encode(spec, style);
+        for (final int px in <int>[300, 1200]) {
+          final Barcode? read = await maker.read(
+            await maker.png(symbol, style, px),
+          );
+          expect(read?.text, build.payload, reason: '${sign.name} $size $px');
+        }
+      }
+    }
+  });
+
   test('every built-in style reads back', () async {
     final CreateDraft wifi = validSamples[CreateKind.wifi]!.$1;
     for (final MapEntry<String, CodeDesign> d in builtInDesigns.entries) {

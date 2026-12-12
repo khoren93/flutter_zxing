@@ -2405,6 +2405,71 @@ class AppLocalizationsEn extends AppLocalizations {
       'An empty margin that helps cameras find the code';
 
   @override
+  String createQuietZoneModules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modules',
+      one: '1 module',
+      zero: 'No margin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String createQuietZoneStandard(String value) {
+    return '$value, standard';
+  }
+
+  @override
+  String get createLogoColour => 'Logo colour';
+
+  @override
+  String get createSameAsCode => 'Same as the code';
+
+  @override
+  String get createGradientStart => 'Start';
+
+  @override
+  String get createGradientEnd => 'End';
+
+  @override
+  String get createLogoWeb => 'Website';
+
+  @override
+  String get createLogoMessage => 'Message';
+
+  @override
+  String get colourCustom => 'Custom…';
+
+  @override
+  String get colourTitle => 'Custom colour';
+
+  @override
+  String get colourHue => 'Hue';
+
+  @override
+  String get colourSaturation => 'Saturation';
+
+  @override
+  String get colourBrightness => 'Brightness';
+
+  @override
+  String get colourHex => 'Hex code';
+
+  @override
+  String get colourHexProblem => 'Six hex digits, like 1F3A5F';
+
+  @override
+  String get colourRecent => 'Recent';
+
+  @override
+  String get colourBefore => 'Before';
+
+  @override
+  String get colourAfter => 'New';
+
+  @override
   String get createCodeColour => 'Code colour';
 
   @override

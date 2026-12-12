@@ -47,7 +47,7 @@ class CodeThumbnail extends StatelessWidget {
         code.payload.isNotEmpty) {
       final double radius = size * 0.21;
       final CodeDesign design = CodeDesign.decode(code.design)
-          .copyWith(frame: () => null, quietZone: false);
+          .copyWith(frame: () => null, quietZone: () => 0);
       picture = SizedBox.square(
         dimension: size,
         child: DecoratedBox(

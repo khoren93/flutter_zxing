@@ -505,6 +505,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
                             ZxSectionLabel(l.createStyle),
                             StyleControls(
                               design: _design,
+                              quietStandard: _symbol?.quietZone ?? 4,
                               onChanged: setDesign,
                             ),
                           ],

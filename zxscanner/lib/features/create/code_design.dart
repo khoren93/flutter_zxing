@@ -9,8 +9,17 @@ import 'logo_image.dart';
 /// How the gradient of a code runs.
 enum GradientDirection { diagonal, across, down }
 
-/// The size of a frame's text.
-enum FrameTextSize { s, m, l }
+/// The size of a frame's text, a fraction of the code's width: the
+/// default, the slider's bounds, and the sizes S, M and L of designs of
+/// earlier versions.
+const double frameTextSize = 0.09;
+const double frameTextMin = 0.05;
+const double frameTextMax = 0.16;
+const Map<String, double> _frameTextSizes = <String, double>{
+  's': 0.07,
+  'm': 0.09,
+  'l': 0.11,
+};
 
 /// The corners of a frame's card.
 enum FrameCorners { square, small, large }
@@ -19,11 +28,43 @@ enum FrameCorners { square, small, large }
 /// spacing, like a handle on a profile card.
 enum FrameLettering { bold, regular, spaced }
 
-/// The built-in signs a logo can be.
-enum LogoSign { wifi, link, phone, mail }
+/// The built-in signs a logo can be: what a code holds, then services.
+/// Their names are kept in designs: add new ones, never rename.
+enum LogoSign {
+  wifi,
+  link,
+  web,
+  phone,
+  mail,
+  message,
+  location,
+  contact,
+  payment,
+  calendar,
+  telegram,
+  whatsapp,
+  instagram,
+  facebook,
+  messenger,
+  viber,
+  signal,
+  x,
+  youtube,
+  tiktok,
+  linkedin,
+}
 
-/// The logo sizes offered, as a fraction of the code's width.
+/// The logo size's default and the slider's bounds, as a fraction of the
+/// code's width.
+const double logoSize = 0.22;
+const double logoMin = 0.10;
+const double logoMax = 0.30;
+
+/// The steps the check tries when the logo is too large to read.
 const List<double> logoSizes = <double>[0.12, 0.18, 0.22, 0.28];
+
+/// The quiet zone slider's top, in modules: twice a QR code's.
+const int quietZoneMax = 8;
 
 /// A logo: a built-in sign or the user's picture (a PNG, at most 256 px).
 @immutable
@@ -31,9 +72,10 @@ final class LogoDesign {
   const LogoDesign({
     this.sign,
     this.image,
-    this.size = 0.22,
+    this.size = logoSize,
     this.clear = true,
     this.round = false,
+    this.color,
   });
 
   final LogoSign? sign;
@@ -48,18 +90,29 @@ final class LogoDesign {
   /// Cut into a circle, like a profile picture.
   final bool round;
 
-  LogoDesign copyWith({double? size, bool? clear, bool? round}) => LogoDesign(
+  /// The plate of a built-in sign; `null` follows the code's colour. The
+  /// user's picture keeps its own colours.
+  final Color? color;
+
+  LogoDesign copyWith({
+    double? size,
+    bool? clear,
+    bool? round,
+    ValueGetter<Color?>? color,
+  }) => LogoDesign(
     sign: sign,
     image: image,
     size: size ?? this.size,
     clear: clear ?? this.clear,
     round: round ?? this.round,
+    color: color == null ? this.color : color(),
   );
 
-  /// The picture the library draws.
-  ImageProvider get provider => switch (image) {
+  /// The picture the library draws; a sign on a plate of its [color], or
+  /// of [codeColor] when it follows the code.
+  ImageProvider providerFor(Color codeColor) => switch (image) {
     final Uint8List bytes => PictureLogoImage(bytes, round: round),
-    _ => SignLogoImage(sign!, round: round),
+    _ => SignLogoImage(sign!, round: round, color: color ?? codeColor),
   };
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -67,8 +120,10 @@ final class LogoDesign {
     if (image != null) 'image': base64Encode(image!),
     'size': size,
     'clear': clear,
-    // Written only when on: designs of earlier versions have no key.
+    // Written only when not the default: designs of earlier versions have
+    // no keys for them.
     if (round) 'round': true,
+    if (color != null) 'color': colorHex(color!),
   };
 
   static LogoDesign? fromJson(Object? json) {
@@ -85,9 +140,13 @@ final class LogoDesign {
     return LogoDesign(
       sign: sign,
       image: image,
-      size: (json['size'] as num?)?.toDouble() ?? 0.22,
+      size: ((json['size'] as num?)?.toDouble() ?? logoSize).clamp(
+        logoMin,
+        logoMax,
+      ),
       clear: json['clear'] as bool? ?? true,
       round: json['round'] == true,
+      color: colorOf(json['color']),
     );
   }
 
@@ -98,7 +157,8 @@ final class LogoDesign {
       listEquals(other.image, image) &&
       other.size == size &&
       other.clear == clear &&
-      other.round == round;
+      other.round == round &&
+      other.color == color;
 
   @override
   int get hashCode => Object.hash(
@@ -107,6 +167,7 @@ final class LogoDesign {
     size,
     clear,
     round,
+    color,
   );
 }
 
@@ -116,7 +177,7 @@ final class FrameDesign {
   const FrameDesign({
     this.above = '',
     this.below = '',
-    this.textSize = FrameTextSize.m,
+    this.textSize = frameTextSize,
     this.card = true,
     this.cardColor = const Color(0xFFFFFFFF),
     this.corners = FrameCorners.large,
@@ -126,7 +187,9 @@ final class FrameDesign {
 
   final String above;
   final String below;
-  final FrameTextSize textSize;
+
+  /// Font size, a fraction of the code's width.
+  final double textSize;
   final bool card;
   final Color cardColor;
   final FrameCorners corners;
@@ -140,7 +203,7 @@ final class FrameDesign {
   FrameDesign copyWith({
     String? above,
     String? below,
-    FrameTextSize? textSize,
+    double? textSize,
     bool? card,
     Color? cardColor,
     FrameCorners? corners,
@@ -163,12 +226,12 @@ final class FrameDesign {
   Map<String, Object?> toJson() => <String, Object?>{
     'above': above,
     'below': below,
-    'textSize': textSize.name,
     'card': card,
     'cardColor': colorHex(cardColor),
     'corners': corners.name,
     // Written only when not the default: designs of earlier versions have
-    // no keys for them.
+    // no keys for them, or read S, M and L there.
+    if (textSize != frameTextSize) 'textSize': textSize,
     if (shadow) 'shadow': true,
     if (lettering != FrameLettering.bold) 'lettering': lettering.name,
   };
@@ -180,8 +243,11 @@ final class FrameDesign {
     return FrameDesign(
       above: json['above'] as String? ?? '',
       below: json['below'] as String? ?? '',
-      textSize:
-          FrameTextSize.values.asNameMap()[json['textSize']] ?? FrameTextSize.m,
+      textSize: switch (json['textSize']) {
+        final num n => n.toDouble().clamp(frameTextMin, frameTextMax),
+        final String name => _frameTextSizes[name] ?? frameTextSize,
+        _ => frameTextSize,
+      },
       card: json['card'] as bool? ?? true,
       cardColor: colorOf(json['cardColor']) ?? const Color(0xFFFFFFFF),
       corners:
@@ -246,7 +312,7 @@ final class CodeDesign {
     this.background = const Color(0xFFFFFFFF),
     this.modules = ModuleShape.square,
     this.eyes = FinderShape.square,
-    this.quietZone = true,
+    this.quietZone,
     this.logo,
     this.frame,
   });
@@ -270,7 +336,12 @@ final class CodeDesign {
       modules:
           ModuleShape.values.asNameMap()[json['modules']] ?? ModuleShape.square,
       eyes: FinderShape.values.asNameMap()[json['eyes']] ?? FinderShape.square,
-      quietZone: json['quietZone'] as bool? ?? true,
+      quietZone: json['quietZone'] == false
+          ? 0
+          : switch (json['quietModules']) {
+              final int n => n.clamp(0, 64),
+              _ => null,
+            },
       logo: LogoDesign.fromJson(json['logo']),
       frame: FrameDesign.fromJson(json['frame']),
     );
@@ -287,7 +358,10 @@ final class CodeDesign {
   final Color background;
   final ModuleShape modules;
   final FinderShape eyes;
-  final bool quietZone;
+
+  /// The margin around the code in modules: `null` the one its format
+  /// needs (4 for a QR code), 0 none.
+  final int? quietZone;
   final LogoDesign? logo;
   final FrameDesign? frame;
 
@@ -326,7 +400,7 @@ final class CodeDesign {
     Color? background,
     ModuleShape? modules,
     FinderShape? eyes,
-    bool? quietZone,
+    ValueGetter<int?>? quietZone,
     ValueGetter<LogoDesign?>? logo,
     ValueGetter<FrameDesign?>? frame,
   }) => CodeDesign(
@@ -336,7 +410,7 @@ final class CodeDesign {
     background: background ?? this.background,
     modules: modules ?? this.modules,
     eyes: eyes ?? this.eyes,
-    quietZone: quietZone ?? this.quietZone,
+    quietZone: quietZone == null ? this.quietZone : quietZone(),
     logo: logo == null ? this.logo : logo(),
     frame: frame == null ? this.frame : frame(),
   );
@@ -345,11 +419,7 @@ final class CodeDesign {
   BarcodeStyle toStyle() {
     final (Color, Color)? g = gradient;
     final FrameDesign? f = frame;
-    final double text = switch (f?.textSize) {
-      FrameTextSize.s => 0.07,
-      FrameTextSize.l => 0.11,
-      _ => 0.09,
-    };
+    final double text = f?.textSize ?? frameTextSize;
     // The text is drawn on the card, or on the background without one:
     // white where that is dark, else the code's colour.
     final Color under = f != null && f.card ? f.cardColor : ground;
@@ -389,10 +459,11 @@ final class CodeDesign {
             ),
       moduleShape: modules,
       finderShape: eyes,
-      quietZone: quietZone,
+      quietZone: quietZone != 0,
+      quietZoneSize: quietZone,
       logo: switch (logo) {
         final LogoDesign l => BarcodeLogo(
-          l.provider,
+          l.providerFor(color),
           size: l.size,
           clearBackground: l.clear,
         ),
@@ -422,7 +493,9 @@ final class CodeDesign {
     'background': colorHex(background),
     'modules': modules.name,
     'eyes': eyes.name,
-    'quietZone': quietZone,
+    // Read as on or off by earlier versions.
+    'quietZone': quietZone != 0,
+    if (quietZone case final int n when n != 0) 'quietModules': n,
     if (logo != null) 'logo': logo!.toJson(),
     if (frame != null) 'frame': frame!.toJson(),
   };
@@ -548,7 +621,7 @@ enum FrameTemplate {
       lettering: FrameLettering.spaced,
     ),
     FrameTemplate.label => const FrameDesign(
-      textSize: FrameTextSize.l,
+      textSize: 0.11,
       cardColor: Color(0xFF0E1218),
       corners: FrameCorners.small,
     ),
