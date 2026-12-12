@@ -88,14 +88,16 @@ Future<Uint8List> pngPage(
       logo: logo,
     ).paint(canvas, Size(at.code.width * px, at.code.height * px));
     canvas.restore();
-    final Rect? box = at.captionBox;
-    if (box != null && caption != null && caption.isNotEmpty) {
+    for (final CaptionLine line in at.lines) {
+      if (line.text.isEmpty) {
+        continue;
+      }
       final TextPainter text = TextPainter(
         text: TextSpan(
-          text: caption,
+          text: line.text,
           style: TextStyle(
             color: const Color(0xFF000000),
-            fontSize: at.captionFontSize * px,
+            fontSize: line.fontSize * px,
             fontFamily: 'Courier',
             fontFamilyFallback: const <String>[
               'Courier New',
@@ -114,8 +116,8 @@ Future<Uint8List> pngPage(
         ..paint(
           canvas,
           Offset(
-            box.center.dx * px - text.width / 2,
-            at.baseline * px - baseline,
+            line.box.center.dx * px - text.width / 2,
+            line.baseline * px - baseline,
           ),
         )
         ..dispose();

@@ -589,4 +589,182 @@ void main() {
       expect(view.style.logo, withLogo.logo);
     });
   });
+
+  group('start at a label', () {
+    // 3 x 8 with the first 4 labels used: 20 items on page 1.
+    final BarcodeLabelSheet sheet = qr.copyWith(startAt: 5);
+    final List<String> items = _items(30);
+
+    test('SVG: the first page starts at the label', () async {
+      final List<String> pages = await sheet.svgPages(items).toList();
+      expect(pages, hasLength(2));
+      expect(RegExp('<svg x=').allMatches(pages[0]), hasLength(20));
+      expect(RegExp('<svg x=').allMatches(pages[1]), hasLength(10));
+      final Match first = RegExp(
+        r'<text x="([\d.]+)" y="([\d.]+)"[^>]*>SKU-0001</text>',
+      ).firstMatch(pages[0])!;
+      expect(
+        sheet
+            .labelRect(4)
+            .contains(Offset(double.parse(first[1]!), double.parse(first[2]!))),
+        isTrue,
+      );
+      expect(pages[1], contains('>SKU-0021</text>'));
+    });
+
+    test('PDF: pages and progress', () async {
+      final List<(int, int)> progress = <(int, int)>[];
+      final PdfPages pdf = readPdf(
+        await sheet.pdf(
+          items,
+          onProgress: (int done, int total) => progress.add((done, total)),
+        ),
+      );
+      expect(pdf.contents, hasLength(2));
+      expect(progress, <(int, int)>[(20, 30), (30, 30)]);
+      final Match first = RegExp(
+        r'([\d.]+) ([\d.]+) Tm \(SKU-0001\) Tj',
+      ).firstMatch(pdf.contents[0])!;
+      // The caption starts left of the label's centre, inside the label.
+      expect(
+        sheet
+            .labelRect(4)
+            .contains(
+              Offset(double.parse(first[1]!) + 1, double.parse(first[2]!)),
+            ),
+        isTrue,
+      );
+    });
+
+    test('PNG: every code of the first page reads back', () async {
+      final Uint8List png = await sheet.pngPages(items, dpi: 200).first;
+      expect(await _read(await _decode(png)), items.take(20).toSet());
+    });
+
+    testWidgets('the preview leaves the used labels blank', (
+      WidgetTester tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(420, 700));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 420,
+              child: BarcodeLabelSheetView(sheet: sheet, items: items),
+            ),
+          ),
+        ),
+      );
+      for (int i = 0; i < 100; i++) {
+        if (find.byType(BarcodeView).evaluate().length == 20) {
+          break;
+        }
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      expect(find.byType(BarcodeView), findsNWidgets(20));
+      // 2 logical pixels a millimetre.
+      final Rect label = sheet.labelRect(4);
+      expect(
+        Rect.fromLTRB(
+          label.left * 2,
+          label.top * 2,
+          label.right * 2,
+          label.bottom * 2,
+        ).contains(tester.getCenter(find.text('SKU-0001'))),
+        isTrue,
+      );
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: SizedBox(
+            width: 420,
+            child: BarcodeLabelSheetView(sheet: sheet, items: items, page: 1),
+          ),
+        ),
+      );
+      for (int i = 0; i < 100; i++) {
+        if (find.byType(BarcodeView).evaluate().length == 10) {
+          break;
+        }
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      expect(find.byType(BarcodeView), findsNWidgets(10));
+      expect(find.text('SKU-0021'), findsOneWidget);
+      await tester.binding.setSurfaceSize(null);
+    });
+  });
+
+  group('captions of several lines', () {
+    const String caption = 'Green tea\nSKU-0001';
+
+    test('PDF in Courier and in a font of its own: a line each', () async {
+      final String courier = readPdf(
+        await qr.pdf(<String>['SKU-0001'], captionText: (_) => caption),
+      ).contents.single;
+      expect(courier, contains('(Green tea) Tj'));
+      expect(courier, contains('(SKU-0001) Tj'));
+      final String own = readPdf(
+        await qr.pdf(
+          <String>['A'],
+          captionText: (_) => 'Ж\nԱ',
+          font: PdfFont(tinyFont()),
+        ),
+      ).contents.single;
+      expect(RegExp(r'<[0-9A-F]+> Tj').allMatches(own), hasLength(2));
+    });
+
+    test('PNG: the codes still read back', () async {
+      final List<String> items = _items(24);
+      final Uint8List png = await qr
+          .pngPages(items, dpi: 200, captionText: (String s) => 'Tea\n\$4\n$s')
+          .first;
+      expect(await _read(await _decode(png)), items.toSet());
+    });
+
+    testWidgets('the preview shows a text a line', (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(420, 700));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 420,
+              child: BarcodeLabelSheetView(
+                sheet: qr,
+                items: const <String>['SKU-0001'],
+                captionText: (_) => caption,
+              ),
+            ),
+          ),
+        ),
+      );
+      for (int i = 0; i < 100; i++) {
+        if (find.byType(BarcodeView).evaluate().isNotEmpty) {
+          break;
+        }
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      final Rect name = tester.getRect(find.text('Green tea'));
+      final Rect sku = tester.getRect(find.text('SKU-0001'));
+      expect(sku.top, greaterThan(name.top));
+      expect(sku.center.dx, closeTo(name.center.dx, 0.5));
+      expect(
+        name.top,
+        greaterThan(tester.getRect(find.byType(BarcodeView)).bottom),
+      );
+      await tester.binding.setSurfaceSize(null);
+    });
+  });
 }

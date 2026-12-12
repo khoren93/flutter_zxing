@@ -978,4 +978,185 @@ void main() {
       );
     });
   });
+
+  group('start at a label', () {
+    // 3 x 4: 12 labels a page; the first 4 are used.
+    const BarcodeLabelSheet sheet = BarcodeLabelSheet(
+      columns: 3,
+      rows: 4,
+      startAt: 5,
+    );
+
+    test('the first page starts at the label, the others at their first', () {
+      expect(sheet.pageCount(0), 0);
+      expect(sheet.pageCount(8), 1);
+      expect(sheet.pageCount(9), 2);
+      expect(sheet.pageCount(20), 2);
+      expect(sheet.pageCount(21), 3);
+      for (int slot = 0; slot < 4; slot++) {
+        expect(sheet.itemAt(0, slot, 20), isNull);
+      }
+      expect(sheet.itemAt(0, 4, 20), 0);
+      expect(sheet.itemAt(0, 11, 20), 7);
+      expect(sheet.itemAt(1, 0, 20), 8);
+      expect(sheet.itemAt(1, 11, 20), 19);
+      expect(sheet.itemAt(2, 0, 20), isNull);
+      expect(sheet.slotOf(0, 20), (page: 0, slot: 4));
+      expect(sheet.slotOf(8, 20), (page: 1, slot: 0));
+      // In columns the skipped labels go down the first column.
+      final BarcodeLabelSheet down = sheet.copyWith(order: LabelOrder.columns);
+      expect(down.slotOf(0, 20), (page: 0, slot: 4));
+      expect(down.labelRect(4).top, down.labelRect(0).top);
+      expect(down.labelRect(4).left, greaterThan(down.labelRect(0).left));
+    });
+
+    test('slotOf is the reverse of itemAt', () {
+      for (final LabelOrder order in <LabelOrder>[
+        LabelOrder.rows,
+        LabelOrder.columns,
+      ]) {
+        final BarcodeLabelSheet s = sheet.copyWith(order: order);
+        for (int i = 0; i < 30; i++) {
+          final ({int page, int slot}) at = s.slotOf(i, 30);
+          expect(s.itemAt(at.page, at.slot, 30), i);
+        }
+      }
+    });
+
+    test('a label past the page, or a strip order, is an error', () async {
+      expect(
+        () => sheet.copyWith(startAt: 13).pageCount(3),
+        throwsArgumentError,
+      );
+      expect(() => sheet.copyWith(startAt: 12).pageCount(3), returnsNormally);
+      final BarcodeLabelSheet strips = sheet.copyWith(
+        order: LabelOrder.columnStrips,
+      );
+      expect(() => strips.itemAt(0, 0, 3), throwsArgumentError);
+      await expectLater(
+        strips.svgPages(<String>['A']).toList(),
+        throwsArgumentError,
+      );
+      await expectLater(strips.pdf(<String>['A']), throwsArgumentError);
+      expect(strips.copyWith(startAt: 1).itemAt(0, 0, 3), 0);
+    });
+
+    test('equality, copyWith and toString', () {
+      const BarcodeLabelSheet plain = BarcodeLabelSheet(columns: 3, rows: 4);
+      expect(plain.startAt, 1);
+      expect(sheet, isNot(plain));
+      expect(sheet.copyWith(), sheet);
+      expect(sheet.copyWith().hashCode, sheet.hashCode);
+      expect(sheet.copyWith(startAt: 1), plain);
+      expect(sheet.toString(), contains('from label 5'));
+      expect(plain.toString(), isNot(contains('from label')));
+    });
+  });
+
+  group('captions of several lines', () {
+    const BarcodeLabelSheet sheet = BarcodeLabelSheet(columns: 3, rows: 8);
+    final SymbolLayout layout = SymbolLayout(_square(21));
+    final Rect label = sheet.labelRect(0);
+
+    test('captionLines splits at each line break, not at the end', () {
+      expect(captionLines('a\nb\r\nc\rd'), <String>['a', 'b', 'c', 'd']);
+      expect(captionLines('a\n\nb\n\n'), <String>['a', '', 'b']);
+      expect(captionLines('a'), <String>['a']);
+      expect(captionLines(''), isEmpty);
+    });
+
+    test('a line each, under one another, the code smaller', () {
+      final LabelPlacement one = placeLabel(sheet, label, layout, 'SKU-0001');
+      final LabelPlacement three = placeLabel(
+        sheet,
+        label,
+        layout,
+        'Green tea\n\$4.20\nSKU-0001',
+      );
+      expect(one.lines, hasLength(1));
+      expect(one.lines.single.box, one.captionBox);
+      expect(three.lines.map((CaptionLine l) => l.text), <String>[
+        'Green tea',
+        r'$4.20',
+        'SKU-0001',
+      ]);
+      expect(three.code.height, lessThan(one.code.height));
+      final double size = sheet.captionSize;
+      expect(
+        one.code.height - three.code.height,
+        closeTo(2 * size * captionLineAdvance, 1e-9),
+      );
+      for (int k = 1; k < 3; k++) {
+        expect(
+          three.lines[k].box.top - three.lines[k - 1].box.top,
+          closeTo(size * captionLineAdvance, 1e-9),
+        );
+      }
+      final Rect inner = label.deflate(sheet.padding);
+      expect(three.lines.last.box.bottom, closeTo(inner.bottom, 1e-9));
+      expect(three.captionBox, three.lines.first.box);
+      // A trailing line break adds no line.
+      expect(placeLabel(sheet, label, layout, 'A\nB\n').lines, hasLength(2));
+    });
+
+    test('each line is fitted across on its own', () {
+      final LabelPlacement at = placeLabel(
+        sheet,
+        label,
+        layout,
+        'short\n${'X' * 100}',
+      );
+      expect(at.lines[0].fontSize, sheet.captionSize);
+      expect(at.lines[1].fontSize, lessThan(sheet.captionSize));
+      expect(
+        100 * monospaceAdvance * at.lines[1].fontSize,
+        closeTo(at.lines[1].box.width, 1e-9),
+      );
+    });
+
+    test('many lines take at most their share of the label', () {
+      final LabelPlacement at = placeLabel(
+        sheet,
+        label,
+        layout,
+        List<String>.filled(12, 'line').join('\n'),
+      );
+      final Rect inner = label.deflate(sheet.padding);
+      expect(at.lines, hasLength(12));
+      expect(
+        at.lines.last.box.bottom - at.code.bottom,
+        closeTo(inner.height * maxCaptionShare, 1e-9),
+      );
+      expect(at.lines.first.box.height, lessThan(sheet.captionSize));
+      expect(at.code.height, greaterThan(0));
+    });
+
+    test('the SVG and the PDF write a line each', () {
+      final String svg = svgPage(
+        sheet,
+        <BarcodeSymbol>[_square(21)],
+        <String?>['Green tea\nSKU-0001'],
+      );
+      expect(RegExp('<text ').allMatches(svg), hasLength(2));
+      expect(svg, contains('>Green tea</text>'));
+      expect(svg, contains('>SKU-0001</text>'));
+      final String pdf = pdfPageContent(
+        sheet,
+        <BarcodeSymbol>[_square(21)],
+        <String?>['Green tea\n\nSKU-0001'],
+      );
+      final List<RegExpMatch> lines = RegExp(
+        r' ([\d.]+) Tm \(([^)]*)\) Tj',
+      ).allMatches(pdf).toList();
+      // The empty line keeps its place, with no text.
+      expect(lines.map((RegExpMatch m) => m[2]), <String>[
+        'Green tea',
+        'SKU-0001',
+      ]);
+      expect(
+        double.parse(lines[1][1]!) - double.parse(lines[0][1]!),
+        closeTo(2 * sheet.captionSize * captionLineAdvance, 1e-3),
+      );
+    });
+  });
 }
