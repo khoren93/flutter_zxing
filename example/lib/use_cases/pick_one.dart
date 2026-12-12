@@ -3,6 +3,7 @@
 // Try it on any parcel label, or on a photo of one. Android, iOS, macOS,
 // the web. Also needs image_picker.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -34,10 +35,16 @@ class _PickOnePageState extends State<PickOnePage> {
   }
 
   static Future<void> _readPhoto(ScannerController controller) async {
-    final XFile? photo = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-    );
-    if (photo != null) await controller.readImage(await photo.readAsBytes());
+    try {
+      final XFile? photo = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+      );
+      if (photo != null) await controller.readImage(await photo.readAsBytes());
+    } on PlatformException {
+      // No access to the photos.
+    } on ZxingException {
+      // Not an image, or the engine failed: nothing is reported.
+    }
   }
 
   @override

@@ -2,6 +2,7 @@
 // gallery and the app lists every code in it, without a camera. Android,
 // iOS, macOS, the web. Also needs image_picker.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -18,9 +19,12 @@ class _ReadFromPhotoPageState extends State<ReadFromPhotoPage> {
   bool _reading = false;
 
   Future<void> _pick() async {
-    final XFile? file = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-    );
+    final XFile? file;
+    try {
+      file = await ImagePicker().pickImage(source: ImageSource.gallery);
+    } on PlatformException {
+      return; // no access to the photos
+    }
     if (file == null || !mounted) return; // cancelled
     setState(() => _reading = true);
     List<Barcode>? barcodes;
@@ -30,6 +34,8 @@ class _ReadFromPhotoPageState extends State<ReadFromPhotoPage> {
       barcodes = await const BarcodeReader().readAll(await file.readAsBytes());
     } on ImageDecodeException {
       error = 'This file is not an image';
+    } on EngineException {
+      error = 'The photo could not be read, try again';
     }
     if (!mounted) return;
     setState(() {
