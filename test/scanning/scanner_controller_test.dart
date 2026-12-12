@@ -657,6 +657,8 @@ void main() {
       final int flags = frame.options!.flags;
       expect(flags & FzxFlags.isPure, isNot(0));
       expect(flags & FzxFlags.tryInvert, 0);
+      // Camera frames are opaque: their alpha is not looked at.
+      expect(flags & FzxFlags.ignoreAlpha, isNot(0));
     });
 
     test('an empty or unreadable filter throws at once', () {
