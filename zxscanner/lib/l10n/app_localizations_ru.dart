@@ -4020,4 +4020,40 @@ class AppLocalizationsRu extends AppLocalizations {
   String fileTooLarge(String file, int size) {
     return '$file больше $size МБ — ZXScanner не читает файлы больше.';
   }
+
+  @override
+  String get settingsMenuBar => 'Строка меню';
+
+  @override
+  String get settingsTray => 'Трей';
+
+  @override
+  String get settingsMenuBarIcon => 'Значок в строке меню';
+
+  @override
+  String get settingsTrayIcon => 'Значок в трее';
+
+  @override
+  String get settingsMenuBarIconDetail =>
+      'Сканируйте из него область экрана или буфер обмена';
+
+  @override
+  String get settingsOpenAtLogin => 'Открывать при входе';
+
+  @override
+  String get settingsOpenAtLoginMenuBar => 'Тихо запускается в строке меню';
+
+  @override
+  String get settingsOpenAtLoginTray => 'Тихо запускается в трее';
+
+  @override
+  String get settingsOpenAtLoginWindow => 'Открывает окно при входе в систему';
+
+  @override
+  String get settingsOpenAtLoginApproval =>
+      'Разрешите в Системных настройках › Объекты входа';
+
+  @override
+  String get settingsOpenAtLoginSystem =>
+      'Включите в Параметрах › Приложения › Автозагрузка';
 }

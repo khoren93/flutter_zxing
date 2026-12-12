@@ -72,6 +72,13 @@ void main() {
     expect(sent['noKeys'], startsWith('Ctrl+Alt+S'));
   });
 
+  test('setIcon sends whether the icon is on', () async {
+    final List<MethodCall> calls = _runner();
+    await ChannelDesktopMenu().setIcon(on: false);
+    expect(calls.single.method, 'icon');
+    expect(calls.single.arguments, false);
+  });
+
   test('a runner without a reply has the item and the keys', () async {
     _runner();
     final DesktopMenuStatus status = await ChannelDesktopMenu().show(

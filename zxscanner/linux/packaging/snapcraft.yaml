@@ -26,6 +26,9 @@ apps:
     command: zxscanner/zxscanner
     common-id: com.markosyan.zxscanner
     desktop: usr/share/applications/com.markosyan.zxscanner.desktop
+    # Open at login: snapd starts the app from this entry in the snap's own
+    # config folder, which the app writes (linux/runner/desktop_menu.cc).
+    autostart: com.markosyan.zxscanner.desktop
     # GTK 3, the desktop, Wayland, X11, OpenGL and the portals.
     extensions: [gnome]
     slots: [zxscanner-dbus]

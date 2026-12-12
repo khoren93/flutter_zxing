@@ -6660,6 +6660,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{file} is larger than {size} MB, the most ZXScanner reads.'**
   String fileTooLarge(String file, int size);
+
+  /// Settings section on macOS: the app's icon in the menu bar and opening at login.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu bar'**
+  String get settingsMenuBar;
+
+  /// Settings section on Windows and Linux: the app's icon in the tray (notification area) and opening at login.
+  ///
+  /// In en, this message translates to:
+  /// **'Tray'**
+  String get settingsTray;
+
+  /// Settings switch (macOS): the app's icon in the menu bar. On, closing the window keeps the app running there.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon in the menu bar'**
+  String get settingsMenuBarIcon;
+
+  /// Settings switch (Windows, Linux): the app's icon in the tray. On, closing the window keeps the app running there.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon in the tray'**
+  String get settingsTrayIcon;
+
+  /// Line under the menu bar or tray icon switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan an area or the clipboard from it'**
+  String get settingsMenuBarIconDetail;
+
+  /// Settings switch: the app starts when the user logs in to the computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open at login'**
+  String get settingsOpenAtLogin;
+
+  /// Line under Open at login (macOS) while the menu bar icon is on: no window at login, only the icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts quietly in the menu bar'**
+  String get settingsOpenAtLoginMenuBar;
+
+  /// Line under Open at login (Windows, Linux) while the tray icon is on: no window at login, only the icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts quietly in the tray'**
+  String get settingsOpenAtLoginTray;
+
+  /// Line under Open at login while the menu bar or tray icon is off: the window opens at login.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens its window when you log in'**
+  String get settingsOpenAtLoginWindow;
+
+  /// Line under Open at login (macOS) when the system waits for the user to allow it; a tap opens that place.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow it in System Settings › Login Items'**
+  String get settingsOpenAtLoginApproval;
+
+  /// Line under Open at login on Windows (Store package), where Windows itself turns it on; a tap opens that page of Windows Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it on in Settings › Apps › Startup'**
+  String get settingsOpenAtLoginSystem;
 }
 
 class _AppLocalizationsDelegate

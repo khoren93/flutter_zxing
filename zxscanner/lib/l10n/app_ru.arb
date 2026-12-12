@@ -1093,5 +1093,16 @@
   "scanOrReadFrom": "Или прочитайте код из",
   "scanPhotoOrFile": "Фото или файл",
   "menuMyCodes": "Мои коды",
-  "fileTooLarge": "{file} больше {size} МБ — ZXScanner не читает файлы больше."
+  "fileTooLarge": "{file} больше {size} МБ — ZXScanner не читает файлы больше.",
+  "settingsMenuBar": "Строка меню",
+  "settingsTray": "Трей",
+  "settingsMenuBarIcon": "Значок в строке меню",
+  "settingsTrayIcon": "Значок в трее",
+  "settingsMenuBarIconDetail": "Сканируйте из него область экрана или буфер обмена",
+  "settingsOpenAtLogin": "Открывать при входе",
+  "settingsOpenAtLoginMenuBar": "Тихо запускается в строке меню",
+  "settingsOpenAtLoginTray": "Тихо запускается в трее",
+  "settingsOpenAtLoginWindow": "Открывает окно при входе в систему",
+  "settingsOpenAtLoginApproval": "Разрешите в Системных настройках › Объекты входа",
+  "settingsOpenAtLoginSystem": "Включите в Параметрах › Приложения › Автозагрузка"
 }

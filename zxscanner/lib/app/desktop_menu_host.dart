@@ -11,6 +11,7 @@ import '../data/providers.dart';
 import '../features/import/import_models.dart';
 import '../features/scan/quick_scan.dart';
 import '../features/settings/lock.dart';
+import '../features/settings/menu_bar.dart';
 import '../platform/desktop_menu.dart';
 import '../platform/file_limits.dart';
 import '../platform/import_sources.dart';
@@ -22,9 +23,10 @@ import 'routes.dart';
 /// Runs the menu bar item (macOS) or the tray icon (Windows, Linux): shows
 /// it in the app's language, keeps its recent codes (none while History has
 /// its lock on) and My codes (which stay, as on the widgets), and does what
-/// it asks, also while the window is hidden: a
-/// screen area or the clipboard is read straight into History, the first
-/// code copied, and a notification tells what was found.
+/// it asks, also while the window is hidden or closed (Icon in the menu
+/// bar keeps the app running): a screen area or the clipboard is read
+/// straight into History, the first code copied, and a notification tells
+/// what was found.
 class DesktopMenuHost extends ConsumerStatefulWidget {
   const DesktopMenuHost({required this.child, super.key});
 
@@ -83,10 +85,17 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
             ),
       );
     unawaited(_readRecent());
-    ref.listenManual(
-      lockSettingsProvider.select((LockSettings s) => s.on),
-      (bool? was, bool on) => _showRecent(),
-    );
+    ref
+      ..listenManual(
+        lockSettingsProvider.select((LockSettings s) => s.on),
+        (bool? was, bool on) => _showRecent(),
+      )
+      // Sent now, before the menu is shown, and at each change.
+      ..listenManual(
+        menuBarIconProvider,
+        (bool? was, bool on) => unawaited(_menu.setIcon(on: on)),
+        fireImmediately: true,
+      );
   }
 
   int _reads = 0;

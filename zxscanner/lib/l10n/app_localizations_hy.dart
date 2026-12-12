@@ -3959,4 +3959,43 @@ class AppLocalizationsHy extends AppLocalizations {
   String fileTooLarge(String file, int size) {
     return '$file ֆայլը $size ՄԲ-ից մեծ է․ ZXScanner-ը ավելի մեծ ֆայլեր չի կարդում։';
   }
+
+  @override
+  String get settingsMenuBar => 'Ընտրացանկի տող';
+
+  @override
+  String get settingsTray => 'Համակարգային սկուտեղ';
+
+  @override
+  String get settingsMenuBarIcon => 'Պատկերակ ընտրացանկի տողում';
+
+  @override
+  String get settingsTrayIcon => 'Պատկերակ համակարգային սկուտեղում';
+
+  @override
+  String get settingsMenuBarIconDetail =>
+      'Սկանավորեք դրանից էկրանի հատվածը կամ սեղմատախտակը';
+
+  @override
+  String get settingsOpenAtLogin => 'Բացել մուտք գործելիս';
+
+  @override
+  String get settingsOpenAtLoginMenuBar =>
+      'Լուռ գործարկվում է ընտրացանկի տողում';
+
+  @override
+  String get settingsOpenAtLoginTray =>
+      'Լուռ գործարկվում է համակարգային սկուտեղում';
+
+  @override
+  String get settingsOpenAtLoginWindow =>
+      'Բացում է իր պատուհանը համակարգ մուտք գործելիս';
+
+  @override
+  String get settingsOpenAtLoginApproval =>
+      'Թույլատրեք Համակարգի կարգավորումներ › Մուտքի տարրեր բաժնում';
+
+  @override
+  String get settingsOpenAtLoginSystem =>
+      'Միացրեք Կարգավորումներ › Հավելվածներ › Գործարկում բաժնում';
 }

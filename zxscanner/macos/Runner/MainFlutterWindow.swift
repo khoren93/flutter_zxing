@@ -2,6 +2,7 @@ import Carbon.HIToolbox
 import Cocoa
 import FlutterMacOS
 import PDFKit
+import ServiceManagement
 import UserNotifications
 
 class MainFlutterWindow: NSWindow {
@@ -11,6 +12,9 @@ class MainFlutterWindow: NSWindow {
   private var system: SystemChannel?
   /// Sync's files in iCloud; kept as long as the window.
   private var iCloud: ICloudSyncChannel?
+
+  /// Closing the window leaves the app running in the menu bar.
+  var keepsRunning: Bool { desktopMenu?.keepsRunning ?? false }
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -84,13 +88,28 @@ final class SystemChannel: NSObject {
 }
 
 /// The item in the menu bar with the system-wide keys ⌥⌘S and ⌥⌘V, and the
-/// notification after a scan from them (board ZxsOsMenuBar). The app's Dart
-/// side (lib/platform/desktop_menu.dart) gives the texts, the recent codes
-/// and My codes, and does the scans, over the channel `zxscanner/desktop`.
+/// notification after a scan from them (board ZxsOsMenuBar); Icon in the
+/// menu bar and Open at login (board ZxsSettingsDesktop). The app's Dart
+/// side (lib/platform/desktop_menu.dart, lib/platform/login_item.dart) gives
+/// the texts, the recent codes and My codes, and does the scans, over the
+/// channel `zxscanner/desktop`.
+///
+/// The window is not visible at launch (MainMenu.xib): it comes forward when
+/// the app has finished launching, except at login, where the app starts
+/// quietly in the menu bar with no Dock icon (the accessory activation
+/// policy) until the window is opened. With the icon on, closing the window
+/// takes the Dock icon away again; Open ZXScanner and a click on the Dock
+/// icon bring the window back with it.
 final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
   private let channel: FlutterMethodChannel
   private weak var window: NSWindow?
   private var item: NSStatusItem?
+  /// Icon in the menu bar, as the Dart side last sent it (on until then).
+  private var iconOn = true
+  /// Launched at login: the window stays hidden until the Dart side has
+  /// said whether the icon is on (`show`).
+  private var startedHidden = false
+  private var observers: [NSObjectProtocol] = []
   private var texts: [String: String] = [:]
   private var recent: [[String: String]] = []
   /// My codes, in their order: the id opened and the title shown.
@@ -107,9 +126,21 @@ final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
     channel.setMethodCallHandler { [weak self] call, result in
       result(self?.handle(call))
     }
+    let center = NotificationCenter.default
+    observers.append(
+      center.addObserver(
+        forName: NSApplication.didFinishLaunchingNotification, object: nil, queue: .main
+      ) { [weak self] _ in self?.launched() })
+    observers.append(
+      center.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) {
+        [weak self] _ in self?.windowClosing()
+      })
   }
 
   deinit {
+    for observer in observers {
+      NotificationCenter.default.removeObserver(observer)
+    }
     for key in hotKeys {
       UnregisterEventHotKey(key)
     }
@@ -118,22 +149,102 @@ final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
     }
   }
 
-  /// `show` replies what the system gave: the item and both keys.
+  /// Closing the window keeps the app running: the icon is there.
+  var keepsRunning: Bool { item != nil }
+
+  /// Brings [window] forward, with the Dock icon an app with a window has.
+  static func bringForward(_ window: NSWindow) {
+    if NSApp.activationPolicy() != .regular {
+      NSApp.setActivationPolicy(.regular)
+    }
+    NSApp.activate(ignoringOtherApps: true)
+    window.makeKeyAndOrderFront(nil)
+  }
+
+  /// At login (an item of Open at login) the app starts without its window
+  /// and without a Dock icon; `--autostart` does the same by hand.
+  private func launched() {
+    let event = NSAppleEventManager.shared().currentAppleEvent
+    let atLogin =
+      (event?.eventID == AEEventID(kAEOpenApplication)
+        && event?.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue
+          == OSType(keyAELaunchedAsLogInItem))
+      || ProcessInfo.processInfo.arguments.contains("--autostart")
+    guard let window else { return }
+    if atLogin {
+      startedHidden = true
+      NSApp.setActivationPolicy(.accessory)
+      // Flutter draws only in a window on screen, and the Dart side needs
+      // its first frames to show the menu bar item: the window is there,
+      // but clear, until `show`.
+      window.alphaValue = 0
+      window.ignoresMouseEvents = true
+      window.orderFrontRegardless()
+    } else {
+      DesktopMenu.bringForward(window)
+    }
+  }
+
+  /// The window closes and the app stays in the menu bar: no Dock icon.
+  private func windowClosing() {
+    if keepsRunning {
+      NSApp.setActivationPolicy(.accessory)
+    }
+  }
+
+  /// Puts the item in the menu bar, or takes it away, as [iconOn] says.
+  private func placeIcon() {
+    if iconOn, item == nil {
+      let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+      let image = NSImage(systemSymbolName: "qrcode.viewfinder", accessibilityDescription: "ZXScanner")
+      image?.isTemplate = true
+      item.button?.image = image
+      self.item = item
+      rebuild()
+    } else if !iconOn, let item {
+      NSStatusBar.system.removeStatusItem(item)
+      self.item = nil
+    }
+  }
+
+  /// `show` replies what the system gave: the item and both keys; the item
+  /// is there only while `icon` has it on.
   private func handle(_ call: FlutterMethodCall) -> Any? {
     switch call.method {
     case "show":
       texts = call.arguments as? [String: String] ?? [:]
-      if item == nil {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        let image = NSImage(systemSymbolName: "qrcode.viewfinder", accessibilityDescription: "ZXScanner")
-        image?.isTemplate = true
-        item.button?.image = image
-        self.item = item
+      if hotKeys.isEmpty && handler == nil {
         registerKeys()
         UNUserNotificationCenter.current().delegate = self
       }
+      placeIcon()
       rebuild()
-      return ["tray": item != nil, "keys": hotKeys.count == 2]
+      if startedHidden, let window {
+        // Started at login: the clear window goes, and with no icon to
+        // open it from, it shows.
+        startedHidden = false
+        window.orderOut(nil)
+        window.alphaValue = 1
+        window.ignoresMouseEvents = false
+        if item == nil {
+          openApp()
+        }
+      }
+      return ["tray": true, "keys": hotKeys.count == 2]
+    case "icon":
+      iconOn = call.arguments as? Bool ?? true
+      if !texts.isEmpty {
+        placeIcon()
+      }
+    case "login":
+      return loginStatus()
+    case "setLogin":
+      setLogin(call.arguments as? Bool ?? false)
+      return loginStatus()
+    case "loginSettings":
+      if #available(macOS 13.0, *) {
+        SMAppService.openSystemSettingsLoginItems()
+      }
     case "recent":
       recent = call.arguments as? [[String: String]] ?? []
       rebuild()
@@ -228,8 +339,40 @@ final class DesktopMenu: NSObject, UNUserNotificationCenterDelegate {
   }
 
   @objc private func openApp() {
-    NSApp.activate(ignoringOtherApps: true)
-    window?.makeKeyAndOrderFront(nil)
+    if let window {
+      DesktopMenu.bringForward(window)
+    }
+  }
+
+  // MARK: Open at login
+
+  /// The app itself as a login item (SMAppService, macOS 13 and later; it
+  /// works in the sandbox). Before 13 there is none: the row is hidden.
+  private func loginStatus() -> [String: Any] {
+    guard #available(macOS 13.0, *) else {
+      return ["available": false, "state": "off"]
+    }
+    let state: String
+    switch SMAppService.mainApp.status {
+    case .enabled: state = "on"
+    case .requiresApproval: state = "needsApproval"
+    default: state = "off"
+    }
+    return ["available": true, "state": state]
+  }
+
+  private func setLogin(_ on: Bool) {
+    guard #available(macOS 13.0, *) else { return }
+    do {
+      if on {
+        try SMAppService.mainApp.register()
+      } else {
+        try SMAppService.mainApp.unregister()
+      }
+    } catch {
+      // The status read after this tells the Dart side where it stands.
+      NSLog("ZXScanner: Open at login: \(error.localizedDescription)")
+    }
   }
 
   @objc private func quit() { NSApp.terminate(nil) }

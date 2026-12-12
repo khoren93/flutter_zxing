@@ -3,7 +3,19 @@ import FlutterMacOS
 
 @main
 class AppDelegate: FlutterAppDelegate {
+  /// With Icon in the menu bar on, closing the window leaves the app in the
+  /// menu bar, its keys working; off, it quits as the window closes.
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+    return !((mainFlutterWindow as? MainFlutterWindow)?.keepsRunning ?? false)
+  }
+
+  /// A click on the Dock icon brings the window back.
+  override func applicationShouldHandleReopen(
+    _ sender: NSApplication, hasVisibleWindows flag: Bool
+  ) -> Bool {
+    if !flag, let window = mainFlutterWindow {
+      DesktopMenu.bringForward(window)
+    }
     return true
   }
 
@@ -22,8 +34,9 @@ class AppDelegate: FlutterAppDelegate {
     }
     EntryLinks.shared.open(
       urls.filter { !$0.isFileURL } + (files.isEmpty ? [] : [SharedInbox.link]))
-    NSApp.activate(ignoringOtherApps: true)
-    mainFlutterWindow?.makeKeyAndOrderFront(nil)
+    if let window = mainFlutterWindow {
+      DesktopMenu.bringForward(window)
+    }
   }
 }
 
