@@ -26,6 +26,7 @@ import '../../ui/icons.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../history/history_state.dart' show formatOf;
 import '../import/import_start.dart' show showNotice;
 import '../result/result_code.dart' show barcodeOfRow;
 import 'by_format.dart';
@@ -263,7 +264,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
           }
         }
       }
-      final BarcodeFormat? format = formatNamed(row.format);
+      final BarcodeFormat? format = formatOf(row.format);
       if (format != null && _draft.kind.formats.contains(format)) {
         _draft = _draft.withFormat(format);
       }

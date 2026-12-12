@@ -19,6 +19,7 @@ import '../../../ui/icons.dart';
 import '../../../ui/surfaces.dart';
 import '../../../ui/theme.dart';
 import '../../../ui/tokens.dart';
+import '../../import/import_start.dart' show showNotice;
 import '../../settings/pdf_font.dart';
 import '../code_image.dart';
 import '../create_widgets.dart';
@@ -119,19 +120,19 @@ class _LabelSheetPageState extends ConsumerState<LabelSheetPage> {
           'labels-${paper.code.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-')}.pdf';
       final bool ok = await send(pdf, name);
       if (mounted && ok && done != null) {
-        showCreateNotice(context, done);
+        showNotice(context, done);
       }
     } on BarcodeWriteException {
       if (mounted) {
-        showCreateNotice(context, l.labelsItemFailed);
+        showNotice(context, l.labelsItemFailed);
       }
     } on ArgumentError {
       if (mounted) {
-        showCreateNotice(context, l.labelsNoRoom);
+        showNotice(context, l.labelsNoRoom);
       }
     } on Object {
       if (mounted) {
-        showCreateNotice(context, l.createExportFailed);
+        showNotice(context, l.createExportFailed);
       }
     } finally {
       if (mounted) {

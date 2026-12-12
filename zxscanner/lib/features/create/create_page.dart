@@ -17,6 +17,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../history/history_state.dart' show formatLabel;
 import 'by_format.dart';
 import 'code_image.dart';
 import 'create_data.dart';
@@ -169,7 +170,7 @@ class _MadeRow extends StatelessWidget {
     return ZxRow(
       leading: CodeThumb(row: row),
       title: row.title.isEmpty ? what : row.title,
-      detail: '$what · ${formatNamed(row.format)?.displayName ?? row.format}',
+      detail: '$what · ${formatLabel(row.format)}',
       trailing: Text(
         when,
         style: ZxTheme.of(context).text.rowDetail

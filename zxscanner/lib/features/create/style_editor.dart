@@ -24,6 +24,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../import/import_start.dart' show showNotice;
 import 'code_design.dart';
 import 'code_image.dart';
 import 'colours.dart';
@@ -173,7 +174,7 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
       ),
     );
     if ((saved ?? false) && mounted) {
-      showCreateNotice(context, context.l10n.createStyleSaved);
+      showNotice(context, context.l10n.createStyleSaved);
     }
   }
 
@@ -567,7 +568,7 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
         png = await ref.read(codeFilesProvider).pickLogo();
       } on FileTooLarge catch (e) {
         if (context.mounted) {
-          showCreateNotice(context, l.fileTooLarge(e.name, e.limit.megabytes));
+          showNotice(context, l.fileTooLarge(e.name, e.limit.megabytes));
         }
         return;
       }

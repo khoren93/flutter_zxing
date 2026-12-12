@@ -21,6 +21,7 @@ import '../../ui/icons.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../import/import_start.dart' show showNotice;
 import 'code_image.dart';
 import 'create_data.dart';
 import 'create_fields.dart';
@@ -411,7 +412,7 @@ class _MyCode extends ConsumerWidget {
                         onPressed: () async {
                           await ref.read(systemActionsProvider).copy(password);
                           if (context.mounted) {
-                            showCreateNotice(context, l.createPasswordCopied);
+                            showNotice(context, l.createPasswordCopied);
                           }
                         },
                       ),

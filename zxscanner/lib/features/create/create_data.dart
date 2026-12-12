@@ -9,6 +9,7 @@ import '../../data/history.dart';
 import '../../data/library.dart';
 import '../../data/providers.dart';
 import '../../platform/code_maker.dart';
+import '../history/history_state.dart';
 import 'code_design.dart';
 import 'create_draft.dart';
 import 'create_kinds.dart';
@@ -78,15 +79,11 @@ final class SavedDesign {
   });
 }
 
-/// The format a row names, or `null` for one this version does not know.
-BarcodeFormat? formatNamed(String name) =>
-    BarcodeFormat.values.asNameMap()[name];
-
 /// How to draw a History row again; `null` when it cannot be: a one-time
 /// password keeps no secret, so it has no payload. The error correction is
 /// the one its kind's standard fixes, else the one of its design.
 CodeSpec? specOfRow(CodeRow row) {
-  final BarcodeFormat? format = formatNamed(row.format);
+  final BarcodeFormat? format = formatOf(row.format);
   final Uint8List? bytes = row.kind == 'binary' ? row.bytes : null;
   if (format == null || !format.canWrite) {
     return null;

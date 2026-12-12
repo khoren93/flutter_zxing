@@ -21,6 +21,7 @@ import '../../../ui/icons.dart';
 import '../../../ui/surfaces.dart';
 import '../../../ui/theme.dart';
 import '../../../ui/tokens.dart';
+import '../../import/import_start.dart' show showNotice;
 import '../../settings/pdf_font.dart';
 import '../code_design.dart';
 import '../code_image.dart';
@@ -200,7 +201,7 @@ class ManyCodesPageState extends ConsumerState<ManyCodesPage> {
       file = await ref.read(codeFilesProvider).pickFile();
     } on FileTooLarge catch (e) {
       if (mounted) {
-        showCreateNotice(context, l.fileTooLarge(e.name, e.limit.megabytes));
+        showNotice(context, l.fileTooLarge(e.name, e.limit.megabytes));
       }
       return;
     }
@@ -212,7 +213,7 @@ class ManyCodesPageState extends ConsumerState<ManyCodesPage> {
       utf8.decode(file.bytes, allowMalformed: true),
     );
     if (csv.rows.isEmpty) {
-      showCreateNotice(context, l.labelsCsvEmpty);
+      showNotice(context, l.labelsCsvEmpty);
       return;
     }
     _update(() {
@@ -269,11 +270,11 @@ class ManyCodesPageState extends ConsumerState<ManyCodesPage> {
       final Uint8List pdf = await maker.labelSheetPdf(sheet, items, font: font);
       final bool saved = await files.save(pdf, 'codes.pdf', 'application/pdf');
       if (mounted && saved) {
-        showCreateNotice(context, l.createFileSaved);
+        showNotice(context, l.createFileSaved);
       }
     } on Object {
       if (mounted) {
-        showCreateNotice(context, l.createExportFailed);
+        showNotice(context, l.createExportFailed);
       }
     } finally {
       if (mounted) {

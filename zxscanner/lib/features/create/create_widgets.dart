@@ -10,7 +10,6 @@ import '../../ui/large_content.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
-import '../import/import_start.dart' show showNotice;
 import 'create_draft.dart';
 
 /// The top of a Create page: back, a title and actions.
@@ -436,7 +435,3 @@ class CreateConfirm extends StatelessWidget {
     );
   }
 }
-
-/// A short message at the bottom of the window.
-void showCreateNotice(BuildContext context, String text) =>
-    showNotice(context, text);
