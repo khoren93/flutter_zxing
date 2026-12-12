@@ -1012,6 +1012,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultVersion => 'Version';
 
   @override
+  String get resultMask => 'Mask';
+
+  @override
+  String get resultMaskDetail =>
+      'The pattern over the modules, 0–7: each maker picks its own, so one text can look different';
+
+  @override
   String get resultEcLevel => 'Error correction';
 
   @override

@@ -1753,6 +1753,18 @@ abstract class AppLocalizations {
   /// **'Version'**
   String get resultVersion;
 
+  /// Technical details: the mask of a QR code, a number 0 to 7.
+  ///
+  /// In en, this message translates to:
+  /// **'Mask'**
+  String get resultMask;
+
+  /// Technical details: under the mask number, what the mask is.
+  ///
+  /// In en, this message translates to:
+  /// **'The pattern over the modules, 0–7: each maker picks its own, so one text can look different'**
+  String get resultMaskDetail;
+
   /// Technical details: the error correction level.
   ///
   /// In en, this message translates to:

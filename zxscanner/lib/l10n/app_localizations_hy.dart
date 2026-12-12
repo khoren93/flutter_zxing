@@ -1012,6 +1012,13 @@ class AppLocalizationsHy extends AppLocalizations {
   String get resultVersion => 'Տարբերակ';
 
   @override
+  String get resultMask => 'Դիմակ';
+
+  @override
+  String get resultMaskDetail =>
+      'Մոդուլների վրայի նախշը, 0–7. ամեն ստեղծող ընտրում է իրենը, ուստի նույն տեքստը կարող է տարբեր տեսք ունենալ';
+
+  @override
   String get resultEcLevel => 'Սխալների ուղղում';
 
   @override

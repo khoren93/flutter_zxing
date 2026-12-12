@@ -276,6 +276,8 @@
   "resultMissing": "Այս կոդն այլևս Պատմության մեջ չէ։",
   "resultContent": "Բովանդակություն",
   "resultVersion": "Տարբերակ",
+  "resultMask": "Դիմակ",
+  "resultMaskDetail": "Մոդուլների վրայի նախշը, 0–7. ամեն ստեղծող ընտրում է իրենը, ուստի նույն տեքստը կարող է տարբեր տեսք ունենալ",
   "resultEcLevel": "Սխալների ուղղում",
   "resultTurned": "Պտույտ",
   "resultMirrored": "Հայելային",

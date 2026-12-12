@@ -12,6 +12,7 @@ import '../../app/layout.dart';
 import '../../app/routes.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
+import '../../data/qr_format.dart';
 import '../../platform/capabilities.dart';
 import '../../platform/code_maker.dart' show CodeSpec;
 import '../../platform/system_actions.dart';
@@ -1411,6 +1412,8 @@ class ResultDetailsView extends ConsumerWidget {
       ResultField(l10n.resultContent, texts.kindOf(code.content)),
       if (b.version case final String v) ResultField(l10n.resultVersion, v),
       if (b.ecLevel case final String ec) ResultField(l10n.resultEcLevel, ec),
+      if (qrMaskOf(b, row?.picture) case final int mask)
+        ResultField(l10n.resultMask, '$mask', detail: l10n.resultMaskDetail),
       if (told) ...<ResultField>[
         ResultField(l10n.resultTurned, '${b.rotation}°'),
         ResultField(

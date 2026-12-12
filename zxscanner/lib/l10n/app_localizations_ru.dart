@@ -1023,6 +1023,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resultVersion => 'Версия';
 
   @override
+  String get resultMask => 'Маска';
+
+  @override
+  String get resultMaskDetail =>
+      'Узор поверх модулей, 0–7: генераторы выбирают его по-своему, поэтому один и тот же текст может выглядеть по-разному';
+
+  @override
   String get resultEcLevel => 'Коррекция ошибок';
 
   @override
