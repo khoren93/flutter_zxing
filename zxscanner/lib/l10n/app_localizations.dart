@@ -5305,6 +5305,18 @@ abstract class AppLocalizations {
   /// **'Auto'**
   String get labelsAuto;
 
+  /// Label sheet: the label the first code goes on, to reuse a partly used sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Start at label'**
+  String get labelsStartAt;
+
+  /// Under Start at label: the labels before it stay blank.
+  ///
+  /// In en, this message translates to:
+  /// **'Skips labels already used on this sheet'**
+  String get labelsStartAtDetail;
+
   /// Label of the order the codes fill the labels in.
   ///
   /// In en, this message translates to:

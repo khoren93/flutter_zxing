@@ -181,13 +181,15 @@ final class LabelPaper {
     math.max(0, bottom),
   );
 
-  /// The layout of a sheet of codes on this paper.
+  /// The layout of a sheet of codes on this paper; [startAt] is the label
+  /// the first code goes on, from 1 (see [BarcodeLabelSheet.startAt]).
   BarcodeLabelSheet sheet({
     BarcodeWriter writer = const BarcodeWriter(BarcodeFormat.qrCode),
     BarcodeStyle style = BarcodeStyle.classic,
     bool caption = true,
     double? codeSize,
     LabelOrder order = LabelOrder.rows,
+    int startAt = 1,
   }) => BarcodeLabelSheet(
     paper: paper,
     columns: columns,
@@ -203,6 +205,7 @@ final class LabelPaper {
     writer: writer,
     style: style,
     order: order,
+    startAt: startAt,
   );
 
   /// Whether [query] names this paper: its number, another number of the

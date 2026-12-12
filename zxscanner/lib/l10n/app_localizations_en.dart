@@ -3100,6 +3100,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelsAuto => 'Auto';
 
   @override
+  String get labelsStartAt => 'Start at label';
+
+  @override
+  String get labelsStartAtDetail => 'Skips labels already used on this sheet';
+
+  @override
   String get labelsOrder => 'Order';
 
   @override

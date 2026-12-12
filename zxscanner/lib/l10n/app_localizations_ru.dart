@@ -3146,6 +3146,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get labelsAuto => 'Авто';
 
   @override
+  String get labelsStartAt => 'Начать с этикетки';
+
+  @override
+  String get labelsStartAtDetail =>
+      'Пропускает этикетки, уже использованные на этом листе';
+
+  @override
   String get labelsOrder => 'Порядок';
 
   @override

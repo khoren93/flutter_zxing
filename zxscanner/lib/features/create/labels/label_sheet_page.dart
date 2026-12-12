@@ -51,6 +51,10 @@ class _LabelSheetPageState extends ConsumerState<LabelSheetPage> {
   /// The longer side of each code in millimetres; `null` as large as fits.
   double? _codeSize;
   LabelOrder _order = LabelOrder.rows;
+
+  /// The label the first code goes on, from 1: the ones before it are
+  /// already used. Kept within the paper's labels.
+  int _startAt = 1;
   bool _busy = false;
   double? _progress;
 
@@ -60,6 +64,7 @@ class _LabelSheetPageState extends ConsumerState<LabelSheetPage> {
     caption: batch.caption,
     codeSize: _codeSize,
     order: _order,
+    startAt: math.min(_startAt, paper.columns * paper.rows),
   );
 
   /// Makes the PDF and hands it to [send].
@@ -162,6 +167,7 @@ class _LabelSheetPageState extends ConsumerState<LabelSheetPage> {
     final double longest = math.max(paper.labelWidth, paper.labelHeight);
     final double step = longest > 60 ? 5 : 2;
     final double? size = _codeSize;
+    final int startAt = sheet.startAt;
     final String pdfLabel = _progress != null
         ? l.labelsMaking((_progress! * 100).round())
         : l.labelsPdfPages(pages);
@@ -244,6 +250,21 @@ class _LabelSheetPageState extends ConsumerState<LabelSheetPage> {
         ),
         ZxGroup(
           children: <Widget>[
+            ZxRow(
+              title: l.labelsStartAt,
+              detail: l.labelsStartAtDetail,
+              trailing: LabelStepper(
+                key: const ValueKey<String>('labels-start-at'),
+                label: l.labelsStartAt,
+                value: '$startAt',
+                onLess: startAt > 1
+                    ? () => setState(() => _startAt = startAt - 1)
+                    : null,
+                onMore: startAt < sheet.labelsPerPage
+                    ? () => setState(() => _startAt = startAt + 1)
+                    : null,
+              ),
+            ),
             ZxRow(
               title: l.createCodeSize,
               trailing: LabelStepper(
@@ -452,6 +473,7 @@ class LabelSheetPreview extends StatelessWidget {
   Widget _label(ZxTheme zx, int slot, double k) {
     final Rect r = sheet.labelRect(slot);
     final int? index = sheet.itemAt(page, slot, items.length);
+    final bool used = page == 0 && slot < sheet.startAt - 1;
     final String? item = index == null ? null : items[index];
     final double pad = sheet.padding * k;
     final double caption = sheet.caption ? sheet.captionSize * k : 0;
@@ -466,8 +488,15 @@ class LabelSheetPreview extends StatelessWidget {
           borderRadius: BorderRadius.circular(math.min(4, r.height * k / 6)),
           border: Border.all(color: const Color(0x380E1218), width: 0.5),
         ),
-        padding: EdgeInsets.all(pad),
-        child: item == null
+        clipBehavior: Clip.antiAlias,
+        padding: used ? null : EdgeInsets.all(pad),
+        child: used
+            ? const CustomPaint(
+                key: ValueKey<String>('labels-used'),
+                painter: _UsedLabel(),
+                child: SizedBox.expand(),
+              )
+            : item == null
             ? null
             : Column(
                 children: <Widget>[
@@ -506,4 +535,23 @@ class LabelSheetPreview extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A label already used: thin diagonal hatching, as on the board.
+class _UsedLabel extends CustomPainter {
+  const _UsedLabel();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint line = Paint()
+      ..color = const Color(0x120E1218)
+      ..strokeWidth = 2.1;
+    // 45° lines 4.2 apart along the width, across the whole label.
+    for (double x = -size.height; x < size.width; x += 4.2) {
+      canvas.drawLine(Offset(x, size.height), Offset(x + size.height, 0), line);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_UsedLabel oldDelegate) => false;
 }

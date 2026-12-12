@@ -868,6 +868,8 @@
   "labelsChange": "Փոխել",
   "labelsChangePaper": "Թուղթ՝ {name}։ Փոխել",
   "labelsAuto": "Ավտո",
+  "labelsStartAt": "Սկսել պիտակից",
+  "labelsStartAtDetail": "Բաց է թողնում այս թերթի արդեն օգտագործված պիտակները",
   "labelsOrder": "Հերթականություն",
   "labelsOrderRows": "Տողերով",
   "labelsOrderColumns": "Սյունակներով",
