@@ -15,9 +15,10 @@ final class PreviewColors {
   private var pool: CVPixelBufferPool?
   private var poolFormat: (OSType, Int, Int) = (0, 0, 0)
 
-  /// What the preview shows of `pixels`: they themselves, or a copy in BT.601.
+  /// What the preview shows of `pixels`, which `isBt709` has found to be of BT.709: a copy in
+  /// BT.601, or they themselves if there can be none.
   func forPreview(_ pixels: CVPixelBuffer) -> CVPixelBuffer {
-    guard #available(iOS 16, macOS 13, *), PreviewColors.isBt709(pixels) else { return pixels }
+    guard #available(iOS 16, macOS 13, *) else { return pixels }
     return copy(pixels) ?? pixels
   }
 
