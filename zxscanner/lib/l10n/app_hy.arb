@@ -820,6 +820,8 @@
   "createInTheCode": "Կոդում",
   "resultMore": "Ավելին",
   "scanModeCheckIn": "Մուտք ըստ ցուցակի",
+  "scanResultOpen": "Բացել",
+  "scanResultOpenCode": "Բացել կոդի էջը",
   "checkInAdmitted": "Թույլատրված է",
   "checkInAdmittedSub": "Ցուցակում է, առաջին անգամ",
   "checkInAlready": "Արդեն նշված է",

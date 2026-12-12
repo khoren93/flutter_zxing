@@ -2873,6 +2873,12 @@ class AppLocalizationsHy extends AppLocalizations {
   String get scanModeCheckIn => 'Մուտք ըստ ցուցակի';
 
   @override
+  String get scanResultOpen => 'Բացել';
+
+  @override
+  String get scanResultOpenCode => 'Բացել կոդի էջը';
+
+  @override
   String get checkInAdmitted => 'Թույլատրված է';
 
   @override

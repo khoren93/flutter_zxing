@@ -5017,6 +5017,18 @@ abstract class AppLocalizations {
   /// **'Check-in'**
   String get scanModeCheckIn;
 
+  /// On the sheet of a code just scanned: opens the code's page, as History does.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get scanResultOpen;
+
+  /// Screen reader label of the code just scanned: a tap opens its page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the code\'s page'**
+  String get scanResultOpenCode;
+
   /// Verdict: the guest is on the list and not in yet
   ///
   /// In en, this message translates to:

@@ -2908,6 +2908,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scanModeCheckIn => 'Вход по списку';
 
   @override
+  String get scanResultOpen => 'Открыть';
+
+  @override
+  String get scanResultOpenCode => 'Открыть страницу кода';
+
+  @override
   String get checkInAdmitted => 'Допущен';
 
   @override
