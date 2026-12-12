@@ -352,6 +352,23 @@ String timeOfDay(BuildContext context, DateTime time) =>
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
 
+/// [dateTimeStamp] with what it needs of [context] read now, for a name
+/// made later.
+String Function(DateTime time) dateTimeStamper(BuildContext context) {
+  final MaterialLocalizations dates = MaterialLocalizations.of(context);
+  final bool h24 = MediaQuery.alwaysUse24HourFormatOf(context);
+  return (DateTime time) {
+    final DateTime local = time.toLocal();
+    return '${dates.formatMediumDate(local)}, '
+        '${dates.formatTimeOfDay(TimeOfDay.fromDateTime(local), alwaysUse24HourFormat: h24)}';
+  };
+}
+
+/// The date and time of [time] as the system writes them, "Sat, Dec 12,
+/// 2:22 PM": the name of a batch or of an import's folder.
+String dateTimeStamp(BuildContext context, DateTime time) =>
+    dateTimeStamper(context)(time);
+
 /// When [time] was in full: "Today, 14:22".
 String fullWhen(BuildContext context, DateTime time, DateTime now) =>
     context.l10n.historyDayTime(

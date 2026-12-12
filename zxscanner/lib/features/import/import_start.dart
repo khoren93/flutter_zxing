@@ -9,14 +9,14 @@ import '../../app/l10n.dart';
 import '../../app/routes.dart';
 import '../../platform/import_sources.dart';
 import '../../platform/screen_area.dart';
+import '../history/history_state.dart';
 import 'import_models.dart';
 import 'import_session.dart';
 
 /// The words an import saves with, in the language of [context].
 ImportLabels importLabels(BuildContext context) {
   final AppLocalizations l10n = context.l10n;
-  final MaterialLocalizations dates = MaterialLocalizations.of(context);
-  final bool h24 = MediaQuery.alwaysUse24HourFormatOf(context);
+  final String Function(DateTime time) stamp = dateTimeStamper(context);
   return ImportLabels(
     where: (FoundCode code) => code.part
         ? l10n.importPart(code.file)
@@ -27,11 +27,7 @@ ImportLabels importLabels(BuildContext context) {
       if (files.length == 1) {
         return files.single;
       }
-      final DateTime now = DateTime.now();
-      return l10n.importFolderFiles(
-        '${dates.formatMediumDate(now)}, '
-        '${dates.formatTimeOfDay(TimeOfDay.fromDateTime(now), alwaysUse24HourFormat: h24)}',
-      );
+      return l10n.importFolderFiles(stamp(DateTime.now()));
     },
   );
 }
