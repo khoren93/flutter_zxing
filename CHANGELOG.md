@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* The 3.x `ReaderWidget` keeps scanning when the barcode engine failed to
+  start (it starts again on the next frame) instead of stopping for good,
+  and no longer calls `onScan` and the other callbacks for a frame read
+  after it was disposed or its camera changed.
 * The 3.x `readBarcodeImagePath` and `readBarcodesImagePath` no longer
   decode an image too large to read with package:image: they report it,
   as `BarcodeReader` does, instead of filling the memory with it.

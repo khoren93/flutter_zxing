@@ -763,6 +763,10 @@ class _ReaderWidgetState extends State<ReaderWidget>
         );
         if (isMultiScan) {
           final Codes result = await zx.processCameraImageMulti(image, params);
+          // Disposed or another camera meanwhile: nothing to report.
+          if (!mounted || version != _controllerVersion) {
+            return;
+          }
           if (result.codes.isNotEmpty) {
             results = result;
             widget.onMultiScan?.call(result);
@@ -776,6 +780,9 @@ class _ReaderWidgetState extends State<ReaderWidget>
           }
         } else {
           final Code result = await zx.processCameraImage(image, params);
+          if (!mounted || version != _controllerVersion) {
+            return;
+          }
           if (result.isValid) {
             results = Codes(codes: <Code>[result]);
             widget.onScan?.call(result);

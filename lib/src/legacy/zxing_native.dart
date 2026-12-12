@@ -87,15 +87,10 @@ class ZxingNative implements Zxing {
 
   @override
   Future<void> startCameraProcessing() async {
+    // Counted also if the engine fails to start: it starts again on the
+    // next frame, and the caller still calls stopCameraProcessing.
     _cameraUsers++;
-    try {
-      await BarcodeEngine.scanner.warmUp();
-    } on Object {
-      if (_cameraUsers > 0) {
-        _cameraUsers--;
-      }
-      rethrow;
-    }
+    await BarcodeEngine.scanner.warmUp();
   }
 
   @override
