@@ -172,6 +172,110 @@ void main() {
       expect(cameras.running, isNotNull);
     });
   });
+
+  // Processors and Devices show the card of the showcase camera, above
+  // their own controls.
+  for (final tab in ['Processors', 'Devices']) {
+    group('the $tab tab without a picture', () {
+      late ZxFakeCameras cameras;
+      late List<ZxCameraDevice> all;
+      setUp(() {
+        cameras = ZxFakeCameras()..install();
+        all = cameras.devices;
+      });
+      tearDown(() => cameras.uninstall());
+
+      Future<Hub> start(WidgetTester tester) async {
+        await tester.pumpWidget(const ExampleApp());
+        await tester.pump();
+        final hub = HubScope.read(tester.element(find.byType(CameraPage)));
+        await settle(tester, hub);
+        await tester.tap(find.text(tab));
+        await settle(tester, hub);
+        return hub;
+      }
+
+      // The tabs tick and the waiting line turns: end them before the test.
+      Future<void> end(WidgetTester tester, Hub hub) async {
+        await tester.pumpWidget(const SizedBox());
+        await settle(tester, hub);
+      }
+
+      testWidgets('shows nothing while the camera runs', (tester) async {
+        final hub = await start(tester);
+        expect(hub.showcase.value.status, ZxCameraStatus.running);
+        expect(find.byType(ProblemCard), findsNothing);
+        await end(tester, hub);
+      });
+
+      testWidgets('no access: the settings', (tester) async {
+        cameras
+          ..permission = ZxCameraPermission.denied
+          ..answer = ZxCameraPermission.denied;
+        final hub = await start(tester);
+        expect(find.text('Camera access is off'), findsOneWidget);
+        await tester.tap(find.text('Open the settings'));
+        await settle(tester, hub);
+        expect(cameras.openedSettings, 1);
+
+        cameras.permission = ZxCameraPermission.granted;
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await settle(tester, hub);
+        expect(find.byType(ProblemCard), findsNothing);
+        await end(tester, hub);
+      });
+
+      testWidgets('in use by another app: waits', (tester) async {
+        final hub = await start(tester);
+        cameras.interrupt(ZxCameraInterruption.inUse);
+        await settle(tester, hub);
+        expect(find.text('Another app is using the camera'), findsOneWidget);
+        expect(find.text('Waiting for the camera'), findsOneWidget);
+
+        cameras.endInterruption();
+        await settle(tester, hub);
+        expect(find.byType(ProblemCard), findsNothing);
+        await end(tester, hub);
+      });
+
+      testWidgets('no camera: tries again', (tester) async {
+        cameras.devices = [];
+        final hub = await start(tester);
+        expect(find.text('No camera found'), findsOneWidget);
+
+        cameras.devices = all;
+        await tester.tap(find.text('Try again'));
+        await settle(tester, hub);
+        expect(find.byType(ProblemCard), findsNothing);
+        expect(hub.showcase.value.status, ZxCameraStatus.running);
+        await end(tester, hub);
+      });
+
+      testWidgets('failed: the details, and tries again', (tester) async {
+        cameras.openError = const ZxCameraException(
+          ZxCameraErrorCode.failed,
+          'The driver stopped',
+        );
+        final hub = await start(tester);
+        expect(find.text('The camera could not start'), findsOneWidget);
+        await tester.tap(find.text('Details for developers'));
+        await tester.pump();
+        expect(find.textContaining('The driver stopped'), findsOneWidget);
+
+        cameras.openError = null;
+        await tester.tap(find.text('Try again'));
+        await settle(tester, hub);
+        expect(find.byType(ProblemCard), findsNothing);
+        expect(hub.showcase.value.status, ZxCameraStatus.running);
+        await end(tester, hub);
+      });
+    });
+  }
 }
 
 /// Lets the hub and the camera finish what they do.

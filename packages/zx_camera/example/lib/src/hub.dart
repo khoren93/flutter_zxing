@@ -74,7 +74,7 @@ class Hub extends ChangeNotifier with WidgetsBindingObserver {
     _settle();
   }
 
-  /// Opens the Camera tab's camera anew, after it failed.
+  /// Opens the camera of the screen on view anew, after it failed.
   void retry() {
     _again = true;
     _settle();
@@ -127,9 +127,11 @@ class Hub extends ChangeNotifier with WidgetsBindingObserver {
         notifyListeners();
       }
     }
+    final status = showcase.value.status;
     if (_visible &&
         _area == Area.showcase &&
-        showcase.value.status == ZxCameraStatus.closed) {
+        (status == ZxCameraStatus.closed ||
+            (again && status == ZxCameraStatus.failed))) {
       await showcase.open().catchError((_) {});
     }
   }

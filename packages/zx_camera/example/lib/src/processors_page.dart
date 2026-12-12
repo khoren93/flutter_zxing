@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zx_camera/zx_camera.dart';
 
 import 'brightness.dart';
+import 'camera_problem.dart';
 import 'hub.dart';
 import 'look.dart';
 import 'showcase.dart';
@@ -181,6 +182,7 @@ class _ProcessorsPageState extends State<ProcessorsPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
           children: [
+            const ShowcaseProblem(gap: 10),
             _Card(
               title: 'Brightness',
               detail: brightnessDetail,

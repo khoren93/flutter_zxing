@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:zx_camera/zx_camera.dart';
 
+import 'camera_problem.dart';
 import 'dropdown.dart';
 import 'hub.dart';
 import 'look.dart';
@@ -118,6 +119,7 @@ class _DevicesPageState extends State<DevicesPage> {
             padding: EdgeInsets.fromLTRB(2, 0, 2, 14),
             child: Text('Devices and modes', style: Txt.title),
           ),
+          const ShowcaseProblem(gap: 16),
           Dropdown<String>(
             label: 'Camera',
             value: device?.id,
