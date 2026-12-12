@@ -42,6 +42,11 @@ Color? signColour(LogoSign sign) => switch (sign) {
   _ => null,
 };
 
+/// The logo of a service's profile code: a fifth of the code, as in
+/// Telegram's own, which keeps error correction at Q
+/// (`BarcodeLogo.neededErrorCorrection`) and the code the service makes.
+const double profileLogoSize = 0.2;
+
 /// A new code of [service] made to look like the service's own profile
 /// code: [base] (the default style, or the classic one) with the
 /// service's round logo in the middle and a profile card with [caption],
@@ -59,7 +64,7 @@ CodeDesign servicePreset(
   return base.copyWith(
     logo: () => LogoDesign(
       sign: sign,
-      size: base.logo?.size ?? logoSize,
+      size: base.logo?.size ?? profileLogoSize,
       round: true,
       color: signColour(sign),
     ),

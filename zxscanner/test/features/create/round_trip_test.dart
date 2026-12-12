@@ -126,7 +126,8 @@ void main() {
         final BarcodeStyle style = design.toStyle();
         expect(
           style.autoErrorCorrection(spec.format),
-          ErrorCorrection.high,
+          // A fifth of the code, as in Telegram's own profile code: Q.
+          ErrorCorrection.quartile,
           reason: service.name,
         );
         // A level below what the logo needs gives way to Auto.

@@ -41,6 +41,22 @@ Future<void> openServices(WidgetTester tester) async {
 }
 
 void main() {
+  test(
+    "a service's profile code keeps error correction at Q, as Telegram's",
+    () {
+      final CodeDesign d = servicePreset(
+        const CodeDesign(),
+        LinkService.telegram,
+        caption: '@khoren93',
+      );
+      expect(d.logo?.size, profileLogoSize);
+      expect(
+        d.toStyle().autoErrorCorrection(BarcodeFormat.qrCode),
+        ErrorCorrection.quartile,
+      );
+    },
+  );
+
   group('a service preset', () {
     test('puts the round logo in its colour and a profile card on the '
         'style, keeping its colours', () {
