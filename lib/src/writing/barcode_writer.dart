@@ -290,8 +290,8 @@ final class BarcodeWriter {
   /// Creates a copy with the given fields replaced.
   ///
   /// A `null` argument keeps the field, so `copyWith` cannot set
-  /// [errorCorrection], [version] or [zxingOptions] back to `null`. Create
-  /// a new writer for that.
+  /// [errorCorrection], [version], [showText] or [zxingOptions] back to
+  /// `null`. Create a new writer for that.
   BarcodeWriter copyWith({
     BarcodeFormat? format,
     ErrorCorrection? errorCorrection,

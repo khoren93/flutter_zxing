@@ -65,8 +65,9 @@ bool isQrIban(String iban) {
   return iid != null && iid >= 30000 && iid <= 31999;
 }
 
-/// CRC-16/CCITT-FALSE (polynomial 0x1021, start 0xFFFF) of [text]'s UTF-8
-/// bytes, as four upper case hex digits: the checksum of EMVCo QR codes.
+/// CRC-16/CCITT-FALSE (polynomial 0x1021, start 0xFFFF) of [bytes] (the
+/// payload's UTF-8 bytes), as four upper case hex digits: the checksum of
+/// EMVCo QR codes.
 String emvCrc(List<int> bytes) {
   int crc = 0xFFFF;
   for (final int byte in bytes) {

@@ -173,7 +173,7 @@ bool _numeric(String ai) =>
 
 final RegExp _gs1DateDigits = RegExp(r'^\d{6}$');
 
-/// The date of a GS1 date field (`YYMMDD`: AI 11, 13, 15, 16, 17), or
+/// The date of a GS1 date field (`YYMMDD`: AI 11, 12, 13, 15, 16, 17), or
 /// `null` if [value] is not one.
 ///
 /// The century follows GS1 General Specifications 7.12: a year more than
