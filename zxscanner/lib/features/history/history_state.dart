@@ -215,6 +215,7 @@ const List<String> moreKinds = <String>[
   'wifiDpp',
   'smartHome',
   'boardingPass',
+  'driverLicense',
   'vin',
   'gs1',
   'binary',

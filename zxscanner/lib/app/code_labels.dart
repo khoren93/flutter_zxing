@@ -22,11 +22,7 @@ final class AppCodeLabels implements CodeLabels {
 
   factory AppCodeLabels.of(BuildContext context) =>
       AppCodeLabels(<String, String>{
-        for (final String k in <String>[
-          ...mainKinds,
-          ...moreKinds,
-          'driverLicense',
-        ])
+        for (final String k in <String>[...mainKinds, ...moreKinds])
           k: kindLabel(context, k),
       });
 
