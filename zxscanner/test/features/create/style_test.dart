@@ -276,7 +276,8 @@ void main() {
         matching: find.bySemanticsLabel('Profile'),
       ),
     );
-    expect(find.text('@your_name'), findsOneWidget);
+    // The card's text is the network's name, not a sample.
+    expect(find.text('Studio 5G'), findsWidgets);
     await tapVisible(tester, find.bySemanticsLabel('Regular').last);
     await tapVisible(tester, find.bySemanticsLabel('Spaced').last);
     // Shadow is on in a profile card: off and on again.
@@ -295,7 +296,7 @@ void main() {
       'round': true,
     });
     final Map<String, Object?> frame = style['frame']! as Map<String, Object?>;
-    expect(frame['below'], '@your_name');
+    expect(frame['below'], 'Studio 5G');
     expect(frame['shadow'], isTrue);
     expect(frame['lettering'], 'spaced');
 
@@ -309,7 +310,7 @@ void main() {
       final (String kind, BarcodeStyle drawn) = maker.drawn.last;
       expect(kind, format.toLowerCase());
       expect(drawn.card!.elevation, 0.04);
-      expect(drawn.caption!.text, '@your_name');
+      expect(drawn.caption!.text, 'Studio 5G');
       expect(drawn.caption!.letterSpacing, 0.12);
       expect(
         drawn.logo!.image,
@@ -340,5 +341,98 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Export'));
     await tester.pumpAndSettle();
     expect(savedStyle((await rows(c)).single)['modules'], 'rounded');
+  });
+
+  testWidgets('a profile card says the handle and follows the form until '
+      'its text is edited', (WidgetTester tester) async {
+    final FakeCodeMaker maker = FakeCodeMaker();
+    final ProviderContainer c = await pumpApp(tester, maker: maker);
+    await open(tester, c, createKindsPath);
+    await tester.ensureVisible(find.bySemanticsLabel('Telegram'));
+    await tester.tap(find.bySemanticsLabel('Telegram'));
+    await tester.pumpAndSettle();
+    await type(tester, field('link', 'value'), 'durov');
+    await openStyle(tester);
+    await pickPart(tester, 'Frame');
+    await tapVisible(
+      tester,
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('create-frame-templates')),
+        matching: find.bySemanticsLabel('Profile'),
+      ),
+    );
+    expect(find.text('@durov'), findsWidgets);
+    await tester.tap(find.bySemanticsLabel('Done'));
+    await tester.pumpAndSettle();
+
+    // A whole link names the same handle; the card follows.
+    await type(tester, field('link', 'value'), 'https://t.me/pavel');
+    await openStyle(tester);
+    await pickPart(tester, 'Frame');
+    final Finder below = find.descendant(
+      of: find.byKey(const ValueKey<String>('create-frame-below')),
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(below).controller.text, '@pavel');
+    // Text of one's own stays.
+    await tester.ensureVisible(below);
+    await tester.enterText(below, 'Pavel D.');
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Done'));
+    await tester.pumpAndSettle();
+    await type(tester, field('link', 'value'), 'durov');
+    await tester.tap(find.bySemanticsLabel('Export'));
+    await tester.pumpAndSettle();
+    final Map<String, Object?> frame =
+        savedStyle((await rows(c)).single)['frame']! as Map<String, Object?>;
+    expect(frame['below'], 'Pavel D.');
+    await endApp(tester);
+  });
+
+  testWidgets('error correction: Auto shows its level, a level chosen is '
+      'kept and encoded, unless too little for the logo', (
+    WidgetTester tester,
+  ) async {
+    final FakeCodeMaker maker = FakeCodeMaker();
+    final ProviderContainer c = await pumpApp(tester, maker: maker);
+    await open(tester, c, createFormPath('wifi'));
+    await fillWifi(tester);
+    await openStyle(tester);
+    await pickPart(tester, 'Logo');
+    expect(find.text('Auto · M'), findsOneWidget);
+    Finder choice(String label) => find.descendant(
+      of: find.byType(CompositedTransformFollower),
+      matching: find.text(label),
+    );
+    await tapVisible(tester, find.bySemanticsLabel('Error correction').last);
+    expect(choice('L'), findsOneWidget);
+    await tester.tap(choice('Q'));
+    await tester.pumpAndSettle();
+    expect(find.text('Q'), findsOneWidget);
+
+    // A large logo needs H: Q is not enough, and not offered.
+    await tester.tap(find.bySemanticsLabel('Wi‑Fi').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Q is too little for this logo: H is used'),
+      findsOneWidget,
+    );
+    expect(find.text('Auto · H'), findsOneWidget);
+    await tapVisible(tester, find.bySemanticsLabel('Error correction').last);
+    expect(choice('Q'), findsNothing);
+    expect(choice('H'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    // A small logo lets Q through again.
+    await tapVisible(tester, find.bySemanticsLabel('12 %'));
+    expect(find.text('Q'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Done'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Export'));
+    await tester.pumpAndSettle();
+    expect(savedStyle((await rows(c)).single)['ecc'], 'quartile');
+    expect(maker.encoded.last.errorCorrection, ErrorCorrection.quartile);
+    await endApp(tester);
   });
 }

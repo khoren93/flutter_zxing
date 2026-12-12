@@ -4040,4 +4040,40 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get settingsOpenAtLoginSystem =>
       'Միացրեք Կարգավորումներ › Հավելվածներ › Գործարկում բաժնում';
+
+  @override
+  String get createEcc => 'Սխալների ուղղում';
+
+  @override
+  String createEccAuto(String level) {
+    return 'Ավտո · $level';
+  }
+
+  @override
+  String get createEccAutoDetail => 'Խորհուրդ է տրվում';
+
+  @override
+  String get createEccAutoLogo => 'Խորհուրդ է տրվում՝ որքան պետք է լոգոյին';
+
+  @override
+  String createEccRestores(int percent) {
+    return 'Վերականգնում է կոդի $percent %-ը';
+  }
+
+  @override
+  String get createEccDetail =>
+      'Ավելին՝ կարդացվում է քերծվածքներով և լոգոյի տակ, պակասը՝ կոդն ավելի նոսր է';
+
+  @override
+  String createEccTooLow(String chosen, String level) {
+    return '$chosen-ը քիչ է այս լոգոյի համար՝ օգտագործվում է $level';
+  }
+
+  @override
+  String createEccFixed(String level) {
+    return '$level, ինչպես պահանջում է վճարման ստանդարտը';
+  }
+
+  @override
+  String get createEccAutoPlain => 'Ավտո';
 }

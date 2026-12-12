@@ -18,6 +18,13 @@ Color textColorOf(BarcodeStyle style) =>
 /// Line height of captions, as a multiple of the font size.
 const double captionLineHeight = 1.25;
 
+/// The height of capital letters, as a fraction of the font size: about
+/// right for the common sans fonts (Roboto 0.71, SF Pro 0.71, Inter 0.73).
+/// Text in a card is centred on its capitals, from their tops to the
+/// baseline, not on its line box, whose room for accents and descenders
+/// would set it off centre.
+const double capHeightRatio = 0.7;
+
 /// A caption or title, laid out: the text, its box and font in modules.
 final class FrameText {
   FrameText._(this.caption, this.rect, this.fontSize, this.style, this.lines);
@@ -36,6 +43,23 @@ final class FrameText {
   /// The lines as wrapped, with the baseline of each from the box's top, in
   /// modules: for the SVG, which does not wrap.
   final List<(String, double)> lines;
+
+  /// The top of the capitals of the first line, from the box's top, in
+  /// modules.
+  double get inkTop =>
+      lines.isEmpty ? 0 : lines.first.$2 - fontSize * capHeightRatio;
+
+  /// The baseline of the last line, from the box's top, in modules.
+  double get inkBottom => lines.isEmpty ? rect.height : lines.last.$2;
+
+  /// This text with its box's top at [top].
+  FrameText _at(double top) => FrameText._(
+    caption,
+    Rect.fromLTWH(rect.left, top, rect.width, rect.height),
+    fontSize,
+    style,
+    lines,
+  );
 
   /// A painter for [scale] pixels per module, laid out to the box's width.
   TextPainter painter(double scale, TextDirection direction) => TextPainter(
@@ -151,11 +175,38 @@ final class FrameLayout {
     final double textWidth = width - 2 * textLeft;
     final Color ink = textColorOf(style);
 
+    // A card of another color keeps the code on its own ground, quiet
+    // zone included: the text's band starts at that ground's edge.
+    final Color? cardColor = card == null
+        ? null
+        : card.color ?? style.backgroundColor;
+    final bool ownGround =
+        cardColor != null &&
+        cardColor != style.backgroundColor &&
+        style.backgroundColor.a > 0;
+    // Space from the code's edge (its ground's, or its modules') to the
+    // capitals of the text, and from their baseline to the card's edge:
+    // the same both ways, so that the text sits in the middle of its band.
+    double space(BarcodeCaption t) => ownGround
+        ? math.max(pad, t.gap * unit)
+        : math.max(pad, math.max(t.gap * unit, q));
+    final double edge = ownGround ? q : 0;
+
     FrameText? title;
     double contentTop;
     if (style.title case final BarcodeCaption t when t.text.isNotEmpty) {
       title = FrameText._measure(t, textLeft, pad, textWidth, unit, base, ink);
-      contentTop = title.rect.bottom + math.max(t.gap * unit, q);
+      if (card == null) {
+        contentTop = title.rect.bottom + math.max(t.gap * unit, q);
+      } else {
+        final double s = space(t);
+        title = title._at(math.max(0, s - title.inkTop));
+        contentTop = math.max(
+          title.rect.top + title.inkBottom + s + edge,
+          // Descenders stay out of the quiet zone.
+          ownGround ? 0 : title.rect.bottom + q,
+        );
+      }
     } else {
       contentTop = card == null ? q : math.max(pad, q);
     }
@@ -172,7 +223,22 @@ final class FrameLayout {
         base,
         ink,
       );
-      bottom = caption.rect.bottom + pad;
+      if (card == null) {
+        bottom = caption.rect.bottom;
+      } else {
+        final double s = space(c);
+        caption = caption._at(
+          math.max(
+            contentBottom + edge + s - caption.inkTop,
+            // The line box stays out of the code's own ground.
+            contentBottom + edge,
+          ),
+        );
+        bottom = math.max(
+          caption.rect.top + caption.inkBottom + s,
+          caption.rect.bottom,
+        );
+      }
     } else {
       bottom = contentBottom + (card == null ? q : math.max(pad, q));
     }
@@ -184,7 +250,8 @@ final class FrameLayout {
       title: title,
       caption: caption,
       card: card,
-      cardColor: card == null ? null : card.color ?? style.backgroundColor,
+      cardColor: cardColor,
+      ownGround: ownGround,
       cardRadius: card == null ? 0 : card.radius * unit,
       shadowBlur: card == null ? 0 : card.elevation * unit,
     );
@@ -199,6 +266,7 @@ final class FrameLayout {
     required this.caption,
     required this.card,
     required this.cardColor,
+    required this.ownGround,
     required this.cardRadius,
     required this.shadowBlur,
   });
@@ -219,6 +287,11 @@ final class FrameLayout {
 
   /// The card's color, `null` without a card.
   final Color? cardColor;
+
+  /// Whether the code keeps its own background on the card: a square of
+  /// [BarcodeStyle.backgroundColor], quiet zone included, on a card of
+  /// another color.
+  final bool ownGround;
 
   /// The card's corner radius, in modules.
   final double cardRadius;

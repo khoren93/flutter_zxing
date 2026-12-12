@@ -4098,4 +4098,40 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsOpenAtLoginSystem =>
       'Включите в Параметрах › Приложения › Автозагрузка';
+
+  @override
+  String get createEcc => 'Коррекция ошибок';
+
+  @override
+  String createEccAuto(String level) {
+    return 'Авто · $level';
+  }
+
+  @override
+  String get createEccAutoDetail => 'Рекомендуется';
+
+  @override
+  String get createEccAutoLogo => 'Рекомендуется: сколько нужно логотипу';
+
+  @override
+  String createEccRestores(int percent) {
+    return 'Восстанавливает $percent % кода';
+  }
+
+  @override
+  String get createEccDetail =>
+      'Больше — читается с царапинами и под логотипом; меньше — код реже';
+
+  @override
+  String createEccTooLow(String chosen, String level) {
+    return '$chosen мало для этого логотипа: используется $level';
+  }
+
+  @override
+  String createEccFixed(String level) {
+    return '$level, как требует платёжный стандарт';
+  }
+
+  @override
+  String get createEccAutoPlain => 'Авто';
 }

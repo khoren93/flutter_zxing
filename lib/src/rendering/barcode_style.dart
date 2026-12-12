@@ -8,6 +8,7 @@ import 'logo_symbol.dart';
 import 'styled_export.dart';
 import 'styled_pdf.dart';
 import 'swiss_cross.dart';
+import 'symbol_shapes.dart' show hasFinderPatterns;
 
 /// How a barcode is drawn: by `BarcodeView`, and by [toPng], [toSvg],
 /// [toPdf], [encodePng], [encodeSvg] and [encodePdf] when exported.
@@ -169,6 +170,58 @@ final class BarcodeStyle {
   /// A card under the code, [title] and [caption]: a rounded plate, like a
   /// profile code in a messenger.
   final BarcodeCard? card;
+
+  /// The error correction a code of [format] gets with this style when the
+  /// writer sets none, as an "Auto" choice would show it: in a QR code
+  /// under a [logo], what the logo needs
+  /// ([BarcodeLogo.neededErrorCorrection]); in a QR code without one,
+  /// [ErrorCorrection.medium] (`BarcodeWriter`'s default). `null` for the
+  /// other formats, which take zxing-cpp's default, or have none.
+  ///
+  /// ```dart
+  /// final String auto = switch (style.autoErrorCorrection(format)) {
+  ///   ErrorCorrection.high => 'Auto: H, for the logo',
+  ///   _ => 'Auto',
+  /// };
+  /// ```
+  ErrorCorrection? autoErrorCorrection(BarcodeFormat format) =>
+      !hasFinderPatterns(format)
+      ? null
+      : logo?.neededErrorCorrection ?? ErrorCorrection.medium;
+
+  /// The least error correction a code of [format] keeps reading with
+  /// under this style's [logo]: what the logo needs in a QR code; `null`
+  /// when any level does. A menu of levels leaves out the ones below it.
+  ErrorCorrection? leastErrorCorrection(BarcodeFormat format) =>
+      hasFinderPatterns(format) ? logo?.neededErrorCorrection : null;
+
+  /// The error correction to give `BarcodeWriter(errorCorrection:)` for a
+  /// level [chosen] by the user (`null` for Auto) in [format]: [chosen],
+  /// unless it is below [leastErrorCorrection], such as a level picked
+  /// before a logo was added or made larger: then `null`, so that [encode]
+  /// gives the logo the level it needs. `null` too for a format without
+  /// error correction.
+  ///
+  /// ```dart
+  /// final symbol = await style.encode(
+  ///   data,
+  ///   writer: BarcodeWriter(
+  ///     format,
+  ///     errorCorrection: style.errorCorrectionFor(format, chosen),
+  ///   ),
+  /// );
+  /// ```
+  ErrorCorrection? errorCorrectionFor(
+    BarcodeFormat format,
+    ErrorCorrection? chosen,
+  ) {
+    final ErrorCorrection? least = leastErrorCorrection(format);
+    return chosen == null ||
+            !format.hasErrorCorrection ||
+            (least != null && chosen.index < least.index)
+        ? null
+        : chosen;
+  }
 
   /// Encodes [data] with [writer] (a QR code by default) for this style:
   /// the symbol `BarcodeView` shows. Under a [logo] a QR code gets the error correction the logo

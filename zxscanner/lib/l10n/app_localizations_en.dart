@@ -4024,4 +4024,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsOpenAtLoginSystem =>
       'Turn it on in Settings › Apps › Startup';
+
+  @override
+  String get createEcc => 'Error correction';
+
+  @override
+  String createEccAuto(String level) {
+    return 'Auto · $level';
+  }
+
+  @override
+  String get createEccAutoDetail => 'Recommended';
+
+  @override
+  String get createEccAutoLogo => 'Recommended: what the logo needs';
+
+  @override
+  String createEccRestores(int percent) {
+    return 'Restores $percent % of the code';
+  }
+
+  @override
+  String get createEccDetail =>
+      'More reads when scratched or under a logo; less keeps the code sparse';
+
+  @override
+  String createEccTooLow(String chosen, String level) {
+    return '$chosen is too little for this logo: $level is used';
+  }
+
+  @override
+  String createEccFixed(String level) {
+    return '$level, as the payment standard asks';
+  }
+
+  @override
+  String get createEccAutoPlain => 'Auto';
 }

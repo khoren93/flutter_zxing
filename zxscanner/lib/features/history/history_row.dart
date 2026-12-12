@@ -10,12 +10,14 @@ import '../../data/code_picture.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
 import '../../data/scanned.dart' show rowTitle;
+import '../../platform/code_maker.dart';
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../create/code_design.dart';
+import '../create/create_data.dart' show specOfRow;
 import 'history_state.dart';
 import 'kept_thumbnail.dart';
 
@@ -48,6 +50,11 @@ class CodeThumbnail extends StatelessWidget {
       final double radius = size * 0.21;
       final CodeDesign design = CodeDesign.decode(code.design)
           .copyWith(frame: () => null, quietZone: false);
+      // As My codes draws it: the standard's level, else the design's.
+      final ErrorCorrection? level = switch (specOfRow(code)) {
+        final CodeSpec spec => spec.errorCorrection,
+        null => null,
+      };
       picture = SizedBox.square(
         dimension: size,
         child: DecoratedBox(
@@ -66,7 +73,10 @@ class CodeThumbnail extends StatelessWidget {
                 padding: EdgeInsets.all(size * 0.11),
                 child: BarcodeView(
                   code.payload,
-                  writer: BarcodeWriter(format),
+                  writer: BarcodeWriter(
+                    format,
+                    errorCorrection: format.hasErrorCorrection ? level : null,
+                  ),
                   style: design.toStyle(),
                   semanticLabel: '',
                   errorBuilder: (BuildContext context, Object _) =>

@@ -277,7 +277,8 @@ final class LabelBatch {
   /// The code's text under each code.
   final bool caption;
 
-  BarcodeWriter get writer => BarcodeWriter(format);
+  BarcodeWriter get writer =>
+      BarcodeWriter(format, errorCorrection: design.errorCorrectionFor(format));
 
   /// The style on paper: the code part of the design, without its frame.
   BarcodeStyle get style => design.copyWith(frame: () => null).toStyle();

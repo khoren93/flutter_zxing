@@ -145,7 +145,10 @@ class ManyCodesPageState extends ConsumerState<ManyCodesPage> {
       _csv?.items(column: _column, header: _header) ??
       const <({int row, String item})>[];
 
-  BarcodeWriter get _writer => BarcodeWriter(_format);
+  BarcodeWriter get _writer => BarcodeWriter(
+    _format,
+    errorCorrection: _design.errorCorrectionFor(_format),
+  );
 
   CodeDesign get _design {
     if (_style.startsWith('builtin:')) {

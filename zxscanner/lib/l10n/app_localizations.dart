@@ -6810,6 +6810,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn it on in Settings › Apps › Startup'**
   String get settingsOpenAtLoginSystem;
+
+  /// Row title in Create's style controls: the QR error correction level.
+  ///
+  /// In en, this message translates to:
+  /// **'Error correction'**
+  String get createEcc;
+
+  /// The Auto choice of the error correction menu, with the level it picks (a letter such as M, or a percentage for Aztec).
+  ///
+  /// In en, this message translates to:
+  /// **'Auto · {level}'**
+  String createEccAuto(String level);
+
+  /// Second line of the Auto choice of the error correction menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get createEccAutoDetail;
+
+  /// Second line of the Auto choice when a logo decides the level.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended: what the logo needs'**
+  String get createEccAutoLogo;
+
+  /// Second line of a QR error correction level in its menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Restores {percent} % of the code'**
+  String createEccRestores(int percent);
+
+  /// Line under the Error correction row.
+  ///
+  /// In en, this message translates to:
+  /// **'More reads when scratched or under a logo; less keeps the code sparse'**
+  String get createEccDetail;
+
+  /// Line under the Error correction row when the chosen level is below what the logo needs. chosen and level are level letters.
+  ///
+  /// In en, this message translates to:
+  /// **'{chosen} is too little for this logo: {level} is used'**
+  String createEccTooLow(String chosen, String level);
+
+  /// Line under the Error correction row of a SEPA or Swiss QR-bill code, whose level is fixed.
+  ///
+  /// In en, this message translates to:
+  /// **'{level}, as the payment standard asks'**
+  String createEccFixed(String level);
+
+  /// The Auto choice of the error correction menu for formats whose level the app does not know in advance (Aztec, PDF417).
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get createEccAutoPlain;
 }
 
 class _AppLocalizationsDelegate

@@ -249,6 +249,7 @@ final class CodeDesign {
     this.quietZone = true,
     this.logo,
     this.frame,
+    this.errorCorrection,
   });
 
   factory CodeDesign.fromJson(Map<String, Object?> json) {
@@ -273,6 +274,7 @@ final class CodeDesign {
       quietZone: json['quietZone'] as bool? ?? true,
       logo: LogoDesign.fromJson(json['logo']),
       frame: FrameDesign.fromJson(json['frame']),
+      errorCorrection: ErrorCorrection.values.asNameMap()[json['ecc']],
     );
   }
 
@@ -290,6 +292,19 @@ final class CodeDesign {
   final bool quietZone;
   final LogoDesign? logo;
   final FrameDesign? frame;
+
+  /// The error correction the user chose; `null` for Auto, the level the
+  /// library picks (M, or what the logo needs). Designs of earlier
+  /// versions have none: Auto.
+  final ErrorCorrection? errorCorrection;
+
+  /// The error correction a code of [format] is encoded with in this
+  /// design: [errorCorrection], unless it is too little for the logo (a
+  /// level chosen before the logo grew), then `null`, Auto.
+  ErrorCorrection? errorCorrectionFor(BarcodeFormat format) =>
+      errorCorrection == null
+      ? null
+      : toStyle().errorCorrectionFor(format, errorCorrection);
 
   /// The darkest colour of the code: what contrast is measured with.
   Color get darkest {
@@ -329,6 +344,7 @@ final class CodeDesign {
     bool? quietZone,
     ValueGetter<LogoDesign?>? logo,
     ValueGetter<FrameDesign?>? frame,
+    ValueGetter<ErrorCorrection?>? errorCorrection,
   }) => CodeDesign(
     color: color ?? this.color,
     gradient: gradient == null ? this.gradient : gradient(),
@@ -339,6 +355,9 @@ final class CodeDesign {
     quietZone: quietZone ?? this.quietZone,
     logo: logo == null ? this.logo : logo(),
     frame: frame == null ? this.frame : frame(),
+    errorCorrection: errorCorrection == null
+        ? this.errorCorrection
+        : errorCorrection(),
   );
 
   /// The library's style for this design.
@@ -425,6 +444,8 @@ final class CodeDesign {
     'quietZone': quietZone,
     if (logo != null) 'logo': logo!.toJson(),
     if (frame != null) 'frame': frame!.toJson(),
+    // Written only when chosen: designs of earlier versions have no key.
+    if (errorCorrection != null) 'ecc': errorCorrection!.name,
   };
 
   /// Designs read lately: lists draw the same ones again and again, and a
@@ -477,7 +498,8 @@ final class CodeDesign {
       other.eyes == eyes &&
       other.quietZone == quietZone &&
       other.logo == logo &&
-      other.frame == frame;
+      other.frame == frame &&
+      other.errorCorrection == errorCorrection;
 
   @override
   int get hashCode => Object.hash(
@@ -490,6 +512,7 @@ final class CodeDesign {
     quietZone,
     logo,
     frame,
+    errorCorrection,
   );
 }
 

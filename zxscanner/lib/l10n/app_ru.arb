@@ -1118,5 +1118,14 @@
   "settingsOpenAtLoginTray": "Тихо запускается в трее",
   "settingsOpenAtLoginWindow": "Открывает окно при входе в систему",
   "settingsOpenAtLoginApproval": "Разрешите в Системных настройках › Объекты входа",
-  "settingsOpenAtLoginSystem": "Включите в Параметрах › Приложения › Автозагрузка"
+  "settingsOpenAtLoginSystem": "Включите в Параметрах › Приложения › Автозагрузка",
+  "createEcc": "Коррекция ошибок",
+  "createEccAuto": "Авто · {level}",
+  "createEccAutoDetail": "Рекомендуется",
+  "createEccAutoLogo": "Рекомендуется: сколько нужно логотипу",
+  "createEccRestores": "Восстанавливает {percent} % кода",
+  "createEccDetail": "Больше — читается с царапинами и под логотипом; меньше — код реже",
+  "createEccTooLow": "{chosen} мало для этого логотипа: используется {level}",
+  "createEccFixed": "{level}, как требует платёжный стандарт",
+  "createEccAutoPlain": "Авто"
 }

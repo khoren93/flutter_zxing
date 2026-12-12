@@ -45,10 +45,10 @@ class FakeCodeMaker implements CodeMaker {
         final Uint8List bytes => 'bytes:${base64Encode(bytes)}',
         null => spec.payload,
       },
-      // As the engine: a logo raises a QR code's error correction.
+      // As the engine: the writer's level, else what a logo needs, else M.
       errorCorrection: spec.format == BarcodeFormat.qrCode
-          ? style.logo?.neededErrorCorrection ??
-                spec.errorCorrection ??
+          ? spec.errorCorrection ??
+                style.logo?.neededErrorCorrection ??
                 ErrorCorrection.medium
           : null,
     );

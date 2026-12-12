@@ -19,6 +19,19 @@ final class CodeSpec {
   final bool gs1;
   final ErrorCorrection? errorCorrection;
 
+  /// This code with [errorCorrection] when it has none of its own (a
+  /// standard's, like EPC's M).
+  CodeSpec withErrorCorrection(ErrorCorrection? level) =>
+      errorCorrection != null || level == null
+      ? this
+      : CodeSpec(
+          format: format,
+          payload: payload,
+          bytes: bytes,
+          gs1: gs1,
+          errorCorrection: level,
+        );
+
   BarcodeWriter get writer => BarcodeWriter(
     format,
     gs1: gs1,

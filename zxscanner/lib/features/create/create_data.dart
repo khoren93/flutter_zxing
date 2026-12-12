@@ -78,7 +78,8 @@ BarcodeFormat? formatNamed(String name) =>
     BarcodeFormat.values.asNameMap()[name];
 
 /// How to draw a History row again; `null` when it cannot be: a one-time
-/// password keeps no secret, so it has no payload.
+/// password keeps no secret, so it has no payload. The error correction is
+/// the one its kind's standard fixes, else the one of its design.
 CodeSpec? specOfRow(CodeRow row) {
   final BarcodeFormat? format = formatNamed(row.format);
   final Uint8List? bytes = row.kind == 'binary' ? row.bytes : null;
@@ -93,8 +94,19 @@ CodeSpec? specOfRow(CodeRow row) {
     payload: bytes == null ? row.payload : null,
     bytes: bytes,
     gs1: row.kind == 'gs1',
-    errorCorrection: row.kind == 'payment' ? ErrorCorrection.medium : null,
+    errorCorrection: _fixedOf(row),
+  ).withErrorCorrection(
+    CodeDesign.decode(row.design).errorCorrectionFor(format),
   );
+}
+
+/// The error correction [row]'s kind fixes: M for EPC and QR-bill codes,
+/// and for payments saved before their kind was kept.
+ErrorCorrection? _fixedOf(CodeRow row) {
+  final SavedDesign saved = SavedDesign.decode(row.design);
+  return saved.kind == null
+      ? (row.kind == 'payment' ? ErrorCorrection.medium : null)
+      : fixedErrorCorrection(saved.kind);
 }
 
 /// Saves a made code into History (origin `created`) with its design, and
