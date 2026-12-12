@@ -28,6 +28,7 @@ List<RouteBase> createRoutes() => <RouteBase>[
         service: LinkService.values
             .asNameMap()[state.uri.queryParameters['service']],
         from: state.uri.queryParameters['from'],
+        app: state.uri.queryParameters['to'] == 'app',
       );
     },
   ),

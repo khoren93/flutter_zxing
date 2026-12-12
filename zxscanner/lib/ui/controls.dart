@@ -179,10 +179,14 @@ class ZxChip extends StatelessWidget {
     this.count,
     this.checkWhenSelected = false,
     this.onLongPress,
+    this.icon,
     super.key,
   });
 
   final String label;
+
+  /// Before the label, such as a service's logo.
+  final ScannerIconData? icon;
   final bool selected;
   final VoidCallback? onTap;
   final int? count;
@@ -234,6 +238,9 @@ class ZxChip extends StatelessWidget {
                   children: <Widget>[
                     if (checkWhenSelected && selected) ...<Widget>[
                       ScannerIcon(ZxIcons.check, size: 16, color: ink),
+                      const SizedBox(width: 6),
+                    ] else if (icon != null) ...<Widget>[
+                      ScannerIcon(icon!, size: 16, color: ink),
                       const SizedBox(width: 6),
                     ],
                     // In a scrolling row the chip is as wide as its label; in a

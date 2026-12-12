@@ -33,6 +33,8 @@ import 'create_kinds.dart';
 import 'create_widgets.dart';
 import 'export_sheet.dart';
 import 'frame_caption.dart';
+import 'service_picker.dart';
+import 'service_preset.dart';
 import 'style_editor.dart';
 
 /// A kind's form (boards ZxsCreateForm and ZxsCreateDesktop): the live code
@@ -43,6 +45,7 @@ class CreateFormPage extends ConsumerStatefulWidget {
     required this.kind,
     this.service,
     this.from,
+    this.app = false,
     super.key,
   });
 
@@ -54,6 +57,9 @@ class CreateFormPage extends ConsumerStatefulWidget {
   /// The id of a made code whose values and style the form starts with.
   final String? from;
 
+  /// For a link: it opens an app or service, the App card of Create.
+  final bool app;
+
   @override
   ConsumerState<CreateFormPage> createState() => CreateFormPageState();
 }
@@ -62,6 +68,11 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   late CreateDraft _draft;
   late DraftBuild _build;
   CodeDesign _design = const CodeDesign();
+
+  /// The style a new code starts from: the default style, or the classic
+  /// one. A link to a service with a logo starts as its profile code on
+  /// top of it ([servicePreset]).
+  CodeDesign _base = const CodeDesign();
 
   /// Whether the user picked a style: a default style loaded late does not
   /// replace it then.
@@ -100,17 +111,52 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   @override
   void initState() {
     super.initState();
-    _design = _defaultOf(ref.read(savedStylesProvider).value) ?? _design;
+    _base = _defaultOf(ref.read(savedStylesProvider).value) ?? _base;
+    _design = _base;
     _start(widget.kind);
-    if (widget.service case final LinkService service) {
-      _draft = _draft
-          .withValue('linkTo', 'service')
-          .withValue('service', service.name);
+    if (widget.kind == CreateKind.link &&
+        (widget.app || widget.service != null)) {
+      _draft = _draft.withValue('linkTo', 'service');
+      if (widget.service case final LinkService service) {
+        _draft = _draft.withValue('service', service.name);
+      }
       _build = buildDraft(_draft);
     }
     if (widget.from case final String id) {
       unawaited(_startFrom(id));
     }
+  }
+
+  bool _presetDone = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The profile card's sample handle is in the app's language.
+    if (!_presetDone) {
+      _presetDone = true;
+      _design = _fresh(_base);
+    }
+  }
+
+  /// Whether the style is still the one a new code starts with: not a
+  /// made code being edited, nothing picked in the style editor.
+  bool get _freshDesign =>
+      !_designPicked && widget.from == null && _editing == null;
+
+  /// The style a new code of the form as it is now starts with: [base],
+  /// or a service's profile code on top of it.
+  CodeDesign _fresh(CodeDesign base) {
+    if (!_freshDesign ||
+        _draft.kind != CreateKind.link ||
+        _draft.value('linkTo') != 'service') {
+      return base;
+    }
+    return servicePreset(
+      base,
+      serviceOf(_draft.values),
+      caption: suggestedCaption(_draft) ?? context.l10n.createProfileSample,
+    );
   }
 
   /// Fills the form with a made code's values and style.
@@ -170,6 +216,10 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     setState(() {
       _touched.add(id);
       _follow(() => _draft = _draft.withValue(id, value));
+      // Another service: its own profile code, while the style is new.
+      if (_freshDesign && (id == 'service' || id == 'linkTo')) {
+        _design = _fresh(_base);
+      }
       _build = buildDraft(_draft);
       _encodeError = null;
     });
@@ -470,7 +520,10 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
       // New codes start in the default style, once it has loaded.
       if (!_designPicked && before?.value == null) {
         if (_defaultOf(now.value) case final CodeDesign d) {
-          setState(() => _design = d);
+          setState(() {
+            _base = d;
+            _design = _fresh(d);
+          });
         }
       }
     });
@@ -794,6 +847,9 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   Widget _choice(BuildContext context, ChoiceSpec spec) {
     final AppLocalizations l = context.l10n;
     final String label = spec.label(l);
+    if (spec.id == 'service') {
+      return _Labelled(label: label, child: _service(context, label));
+    }
     final Widget picker = spec.choices.length <= 3
         ? ZxSegmented<String>(
             segments: <ZxSegment<String>>[
@@ -813,6 +869,33 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
             onChanged: (String v) => _set(spec.id, v),
           );
     return _Labelled(label: label, child: picker);
+  }
+
+  /// The service a link opens: its logo and name; a tap opens every
+  /// service in two columns.
+  Widget _service(BuildContext context, String label) {
+    final LinkService service = serviceOf(_draft.values);
+    return ZxGroup(
+      children: <Widget>[
+        ZxRow(
+          key: const ValueKey<String>('create-link-service'),
+          title: service.displayName,
+          leading: ZxIconTile(serviceIcon(service)),
+          chevron: true,
+          semanticLabel: '$label, ${service.displayName}',
+          onTap: () async {
+            final LinkService? picked = await pickService(
+              context,
+              title: label,
+              current: service,
+            );
+            if (picked != null && picked != service && mounted) {
+              _set('service', picked.name);
+            }
+          },
+        ),
+      ],
+    );
   }
 
   Widget _file(BuildContext context, FileSpec spec, FieldProblem? problem) {

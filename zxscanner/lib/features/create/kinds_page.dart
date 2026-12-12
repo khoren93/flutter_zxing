@@ -11,6 +11,7 @@ import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import 'create_kinds.dart';
 import 'create_widgets.dart';
+import 'service_preset.dart';
 
 /// Every kind by group, and the apps and services a link can open (board
 /// ZxsCreateKinds), with a search over all of them.
@@ -80,6 +81,7 @@ class _KindsPageState extends State<KindsPage> {
                         in cut ? services.take(_firstServices) : services)
                       ZxChip(
                         label: s.displayName,
+                        icon: serviceSign(s) == null ? null : serviceIcon(s),
                         selected: false,
                         onTap: () => context.push(
                           createFormPath(CreateKind.link.name, service: s.name),

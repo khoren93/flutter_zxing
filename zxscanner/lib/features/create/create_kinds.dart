@@ -107,10 +107,10 @@ final List<BarcodeFormat> writableFormats = <BarcodeFormat>[
 
 /// The kinds the Create tab offers first (board ZxsCreateHome).
 const List<CreateKind> frequentKinds = <CreateKind>[
+  CreateKind.text,
   CreateKind.link,
   CreateKind.wifi,
   CreateKind.contact,
-  CreateKind.text,
   CreateKind.email,
   CreateKind.sepa,
   CreateKind.event,

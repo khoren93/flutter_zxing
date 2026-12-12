@@ -1933,6 +1933,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createGroupAnyData => 'Любые данные';
 
   @override
+  String get createKindApp => 'Приложение';
+
+  @override
   String get createKindLink => 'Ссылка';
 
   @override

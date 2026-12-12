@@ -62,6 +62,7 @@ void main() {
         'zxscanner://create': const EntryTarget('/create'),
         'zxscanner://mine': const EntryTarget('/create'),
         'zxscanner://create/kinds': const EntryTarget(createKindsPath),
+        'zxscanner://create/app': EntryTarget(createAppPath),
         'zxscanner://create/wifi': EntryTarget(createFormPath('wifi')),
         'zxscanner://create/wifi-dpp': EntryTarget(createFormPath('wifiDpp')),
         'zxscanner://create/link?service=instagram': EntryTarget(

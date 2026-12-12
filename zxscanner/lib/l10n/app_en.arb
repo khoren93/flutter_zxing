@@ -2594,6 +2594,10 @@
   "@createGroupAnyData": {
     "description": "Group of kinds."
   },
+  "createKindApp": "App",
+  "@createKindApp": {
+    "description": "Tile of Create: a link to an app or service, such as Telegram."
+  },
   "createKindLink": "Link",
   "@createKindLink": {
     "description": "Kind of code."

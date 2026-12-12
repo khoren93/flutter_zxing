@@ -101,6 +101,7 @@ bool isEntryLink(Uri uri) =>
 /// | `zxscanner://create`                  | Create                         |
 /// | `zxscanner://create/kinds`            | every kind of code             |
 /// | `zxscanner://create/<kind>[?service=]`| the form of a kind, e.g. `wifi`|
+/// | `zxscanner://create/app`              | a link to an app or service    |
 /// | `zxscanner://mine`                    | Create, where My codes are     |
 /// | `zxscanner://mine/<id>`               | one of My codes, full screen   |
 /// | `zxscanner://result/<id>[/details]`   | a code of History              |
@@ -152,6 +153,7 @@ EntryTarget entryTarget(Uri uri) {
     ['history', 'folders'] => const EntryTarget(historyFoldersPath),
     ['create'] || ['mine'] => EntryTarget(AppSection.create.path),
     ['create', 'kinds'] => const EntryTarget(createKindsPath),
+    ['create', 'app'] => EntryTarget(createAppPath),
     ['create', final String kind] => switch (_kind(kind)) {
       final CreateKind k => EntryTarget(
         createFormPath(k.name, service: _service(query['service'])?.name),
