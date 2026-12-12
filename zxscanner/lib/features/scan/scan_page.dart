@@ -203,7 +203,7 @@ class _CameraScanState extends ConsumerState<CameraScan> {
     Capabilities capabilities,
     ScanBehaviour behaviour,
   ) {
-    final ScannerTemplate single = ScannerTemplate.minimal(
+    final ScannerTemplate base = ScannerTemplate.minimal(
       theme: appScannerTheme(context),
       closeButton: false,
       check: _taken,
@@ -213,15 +213,20 @@ class _CameraScanState extends ConsumerState<CameraScan> {
     );
     return withFeedback(
       switch (mode) {
-        ScanMode.single => single,
+        // Open shows the code's page; the close button scans again.
+        ScanMode.single => base.copyWith(
+          resultBuilder: () =>
+              (BuildContext context, ScannerResult result) =>
+                  _resultSheet(context, result, base.resultHeader),
+        ),
         // A batch is saved only when it is done.
-        ScanMode.batch => single.copyWith(
+        ScanMode.batch => base.copyWith(
           mode: ScannerMode.collect,
           check: () => null,
           onDone: () => _saveBatch,
         ),
         // Each guest against the list, with the answer until Next.
-        ScanMode.checkIn => single.copyWith(
+        ScanMode.checkIn => base.copyWith(
           check: () => _checkIn,
           showResult: true,
           resultBuilder: () => _checkInSheet,
@@ -237,6 +242,11 @@ class _CameraScanState extends ConsumerState<CameraScan> {
   /// A code taken in single mode: saved, and copied or opened as the
   /// settings say. The result shows whatever the app does with it.
   ScanVerdict? _taken(Barcode barcode) {
+    final Completer<String?> saved = Completer<String?>();
+    // A code History does not keep has no page to open.
+    _saved = scannedCode(barcode, CodeOrigin.camera) == null
+        ? null
+        : saved.future;
     unawaited(
       ref
           .read(scanActionsProvider)
@@ -245,9 +255,88 @@ class _CameraScanState extends ConsumerState<CameraScan> {
             CodeOrigin.camera,
             cutOut: _captures.cutOutOf(barcode),
             onPlaceOff: _placeOff,
-          ),
+            onSaved: (String id) => saved.complete(id),
+          )
+          .whenComplete(() {
+            if (!saved.isCompleted) {
+              saved.complete(null);
+            }
+          }),
     );
     return null;
+  }
+
+  /// The History id of the code shown, once saved; `null` for a code
+  /// History does not keep.
+  Future<String?>? _saved;
+
+  /// Whether the page of a code is on its way.
+  bool _opening = false;
+
+  /// The sheet of a code taken in single mode: Open and a tap on it show
+  /// its page, as History does; the close button and a tap outside scan
+  /// again. A code History does not keep gets the scanner's own sheet.
+  Widget? _resultSheet(
+    BuildContext context,
+    ScannerResult result,
+    ResultHeader header,
+  ) {
+    final Future<String?>? saved = _saved;
+    if (saved == null) {
+      return null;
+    }
+    void open() => unawaited(_open(saved, result.scanAgain));
+    return Semantics(
+      container: true,
+      button: true,
+      label: context.l10n.scanResultOpenCode,
+      onTap: open,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: open,
+          child: BarcodeResultSheet(
+            result.barcode,
+            actions: <ScannerAction>[
+              ScannerAction(
+                label: context.l10n.scanResultOpen,
+                primary: true,
+                onPressed: open,
+              ),
+              // Scan again is the close button in the corner.
+              for (final ScannerAction action in result.defaultActions)
+                if (action.onPressed != result.scanAgain) action,
+            ],
+            onScanAgain: result.scanAgain,
+            header: header,
+            cutOut: result.cutOut,
+            verdict: result.verdict,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Shows the page of the code [saved] once it is in History, the camera
+  /// paused; back from it, the scanner is ready for the next code.
+  Future<void> _open(Future<String?> saved, VoidCallback scanAgain) async {
+    if (_opening) {
+      return;
+    }
+    _opening = true;
+    try {
+      final String? id = await saved;
+      if (id == null || !mounted) {
+        return;
+      }
+      await context.push<void>(resultPath(id));
+      if (mounted) {
+        scanAgain();
+      }
+    } finally {
+      _opening = false;
+    }
   }
 
   /// Says that Save the place went off: the location is no longer allowed.

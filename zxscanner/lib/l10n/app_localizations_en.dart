@@ -2873,6 +2873,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanModeCheckIn => 'Check-in';
 
   @override
+  String get scanResultOpen => 'Open';
+
+  @override
+  String get scanResultOpenCode => 'Open the code\'s page';
+
+  @override
   String get checkInAdmitted => 'Admitted';
 
   @override

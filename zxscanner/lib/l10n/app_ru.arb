@@ -820,6 +820,8 @@
   "createInTheCode": "В коде",
   "resultMore": "Ещё",
   "scanModeCheckIn": "Вход по списку",
+  "scanResultOpen": "Открыть",
+  "scanResultOpenCode": "Открыть страницу кода",
   "checkInAdmitted": "Допущен",
   "checkInAdmittedSub": "Есть в списке, впервые",
   "checkInAlready": "Уже отмечен",

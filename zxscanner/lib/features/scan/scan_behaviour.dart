@@ -157,12 +157,14 @@ class ScanActions {
   /// cut-out of the code, kept as its picture where it is needed.
   ///
   /// [onPlaceOff] hears that Save the place went off because the location
-  /// is no longer allowed, to say so.
+  /// is no longer allowed, to say so. [onSaved] hears the id of the
+  /// History entry as soon as it is saved, before its place is found.
   Future<void> taken(
     Barcode barcode,
     CodeOrigin origin, {
     Future<ui.Image?> Function()? cutOut,
     PlaceOff? onPlaceOff,
+    ValueChanged<String>? onSaved,
   }) async {
     final ScanBehaviour behaviour = _ref.read(scanBehaviourProvider);
     final SystemActions system = _ref.read(systemActionsProvider);
@@ -171,7 +173,7 @@ class ScanActions {
     // either: it may hold a secret.
     if (entry == null || entry.payload.isEmpty) {
       if (entry != null) {
-        await _save(entry, onPlaceOff);
+        await _save(entry, onPlaceOff, onSaved);
       }
       return;
     }
@@ -190,13 +192,19 @@ class ScanActions {
     await _save(
       scannedCode(barcode, origin, picture: picture) ?? entry,
       onPlaceOff,
+      onSaved,
     );
   }
 
   /// Puts [entry] into History, and its place once known when Save the
   /// place is on: the code is not held back while the place is found.
-  Future<void> _save(NewCode entry, PlaceOff? onPlaceOff) async {
+  Future<void> _save(
+    NewCode entry,
+    PlaceOff? onPlaceOff,
+    ValueChanged<String>? onSaved,
+  ) async {
     final CodeRow row = await _ref.read(historyProvider).add(entry);
+    onSaved?.call(row.id);
     await place(<String>[row.id], onPlaceOff: onPlaceOff);
   }
 

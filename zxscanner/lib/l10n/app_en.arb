@@ -3924,6 +3924,14 @@
   "@scanModeCheckIn": {
     "description": "The camera mode that checks guests in against a list"
   },
+  "scanResultOpen": "Open",
+  "@scanResultOpen": {
+    "description": "On the sheet of a code just scanned: opens the code's page, as History does."
+  },
+  "scanResultOpenCode": "Open the code's page",
+  "@scanResultOpenCode": {
+    "description": "Screen reader label of the code just scanned: a tap opens its page."
+  },
   "checkInAdmitted": "Admitted",
   "@checkInAdmitted": {
     "description": "Verdict: the guest is on the list and not in yet"
