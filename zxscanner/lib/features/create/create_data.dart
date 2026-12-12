@@ -13,13 +13,18 @@ import 'code_design.dart';
 import 'create_draft.dart';
 import 'create_kinds.dart';
 
-/// The codes made lately, newest first.
+/// How many codes made lately Create shows.
+const int madeLatelyShown = 5;
+
+/// The codes made lately, newest first: the few Create shows, not every
+/// code ever made.
 final StreamProvider<List<CodeRow>> madeLatelyProvider =
     StreamProvider<List<CodeRow>>(
       (Ref ref) => ref
           .watch(historyProvider)
-          .watch(
+          .watchNewest(
             const HistoryFilter(origins: <CodeOrigin>{CodeOrigin.created}),
+            madeLatelyShown,
           ),
     );
 

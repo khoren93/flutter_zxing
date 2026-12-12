@@ -97,8 +97,7 @@ class CreatePage extends ConsumerWidget {
                       const SizedBox(height: space2),
                       ZxGroup(
                         children: <Widget>[
-                          for (final CodeRow row in lately.take(5))
-                            _MadeRow(row: row),
+                          for (final CodeRow row in lately) _MadeRow(row: row),
                         ],
                       ),
                     ],
