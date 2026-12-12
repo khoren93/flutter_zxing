@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/foundation.dart';
@@ -117,19 +118,24 @@ class _PhoneShell extends StatelessWidget {
     final double bottom = media.padding.bottom > 0
         ? media.padding.bottom
         : tabBarMargin;
+    final double underBar = bottom + tabBarHeight + space3;
     return Scaffold(
+      // The pages move out of the keyboard's way themselves: the tab bar
+      // stays under the keyboard, and the keyboard's inset reaches the
+      // pages once instead of being taken off here and again there.
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: <Widget>[
           // Pages lay their content out above the floating tab bar; the
-          // scanner places its controls by the view padding.
+          // scanner places its controls by the view padding. The keyboard
+          // covers the bar, so its room is taken off the padding the way
+          // the system takes the keyboard off the safe area.
           MediaQuery(
             data: media.copyWith(
               padding: media.padding.copyWith(
-                bottom: bottom + tabBarHeight + space3,
+                bottom: math.max(0, underBar - media.viewInsets.bottom),
               ),
-              viewPadding: media.viewPadding.copyWith(
-                bottom: bottom + tabBarHeight + space3,
-              ),
+              viewPadding: media.viewPadding.copyWith(bottom: underBar),
             ),
             child: shell,
           ),
