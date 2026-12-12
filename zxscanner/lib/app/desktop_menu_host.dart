@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/db/database.dart';
@@ -180,7 +181,12 @@ class _DesktopMenuHostState extends ConsumerState<DesktopMenuHost> {
   Future<void> _run(DesktopCommand command) async {
     switch (command) {
       case DesktopCommand.webcam:
-        unawaited(ref.read(routerProvider).push(webcamPath));
+        final GoRouter router = ref.read(routerProvider);
+        if (sectionsOnTop(router)) {
+          unawaited(router.push(webcamPath));
+        } else {
+          router.go(webcamPath);
+        }
       case DesktopCommand.settings:
         unawaited(ref.read(routerProvider).push(settingsPath));
       case DesktopCommand.screenArea:
