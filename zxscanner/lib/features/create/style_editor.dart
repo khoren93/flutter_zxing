@@ -8,7 +8,6 @@ import 'package:flutter_zxing/scanner.dart' show ScannerIcon, ScannerIconData;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
-import '../../app/layout.dart';
 import '../../data/db/database.dart';
 import '../../data/library.dart';
 import '../../data/providers.dart';
@@ -196,7 +195,8 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         SizedBox(
-          height: 96,
+          // The tile and its name, which grows with large text.
+          height: 72 + MediaQuery.textScalerOf(context).scale(24),
           child: ListView(
             key: const ValueKey<String>('create-presets'),
             scrollDirection: Axis.horizontal,
@@ -751,7 +751,8 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
       CreateLabelled(
         label: l.createCardStyle,
         child: SizedBox(
-          height: 96,
+          // The tile and its name, which grows with large text.
+          height: 72 + MediaQuery.textScalerOf(context).scale(24),
           child: ListView(
             key: const ValueKey<String>('create-frame-templates'),
             scrollDirection: Axis.horizontal,
@@ -1142,14 +1143,13 @@ class SliderRow extends StatelessWidget {
       children: <Widget>[
         // The slider says both to screen readers.
         ExcludeSemantics(
-          child: Row(
+          // The value goes under the label when both do not fit, as with
+          // large text on a narrow phone.
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: space3,
             children: <Widget>[
-              Expanded(
-                child: Text(
-                  label,
-                  style: zx.text.label.copyWith(color: c.inkMuted),
-                ),
-              ),
+              Text(label, style: zx.text.label.copyWith(color: c.inkMuted)),
               Text(
                 value,
                 style: zx.text.label.copyWith(letterSpacing: 0, color: c.ink),
@@ -1302,210 +1302,3 @@ class _SaveStyleSheetState extends State<SaveStyleSheet> {
     );
   }
 }
-
-/// The style of a code on its own page, on phones (board ZxsCreateStyle):
-/// the code on top, the controls under it. Done returns the style.
-class StylePage extends ConsumerStatefulWidget {
-  const StylePage({
-    required this.design,
-    required this.spec,
-    this.format = BarcodeFormat.qrCode,
-    this.caption,
-    super.key,
-  });
-
-  final CodeDesign design;
-
-  /// The code's format, also while its form has problems.
-  final BarcodeFormat format;
-
-  /// The text the form suggests under the code.
-  final String? caption;
-
-  /// The code being styled; `null` while its form has problems.
-  final CodeSpec? spec;
-
-  @override
-  ConsumerState<StylePage> createState() => _StylePageState();
-}
-
-class _StylePageState extends ConsumerState<StylePage> {
-  late CodeDesign _design = widget.design;
-
-  /// The quiet zone the code's format needs, once it is encoded.
-  int _quietStandard = 4;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l = context.l10n;
-    final ZxTheme zx = ZxTheme.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: Row(
-                children: <Widget>[
-                  ZxIconButton(
-                    icon: ZxIcons.close,
-                    tooltip: l.createClose,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: space3),
-                  Expanded(
-                    child: Semantics(
-                      container: true,
-                      header: true,
-                      child: Text(
-                        l.createStyle,
-                        style: zx.text.title.copyWith(color: zx.colors.ink),
-                      ),
-                    ),
-                  ),
-                  ZxButton(
-                    label: l.createReset,
-                    kind: ZxButtonKind.text,
-                    onPressed: () =>
-                        setState(() => _design = const CodeDesign()),
-                  ),
-                  const SizedBox(width: space1),
-                  ZxButton(
-                    label: l.createDone,
-                    kind: ZxButtonKind.ink,
-                    onPressed: () => Navigator.of(context).pop(_design),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints box) {
-                  final Widget stage = StyleStage(
-                    spec: widget.spec,
-                    design: _design,
-                    onEncoded: (BarcodeSymbol? symbol, Object? _) {
-                      if (symbol != null &&
-                          symbol.quietZone != _quietStandard) {
-                        setState(() => _quietStandard = symbol.quietZone);
-                      }
-                    },
-                  );
-                  final Widget controls = StyleControls(
-                    design: _design,
-                    quietStandard: _quietStandard,
-                    onChanged: (CodeDesign d) => setState(() => _design = d),
-                    format: widget.spec?.format ?? widget.format,
-                    fixedErrorCorrection: widget.spec?.errorCorrection,
-                    caption: widget.caption,
-                  );
-                  // A phone turned to landscape: the code stays in sight
-                  // beside the controls instead of scrolling away above
-                  // them.
-                  if (box.maxWidth > box.maxHeight &&
-                      box.maxHeight < shortLayoutMaxHeight) {
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Expanded(
-                          flex: 2,
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(20, 4, 8, 20),
-                            child: stage,
-                          ),
-                        ),
-                        Expanded(
-                          flex: 3,
-                          child: ListView(
-                            padding: const EdgeInsets.fromLTRB(12, 4, 20, 32),
-                            children: <Widget>[controls],
-                          ),
-                        ),
-                      ],
-                    );
-                  }
-                  return ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-                    children: <Widget>[
-                      stage,
-                      const SizedBox(height: space4),
-                      controls,
-                    ],
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The code drawn large in its style, on the page's ground.
-class StyleStage extends StatelessWidget {
-  const StyleStage({
-    required this.spec,
-    required this.design,
-    this.size = 176,
-    this.below,
-    this.onEncoded,
-    super.key,
-  });
-
-  final CodeSpec? spec;
-  final CodeDesign design;
-  final double size;
-
-  /// Called with the symbol shown, as [CodeImage.onEncoded].
-  final void Function(BarcodeSymbol? symbol, Object? error)? onEncoded;
-
-  /// Shown under the code: whether it reads.
-  final Widget? below;
-
-  @override
-  Widget build(BuildContext context) {
-    final ZxColors c = ZxTheme.of(context).colors;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: space5),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(radiusLg),
-        border: Border.all(color: c.line),
-      ),
-      child: Column(
-        children: <Widget>[
-          CodeImage(
-            spec: (spec ?? _sample).withErrorCorrection(
-              design.errorCorrectionFor((spec ?? _sample).format),
-            ),
-            style: design.toStyle(),
-            size: size,
-            semanticLabel: context.l10n.createPreviewLabel,
-            onEncoded: onEncoded,
-          ),
-          if (below != null) ...<Widget>[
-            const SizedBox(height: space3),
-            below!,
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Opens the style page and returns the style chosen, or `null`.
-Future<CodeDesign?> editStyle(
-  BuildContext context, {
-  required CodeDesign design,
-  required CodeSpec? spec,
-  BarcodeFormat format = BarcodeFormat.qrCode,
-  String? caption,
-}) => Navigator.of(context, rootNavigator: true).push<CodeDesign>(
-  MaterialPageRoute<CodeDesign>(
-    fullscreenDialog: true,
-    builder: (BuildContext context) =>
-        StylePage(design: design, spec: spec, format: format, caption: caption),
-  ),
-);

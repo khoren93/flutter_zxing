@@ -28,6 +28,14 @@ Finder field(String kind, String id) =>
     find.byKey(ValueKey<String>('create-$kind-$id'));
 
 Future<void> type(WidgetTester tester, Finder f, String text) async {
+  // Scrolled away under the style, the form's list has let it go: back up.
+  final Finder list = find.descendant(
+    of: find.byKey(const ValueKey<String>('create-settings')),
+    matching: find.byType(Scrollable),
+  );
+  if (f.evaluate().isEmpty && list.evaluate().isNotEmpty) {
+    await tester.scrollUntilVisible(f, -300, scrollable: list.first);
+  }
   await tester.enterText(
     find.descendant(of: f, matching: find.byType(EditableText)),
     text,

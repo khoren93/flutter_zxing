@@ -265,35 +265,6 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     return null;
   }
 
-  /// The name of the style the code has, if it is a known one.
-  String? _styleName(BuildContext context) {
-    for (final SavedStyle s
-        in ref.watch(savedStylesProvider).value ?? const <SavedStyle>[]) {
-      if (s.design == _design) {
-        return s.row.name;
-      }
-    }
-    for (final MapEntry<String, CodeDesign> e in builtInDesigns.entries) {
-      if (e.value == _design) {
-        return e.key == 'Classic' ? context.l10n.createStyleClassic : e.key;
-      }
-    }
-    return null;
-  }
-
-  Future<void> _openStyle() async {
-    final CodeDesign? design = await editStyle(
-      context,
-      design: _design,
-      spec: _rawSpec,
-      format: _draft.format,
-      caption: suggestedCaption(_draft),
-    );
-    if (design != null && mounted) {
-      setDesign(design);
-    }
-  }
-
   /// The code with the error correction its kind's standard fixes, if
   /// any: what the style editor and the check apply a design to.
   CodeSpec? get _rawSpec => _build.ok
@@ -540,7 +511,12 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     if (wide) {
       return _wide(context, title: title, fields: fields, footer: footer);
     }
-    final Widget preview = _previewOf(context, wide: false);
+    // The code stays at the top while the fields and the style scroll under
+    // it, so a change of style shows at once. With the keyboard up it
+    // scrolls with them: the field typed in needs the room.
+    final bool typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final double height = MediaQuery.sizeOf(context).height;
+    final Widget preview = _previewOf(fill: !typing);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -548,10 +524,24 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             CreateHeader(title: title),
+            if (!typing)
+              Padding(
+                key: const ValueKey<String>('create-code'),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, space3),
+                child: SizedBox(
+                  height: (height * 0.3).clamp(180, 300).toDouble(),
+                  child: preview,
+                ),
+              ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                children: _spaced(<Widget>[preview, ...fields]),
+                key: const ValueKey<String>('create-settings'),
+                padding: EdgeInsets.fromLTRB(20, typing ? 4 : 0, 20, 20),
+                children: _spaced(<Widget>[
+                  if (typing) preview,
+                  ...fields,
+                  ..._styleSection(l),
+                ]),
               ),
             ),
             Padding(
@@ -564,18 +554,11 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     );
   }
 
-  /// The preview: in the column of the page, or filling the code's side
-  /// of a wide one ([fill]).
-  Widget _previewOf(
-    BuildContext context, {
-    required bool wide,
-    bool fill = false,
-  }) {
-    final bool swiss = _draft.kind == CreateKind.swiss;
+  /// The preview: in the column of the page, or filling the height it is
+  /// given ([fill]).
+  Widget _previewOf({bool fill = false}) {
     return _Preview(
       fill: fill,
-      styleName: swiss ? null : _styleName(context),
-      onStyle: swiss || wide ? null : () => unawaited(_openStyle()),
       spec: _spec,
       style: _style,
       draft: _draft,
@@ -601,7 +584,6 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
   }) {
     final AppLocalizations l = context.l10n;
     final ZxTheme zx = ZxTheme.of(context);
-    final bool swiss = _draft.kind == CreateKind.swiss;
     // A phone in landscape has no height to spare for a title across the
     // page: it scrolls away with the fields.
     final bool short = isShortLayout(context);
@@ -612,20 +594,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
         padding: EdgeInsets.fromLTRB(side, short ? 0 : 8, 28, 40),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: _spaced(<Widget>[
-            ...fields,
-            if (!swiss) ...<Widget>[
-              ZxSectionLabel(l.createStyle),
-              StyleControls(
-                design: _design,
-                quietStandard: _symbol?.quietZone ?? 4,
-                onChanged: setDesign,
-                format: _draft.format,
-                fixedErrorCorrection: _build.errorCorrection,
-                caption: suggestedCaption(_draft),
-              ),
-            ],
-          ]),
+          children: _spaced(<Widget>[...fields, ..._styleSection(l)]),
         ),
       ),
     ];
@@ -661,7 +630,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Expanded(child: _previewOf(context, wide: true, fill: true)),
+                  Expanded(child: _previewOf(fill: true)),
                   const SizedBox(height: space3),
                   footer,
                 ],
@@ -688,6 +657,23 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
       ),
     );
   }
+
+  /// The style under the fields: its presets and controls, in place of a
+  /// page of their own. None for a Swiss QR-bill, whose look is fixed.
+  List<Widget> _styleSection(AppLocalizations l) =>
+      _draft.kind == CreateKind.swiss
+      ? const <Widget>[]
+      : <Widget>[
+          ZxSectionLabel(l.createStyle),
+          StyleControls(
+            design: _design,
+            quietStandard: _symbol?.quietZone ?? 4,
+            onChanged: setDesign,
+            format: _draft.format,
+            fixedErrorCorrection: _build.errorCorrection,
+            caption: suggestedCaption(_draft),
+          ),
+        ];
 
   List<Widget> _spaced(List<Widget> children) => <Widget>[
     for (int i = 0; i < children.length; i++) ...<Widget>[
@@ -1041,8 +1027,6 @@ class _Labelled extends StatelessWidget {
 class _Preview extends StatelessWidget {
   const _Preview({
     this.fill = false,
-    required this.styleName,
-    required this.onStyle,
     required this.spec,
     required this.style,
     required this.draft,
@@ -1057,11 +1041,6 @@ class _Preview extends StatelessWidget {
   /// code's side of a wide page.
   final bool fill;
 
-  /// The name of the style, `null` when it has none.
-  final String? styleName;
-
-  /// Opens the style; `null` where the style cannot change or is beside.
-  final VoidCallback? onStyle;
   final CodeSpec? spec;
   final BarcodeStyle style;
   final CreateDraft draft;
@@ -1202,21 +1181,6 @@ class _Preview extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (onStyle != null) ...<Widget>[
-                const SizedBox(width: space2),
-                Flexible(
-                  child: ZxButton(
-                    key: const ValueKey<String>('create-style'),
-                    label: switch (styleName) {
-                      final String name => '${l.createStyle} · $name',
-                      null => l.createStyle,
-                    },
-                    icon: ZxIcons.palette,
-                    kind: ZxButtonKind.text,
-                    onPressed: onStyle,
-                  ),
-                ),
-              ],
             ],
           ),
         ],

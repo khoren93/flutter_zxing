@@ -131,8 +131,6 @@ void main() {
     await openStyle(tester);
     await preset(tester, 'Dots');
     await preset(tester, 'Studio');
-    await tester.tap(find.bySemanticsLabel('Done'));
-    await tester.pumpAndSettle();
     final CodeDesign d = designOf(tester);
     // Studio's shapes; its own logo does not replace the code's.
     expect(d.modules, ModuleShape.circle);

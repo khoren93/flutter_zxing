@@ -11,6 +11,7 @@ import 'package:zxscanner/data/library.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/create/code_design.dart';
 import 'package:zxscanner/features/create/colours.dart';
+import 'package:zxscanner/features/create/create_form_page.dart';
 import 'package:zxscanner/features/create/logo_image.dart';
 import 'package:zxscanner/features/create/style_editor.dart';
 
@@ -29,12 +30,29 @@ Future<void> fillWifi(WidgetTester tester) async {
   await type(tester, field('wifi', 'password'), 'lagoon-guest-24');
 }
 
+/// Scrolls the form to its style, under the fields.
 Future<void> openStyle(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey<String>('create-style')));
+  await tester.scrollUntilVisible(
+    find.byType(StyleControls),
+    300,
+    scrollable: find
+        .descendant(
+          of: find.byKey(const ValueKey<String>('create-settings')),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
   await tester.pumpAndSettle();
 }
 
+/// The design of the code in the form.
+CodeDesign formDesign(WidgetTester tester) =>
+    tester.state<CreateFormPageState>(find.byType(CreateFormPage)).design;
+
 Future<void> pickPart(WidgetTester tester, String part) async {
+  // The tabs may have scrolled away under the code.
+  await tester.ensureVisible(find.bySemanticsLabel(part).last);
+  await tester.pumpAndSettle();
   await tester.tap(find.bySemanticsLabel(part).last);
   await tester.pumpAndSettle();
 }
@@ -136,17 +154,15 @@ void main() {
     });
   });
 
-  testWidgets('the style page changes shape, colour and frame of the code', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('the style under the fields changes shape, colour and frame '
+      'of the code', (WidgetTester tester) async {
     final FakeCodeMaker maker = FakeCodeMaker();
     final ProviderContainer c = await pumpApp(tester, maker: maker);
     await open(tester, c, createFormPath('wifi'));
     await fillWifi(tester);
-    expect(find.text('Style · Classic'), findsOneWidget);
-
+    // No page of its own: the style is under the fields.
+    expect(find.byKey(const ValueKey<String>('create-style')), findsNothing);
     await openStyle(tester);
-    expect(find.byType(StylePage), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Dots').first);
     await tester.pumpAndSettle();
     await pickPart(tester, 'Colour');
@@ -157,12 +173,7 @@ void main() {
       find.byKey(const ValueKey<String>('create-frame-above')),
       'Scan me',
     );
-    await tester.tap(find.bySemanticsLabel('Done'));
-    await tester.pumpAndSettle();
 
-    expect(find.byType(StylePage), findsNothing);
-    // Not a named style any more: red is not in Dots.
-    expect(find.text('Style'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Export'));
     await tester.pumpAndSettle();
     final Map<String, Object?> style = savedStyle((await rows(c)).single);
@@ -170,16 +181,6 @@ void main() {
     expect(style['eyes'], 'circle');
     expect(style['color'], '#ffb91c1c');
     expect((style['frame']! as Map<String, Object?>)['above'], 'Scan me');
-  });
-
-  testWidgets('Close leaves the style as it was', (WidgetTester tester) async {
-    final ProviderContainer c = await pumpApp(tester);
-    await open(tester, c, createFormPath('text'));
-    await openStyle(tester);
-    await preset(tester, 'Violet');
-    await tester.tap(find.bySemanticsLabel('Close'));
-    await tester.pumpAndSettle();
-    expect(find.text('Style · Classic'), findsOneWidget);
   });
 
   testWidgets('a saved default style starts every new code and can go', (
@@ -211,10 +212,8 @@ void main() {
     expect(SavedStyle.of(presets.single).isDefault, isTrue);
     expect(SavedStyle.of(presets.single).design, builtInDesigns['Lagoon']);
 
-    await tester.tap(find.bySemanticsLabel('Done'));
-    await tester.pumpAndSettle();
     await open(tester, c, createFormPath('text'));
-    expect(find.text('Style · Shop'), findsOneWidget);
+    expect(formDesign(tester), builtInDesigns['Lagoon']);
 
     await openStyle(tester);
     await tester.tap(find.bySemanticsLabel('Delete “Shop”'));
@@ -248,8 +247,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('10 %'), findsOneWidget);
     expect(find.textContaining('rises to M'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Done'));
-    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Export'));
     await tester.pumpAndSettle();
     final Map<String, Object?> style = savedStyle((await rows(c)).single);
@@ -293,8 +290,6 @@ void main() {
     // Shadow is on in a profile card: off and on again.
     await tapVisible(tester, find.bySemanticsLabel('Shadow').last);
     await tapVisible(tester, find.bySemanticsLabel('Shadow').last);
-    await tester.tap(find.bySemanticsLabel('Done'));
-    await tester.pumpAndSettle();
 
     await tester.tap(find.bySemanticsLabel('Export'));
     await tester.pumpAndSettle();
@@ -383,8 +378,6 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tester.tap(find.bySemanticsLabel('Done'));
-    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Export'));
     await tester.pumpAndSettle();
     final Map<String, Object?> style = savedStyle((await rows(c)).single);
@@ -406,6 +399,7 @@ void main() {
     final ProviderContainer c = await pumpApp(tester);
     await open(tester, c, createFormPath('swiss'));
     expect(find.byKey(const ValueKey<String>('create-style')), findsNothing);
+    expect(find.byType(StyleControls), findsNothing);
   });
 
   testWidgets('a wide window has the style beside the code', (
@@ -442,8 +436,6 @@ void main() {
       ),
     );
     expect(find.text('@DUROV'), findsWidgets);
-    await tester.tap(find.bySemanticsLabel('Done'));
-    await tester.pumpAndSettle();
 
     // A whole link names the same handle; the card follows.
     await type(tester, field('link', 'value'), 'https://t.me/pavel');
@@ -457,8 +449,6 @@ void main() {
     // Text of one's own stays.
     await tester.ensureVisible(below);
     await tester.enterText(below, 'Pavel D.');
-    await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Done'));
     await tester.pumpAndSettle();
     await type(tester, field('link', 'value'), 'durov');
     await tester.tap(find.bySemanticsLabel('Export'));
@@ -514,11 +504,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Auto · H'), findsOneWidget);
     // A small logo lets Q through again: the slider's start, 10 %.
+    await tester.ensureVisible(size);
+    await tester.pumpAndSettle();
     await tester.tapAt(tester.getTopLeft(size) + const Offset(2, 22));
     await tester.pumpAndSettle();
     expect(find.text('Q'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Done'));
-    await tester.pumpAndSettle();
 
     await tester.tap(find.bySemanticsLabel('Export'));
     await tester.pumpAndSettle();
