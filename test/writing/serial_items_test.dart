@@ -127,6 +127,10 @@ void main() {
       _argumentError('give 1 to 64'),
     );
     expect(
+      () => SerialItems('{n:99999999999999999999}', count: 1),
+      _argumentError('give 1 to 64'),
+    );
+    expect(
       () => SerialItems('{n}}', count: 1),
       _argumentError("lone '}' at position 4"),
     );

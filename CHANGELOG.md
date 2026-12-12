@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* `SerialItems` with a padding width of more digits than a number holds,
+  such as `{n:99999999999999999999}`, throws the `ArgumentError` it
+  documents instead of a `FormatException`.
 * A QR Code Model 2 (`BarcodeFormat.qrCodeModel2`) with a logo gets a
   symbol large enough for the logo, as a `qrCode` does, so it still scans.
 * The 3.x `ReaderWidget` keeps scanning when the barcode engine failed to
