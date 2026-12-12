@@ -538,6 +538,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resultShowAsCode => 'Показать кодом';
 
   @override
+  String get resultEditCopy => 'Изменить копию';
+
+  @override
   String get resultSearch => 'Искать';
 
   @override

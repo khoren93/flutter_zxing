@@ -119,17 +119,20 @@ const String labelPaperNewPath = '/create/many/sheet/paper/new';
 
 /// The form of a kind of code, by the name of its `CreateKind`; a link may
 /// name the service it opens, an edit the made code it starts from. [app]
-/// opens a link to an app or service, its service still to pick.
+/// opens a link to an app or service, its service still to pick. [scan]
+/// is a code of History a new code is copied from ("Edit a copy").
 String createFormPath(
   String kind, {
   String? service,
   String? from,
   bool app = false,
+  String? scan,
 }) {
   final Map<String, String> query = <String, String>{
     if (app) 'to': 'app',
     'service': ?service,
     'from': ?from,
+    'scan': ?scan,
   };
   return Uri(
     path: '/create/new/$kind',

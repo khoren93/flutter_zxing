@@ -29,6 +29,7 @@ List<RouteBase> createRoutes() => <RouteBase>[
             .asNameMap()[state.uri.queryParameters['service']],
         from: state.uri.queryParameters['from'],
         app: state.uri.queryParameters['to'] == 'app',
+        scan: state.uri.queryParameters['scan'],
       );
     },
   ),

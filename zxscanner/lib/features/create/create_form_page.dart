@@ -23,6 +23,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../import/import_start.dart' show showNotice;
+import '../result/result_code.dart' show barcodeOfRow;
 import 'code_check.dart';
 import 'code_design.dart';
 import 'code_image.dart';
@@ -33,6 +34,7 @@ import 'create_kinds.dart';
 import 'create_widgets.dart';
 import 'export_sheet.dart';
 import 'frame_caption.dart';
+import 'scanned_draft.dart';
 import 'service_picker.dart';
 import 'service_preset.dart';
 import 'style_editor.dart';
@@ -46,6 +48,7 @@ class CreateFormPage extends ConsumerStatefulWidget {
     this.service,
     this.from,
     this.app = false,
+    this.scan,
     super.key,
   });
 
@@ -59,6 +62,10 @@ class CreateFormPage extends ConsumerStatefulWidget {
 
   /// For a link: it opens an app or service, the App card of Create.
   final bool app;
+
+  /// The id of a code of History whose content a new code is copied from
+  /// ("Edit a copy"); the code itself is not changed.
+  final String? scan;
 
   @override
   ConsumerState<CreateFormPage> createState() => CreateFormPageState();
@@ -125,6 +132,9 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     if (widget.from case final String id) {
       unawaited(_startFrom(id));
     }
+    if (widget.scan case final String id) {
+      unawaited(_startScan(id));
+    }
   }
 
   bool _presetDone = false;
@@ -183,6 +193,34 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
       _design = saved.style;
       _designPicked = true;
       _editing = row.id;
+    });
+  }
+
+  /// Fills the form with the content of a code of History, as a new code
+  /// in a new style ([draftOfScan]).
+  Future<void> _startScan(String id) async {
+    final CodeRow? row = await ref.read(historyProvider).byId(id);
+    if (row == null || !mounted) {
+      return;
+    }
+    final CreateDraft? copy = draftOfScan(barcodeOfRow(row));
+    if (copy == null || copy.kind != widget.kind) {
+      return;
+    }
+    setState(() {
+      _follow(() => _draft = copy);
+      for (final MapEntry<String, TextEditingController> c
+          in _controllers.entries) {
+        c.value.text = copy.value(c.key);
+      }
+      // A link to a service: its profile code, while the style is new.
+      if (_freshDesign &&
+          copy.kind == CreateKind.link &&
+          copy.value('linkTo') == 'service') {
+        _design = _fresh(_base);
+      }
+      _build = buildDraft(_draft);
+      _encodeError = null;
     });
   }
 
