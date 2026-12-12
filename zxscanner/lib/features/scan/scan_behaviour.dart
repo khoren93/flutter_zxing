@@ -21,8 +21,12 @@ import '../settings/privacy.dart';
 
 /// What happens after a code is taken, besides saving it.
 enum AfterScan {
-  /// The result shows.
+  /// The result shows in a card over the camera.
   showResult,
+
+  /// The code's page opens at once, as History opens it; a code History
+  /// does not keep shows in the card instead.
+  openPage,
 
   /// A web link opens at once; the result shows as well.
   openLinks,

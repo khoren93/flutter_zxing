@@ -179,10 +179,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAfterScan => 'After a scan';
 
   @override
-  String get afterScanResult => 'Show the result';
+  String get afterScanResult => 'Show a card';
 
   @override
-  String get afterScanOpenLinks => 'Open links at once';
+  String get afterScanOpenPage => 'Open the code\'s page';
+
+  @override
+  String get afterScanOpenLinks => 'Open web links at once';
 
   @override
   String get settingsRepeat => 'Same code again';

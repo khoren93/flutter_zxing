@@ -181,7 +181,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAfterScan => 'После сканирования';
 
   @override
-  String get afterScanResult => 'Показать результат';
+  String get afterScanResult => 'Показать карточку';
+
+  @override
+  String get afterScanOpenPage => 'Открыть страницу кода';
 
   @override
   String get afterScanOpenLinks => 'Сразу открывать ссылки';

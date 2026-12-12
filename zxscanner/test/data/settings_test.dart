@@ -36,6 +36,21 @@ void main() {
     return container;
   }
 
+  test('After a scan keeps its stored names, the new choice among them', () {
+    final ScanBehaviourNotifier notifier = ScanBehaviourNotifier();
+    AfterScan read(Object? name) =>
+        notifier.decode(<String, Object?>{'afterScan': name}).afterScan;
+    expect(read('showResult'), AfterScan.showResult);
+    expect(read('openLinks'), AfterScan.openLinks);
+    expect(read('openPage'), AfterScan.openPage);
+    expect(read('gone'), AfterScan.showResult);
+    expect(read(null), AfterScan.showResult);
+    expect(
+      notifier.encode(const ScanBehaviour(afterScan: AfterScan.openPage)),
+      containsPair('afterScan', 'openPage'),
+    );
+  });
+
   test('a first launch has the defaults', () async {
     final ProviderContainer app = await launch();
     expect(app.read(themeModeProvider), ThemeMode.system);

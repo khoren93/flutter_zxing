@@ -148,6 +148,10 @@ class ScanningGroup extends ConsumerWidget {
                 l10n.afterScanResult,
               ),
               ZxDropdownItem<AfterScan>(
+                AfterScan.openPage,
+                l10n.afterScanOpenPage,
+              ),
+              ZxDropdownItem<AfterScan>(
                 AfterScan.openLinks,
                 l10n.afterScanOpenLinks,
               ),

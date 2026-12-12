@@ -214,11 +214,15 @@
   "@settingsAfterScan": {
     "description": "Settings row that picks what happens once a code is read."
   },
-  "afterScanResult": "Show the result",
+  "afterScanResult": "Show a card",
   "@afterScanResult": {
-    "description": "After a scan: the result of the code shows."
+    "description": "After a scan: a card with the code shows over the camera."
   },
-  "afterScanOpenLinks": "Open links at once",
+  "afterScanOpenPage": "Open the code's page",
+  "@afterScanOpenPage": {
+    "description": "After a scan: the code's full page opens at once, as from History, instead of the card."
+  },
+  "afterScanOpenLinks": "Open web links at once",
   "@afterScanOpenLinks": {
     "description": "After a scan: a web link opens in the browser at once."
   },

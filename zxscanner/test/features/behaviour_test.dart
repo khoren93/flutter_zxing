@@ -382,13 +382,29 @@ void main() {
     ) async {
       final ProviderContainer container = await openSettings(tester);
       expect(find.text('SCANNING'), findsOneWidget);
-      expect(find.text('Show the result'), findsOneWidget);
+      expect(find.text('Show a card'), findsOneWidget);
+
+      await tester.tap(find.byType(ZxDropdown<AfterScan>));
+      await tester.pumpAndSettle();
+      final Finder menu = find.byType(CompositedTransformFollower);
+      for (final String option in <String>[
+        'Show a card',
+        "Open the code's page",
+        'Open web links at once',
+      ]) {
+        expect(
+          find.descendant(of: menu, matching: find.text(option)),
+          findsOneWidget,
+        );
+      }
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
       expect(find.text('Skip for 10 s'), findsOneWidget);
 
       await tester.tap(_switch('Sound'));
       await tester.tap(_switch('Copy each code'));
       await tester.pumpAndSettle();
-      await _pick<AfterScan>(tester, 'Open links at once');
+      await _pick<AfterScan>(tester, 'Open web links at once');
       await _pick<Duration>(tester, 'Skip for 1 min');
 
       final ScanBehaviour b = container.read(scanBehaviourProvider);
