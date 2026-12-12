@@ -10,7 +10,7 @@ const int _longest = 48;
 
 /// The text a card puts under a code of [draft] when the user has written
 /// none: what the code is, as people read it. A messenger's handle with
-/// `@` ("@durov"), the number of a WhatsApp chat, the network of a Wi-Fi
+/// `@` in capitals ("@DUROV"), the number of a WhatsApp chat, the network of a Wi-Fi
 /// code, the host of a website, the name on a contact. `null` when the
 /// form gives nothing to say.
 String? suggestedCaption(CreateDraft draft) {
@@ -91,7 +91,9 @@ String? _serviceCaption(LinkService service, String? value) {
       name = name.replaceFirst(RegExp('^(u|user)/'), '');
       name = name.startsWith('@') ? name.substring(1) : name;
       name = name.replaceFirst(RegExp(r'/+$'), '');
-      return name.isEmpty ? null : '@$name';
+      // In capitals, as messengers print it on their profile codes; the
+      // link keeps the name as the service writes it.
+      return name.isEmpty ? null : '@${name.toUpperCase()}';
   }
 }
 

@@ -37,16 +37,16 @@ CodeRow _made(String design, {String kind = 'url'}) => CodeRow(
 void main() {
   group('the caption a form suggests', () {
     test('a handle with @, from a name or a whole link', () {
-      expect(_service('telegram', 'durov'), '@durov');
-      expect(_service('telegram', '@durov'), '@durov');
-      expect(_service('telegram', 'https://t.me/durov'), '@durov');
-      expect(_service('instagram', 'nasa'), '@nasa');
-      expect(_service('x', 'https://x.com/FlutterDev'), '@FlutterDev');
+      expect(_service('telegram', 'durov'), '@DUROV');
+      expect(_service('telegram', '@durov'), '@DUROV');
+      expect(_service('telegram', 'https://t.me/durov'), '@DUROV');
+      expect(_service('instagram', 'nasa'), '@NASA');
+      expect(_service('x', 'https://x.com/FlutterDev'), '@FLUTTERDEV');
       expect(
         _service('tikTok', 'https://www.tiktok.com/@khaby.lame'),
-        '@khaby.lame',
+        '@KHABY.LAME',
       );
-      expect(_service('linkedIn', 'https://www.linkedin.com/in/ada/'), '@ada');
+      expect(_service('linkedIn', 'https://www.linkedin.com/in/ada/'), '@ADA');
       expect(_service('reddit', 'r/FlutterDev'), 'r/FlutterDev');
       expect(_service('telegram', ''), isNull);
     });

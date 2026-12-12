@@ -441,7 +441,7 @@ void main() {
         matching: find.bySemanticsLabel('Profile'),
       ),
     );
-    expect(find.text('@durov'), findsWidgets);
+    expect(find.text('@DUROV'), findsWidgets);
     await tester.tap(find.bySemanticsLabel('Done'));
     await tester.pumpAndSettle();
 
@@ -453,7 +453,7 @@ void main() {
       of: find.byKey(const ValueKey<String>('create-frame-below')),
       matching: find.byType(EditableText),
     );
-    expect(tester.widget<EditableText>(below).controller.text, '@pavel');
+    expect(tester.widget<EditableText>(below).controller.text, '@PAVEL');
     // Text of one's own stays.
     await tester.ensureVisible(below);
     await tester.enterText(below, 'Pavel D.');

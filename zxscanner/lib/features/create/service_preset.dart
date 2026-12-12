@@ -1,4 +1,3 @@
-import 'package:flutter/painting.dart';
 import 'package:flutter_zxing/scanner.dart' show LinkService, ScannerIconData;
 
 import '../../ui/icons.dart';
@@ -26,22 +25,6 @@ ScannerIconData serviceIcon(LinkService service) =>
       null => ZxIcons.link,
     };
 
-/// The plate of a service's logo: the kind of colour people know the
-/// service by; the general signs follow the code's colour.
-Color? signColour(LogoSign sign) => switch (sign) {
-  LogoSign.telegram => const Color(0xFF229ED9),
-  LogoSign.whatsapp => const Color(0xFF1FA855),
-  LogoSign.signal => const Color(0xFF3A76F0),
-  LogoSign.instagram => const Color(0xFFC13584),
-  LogoSign.facebook => const Color(0xFF1877F2),
-  LogoSign.messenger => const Color(0xFF0084FF),
-  LogoSign.viber => const Color(0xFF7360F2),
-  LogoSign.x || LogoSign.tiktok => const Color(0xFF0E1218),
-  LogoSign.youtube => const Color(0xFFDC2626),
-  LogoSign.linkedin => const Color(0xFF0A66C2),
-  _ => null,
-};
-
 /// The logo of a service's profile code: a fifth of the code, as in
 /// Telegram's own, which keeps error correction at Q
 /// (`BarcodeLogo.neededErrorCorrection`) and the code the service makes.
@@ -66,7 +49,8 @@ CodeDesign servicePreset(
       sign: sign,
       size: base.logo?.size ?? profileLogoSize,
       round: true,
-      color: signColour(sign),
+      // In the code's colour, as messengers draw it on their profile codes;
+      // another colour is picked in Style.
     ),
     frame: () => FrameTemplate.profile.frame!.copyWith(below: caption),
   );

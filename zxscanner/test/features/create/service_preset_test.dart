@@ -58,8 +58,8 @@ void main() {
   );
 
   group('a service preset', () {
-    test('puts the round logo in its colour and a profile card on the '
-        'style, keeping its colours', () {
+    test('puts the round logo in the code colour and a profile card on '
+        'the style, keeping its colours', () {
       const CodeDesign base = CodeDesign(
         color: Color(0xFF6D28D9),
         modules: ModuleShape.circle,
@@ -73,7 +73,8 @@ void main() {
       expect(d.modules, ModuleShape.circle);
       expect(d.logo?.sign, LogoSign.telegram);
       expect(d.logo?.round, isTrue);
-      expect(d.logo?.color, const Color(0xFF229ED9));
+      // As Telegram draws it: in the code's colour.
+      expect(d.logo?.color, isNull);
       expect(FrameTemplate.of(d), FrameTemplate.profile);
       expect(d.frame?.below, '@durov');
       // No logo for the service: the style as it is.
@@ -98,7 +99,7 @@ void main() {
     d = designOf(tester);
     expect(d.logo?.sign, LogoSign.telegram);
     expect(FrameTemplate.of(d), FrameTemplate.profile);
-    expect(d.frame?.below, '@durov');
+    expect(d.frame?.below, '@DUROV');
 
     // Another service: its own profile code.
     await openServices(tester);
@@ -106,7 +107,7 @@ void main() {
     await tester.pumpAndSettle();
     d = designOf(tester);
     expect(d.logo?.sign, LogoSign.instagram);
-    expect(d.frame?.below, '@durov');
+    expect(d.frame?.below, '@DUROV');
     // A service without a logo: the plain style.
     await openServices(tester);
     await tester.ensureVisible(serviceTile('Spotify'));
