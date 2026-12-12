@@ -2208,6 +2208,28 @@ class AppLocalizationsHy extends AppLocalizations {
   String get createMakePassword => 'Ստեղծել ուժեղ գաղտնաբառ';
 
   @override
+  String get createPhoneCountry => 'Երկրի կոդ';
+
+  @override
+  String get createPhoneNoCountry => 'Առանց երկրի';
+
+  @override
+  String get createPhoneNoCountryDetail => 'Մուտքագրեք կոդը +-ով';
+
+  @override
+  String get createPhoneSearch => 'Որոնել երկիր';
+
+  @override
+  String get createPhoneNoMatches => 'Երկիր չի գտնվել';
+
+  @override
+  String get createPhoneCheck => 'Կարծես այս երկրի համար չէ';
+
+  @override
+  String get createPhoneCheckWhole =>
+      'Ընտրեք երկիր կամ մուտքագրեք համարը + կոդով';
+
+  @override
   String get createChooseFile => 'Ընտրեք ֆայլ';
 
   @override

@@ -2205,6 +2205,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createMakePassword => 'Make a strong password';
 
   @override
+  String get createPhoneCountry => 'Country code';
+
+  @override
+  String get createPhoneNoCountry => 'No country';
+
+  @override
+  String get createPhoneNoCountryDetail => 'Type the + code';
+
+  @override
+  String get createPhoneSearch => 'Search countries';
+
+  @override
+  String get createPhoneNoMatches => 'No country found';
+
+  @override
+  String get createPhoneCheck =>
+      'This doesn\'t look like a number of this country';
+
+  @override
+  String get createPhoneCheckWhole =>
+      'Pick a country or type the number with its + code';
+
+  @override
   String get createChooseFile => 'Choose a file';
 
   @override

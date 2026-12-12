@@ -6,6 +6,7 @@ import 'package:flutter_zxing/rendering.dart';
 import 'package:flutter_zxing/scanner.dart' show LinkService, ScannerIcon;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:phone_numbers_parser/phone_numbers_parser.dart' show IsoCode;
 
 import '../../app/l10n.dart';
 import '../../app/layout.dart';
@@ -37,6 +38,8 @@ import 'create_widgets.dart';
 import 'export_sheet.dart';
 import 'format_fit.dart';
 import 'frame_caption.dart';
+import 'phone_field.dart';
+import 'phone_input.dart';
 import 'scanned_draft.dart';
 import 'service_picker.dart';
 import 'service_preset.dart';
@@ -206,6 +209,20 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
         _draft = _draft.withValue(e.key, e.value);
         _controllers[e.key]?.text = e.value;
       }
+      // A number kept whole, by a code made before the country picker:
+      // its country and its digits grouped.
+      for (final String id in _phoneIds(_draft.kind)) {
+        final String number = _draft.value(id);
+        if (isInternational(number)) {
+          final (String text, String country) = phoneFieldOf(number);
+          if (country.isNotEmpty) {
+            _draft = _draft
+                .withValue(id, text)
+                .withValue(phoneCountryKey(id), country);
+            _controllers[id]?.text = text;
+          }
+        }
+      }
       final BarcodeFormat? format = formatNamed(row.format);
       if (format != null && _draft.kind.formats.contains(format)) {
         _draft = _draft.withFormat(format);
@@ -255,7 +272,33 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     _encodeError = null;
     _symbol = null;
     _draft = CreateDraft.start(kind);
+    // A phone number starts in the country of the device's region.
+    final String country =
+        deviceCountry(WidgetsBinding.instance.platformDispatcher)?.name ?? '';
+    for (final String id in _phoneIds(kind)) {
+      _draft = _draft.withValue(phoneCountryKey(id), country);
+    }
     _build = buildDraft(_draft);
+  }
+
+  /// The phone number fields of [kind].
+  static Iterable<String> _phoneIds(CreateKind kind) =>
+      fieldsOf(kind)
+          .whereType<TextSpec>()
+          .where((TextSpec f) => f.input == FieldInput.phone)
+          .map((TextSpec f) => f.id);
+
+  void _setPhone(String id, String text, IsoCode? country) {
+    setState(() {
+      _touched.add(id);
+      _follow(
+        () => _draft = _draft
+            .withValue(id, text)
+            .withValue(phoneCountryKey(id), country?.name ?? ''),
+      );
+      _build = buildDraft(_draft);
+      _encodeError = null;
+    });
   }
 
   @override
@@ -887,6 +930,19 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     final AppLocalizations l = context.l10n;
     final bool secret = spec.input == FieldInput.secret;
     final bool shown = _revealed.contains(spec.id);
+    if (spec.input == FieldInput.phone) {
+      final String label = spec.label(l);
+      return PhoneField(
+        key: ValueKey<String>('create-${_draft.kind.name}-${spec.id}'),
+        label: spec.optional ? l.createOptional(label) : label,
+        controller: _controller(spec.id),
+        country: phoneCountry(_draft.value(phoneCountryKey(spec.id))),
+        error: problem == null ? null : problemText(context, problem),
+        textInputAction: last ? TextInputAction.done : TextInputAction.next,
+        onChanged: (String text, IsoCode? country) =>
+            _setPhone(spec.id, text, country),
+      );
+    }
     String label = spec.label(l);
     if (_draft.kind == CreateKind.link && spec.id == 'value') {
       label = serviceValueLabel(l, serviceOf(_draft.values));

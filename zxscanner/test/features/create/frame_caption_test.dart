@@ -75,8 +75,11 @@ void main() {
         'Ararat',
       );
       expect(
-        _caption(CreateKind.phone, <String, String>{'number': '+37410'}),
-        '+37410',
+        _caption(CreateKind.phone, <String, String>{
+          'number': '91 234567',
+          'numberCountry': 'AM',
+        }),
+        '+374 91 234567',
       );
       expect(_caption(CreateKind.text, <String, String>{'text': 'hi'}), isNull);
     });

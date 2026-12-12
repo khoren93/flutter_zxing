@@ -296,4 +296,82 @@ void main() {
         .width;
     expect(width, 320);
   });
+
+  testWidgets('a searchable list: typing on the button starts the search, '
+      'the arrows and Return work from it, the button shows the short '
+      'label', (WidgetTester tester) async {
+    String value = 'am';
+    String? picked;
+    await pumpUi(
+      tester,
+      StatefulBuilder(
+        builder: (BuildContext context, StateSetter setState) => SizedBox(
+          width: 300,
+          child: ZxDropdown<String>(
+            semanticLabel: 'Country',
+            value: value,
+            search: const ZxDropdownSearch(
+              hint: 'Search',
+              clearLabel: 'Clear',
+              noMatches: 'None',
+            ),
+            items: const <ZxDropdownItem<String>>[
+              ZxDropdownItem<String>('am', 'Armenia', short: 'AM +374'),
+              ZxDropdownItem<String>('at', 'Austria', short: 'AT +43'),
+              ZxDropdownItem<String>(
+                'de',
+                'Germany',
+                short: 'DE +49',
+                keywords: 'Deutschland',
+              ),
+            ],
+            onChanged: (String v) => setState(() {
+              value = v;
+              picked = v;
+            }),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('AM +374'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.pumpAndSettle();
+    final Finder search = find.descendant(
+      of: find.byKey(const ValueKey<String>('zx-dropdown-search')),
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(search).controller.text, 'a');
+    expect(tester.widget<EditableText>(search).focusNode.hasFocus, isTrue);
+
+    await tester.enterText(search, 'deutsch');
+    await tester.pumpAndSettle();
+    expect(find.text('Armenia'), findsNothing);
+    expect(find.text('Germany'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(picked, 'de');
+    expect(find.text('DE +49'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Country'));
+    await tester.pumpAndSettle();
+    await tester.enterText(search, 'a');
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(picked, 'at');
+
+    await tester.tap(find.bySemanticsLabel('Country'));
+    await tester.pumpAndSettle();
+    await tester.enterText(search, 'zzz');
+    await tester.pumpAndSettle();
+    expect(find.text('None'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('None'), findsNothing);
+    expect(picked, 'at');
+  });
 }

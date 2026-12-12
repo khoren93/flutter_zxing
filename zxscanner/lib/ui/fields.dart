@@ -75,6 +75,10 @@ class ZxTextField extends StatefulWidget {
     this.unit,
     this.maxLines = 1,
     this.focusNode,
+    this.leading = const <Widget>[],
+    this.inputFormatters,
+    this.autofillHints,
+    this.warning,
     super.key,
   });
 
@@ -110,6 +114,16 @@ class ZxTextField extends StatefulWidget {
   final int maxLines;
 
   final FocusNode? focusNode;
+
+  /// Inside the field, before the value: a phone number's country.
+  final List<Widget> leading;
+
+  final List<TextInputFormatter>? inputFormatters;
+  final Iterable<String>? autofillHints;
+
+  /// A doubt about the value that does not stop anything, under the field
+  /// when there is no [error]: a number that looks wrong for its country.
+  final String? warning;
 
   @override
   State<ZxTextField> createState() => _ZxTextFieldState();
@@ -182,13 +196,14 @@ class _ZxTextFieldState extends State<ZxTextField> {
               invalid: widget.error != null,
               height: widget.maxLines > 1 ? null : 48,
               padding: EdgeInsets.only(
-                left: 14,
+                left: widget.leading.isEmpty ? 14 : 4,
                 right: widget.trailing.isEmpty ? 14 : 4,
                 top: widget.maxLines > 1 ? 12 : 0,
                 bottom: widget.maxLines > 1 ? 12 : 0,
               ),
               child: Row(
                 children: <Widget>[
+                  ...widget.leading,
                   Expanded(
                     child: TextField(
                       controller: widget.controller,
@@ -201,6 +216,8 @@ class _ZxTextFieldState extends State<ZxTextField> {
                       textInputAction: widget.textInputAction,
                       onChanged: widget.onChanged,
                       onSubmitted: widget.onSubmitted,
+                      inputFormatters: widget.inputFormatters,
+                      autofillHints: widget.autofillHints,
                       minLines: 1,
                       maxLines: widget.obscure ? 1 : widget.maxLines,
                       style: style,
@@ -239,6 +256,32 @@ class _ZxTextFieldState extends State<ZxTextField> {
                     child: Text(
                       widget.error!,
                       style: zx.text.rowDetail.copyWith(color: c.danger),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else if (widget.warning != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Semantics(
+              liveRegion: true,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1, right: 6),
+                    child: ScannerIcon(
+                      ZxIcons.warn,
+                      size: 16,
+                      color: c.signalInk,
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      widget.warning!,
+                      style: zx.text.rowDetail.copyWith(color: c.signalInk),
                     ),
                   ),
                 ],

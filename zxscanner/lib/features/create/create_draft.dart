@@ -4,6 +4,7 @@ import 'package:flutter_zxing/content.dart';
 import '../../data/scanned.dart';
 import 'create_fields.dart';
 import 'create_kinds.dart';
+import 'phone_input.dart';
 
 /// What is wrong with a field. Problems of the library carry its
 /// [ContentIssueKind]; the form's own checks add [number] and [date].
@@ -260,6 +261,16 @@ class _Builder {
     return dayOnly ? DateTime(t.year, t.month, t.day) : t;
   }
 
+  /// The phone number of a shown field as a code holds it: E.164 when it
+  /// reads as a number of its country; `null` when empty or hidden.
+  String? phone(String id) {
+    final String? v = opt(id);
+    if (v == null) {
+      return null;
+    }
+    return phoneE164(v, phoneCountry(draft.value(phoneCountryKey(id))));
+  }
+
   /// An amount as the payment strings want it: a dot for the decimals.
   String? amount(String id) => opt(id)?.replaceAll(',', '.');
 
@@ -361,7 +372,7 @@ class _Builder {
           name: opt('name'),
           organization: opt('organization'),
           title: opt('title'),
-          phones: <String>[?opt('phones')],
+          phones: <String>[?phone('phones')],
           emails: <String>[?opt('emails')],
           urls: <Uri>[if (opt('urls') case final String u) ?Uri.tryParse(u)],
           addresses: <String>[?opt('addresses')],
@@ -375,7 +386,7 @@ class _Builder {
         );
       case CreateKind.phone:
         return PhoneContent(
-          d.value('number').trim(),
+          phone('number') ?? '',
           type: switch (d.value('type')) {
             'faceTime' => CallType.faceTime,
             'faceTimeAudio' => CallType.faceTimeAudio,
@@ -384,7 +395,7 @@ class _Builder {
         );
       case CreateKind.sms:
         return SmsContent(
-          number: d.value('number').trim(),
+          number: phone('number') ?? '',
           message: opt('message'),
         );
       case CreateKind.geo:

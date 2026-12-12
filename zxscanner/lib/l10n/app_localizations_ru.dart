@@ -2242,6 +2242,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createMakePassword => 'Придумать надёжный пароль';
 
   @override
+  String get createPhoneCountry => 'Код страны';
+
+  @override
+  String get createPhoneNoCountry => 'Без страны';
+
+  @override
+  String get createPhoneNoCountryDetail => 'Наберите код с +';
+
+  @override
+  String get createPhoneSearch => 'Поиск страны';
+
+  @override
+  String get createPhoneNoMatches => 'Страна не найдена';
+
+  @override
+  String get createPhoneCheck => 'Не похоже на номер этой страны';
+
+  @override
+  String get createPhoneCheckWhole =>
+      'Выберите страну или наберите номер с кодом через +';
+
+  @override
   String get createChooseFile => 'Выберите файл';
 
   @override

@@ -2976,6 +2976,34 @@
   "@createMakePassword": {
     "description": "Button in the Wi-Fi password field."
   },
+  "createPhoneCountry": "Country code",
+  "@createPhoneCountry": {
+    "description": "Name of the country picker before a phone number, for screen readers."
+  },
+  "createPhoneNoCountry": "No country",
+  "@createPhoneNoCountry": {
+    "description": "Choice of the country picker of a phone number: the number is typed whole, with its + code."
+  },
+  "createPhoneNoCountryDetail": "Type the + code",
+  "@createPhoneNoCountryDetail": {
+    "description": "Detail of the No country choice."
+  },
+  "createPhoneSearch": "Search countries",
+  "@createPhoneSearch": {
+    "description": "Search field at the top of the country list of a phone number."
+  },
+  "createPhoneNoMatches": "No country found",
+  "@createPhoneNoMatches": {
+    "description": "Shown in the country list when the search matches none."
+  },
+  "createPhoneCheck": "This doesn't look like a number of this country",
+  "@createPhoneCheck": {
+    "description": "Warning under a phone number that is not valid for the chosen country; the code is still made."
+  },
+  "createPhoneCheckWhole": "Pick a country or type the number with its + code",
+  "@createPhoneCheckWhole": {
+    "description": "Warning under a phone number typed without a country and without its + code."
+  },
   "createChooseFile": "Choose a file",
   "@createChooseFile": {
     "description": "File field without a file."

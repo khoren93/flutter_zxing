@@ -1115,6 +1115,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.3.0"
+  phone_numbers_parser:
+    dependency: "direct main"
+    description:
+      name: phone_numbers_parser
+      sha256: "26756a9589faa54f9ab28a22a6355833d8a5a999824c7d74c219722f8dd02560"
+      url: "https://pub.dev"
+    source: hosted
+    version: "9.2.6"
   platform:
     dependency: transitive
     description:

@@ -77,7 +77,8 @@ void main() {
     )!;
     expect(me.kind, CreateKind.contact);
     expect(me.value('cardFormat'), 'mecard');
-    expect(me.value('phones'), '+37491234567');
+    expect(me.value('phones'), '91 234567');
+    expect(me.value('phonesCountry'), 'AM');
 
     final CreateDraft open = _copy(_read('WIFI:S:Lobby;T:nopass;;'))!;
     expect(open.value('security'), 'none');
