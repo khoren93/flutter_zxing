@@ -506,9 +506,10 @@ class _TextAndCardState extends State<TextAndCard> {
   @override
   void didUpdateWidget(TextAndCard old) {
     super.didUpdateWidget(old);
-    // A preset or a reset replaced the style: show its text.
+    // A preset or a reset replaced the style: show its text. The style
+    // keeps the text trimmed: a space being typed stays.
     void sync(TextEditingController c, BarcodeCaption? t) {
-      if ((t?.text ?? '') != c.text) {
+      if ((t?.text ?? '') != c.text.trim()) {
         c.text = t?.text ?? '';
       }
     }

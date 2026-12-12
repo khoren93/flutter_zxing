@@ -454,10 +454,19 @@ String dartCode(
     const BarcodeStyle d = BarcodeStyle.classic;
     final Gradient? g = style.gradient;
     if (g != null) {
+      b.writeln('    gradient: LinearGradient(');
+      // The direction, where it is not LinearGradient's own left to right.
+      if (g case LinearGradient(
+        :final AlignmentGeometry begin,
+        :final end,
+      ) when begin != Alignment.centerLeft || end != Alignment.centerRight) {
+        b
+          ..writeln('      begin: $begin,')
+          ..writeln('      end: $end,');
+      }
       b
-        ..writeln('    gradient: LinearGradient(colors: [')
-        ..writeln('      ${g.colors.map(hex).join(', ')},')
-        ..writeln('    ]),');
+        ..writeln('      colors: [${g.colors.map(hex).join(', ')}],')
+        ..writeln('    ),');
     } else if (style.color != d.color) {
       b.writeln('    color: ${hex(style.color)},');
     }

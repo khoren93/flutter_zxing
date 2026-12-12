@@ -140,6 +140,8 @@ class _CreatePageState extends State<CreatePage> {
     }
     createWithText.value = null;
     setState(() {
+      // The one-code form, where the text shows.
+      _many = false;
       _raw = text;
       _format = BarcodeFormat.qrCode;
     });
