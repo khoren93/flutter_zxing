@@ -48,6 +48,18 @@ Future<void> _end(WidgetTester tester) async {
 String _pdf(FakeCodeFiles files) => utf8.decode(files.last!);
 
 void main() {
+  // A device in Britain: the usual paper is A4 (Letter in the US).
+  setUp(() {
+    TestWidgetsFlutterBinding.instance.platformDispatcher
+      ..localeTestValue = const Locale('en', 'GB')
+      ..localesTestValue = const <Locale>[Locale('en', 'GB')];
+  });
+  tearDown(() {
+    TestWidgetsFlutterBinding.instance.platformDispatcher
+      ..clearLocaleTestValue()
+      ..clearLocalesTestValue();
+  });
+
   testWidgets('numbered codes print on the usual paper from Create', (
     WidgetTester tester,
   ) async {
