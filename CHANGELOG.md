@@ -4,6 +4,10 @@
 
 * On the web, a hot restart in a debug build stops the barcode engine's
   workers of the run before instead of leaving them running.
+* `BarcodeLabelSheet(startAt:)` starts the first page at a later label,
+  so a sheet with some labels already used can be printed on again.
+* Label captions can have several lines, such as a name, a price and a
+  SKU: put line breaks in the text, and each line is fitted to the label.
 * With VoiceOver or TalkBack on, the scanner templates say how to aim the
   camera, at most every 2 seconds, and after a find move to the result's
   title, read as "Code found"; the viewfinder has a name of its own.

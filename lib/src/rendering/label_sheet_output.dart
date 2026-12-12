@@ -33,6 +33,44 @@ const double monospaceAdvance = 0.6;
 /// Points per millimetre.
 const double pointsPerMm = 72 / 25.4;
 
+/// Space from one caption line to the next, as a fraction of the caption
+/// size: the line itself and a little air.
+const double captionLineAdvance = 1.15;
+
+/// The most of a label's height, inside its padding, that a caption of
+/// several lines takes: longer captions get smaller lines.
+const double maxCaptionShare = 0.6;
+
+/// The lines of [caption]: split at each line break (`\n`, `\r\n` or
+/// `\r`), the empty lines at the end left out.
+List<String> captionLines(String caption) {
+  final List<String> lines = caption.split(RegExp(r'\r\n|\r|\n'));
+  while (lines.isNotEmpty && lines.last.isEmpty) {
+    lines.removeLast();
+  }
+  return lines;
+}
+
+/// One line of a caption on a label, in millimetres.
+@immutable
+final class CaptionLine {
+  /// Creates a line.
+  const CaptionLine(this.text, this.box, this.fontSize);
+
+  /// The text of the line.
+  final String text;
+
+  /// The line's box, as wide as the label inside its padding.
+  final Rect box;
+
+  /// The font size for the monospace fonts: the line's height, smaller
+  /// for a line that would not fit across.
+  final double fontSize;
+
+  /// The line's baseline.
+  double get baseline => box.top + box.height * captionBaseline;
+}
+
 /// Where the code and the caption of one label go, in millimetres.
 @immutable
 final class LabelPlacement {
@@ -41,26 +79,35 @@ final class LabelPlacement {
     required this.code,
     required this.captionBox,
     required this.captionFontSize,
+    this.lines = const <CaptionLine>[],
   });
 
   /// The code, quiet zone included, with the symbol's own proportions.
   final Rect code;
 
-  /// The line of the caption, as wide as the label inside its padding;
+  /// The caption's first line, as wide as the label inside its padding;
   /// `null` when the sheet has no captions.
   final Rect? captionBox;
 
-  /// The caption's font size: the sheet's, smaller for a caption that
-  /// would not fit across.
+  /// The font size of the caption's first line: the sheet's, smaller for
+  /// a caption that would not fit across.
   final double captionFontSize;
 
-  /// The caption's baseline.
+  /// Every line of the caption, from the top; empty for no caption.
+  final List<CaptionLine> lines;
+
+  /// The baseline of the caption's first line.
   double get baseline => captionBox!.top + captionBox!.height * captionBaseline;
 }
 
 /// The code of [layout] and [caption] on [label] (millimetres) of [sheet]:
-/// the code as large as fits above the caption line, the two centered as
-/// a group inside the padding.
+/// the code as large as fits above the caption, the two centered as a
+/// group inside the padding.
+///
+/// A caption of several lines (see [captionLines]) takes a line each,
+/// [captionLineAdvance] apart; when the lines would take more than
+/// [maxCaptionShare] of the label's height they get smaller together.
+/// Each line is fitted across the label on its own.
 LabelPlacement placeLabel(
   BarcodeLabelSheet sheet,
   Rect label,
@@ -74,8 +121,17 @@ LabelPlacement placeLabel(
     label.right - p,
     label.bottom - p,
   );
-  final double line = sheet.caption ? sheet.captionSize : 0;
-  final double below = sheet.caption ? line * (1 + captionGap) : 0;
+  final List<String> texts = !sheet.caption || caption == null
+      ? const <String>[]
+      : captionLines(caption);
+  final int n = math.max(1, texts.length);
+  double line = sheet.caption ? sheet.captionSize : 0;
+  double captionHeight(double size) =>
+      size * (1 + (n - 1) * captionLineAdvance + captionGap);
+  if (n > 1 && captionHeight(line) > inner.height * maxCaptionShare) {
+    line *= inner.height * maxCaptionShare / captionHeight(line);
+  }
+  final double below = sheet.caption ? captionHeight(line) : 0;
   double scale = math.min(
     inner.width / layout.width,
     (inner.height - below) / layout.height,
@@ -95,18 +151,28 @@ LabelPlacement placeLabel(
   if (!sheet.caption) {
     return LabelPlacement(code: code, captionBox: null, captionFontSize: 0);
   }
-  final int chars = caption == null ? 0 : caption.runes.length;
+  double fit(String text) {
+    final int chars = text.runes.length;
+    return chars == 0
+        ? line
+        : math.min(line, inner.width / (chars * monospaceAdvance));
+  }
+
+  Rect boxAt(int k) => Rect.fromLTWH(
+    inner.left,
+    code.bottom + line * captionGap + k * line * captionLineAdvance,
+    inner.width,
+    line,
+  );
+  final List<CaptionLine> lines = <CaptionLine>[
+    for (int k = 0; k < texts.length; k++)
+      CaptionLine(texts[k], boxAt(k), fit(texts[k])),
+  ];
   return LabelPlacement(
     code: code,
-    captionBox: Rect.fromLTWH(
-      inner.left,
-      code.bottom + line * captionGap,
-      inner.width,
-      line,
-    ),
-    captionFontSize: chars == 0
-        ? line
-        : math.min(line, inner.width / (chars * monospaceAdvance)),
+    captionBox: boxAt(0),
+    captionFontSize: texts.isEmpty ? line : fit(texts.first),
+    lines: lines,
   );
 }
 
@@ -245,14 +311,17 @@ String svgPage(
         ),
       );
     }
-    final Rect? box = at.captionBox;
-    if (box != null && caption != null && caption.isNotEmpty) {
+    for (final CaptionLine line in at.lines) {
+      if (line.text.isEmpty) {
+        continue;
+      }
       labels
-        ..write('<text x="${_n(box.center.dx)}" y="${_n(at.baseline)}" ')
+        ..write('<text x="${_n(line.box.center.dx)}" ')
+        ..write('y="${_n(line.baseline)}" ')
         ..write('font-family="monospace" ')
-        ..write('font-size="${_n(at.captionFontSize)}" ')
+        ..write('font-size="${_n(line.fontSize)}" ')
         ..write('text-anchor="middle" fill="#000">')
-        ..write(xmlEscape(caption))
+        ..write(xmlEscape(line.text))
         ..write('</text>');
     }
   }
@@ -316,21 +385,25 @@ String pdfPageContent(
       caption,
     );
     pdfCode(out, shown, layout, style, at.code, sheet.paper.height, resources);
-    final Rect? box = at.captionBox;
-    if (box != null && caption != null && caption.isNotEmpty) {
+    for (final CaptionLine line in at.lines) {
+      final String text = line.text;
+      if (text.isEmpty) {
+        continue;
+      }
+      final Rect box = line.box;
       if (captionFont != null) {
         captionFont.write(
           out,
-          caption,
+          text,
           box.center.dx,
-          at.baseline,
+          line.baseline,
           math.min(
             box.height,
-            box.width / math.max(captionFont.font.widthOf(caption, 1), 1e-9),
+            box.width / math.max(captionFont.font.widthOf(text, 1), 1e-9),
           ),
         );
       } else {
-        _pdfText(out, caption, box.center.dx, at.baseline, at.captionFontSize);
+        _pdfText(out, text, box.center.dx, line.baseline, line.fontSize);
       }
     }
   }

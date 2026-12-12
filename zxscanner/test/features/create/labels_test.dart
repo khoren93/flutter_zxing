@@ -11,6 +11,7 @@ import 'package:zxscanner/features/create/labels/label_sheet_page.dart';
 import 'package:zxscanner/features/create/labels/many_codes_page.dart';
 import 'package:zxscanner/features/create/labels/paper_page.dart';
 import 'package:zxscanner/platform/code_files.dart';
+import 'package:zxscanner/ui/buttons.dart';
 
 import '../../support/app.dart';
 import '../../support/fake_code_files.dart';
@@ -192,6 +193,53 @@ void main() {
     expect(items, <String>['SHELF-A-01', 'SHELF-A-02']);
     expect(sheet.caption, isFalse);
     expect(sheet.order, LabelOrder.columns);
+    await _end(tester);
+  });
+
+  testWidgets('a used sheet starts at a later label', (
+    WidgetTester tester,
+  ) async {
+    final FakeCodeMaker maker = FakeCodeMaker();
+    final ProviderContainer c = await pumpApp(tester, maker: maker);
+    c
+        .read(labelBatchProvider.notifier)
+        .set(
+          LabelBatch(items: <String>[for (int i = 1; i <= 18; i++) 'BOX-$i']),
+        );
+    await open(tester, c, labelSheetPath);
+    final Finder stepper = find.byKey(
+      const ValueKey<String>('labels-start-at'),
+    );
+    final Finder buttons = find.descendant(
+      of: stepper,
+      matching: find.byType(ZxIconButton),
+    );
+    expect(find.text('Start at label'), findsOneWidget);
+    expect(
+      find.text('Skips labels already used on this sheet'),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<ZxIconButton>(buttons.first).onPressed,
+      isNull,
+      reason: 'label 1 is the first',
+    );
+    expect(find.byKey(const ValueKey<String>('labels-used')), findsNothing);
+    expect(find.text('PDF · 1 page'), findsOneWidget);
+
+    // L7160 holds 21: 4 used leave 17 on the first page.
+    for (int i = 0; i < 4; i++) {
+      await _tap(tester, buttons.last);
+    }
+    expect(
+      find.descendant(of: stepper, matching: find.text('5')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey<String>('labels-used')), findsNWidgets(4));
+    await _tapText(tester, 'PDF · 2 pages');
+    final (BarcodeLabelSheet sheet, List<String> items) = maker.sheets.last;
+    expect(sheet.startAt, 5);
+    expect(items, hasLength(18));
     await _end(tester);
   });
 

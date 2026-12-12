@@ -45,12 +45,13 @@ are in millimetres.
 | `margin` | `EdgeInsets.all(10)` | The blank edge of the page; give each side its own with `EdgeInsets.fromLTRB` |
 | `columnGap`, `rowGap` | `0` | Space between labels side by side, and one above the other |
 | `padding` | `2` | The blank edge inside each label |
-| `caption` | `true` | A line of text under each code |
-| `captionSize` | `3` | The height of that line (3 mm is about 8.5 pt) |
+| `caption` | `true` | Text under each code |
+| `captionSize` | `3` | The height of a caption line (3 mm is about 8.5 pt) |
 | `codeSize` | `null` | The longer side of each code in millimetres, centred on its label with the caption; `null` as large as the label allows |
 | `writer` | QR code | The format, error correction and the rest |
 | `style` | `BarcodeStyle.classic` | How the codes are drawn: see [Styled codes](#styled-codes) |
 | `order` | `LabelOrder.rows` | The order the items fill the pages in: see [Order](#order) |
+| `startAt` | `1` | The label the first item goes on: see [A sheet already used](#a-sheet-already-used) |
 
 In each label the code is as large as fits above the caption, keeping its
 proportions, and the two are centered. A caption too long for its label
@@ -72,6 +73,25 @@ Future<Uint8List> shelfLabels(Map<String, String> products) {
   return sheet.pdf(
     products.keys,
     captionText: (String sku) => products[sku]!,
+  );
+}
+```
+
+A caption with line breaks prints a line each, such as a name, a price
+and a SKU. Each line is fitted across the label on its own, and the code
+gets smaller to leave room for them. The lines take at most 60 % of the
+label's height; more lines than that get smaller together. This works in
+Courier and with a font of your own (see [PDF, SVG or PNG](#pdf-svg-or-png)).
+
+```dart
+Future<Uint8List> priceLabels(Map<String, (String, String)> products) {
+  const sheet = BarcodeLabelSheet(columns: 3, rows: 7, captionSize: 2.5);
+  return sheet.pdf(
+    products.keys,
+    captionText: (String sku) {
+      final (String name, String price) = products[sku]!;
+      return '$name\n$price\n$sku';
+    },
   );
 }
 ```
@@ -102,6 +122,25 @@ the last pages, the blank labels are at the ends of the columns.
 The strip orders need the number of items first, and each item by its
 place: give them a `List`, such as `SerialItems` or `BarcodeItems`. Any
 other `Iterable` is read into a list, all its items in memory at once.
+
+## A sheet already used
+
+Labels peeled off a sheet leave the rest of it for the next print.
+`startAt` is the label the first item goes on, counted from 1 in the
+sheet's `order`: the labels before it stay blank on the first page, and
+the pages after it start at their first label.
+
+```dart
+Future<Uint8List> onUsedSheet(List<String> items) {
+  // The first 4 labels of the sheet are gone.
+  const sheet = BarcodeLabelSheet(columns: 3, rows: 7, startAt: 5);
+  return sheet.pdf(items);
+}
+```
+
+`pageCount`, `itemAt`, `slotOf` and the preview count the blank labels
+too. `startAt` goes from 1 to `labelsPerPage`; the strip orders start at
+label 1 only.
 
 ## Styled codes
 

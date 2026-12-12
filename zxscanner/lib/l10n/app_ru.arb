@@ -868,6 +868,8 @@
   "labelsChange": "Сменить",
   "labelsChangePaper": "Бумага: {name}. Сменить",
   "labelsAuto": "Авто",
+  "labelsStartAt": "Начать с этикетки",
+  "labelsStartAtDetail": "Пропускает этикетки, уже использованные на этом листе",
   "labelsOrder": "Порядок",
   "labelsOrderRows": "По строкам",
   "labelsOrderColumns": "По столбцам",

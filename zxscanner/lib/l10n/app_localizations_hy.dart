@@ -3104,6 +3104,13 @@ class AppLocalizationsHy extends AppLocalizations {
   String get labelsAuto => 'Ավտո';
 
   @override
+  String get labelsStartAt => 'Սկսել պիտակից';
+
+  @override
+  String get labelsStartAtDetail =>
+      'Բաց է թողնում այս թերթի արդեն օգտագործված պիտակները';
+
+  @override
   String get labelsOrder => 'Հերթականություն';
 
   @override

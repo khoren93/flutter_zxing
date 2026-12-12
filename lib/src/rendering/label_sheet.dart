@@ -158,11 +158,13 @@ final class BarcodeLabelSheet {
     this.writer = const BarcodeWriter(BarcodeFormat.qrCode),
     this.style = BarcodeStyle.classic,
     this.order = LabelOrder.rows,
+    this.startAt = 1,
   }) : assert(columns > 0 && rows > 0, 'A sheet needs a column and a row'),
        assert(columnGap >= 0 && rowGap >= 0, 'Gaps cannot be negative'),
        assert(padding >= 0, 'The padding cannot be negative'),
        assert(captionSize > 0, 'The caption needs a size'),
-       assert(codeSize == null || codeSize > 0, 'A code needs a size');
+       assert(codeSize == null || codeSize > 0, 'A code needs a size'),
+       assert(startAt > 0, 'Labels count from 1');
 
   /// The size of a page.
   final PaperSize paper;
@@ -186,13 +188,29 @@ final class BarcodeLabelSheet {
   /// millimetres.
   final double padding;
 
-  /// Whether a line of text goes under each code: the item itself, or
-  /// what `captionText` gives for it. Turn it off for EAN-13, UPC-A and
-  /// the other retail codes, which print their digits under the bars.
+  /// Whether text goes under each code: the item itself, or what
+  /// `captionText` gives for it. Turn it off for EAN-13, UPC-A and the
+  /// other retail codes, which print their digits under the bars.
+  ///
+  /// A caption with line breaks (`\n`) prints a line each, such as a
+  /// name, a price and a SKU:
+  ///
+  /// ```dart
+  /// final Uint8List bytes = await sheet.pdf(
+  ///   skus,
+  ///   captionText: (String sku) =>
+  ///       [names[sku], prices[sku], sku].join('\n'),
+  /// );
+  /// ```
+  ///
+  /// The code gets smaller to leave room for the lines, which take at
+  /// most 60 % of the label's height; more lines than that get smaller
+  /// together.
   final bool caption;
 
-  /// The height of the caption's line, in millimetres (3 mm is about
-  /// 8.5 pt). A caption too long for the label gets smaller to fit.
+  /// The height of a caption line, in millimetres (3 mm is about 8.5 pt);
+  /// lines are 1.15 times that apart. A line too long for the label gets
+  /// smaller to fit, each line on its own.
   final double captionSize;
 
   /// The longer side of each code, its quiet zone included, in
@@ -234,11 +252,48 @@ final class BarcodeLabelSheet {
   /// it; [itemAt] and [slotOf] map an item to its label.
   final LabelOrder order;
 
+  /// The label the first item goes on, from 1, counted in [order]'s
+  /// direction (see [labelRect]): the labels before it on the first page
+  /// stay blank, so a sheet that is partly used can go through the
+  /// printer again. The other pages start at their first label.
+  ///
+  /// ```dart
+  /// // 4 labels of the sheet are gone: start at the fifth.
+  /// final sheet = BarcodeLabelSheet(columns: 3, rows: 7, startAt: 5);
+  /// sheet.slotOf(0, 30); // (page: 0, slot: 4)
+  /// sheet.pageCount(30); // 2: 17 on the first page, 13 on the second
+  /// ```
+  ///
+  /// It must be a label of the page: from 1 to [labelsPerPage]. The strip
+  /// orders ([LabelOrder.columnStrips], [LabelOrder.rowStrips]) start at
+  /// label 1 only. The files, the preview, [pageCount], [itemAt] and
+  /// [slotOf] throw [ArgumentError] for any other value.
+  final int startAt;
+
   /// Labels on one page.
   int get labelsPerPage => columns * rows;
 
-  /// Pages that [items] labels take.
-  int pageCount(int items) => (items / labelsPerPage).ceil();
+  /// The blank labels before the first item: [startAt] - 1. Throws
+  /// [ArgumentError] if [startAt] is not a label of the page or the order
+  /// is a strip order.
+  int get _skip {
+    if (startAt < 1 || startAt > labelsPerPage) {
+      throw RangeError.range(startAt, 1, labelsPerPage, 'startAt');
+    }
+    if (startAt > 1 && order._strips) {
+      throw ArgumentError.value(
+        startAt,
+        'startAt',
+        'must be 1 with ${order.name}',
+      );
+    }
+    return startAt - 1;
+  }
+
+  /// Pages that [items] labels take, the blank labels before [startAt]
+  /// included.
+  int pageCount(int items) =>
+      items <= 0 ? 0 : ((items + _skip) / labelsPerPage).ceil();
 
   /// The size of a label, in millimetres.
   Size get labelSize => Size(
@@ -319,9 +374,9 @@ final class BarcodeLabelSheet {
       final int strip = slot ~/ along;
       index = strip * along * pages + page * along + slot % along;
     } else {
-      index = page * labelsPerPage + slot;
+      index = page * labelsPerPage + slot - _skip;
     }
-    return index < total ? index : null;
+    return index >= 0 && index < total ? index : null;
   }
 
   /// The page and the slot (see [labelRect]) of item [index] of [total],
@@ -331,7 +386,8 @@ final class BarcodeLabelSheet {
   ({int page, int slot}) slotOf(int index, int total) {
     RangeError.checkValidIndex(index, null, 'index', total);
     if (!order._strips) {
-      return (page: index ~/ labelsPerPage, slot: index % labelsPerPage);
+      final int at = index + _skip;
+      return (page: at ~/ labelsPerPage, slot: at % labelsPerPage);
     }
     final int pages = pageCount(total);
     final int along = order._down ? rows : columns;
@@ -412,6 +468,7 @@ final class BarcodeLabelSheet {
     if (dpi <= 0) {
       throw ArgumentError.value(dpi, 'dpi', 'must be positive');
     }
+    _skip;
     checkRoom(this);
     final ImageInfo? logo = await loadSheetLogoImage(this, dpi);
     try {
@@ -432,6 +489,7 @@ final class BarcodeLabelSheet {
 
   /// Throws if the labels leave no room or the style cannot be drawn.
   void _check() {
+    _skip;
     checkRoom(this);
     if (style.gradient is SweepGradient) {
       throw UnsupportedError(
@@ -545,14 +603,20 @@ final class BarcodeLabelSheet {
     }
     final Iterator<String> it = items.iterator;
     int index = 0;
+    // The first page starts at [startAt].
+    int skip = _skip;
     while (true) {
       final List<String> data = <String>[];
-      while (data.length < labelsPerPage && it.moveNext()) {
+      while (data.length < labelsPerPage - skip && it.moveNext()) {
         data.add(it.current);
       }
       if (data.isEmpty) {
         return;
       }
+      final List<int>? slots = skip == 0
+          ? null
+          : <int>[for (int i = 0; i < data.length; i++) skip + i];
+      skip = 0;
       final int first = index;
       final List<BarcodeSymbol> symbols = await Future.wait(
         <Future<BarcodeSymbol>>[
@@ -564,7 +628,7 @@ final class BarcodeLabelSheet {
       yield _Page(symbols, <String?>[
         for (final String item in data)
           if (caption) captionText?.call(item) ?? item else null,
-      ]);
+      ], slots);
     }
   }
 
@@ -605,6 +669,7 @@ final class BarcodeLabelSheet {
     BarcodeWriter? writer,
     BarcodeStyle? style,
     LabelOrder? order,
+    int? startAt,
   }) => BarcodeLabelSheet(
     paper: paper ?? this.paper,
     columns: columns ?? this.columns,
@@ -619,6 +684,7 @@ final class BarcodeLabelSheet {
     writer: writer ?? this.writer,
     style: style ?? this.style,
     order: order ?? this.order,
+    startAt: startAt ?? this.startAt,
   );
 
   @override
@@ -636,7 +702,8 @@ final class BarcodeLabelSheet {
       other.codeSize == codeSize &&
       other.writer == writer &&
       other.style == style &&
-      other.order == order;
+      other.order == order &&
+      other.startAt == startAt;
 
   @override
   int get hashCode => Object.hash(
@@ -653,12 +720,14 @@ final class BarcodeLabelSheet {
     writer,
     style,
     order,
+    startAt,
   );
 
   @override
   String toString() =>
       'BarcodeLabelSheet(${columns}x$rows on $paper, ${writer.format.name}'
       '${order == LabelOrder.rows ? '' : ', by ${order.name}'}'
+      '${startAt == 1 ? '' : ', from label $startAt'}'
       '${style == BarcodeStyle.classic ? '' : ', styled'})';
 }
 
@@ -761,8 +830,14 @@ class _BarcodeLabelSheetViewState extends State<BarcodeLabelSheetView> {
         }
       }
     } else {
-      items = widget.items.skip(widget.page * n).take(n).toList();
-      slots = <int>[for (int i = 0; i < items.length; i++) i];
+      // The first page starts at the sheet's startAt.
+      final int skip = sheet._skip;
+      final int first = widget.page == 0 ? skip : 0;
+      items = widget.items
+          .skip(widget.page == 0 ? 0 : widget.page * n - skip)
+          .take(n - first)
+          .toList();
+      slots = <int>[for (int i = 0; i < items.length; i++) first + i];
     }
     final BarcodeLogo? logo = sheet.style.logo;
     final BarcodeWriter writer = writerUnderLogo(sheet.writer, logo);
@@ -839,7 +914,6 @@ class _BarcodeLabelSheetViewState extends State<BarcodeLabelSheetView> {
       SymbolLayout(styledSymbol(symbol, style)),
       caption,
     );
-    final Rect? line = at.captionBox;
     return <Widget>[
       Positioned(
         left: at.code.left * mm,
@@ -853,42 +927,43 @@ class _BarcodeLabelSheetViewState extends State<BarcodeLabelSheetView> {
           height: at.code.height * mm,
         ),
       ),
-      if (line != null && caption != null && caption.isNotEmpty)
-        Positioned(
-          left: line.left * mm,
-          top: line.top * mm,
-          width: line.width * mm,
-          height: line.height * mm,
-          child: Baseline(
-            baseline: (at.baseline - line.top) * mm,
-            baselineType: TextBaseline.alphabetic,
-            // Baseline loosens the width: the text gets the whole line to
-            // be centred in, as in the SVG and the PDF.
-            child: SizedBox(
-              width: line.width * mm,
-              child: Text(
-                caption,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.visible,
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.ltr,
-                style: TextStyle(
-                  color: const Color(0xFF000000),
-                  fontSize: at.captionFontSize * mm,
-                  height: 1,
-                  fontFamily: 'monospace',
-                  fontFamilyFallback: const <String>[
-                    'Courier New',
-                    'Courier',
-                    'Menlo',
-                  ],
-                  decoration: TextDecoration.none,
+      for (final CaptionLine line in at.lines)
+        if (line.text.isNotEmpty)
+          Positioned(
+            left: line.box.left * mm,
+            top: line.box.top * mm,
+            width: line.box.width * mm,
+            height: line.box.height * mm,
+            child: Baseline(
+              baseline: (line.baseline - line.box.top) * mm,
+              baselineType: TextBaseline.alphabetic,
+              // Baseline loosens the width: the text gets the whole line to
+              // be centred in, as in the SVG and the PDF.
+              child: SizedBox(
+                width: line.box.width * mm,
+                child: Text(
+                  line.text,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.visible,
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    color: const Color(0xFF000000),
+                    fontSize: line.fontSize * mm,
+                    height: 1,
+                    fontFamily: 'monospace',
+                    fontFamilyFallback: const <String>[
+                      'Courier New',
+                      'Courier',
+                      'Menlo',
+                    ],
+                    decoration: TextDecoration.none,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
     ];
   }
 }

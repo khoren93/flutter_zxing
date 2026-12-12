@@ -4259,6 +4259,14 @@
   "@labelsAuto": {
     "description": "Code size: as large as the label allows."
   },
+  "labelsStartAt": "Start at label",
+  "@labelsStartAt": {
+    "description": "Label sheet: the label the first code goes on, to reuse a partly used sheet."
+  },
+  "labelsStartAtDetail": "Skips labels already used on this sheet",
+  "@labelsStartAtDetail": {
+    "description": "Under Start at label: the labels before it stay blank."
+  },
   "labelsOrder": "Order",
   "@labelsOrder": {
     "description": "Label of the order the codes fill the labels in."
