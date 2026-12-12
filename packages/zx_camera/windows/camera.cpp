@@ -91,7 +91,7 @@ Camera::Camera(int64_t number, Device device, Format format, double rate,
       height_(format.height) {}
 
 Camera::~Camera() {
-  // Not closed: abandoned, or the plugin is going.
+  // Closed by then: the host closes every camera it keeps.
   frames_.reset();
 }
 
@@ -207,12 +207,6 @@ void Camera::Close() {
   TurnOff();
   frames_->End();
   FinishStart(std::nullopt);
-  if (texture_) texture_->Unregister();
-}
-
-void Camera::Abandon() {
-  is_closed_ = true;
-  frames_.reset();
   if (texture_) texture_->Unregister();
 }
 

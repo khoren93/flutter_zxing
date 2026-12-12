@@ -9,6 +9,7 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <cmath>
 #include <cstdlib>
@@ -93,14 +94,16 @@ class Stream {
   int fd() const { return fd_; }
   uint32_t type() const { return type_; }
 
-  /// Asks for the buffers, maps them and gives them to the driver.
-  int Map(uint32_t count) {
+  /// Asks for the buffers, maps them and gives them to the driver, which
+  /// may grant another number of them.
+  int Map(uint32_t count, uint32_t* granted) {
     v4l2_requestbuffers request = {};
     request.count = count;
     request.type = type_;
     request.memory = V4L2_MEMORY_MMAP;
     if (Ioctl(fd_, VIDIOC_REQBUFS, &request) != 0) return errno;
     if (request.count < 2) return ENOMEM;
+    *granted = request.count;
     orphans_ =
         (request.capabilities & V4L2_BUF_CAP_SUPPORTS_ORPHANED_BUFS) != 0;
     for (uint32_t i = 0; i < request.count; i++) {
@@ -330,12 +333,16 @@ int FrameOutput::Start(const Device& device, const Format& format, double rate,
   }
 
   *doing = "The frames of " + device.name + " cannot be read";
-  if (const int error = stream->Map(kBuffers)) return error;
+  uint32_t granted = 0;
+  if (const int error = stream->Map(kBuffers, &granted)) return error;
   if (const int error = stream->StreamOn()) return error;
   const int stop = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
   if (stop < 0) return errno;
 
-  sink_.Arm(std::move(on_first), std::move(on_error));
+  // Tasks hold buffers of the driver: it keeps two to fill.
+  sink_.Arm(std::move(on_first), std::move(on_error),
+            std::clamp(static_cast<int32_t>(granted) - 2, int32_t{1},
+                       FrameSink::kMaxFrames));
   stream_ = stream;
   stop_ = stop;
   thread_ =
@@ -421,8 +428,11 @@ void FrameOutput::Deliver(const std::shared_ptr<Stream>& stream,
         ReadFrame(layout, bytes, count, static_cast<uint8_t*>(copy), &frame);
   }
   const bool lend = copy == nullptr && for_core && readable;
-  if (!lend) stream->Requeue(index);
+  // A copy lets the buffer go back to the driver at once. A frame that is
+  // read where it is, by the preview alone, keeps it until it has been shown.
+  if (copy != nullptr) stream->Requeue(index);
   if (!readable) {
+    if (copy == nullptr) stream->Requeue(index);
     std::free(copy);
     sink_.Unreadable();
     return;
@@ -432,6 +442,7 @@ void FrameOutput::Deliver(const std::shared_ptr<Stream>& stream,
     sink_.Hand(&frame, true, Lent::Release, new Lent{stream, index});
   } else {
     sink_.Hand(&frame, for_core, std::free, copy);
+    if (copy == nullptr) stream->Requeue(index);
   }
 }
 

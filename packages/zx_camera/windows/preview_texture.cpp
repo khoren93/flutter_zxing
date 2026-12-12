@@ -83,7 +83,15 @@ void PreviewTexture::Show(const Nv12& picture, int32_t matrix,
 }
 
 bool PreviewTexture::Prepare(int32_t width, int32_t height) {
-  if (width == width_ && height == height_) return true;
+  // Of the even sides it keeps, or an odd one rebuilds it with every frame.
+  if (width_ > 0 && (width & ~1) == width_ && (height & ~1) == height_) {
+    return true;
+  }
+  {
+    // The engine is not given the texture that is about to go.
+    std::lock_guard<std::mutex> guard(shown_lock_);
+    shown_handle_ = nullptr;
+  }
   input_view_.Reset();
   output_view_.Reset();
   processor_.Reset();

@@ -48,10 +48,6 @@ class Camera : public std::enable_shared_from_this<Camera> {
 
   void Close();
 
-  /// Instead of `Close`, of a camera that Dart was not told of: it still has
-  /// the session of the core.
-  void Abandon();
-
   /// The cameras of the computer now: it fails if its own is gone.
   void DevicesChanged(const std::vector<Device>& devices);
 

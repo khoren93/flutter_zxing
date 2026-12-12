@@ -42,7 +42,10 @@ class _WindowPageState extends State<WindowPage> {
   void initState() {
     super.initState();
     _brightness.send(_window);
-    _brightness.results.listen((v) => setState(() => _value = v));
+    // The result of the frame in work may come after a cancel.
+    _brightness.results.listen((v) {
+      if (mounted) setState(() => _value = v);
+    });
     _listen();
   }
 

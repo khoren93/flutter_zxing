@@ -55,7 +55,10 @@ class _ProcessorsPageState extends State<ProcessorsPage> {
         _tint(edges.bytes),
       );
       if (!mounted) return image.dispose();
-      setState(() => _edgeImage = image);
+      setState(() {
+        _edgeImage?.dispose();
+        _edgeImage = image;
+      });
     });
     _listenImages();
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -73,7 +76,10 @@ class _ProcessorsPageState extends State<ProcessorsPage> {
       _copies++;
       final picture = await _picture(image.width, image.height, image.bytes);
       if (!mounted) return picture.dispose();
-      setState(() => _copy = picture);
+      setState(() {
+        _copy?.dispose();
+        _copy = picture;
+      });
     });
   }
 

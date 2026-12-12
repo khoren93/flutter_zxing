@@ -45,8 +45,13 @@ void MainThread::Post(std::function<void()> task) {
   // The state stays while a task is on its way, also after this is gone.
   auto* posted =
       new Posted{std::move(task), state_, &state_->lock, &state_->closed};
-  g_main_context_invoke_full(context_, G_PRIORITY_DEFAULT, RunPosted, posted,
-                             FreePosted);
+  // Always through the loop: g_main_context_invoke_full would run it on this
+  // thread when the platform thread does not hold the context at the moment.
+  GSource* source = g_idle_source_new();
+  g_source_set_priority(source, G_PRIORITY_DEFAULT);
+  g_source_set_callback(source, RunPosted, posted, FreePosted);
+  g_source_attach(source, context_);
+  g_source_unref(source);
 }
 
 void MainThread::Close() {

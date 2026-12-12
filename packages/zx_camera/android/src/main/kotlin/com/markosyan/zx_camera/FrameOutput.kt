@@ -99,10 +99,14 @@ internal class FrameOutput(
     private fun submit(image: ImageProxy) {
         val (y, u, v) = image.planes
         // Now: the image may be closed when the core has seen it.
-        val strides = intArrayOf(y.rowStride, u.rowStride, v.rowStride, u.pixelStride, v.pixelStride)
+        val yRow = y.rowStride
+        val uRow = u.rowStride
+        val vRow = v.rowStride
+        val uPixel = u.pixelStride
+        val vPixel = v.pixelStride
         val result = Core.submit(
-            session, image, y.buffer, u.buffer, v.buffer, y.rowStride, u.rowStride, v.rowStride,
-            y.pixelStride, u.pixelStride, v.pixelStride, width, height, rotation, mirrored,
+            session, image, y.buffer, u.buffer, v.buffer, yRow, uRow, vRow, y.pixelStride, uPixel,
+            vPixel, width, height, rotation, mirrored,
             clock.time(
                 image.imageInfo.timestamp, System.nanoTime(), SystemClock.elapsedRealtimeNanos(),
             ),
@@ -114,7 +118,7 @@ internal class FrameOutput(
             android.util.Log.w(
                 "zx_camera",
                 "The camera gives frames that cannot be read: ${width}x$height, strides " +
-                    strides.joinToString(" ") + ".",
+                    "$yRow $uRow $vRow $uPixel $vPixel.",
             )
         }
     }
