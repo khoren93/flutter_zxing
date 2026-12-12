@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* A QR Code Model 2 (`BarcodeFormat.qrCodeModel2`) with a logo gets a
+  symbol large enough for the logo, as a `qrCode` does, so it still scans.
 * The 3.x `ReaderWidget` keeps scanning when the barcode engine failed to
   start (it starts again on the next frame) instead of stopping for good,
   and no longer calls `onScan` and the other callbacks for a frame read
