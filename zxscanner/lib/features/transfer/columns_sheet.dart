@@ -20,6 +20,8 @@ Future<ColumnMatch?> showColumnsSheet(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,
+  // HistorySheet draws its own grab handle.
+  showDragHandle: false,
   backgroundColor: Colors.transparent,
   constraints: const BoxConstraints(maxWidth: 560),
   builder: (BuildContext context) => ColumnsSheet(rows: rows),
