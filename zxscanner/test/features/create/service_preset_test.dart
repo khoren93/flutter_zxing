@@ -146,7 +146,7 @@ void main() {
     await endApp(tester);
   });
 
-  testWidgets('New code starts with Text and has an App card', (
+  testWidgets('New code: Text first, App after Link, three full rows', (
     WidgetTester tester,
   ) async {
     final ProviderContainer c = await pumpApp(tester);
@@ -154,23 +154,27 @@ void main() {
     final List<String> order = <String>[
       'Text',
       'Link',
+      'App',
       'Wi‑Fi',
       'Contact',
       'Email',
       'Payment',
       'Event',
       'Location',
-      'App',
+      'Phone',
+      'SMS',
+      'Product',
     ];
     final List<Offset> at = <Offset>[
       for (final String name in order)
         tester.getTopLeft(find.bySemanticsLabel(name).first),
     ];
-    // Four in a row: Text leads the first, App opens a third.
-    expect(at[0].dy, at[1].dy);
-    expect(at[0].dx, lessThan(at[1].dx));
+    // Four in a row: Text leads, App follows Link, the third row is full.
+    expect(at[0].dy, at[2].dy);
+    expect(at[1].dx, lessThan(at[2].dx));
     expect(at[8].dy, greaterThan(at[4].dy));
     expect(at[8].dx, at[0].dx);
+    expect(at[11].dy, at[8].dy);
 
     await tester.ensureVisible(
       find.byKey(const ValueKey<String>('create-app')),

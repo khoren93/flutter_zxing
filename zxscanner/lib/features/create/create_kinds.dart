@@ -115,6 +115,9 @@ const List<CreateKind> frequentKinds = <CreateKind>[
   CreateKind.sepa,
   CreateKind.event,
   CreateKind.geo,
+  CreateKind.phone,
+  CreateKind.sms,
+  CreateKind.product,
 ];
 
 /// The name of [kind] in lists and as the form's title.

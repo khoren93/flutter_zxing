@@ -59,18 +59,21 @@ class CreatePage extends ConsumerWidget {
           const SizedBox(height: space2),
           TileGrid(
             children: <Widget>[
-              for (final CreateKind k in frequentKinds)
+              for (final CreateKind k in frequentKinds) ...<Widget>[
                 KindTile(
                   icon: k.isPayment ? ZxIcons.wallet : k.icon,
                   label: tileName(l, k),
                   onTap: () => context.push(createFormPath(k.name)),
                 ),
-              KindTile(
-                key: const ValueKey<String>('create-app'),
-                icon: ZxIcons.device,
-                label: l.createKindApp,
-                onTap: () => context.push(createAppPath),
-              ),
+                // Apps and services right after links: a link to a profile.
+                if (k == CreateKind.link)
+                  KindTile(
+                    key: const ValueKey<String>('create-app'),
+                    icon: ZxIcons.device,
+                    label: l.createKindApp,
+                    onTap: () => context.push(createAppPath),
+                  ),
+              ],
             ],
           ),
           const SizedBox(height: space3),
