@@ -178,17 +178,6 @@ final class EngineReadOptions {
     upcAsPrinted: upcAsPrinted,
   );
 
-  /// The same options with another [maxSymbols].
-  EngineReadOptions withMaxSymbols(int maxSymbols) => EngineReadOptions(
-    formats: formats,
-    flags: flags,
-    binarizer: binarizer,
-    maxSymbols: maxSymbols,
-    minLineCount: minLineCount,
-    characterSet: characterSet,
-    upcAsPrinted: upcAsPrinted,
-  );
-
   /// The engine form of a format filter: `null` (all formats) becomes `''`.
   ///
   /// The one check of a format filter, for `BarcodeReader` and

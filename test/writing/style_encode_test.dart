@@ -162,6 +162,14 @@ void main() {
       expect(styled.width, greaterThan(21));
     });
 
+    test('a QR Code Model 2 gets a symbol large enough too', () async {
+      const BarcodeWriter model2 = BarcodeWriter(BarcodeFormat.qrCodeModel2);
+      final BarcodeSymbol plain = await model2.encode('a');
+      final BarcodeSymbol styled = await withLogo.encode('a', writer: model2);
+      expect(plain.width, 21);
+      expect(styled.width, greaterThan(21));
+    });
+
     test('encodeBytes: the same for binary data', () async {
       final BarcodeSymbol symbol = await withLogo.encodeBytes(
         Uint8List.fromList(<int>[0, 1, 0xFE, 0xFF]),

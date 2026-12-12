@@ -87,15 +87,10 @@ class ZxingNative implements Zxing {
 
   @override
   Future<void> startCameraProcessing() async {
+    // Counted also if the engine fails to start: it starts again on the
+    // next frame, and the caller still calls stopCameraProcessing.
     _cameraUsers++;
-    try {
-      await BarcodeEngine.scanner.warmUp();
-    } on Object {
-      if (_cameraUsers > 0) {
-        _cameraUsers--;
-      }
-      rethrow;
-    }
+    await BarcodeEngine.scanner.warmUp();
   }
 
   @override
@@ -419,7 +414,12 @@ final class _EncodedImage {
     }
     try {
       return await BarcodeEngine.shared.readImage(_bytes, options);
-    } on ImageDecodeException {
+    } on ImageDecodeException catch (e) {
+      // Too large for the engine: package:image would decode it anyway,
+      // gigabytes for a small file.
+      if (isImageTooLarge(e)) {
+        rethrow;
+      }
       final Uint8List bytes = _bytes;
       final PixelBuffer? pixels = await Isolate.run(
         () => _decodeWithImagePackage(bytes),

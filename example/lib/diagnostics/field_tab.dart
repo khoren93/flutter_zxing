@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'diag_dropdown.dart';
 import 'diag_settings.dart';
 import 'field_codes.dart';
 import 'field_session.dart';
@@ -204,24 +205,16 @@ class _DiagFieldTabState extends State<DiagFieldTab> {
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-            child: DropdownButton<FieldConditions>(
+            child: DiagDropdown<FieldConditions>(
               value: s.conditions,
-              isExpanded: true,
-              underline: const SizedBox.shrink(),
-              items: <DropdownMenuItem<FieldConditions>>[
-                for (final (int i, FieldConditions c) in fieldPlan.indexed)
-                  DropdownMenuItem<FieldConditions>(
-                    value: c,
-                    child: Text(
-                      '${i + 1}. ${c.label}  '
-                      '(${s.triedUnder(c)}/${fieldCodes.length})',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-              ],
+              values: fieldPlan,
+              label: (FieldConditions c) =>
+                  '${fieldPlan.indexOf(c) + 1}. ${c.label}  '
+                  '(${s.triedUnder(c)}/${fieldCodes.length})',
+              semanticLabel: 'Conditions',
               onChanged: running != null
                   ? null
-                  : (FieldConditions? c) => s.conditions = c!,
+                  : (FieldConditions c) => s.conditions = c,
             ),
           ),
           Padding(

@@ -189,13 +189,14 @@ final class SerialItems extends ListBase<String> {
           'has more than one placeholder; write {{n}} for a literal {n}',
         );
       }
-      if (m[1] != null) {
-        width = int.parse(m[1]!);
+      if (m[1] case final String digits) {
+        // More digits than an int holds is out of range too.
+        width = int.tryParse(digits) ?? -1;
         if (width < 1 || width > 64) {
           throw ArgumentError.value(
             pattern,
             'pattern',
-            'pads the number to $width digits; give 1 to 64',
+            'pads the number to $digits digits; give 1 to 64',
           );
         }
       }

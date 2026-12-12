@@ -506,11 +506,13 @@ class ScannerController extends ValueNotifier<ScannerState> {
   Duration? _debugReadInterval;
   bool _debugPixels = false;
 
+  // Camera frames are opaque: without ignoreAlpha the engine would look
+  // at the alpha of every pixel of an RGBA or BGRA frame, every frame.
   EngineReadOptions _engineOptions() => EngineReadOptions.from(
     _formats,
     _options,
     maxSymbols: _maxBarcodes ?? 0,
-  ).withFlags(_debugEngineFlags);
+  ).withFlags(FzxFlags.ignoreAlpha | _debugEngineFlags);
 
   // Applies changed settings to a running scanner.
   void _onConfigChanged() {

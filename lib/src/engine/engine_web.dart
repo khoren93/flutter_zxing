@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
+import 'dart:math' as math;
 import 'dart:ui' show Rect;
 import 'dart:ui_web' as ui_web;
 
@@ -294,21 +295,23 @@ final class WebBackend implements EngineBackend {
       ..setProperty('layout'.toJS, image.layout.index.toJS)
       ..setProperty('options'.toJS, _options(options));
     if (crop != null) {
-      request.setProperty(
-        'crop'.toJS,
-        <int>[
-          crop.left.round(),
-          crop.top.round(),
-          crop.width.round(),
-          crop.height.round(),
-        ].jsify(),
-      );
+      request.setProperty('crop'.toJS, _jsCrop(crop));
     }
     return _readResult(
       await _call(request, <JSObject>[buffer]),
       mirrorWidth: mirrored ? image.width.toDouble() : null,
     );
   }
+
+  /// [crop] in whole pixels, as the native engine takes it (`_Crop`): at
+  /// least one pixel each way, since fzx_read reads a crop of width or
+  /// height 0 as the whole image.
+  static JSAny? _jsCrop(Rect crop) => <int>[
+    crop.left.round(),
+    crop.top.round(),
+    math.max(1, crop.width.round()),
+    math.max(1, crop.height.round()),
+  ].jsify();
 
   /// Reads a camera frame captured as an `ImageBitmap`. The bitmap is
   /// transferred to the worker, or closed if the engine has stopped: the
@@ -326,15 +329,7 @@ final class WebBackend implements EngineBackend {
       ..setProperty('bitmap'.toJS, bitmap)
       ..setProperty('options'.toJS, _options(options));
     if (crop != null) {
-      request.setProperty(
-        'crop'.toJS,
-        <int>[
-          crop.left.round(),
-          crop.top.round(),
-          crop.width.round(),
-          crop.height.round(),
-        ].jsify(),
-      );
+      request.setProperty('crop'.toJS, _jsCrop(crop));
     }
     return _readResult(await _call(request, <JSObject>[bitmap]));
   }

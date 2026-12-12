@@ -98,131 +98,166 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
     _registerExtensions();
   }
 
+  /// The page open now: the service extensions, registered once per
+  /// isolate, act on it.
+  static _DiagnosticsPageState? _current;
+
   /// Lets a script on the Mac drive the page through the VM service of a
   /// profile build (R4-01): `ext.diag.numbers?show=false` hides the numbers.
   void _registerExtensions() {
+    _current = this;
     if (_extensionsRegistered) {
       return;
     }
     _extensionsRegistered = true;
-    developer.registerExtension('ext.diag.numbers', (
-      String method,
-      Map<String, String> params,
+    Future<developer.ServiceExtensionResponse> onPage(
+      Future<developer.ServiceExtensionResponse> Function(
+        _DiagnosticsPageState page,
+      )
+      handle,
     ) async {
-      final bool show = params['show'] != 'false';
-      if (mounted) {
-        setState(() => _showNumbers = show);
-        _metrics.quiet = !show;
-      }
-      return developer.ServiceExtensionResponse.result(
-        jsonEncode(<String, Object>{'show': show}),
-      );
-    });
-    // The field test driven from the Mac (R3-08), with the codes shown on its
-    // screen one after another:
-    //   ext.diag.field?action=resolution&value=sd|hd|fullHd  reopens the camera
-    //   ext.diag.field?action=window&value=square|wide|full  the scan window
-    //   ext.diag.field?action=zoom&value=2  zooms (until the camera reopens)
-    //   ext.diag.field?action=defaults  every other setting back to default,
-    //     so that a run does not depend on what was changed on the phone
-    //   ext.diag.field?action=expect&format=qrCode&text=...&addOn=...
-    //     &timeout=3000&label=W1-20cm-hd
-    // waits for that code and answers {"ms": ...}; a code not read within the
-    // timeout answers {"ms": null} and saves its frames as a recording.
-    developer.registerExtension('ext.diag.field', (
-      String method,
-      Map<String, String> params,
-    ) async {
-      final Map<String, Object?> answer = switch (params['action']) {
-        'resolution' => await _remoteResolution(params['value'] ?? ''),
-        'window' => await _remoteWindow(params['value'] ?? ''),
-        'defaults' => await _remoteDefaults(),
-        'zoom' => await _remoteZoom(params['value'] ?? ''),
-        'expect' => await _remoteExpect(params),
-        _ => <String, Object?>{'resolution': _a.resolution.name},
-      };
-      return developer.ServiceExtensionResponse.result(jsonEncode(answer));
-    });
-    // ext.diag.ladder?action=open|close|step|run|stop|status, with step=L3
-    // or for a run steps=L0,L5 warmup=10 measure=60 repeats=3 scene=A;
-    // action=camera&value=zxCamera|camera changes the camera.
-    developer.registerExtension('ext.diag.ladder', (
-      String method,
-      Map<String, String> params,
-    ) async {
-      final String action = params['action'] ?? 'status';
-      if (action == 'open' ||
-          action == 'camera' ||
-          action == 'step' ||
-          action == 'run' ||
-          action == 'watch') {
-        await _openLadder();
-      }
-      final LadderPageState? ladder = _ladder.currentState;
-      switch (action) {
-        case 'close':
-          if (ladder != null && mounted) {
-            Navigator.of(context).pop();
-          }
-        case 'step':
-          final LadderStep? step = LadderStep.parse(params['step'] ?? '');
-          if (step != null) {
-            await ladder?.setStep(step);
-          }
-        case 'run':
-          int n(String key, int d) => int.tryParse(params[key] ?? '') ?? d;
-          final List<LadderStep> steps = <LadderStep>[
-            for (final String s in (params['steps'] ?? '').split(','))
-              ?LadderStep.parse(s.trim()),
-          ];
+      final _DiagnosticsPageState? page = _current;
+      return page == null
+          ? developer.ServiceExtensionResponse.error(
+              developer.ServiceExtensionResponse.extensionError,
+              'The diagnostics page is not open',
+            )
+          : handle(page);
+    }
+
+    developer.registerExtension(
+      'ext.diag.numbers',
+      (String method, Map<String, String> params) =>
+          onPage((_DiagnosticsPageState page) => page._extNumbers(params)),
+    );
+    developer.registerExtension(
+      'ext.diag.field',
+      (String method, Map<String, String> params) =>
+          onPage((_DiagnosticsPageState page) => page._extField(params)),
+    );
+    developer.registerExtension(
+      'ext.diag.ladder',
+      (String method, Map<String, String> params) =>
+          onPage((_DiagnosticsPageState page) => page._extLadder(params)),
+    );
+  }
+
+  Future<developer.ServiceExtensionResponse> _extNumbers(
+    Map<String, String> params,
+  ) async {
+    final bool show = params['show'] != 'false';
+    if (mounted) {
+      setState(() => _showNumbers = show);
+      _metrics.quiet = !show;
+    }
+    return developer.ServiceExtensionResponse.result(
+      jsonEncode(<String, Object>{'show': show}),
+    );
+  }
+
+  // The field test driven from the Mac (R3-08), with the codes shown on its
+  // screen one after another:
+  //   ext.diag.field?action=resolution&value=sd|hd|fullHd  reopens the camera
+  //   ext.diag.field?action=window&value=square|wide|full  the scan window
+  //   ext.diag.field?action=zoom&value=2  zooms (until the camera reopens)
+  //   ext.diag.field?action=defaults  every other setting back to default,
+  //     so that a run does not depend on what was changed on the phone
+  //   ext.diag.field?action=expect&format=qrCode&text=...&addOn=...
+  //     &timeout=3000&label=W1-20cm-hd
+  // waits for that code and answers {"ms": ...}; a code not read within the
+  // timeout answers {"ms": null} and saves its frames as a recording.
+  Future<developer.ServiceExtensionResponse> _extField(
+    Map<String, String> params,
+  ) async {
+    final Map<String, Object?> answer = switch (params['action']) {
+      'resolution' => await _remoteResolution(params['value'] ?? ''),
+      'window' => await _remoteWindow(params['value'] ?? ''),
+      'defaults' => await _remoteDefaults(),
+      'zoom' => await _remoteZoom(params['value'] ?? ''),
+      'expect' => await _remoteExpect(params),
+      _ => <String, Object?>{'resolution': _a.resolution.name},
+    };
+    return developer.ServiceExtensionResponse.result(jsonEncode(answer));
+  }
+
+  // ext.diag.ladder?action=open|close|step|run|stop|status, with step=L3
+  // or for a run steps=L0,L5 warmup=10 measure=60 repeats=3 scene=A;
+  // action=camera&value=zxCamera|camera changes the camera.
+  Future<developer.ServiceExtensionResponse> _extLadder(
+    Map<String, String> params,
+  ) async {
+    final String action = params['action'] ?? 'status';
+    if (action == 'open' ||
+        action == 'camera' ||
+        action == 'step' ||
+        action == 'run' ||
+        action == 'watch') {
+      await _openLadder();
+    }
+    final LadderPageState? ladder = _ladder.currentState;
+    switch (action) {
+      case 'close':
+        if (ladder != null && mounted) {
+          Navigator.of(context).pop();
+        }
+      case 'step':
+        final LadderStep? step = LadderStep.parse(params['step'] ?? '');
+        if (step != null) {
+          await ladder?.setStep(step);
+        }
+      case 'run':
+        int n(String key, int d) => int.tryParse(params[key] ?? '') ?? d;
+        final List<LadderStep> steps = <LadderStep>[
+          for (final String s in (params['steps'] ?? '').split(','))
+            ?LadderStep.parse(s.trim()),
+        ];
+        unawaited(
+          ladder?.run(
+            steps: steps.isEmpty ? LadderStep.values : steps,
+            warmup: Duration(seconds: n('warmup', 10)),
+            measure: Duration(seconds: n('measure', 60)),
+            repeats: n('repeats', 3),
+            scene: params['scene'] ?? 'A',
+          ),
+        );
+      case 'watch':
+        final LadderStep? step = LadderStep.parse(params['step'] ?? '');
+        if (step != null) {
           unawaited(
-            ladder?.run(
-              steps: steps.isEmpty ? LadderStep.values : steps,
-              warmup: Duration(seconds: n('warmup', 10)),
-              measure: Duration(seconds: n('measure', 60)),
-              repeats: n('repeats', 3),
-              scene: params['scene'] ?? 'A',
+            ladder?.watch(
+              step: step,
+              warmup: Duration(
+                seconds: int.tryParse(params['warmup'] ?? '') ?? 10,
+              ),
+              length: Duration(
+                seconds: int.tryParse(params['seconds'] ?? '') ?? 600,
+              ),
+              scene: params['scene'] ?? 'B',
             ),
           );
-        case 'watch':
-          final LadderStep? step = LadderStep.parse(params['step'] ?? '');
-          if (step != null) {
-            unawaited(
-              ladder?.watch(
-                step: step,
-                warmup: Duration(
-                  seconds: int.tryParse(params['warmup'] ?? '') ?? 10,
-                ),
-                length: Duration(
-                  seconds: int.tryParse(params['seconds'] ?? '') ?? 600,
-                ),
-                scene: params['scene'] ?? 'B',
-              ),
-            );
+        }
+      case 'pause' || 'resume':
+        await ladder?.pauseScanner(paused: action == 'pause');
+      case 'camera':
+        for (final ScannerCameraPlugin c in ScannerCameraPlugin.values) {
+          if (c.name == params['value']) {
+            await ladder?.setCamera(c);
           }
-        case 'pause' || 'resume':
-          await ladder?.pauseScanner(paused: action == 'pause');
-        case 'camera':
-          for (final ScannerCameraPlugin c in ScannerCameraPlugin.values) {
-            if (c.name == params['value']) {
-              await ladder?.setCamera(c);
-            }
-          }
-        case 'stop':
-          ladder?.stopRun();
-      }
-      final LadderPageState? now = _ladder.currentState;
-      return developer.ServiceExtensionResponse.result(
-        jsonEncode(<String, Object?>{
-          'open': now != null,
-          'step': now?.step.label,
-          'camera': ScannerControllerDebug.cameraPlugin.name,
-          'running': now?.running ?? false,
-          'progress': now?.progress,
-          'results': now?.results.length ?? 0,
-        }),
-      );
-    });
+        }
+      case 'stop':
+        ladder?.stopRun();
+    }
+    final LadderPageState? now = _ladder.currentState;
+    return developer.ServiceExtensionResponse.result(
+      jsonEncode(<String, Object?>{
+        'open': now != null,
+        'step': now?.step.label,
+        'camera': ScannerControllerDebug.cameraPlugin.name,
+        'running': now?.running ?? false,
+        'progress': now?.progress,
+        'results': now?.results.length ?? 0,
+      }),
+    );
   }
 
   /// Opens the ladder over the page; the page's scanner stops meanwhile so
@@ -395,6 +430,9 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
 
   @override
   void dispose() {
+    if (identical(_current, this)) {
+      _current = null;
+    }
     _benchmark?.cancel();
     _abTimer?.cancel();
     unawaited(_fieldReads?.cancel());

@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:flutter_zxing_example/demo/content.dart';
@@ -88,6 +89,23 @@ OtpContent(
       dartCode(r'AB$12', BarcodeFormat.code128, BarcodeStyle.classic),
       contains(r"'AB\$12'"),
     );
+  });
+
+  test('Dart of a gradient keeps its direction', () {
+    final String code = dartCode(
+      'hi',
+      BarcodeFormat.qrCode,
+      const BarcodeStyle(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[Color(0xFF000000), Color(0xFF0000FF)],
+        ),
+      ),
+    );
+    expect(code, contains('begin: Alignment.topLeft,'));
+    expect(code, contains('end: Alignment.bottomRight,'));
+    expect(code, contains('colors: [Color(0xFF000000), Color(0xFF0000FF)],'));
   });
 
   test('a product card shows the country of its prefix', () {

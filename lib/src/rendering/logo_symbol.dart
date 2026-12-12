@@ -1,6 +1,5 @@
 // A QR code under a logo: the error correction and size it needs. Not
 // exported from the package.
-import '../barcode/barcode_format.dart';
 import '../writing/barcode_writer.dart';
 import 'barcode_style.dart';
 import 'symbol_shapes.dart';
@@ -47,7 +46,7 @@ Future<BarcodeSymbol> encodeUnderLogo(
 ) async {
   final BarcodeSymbol symbol = await encode(writer);
   if (logoSize == null ||
-      writer.format != BarcodeFormat.qrCode ||
+      !hasFinderPatterns(writer.format) ||
       writer.version != null ||
       _setsOption(writer, 'version')) {
     return symbol;
