@@ -9,10 +9,12 @@ import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/library.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/create/code_design.dart';
+import 'package:zxscanner/features/create/logo_image.dart';
 import 'package:zxscanner/features/create/style_editor.dart';
 
 import '../../data/support.dart';
 import '../../support/app.dart';
+import '../../support/fake_code_files.dart';
 import '../../support/fake_code_maker.dart';
 import 'create_page_test.dart' show field, open, rows, type;
 
@@ -59,6 +61,17 @@ Future<void> preset(WidgetTester tester, String name) async {
   await tester.pumpAndSettle();
   await tester.tap(tile);
   await tester.pumpAndSettle();
+}
+
+/// Closes the app so drift's stream timers run out.
+Future<void> endApp(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+  for (int i = 0; i < 4; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+  }
 }
 
 void main() {
@@ -235,6 +248,75 @@ void main() {
       'size': 0.12,
       'clear': true,
     });
+  });
+
+  testWidgets('a profile card with a round logo, kept and exported', (
+    WidgetTester tester,
+  ) async {
+    final FakeCodeMaker maker = FakeCodeMaker();
+    final FakeCodeFiles files = FakeCodeFiles();
+    final ProviderContainer c = await pumpApp(
+      tester,
+      maker: maker,
+      files: files,
+    );
+    await open(tester, c, createFormPath('wifi'));
+    await fillWifi(tester);
+    await openStyle(tester);
+    await pickPart(tester, 'Logo');
+    await tester.tap(find.bySemanticsLabel('Wi‑Fi').last);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Round logo'), findsOneWidget);
+
+    await pickPart(tester, 'Frame');
+    await tapVisible(
+      tester,
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('create-frame-templates')),
+        matching: find.bySemanticsLabel('Profile'),
+      ),
+    );
+    expect(find.text('@your_name'), findsOneWidget);
+    await tapVisible(tester, find.bySemanticsLabel('Regular').last);
+    await tapVisible(tester, find.bySemanticsLabel('Spaced').last);
+    // Shadow is on in a profile card: off and on again.
+    await tapVisible(tester, find.bySemanticsLabel('Shadow').last);
+    await tapVisible(tester, find.bySemanticsLabel('Shadow').last);
+    await tester.tap(find.bySemanticsLabel('Done'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Export'));
+    await tester.pumpAndSettle();
+    final Map<String, Object?> style = savedStyle((await rows(c)).single);
+    expect(style['logo'], <String, Object?>{
+      'sign': 'wifi',
+      'size': 0.22,
+      'clear': true,
+      'round': true,
+    });
+    final Map<String, Object?> frame = style['frame']! as Map<String, Object?>;
+    expect(frame['below'], '@your_name');
+    expect(frame['shadow'], isTrue);
+    expect(frame['lettering'], 'spaced');
+
+    // Every export draws the card, its text and the round logo.
+    for (final String format in <String>['SVG', 'PDF', 'PNG']) {
+      await tapVisible(tester, find.bySemanticsLabel(format).last);
+      await tapVisible(
+        tester,
+        find.bySemanticsLabel(format == 'PDF' ? 'Print' : 'Share').last,
+      );
+      final (String kind, BarcodeStyle drawn) = maker.drawn.last;
+      expect(kind, format.toLowerCase());
+      expect(drawn.card!.elevation, 0.04);
+      expect(drawn.caption!.text, '@your_name');
+      expect(drawn.caption!.letterSpacing, 0.12);
+      expect(
+        drawn.logo!.image,
+        const SignLogoImage(LogoSign.wifi, round: true),
+      );
+    }
+    await endApp(tester);
   });
 
   testWidgets('a Swiss QR-bill keeps its own style', (

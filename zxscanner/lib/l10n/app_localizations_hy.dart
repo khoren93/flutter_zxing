@@ -2504,6 +2504,48 @@ class AppLocalizationsHy extends AppLocalizations {
   String get createLarge => 'Մեծ';
 
   @override
+  String get createRoundLogo => 'Կլոր լոգո';
+
+  @override
+  String get createRoundLogoDetail => 'Կտրված է շրջանով, ինչպես պրոֆիլի նկարը';
+
+  @override
+  String get createCardStyle => 'Քարտի ոճը';
+
+  @override
+  String get createTemplateNone => 'Առանց շրջանակի';
+
+  @override
+  String get createTemplateProfile => 'Պրոֆիլ';
+
+  @override
+  String get createTemplateLabel => 'Պիտակ';
+
+  @override
+  String get createProfileSample => '@ձեր_անունը';
+
+  @override
+  String get createLabelSample => 'Ընդունարան';
+
+  @override
+  String get createLettering => 'Տեքստի ոճը';
+
+  @override
+  String get createTextBold => 'Թավ';
+
+  @override
+  String get createTextRegular => 'Սովորական';
+
+  @override
+  String get createTextSpaced => 'Լայն';
+
+  @override
+  String get createShadow => 'Ստվեր';
+
+  @override
+  String get createShadowDetail => 'Փափուկ ստվեր քարտի տակ';
+
+  @override
   String get createSaveStyle => 'Պահել որպես ոճ';
 
   @override

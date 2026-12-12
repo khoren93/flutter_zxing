@@ -2,16 +2,19 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_zxing/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zxscanner/app/router.dart';
 import 'package:zxscanner/app/routes.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/create/code_design.dart';
+import 'package:zxscanner/features/create/code_image.dart';
 import 'package:zxscanner/features/create/create_data.dart';
 import 'package:zxscanner/features/create/create_draft.dart';
 import 'package:zxscanner/features/create/create_form_page.dart';
 import 'package:zxscanner/features/create/create_kinds.dart';
+import 'package:zxscanner/features/create/logo_image.dart';
 import 'package:zxscanner/features/create/my_code_page.dart';
 import 'package:zxscanner/platform/screen_brightness.dart';
 
@@ -21,6 +24,7 @@ import '../../support/fake_screen_brightness.dart';
 import '../../support/fake_system_actions.dart';
 import 'create_page_test.dart' show field, open, path, rows, type;
 import 'samples.dart';
+import 'style_test.dart' show endApp;
 
 /// Saves [draft] into History and My codes, as the form does.
 Future<CodeRow> addMine(
@@ -95,6 +99,36 @@ void main() {
     expect(find.bySemanticsLabel('Code 2 of 2'), findsOneWidget);
     expect(find.text('Lilit Ohanyan'), findsOneWidget);
     expect(find.text('Name, Phone number'), findsOneWidget);
+  });
+
+  testWidgets('full screen draws the code in its card style', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester);
+    final CodeRow row = await addMine(
+      c,
+      wifi,
+      design: FrameTemplate.profile.apply(
+        const CodeDesign(logo: LogoDesign(sign: LogoSign.link)),
+        '@studio',
+      ),
+    );
+    await open(tester, c, AppSection.create.path);
+    unawaited(c.read(routerProvider).push(myCodePath(row.id)));
+    await tester.pumpAndSettle();
+    final BarcodeStyle style = tester
+        .widget<CodeImage>(
+          find.descendant(
+            of: find.byType(MyCodePage),
+            matching: find.byType(CodeImage),
+          ),
+        )
+        .style;
+    expect(style.card!.elevation, 0.04);
+    expect(style.caption!.text, '@studio');
+    expect(style.caption!.letterSpacing, 0.12);
+    expect(style.logo!.image, const SignLogoImage(LogoSign.link, round: true));
+    await endApp(tester);
   });
 
   testWidgets('a code is shared as a picture', (WidgetTester tester) async {

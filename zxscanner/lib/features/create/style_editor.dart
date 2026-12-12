@@ -474,6 +474,7 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
               image: png,
               size: logo?.size ?? 0.22,
               clear: logo?.clear ?? true,
+              round: logo?.round ?? false,
             ),
           ),
         );
@@ -507,6 +508,7 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
                       sign: s,
                       size: logo?.size ?? 0.22,
                       clear: logo?.clear ?? true,
+                      round: logo?.round ?? false,
                     ),
                   ),
                 ),
@@ -546,6 +548,16 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
                     _set(d.copyWith(logo: () => logo.copyWith(clear: on))),
               ),
             ),
+            ZxRow(
+              title: l.createRoundLogo,
+              detail: l.createRoundLogoDetail,
+              trailing: ZxSwitch(
+                value: logo.round,
+                semanticLabel: l.createRoundLogo,
+                onChanged: (bool on) =>
+                    _set(d.copyWith(logo: () => logo.copyWith(round: on))),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: space4),
@@ -567,7 +579,47 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
     final AppLocalizations l = context.l10n;
     final FrameDesign f = d.frame ?? const FrameDesign(card: false);
     void set(FrameDesign next) => _set(d.copyWith(frame: () => next));
+    final FrameTemplate? template = FrameTemplate.of(d);
+    String sample(FrameTemplate t) => switch (t) {
+      FrameTemplate.none => '',
+      FrameTemplate.scanMe => l.createScanMe,
+      FrameTemplate.profile => l.createProfileSample,
+      FrameTemplate.label => l.createLabelSample,
+    };
+    String name(FrameTemplate t) => switch (t) {
+      FrameTemplate.none => l.createTemplateNone,
+      FrameTemplate.scanMe => l.createScanMe,
+      FrameTemplate.profile => l.createTemplateProfile,
+      FrameTemplate.label => l.createTemplateLabel,
+    };
     return <Widget>[
+      CreateLabelled(
+        label: l.createCardStyle,
+        child: SizedBox(
+          height: 96,
+          child: ListView(
+            key: const ValueKey<String>('create-frame-templates'),
+            scrollDirection: Axis.horizontal,
+            children: <Widget>[
+              for (final FrameTemplate t in FrameTemplate.values)
+                _PresetTile(
+                  name: name(t),
+                  // The code with this card, its text or the sample.
+                  design: t.apply(
+                    d.copyWith(
+                      frame: () => d.frame?.hasText ?? false ? d.frame : null,
+                    ),
+                    sample(t),
+                  ),
+                  showFrame: true,
+                  selected: template == t,
+                  onTap: () => _set(t.apply(d, sample(t))),
+                ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: space4),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -602,6 +654,25 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
           ],
           value: f.textSize,
           onChanged: (FrameTextSize s) => set(f.copyWith(textSize: s)),
+        ),
+      ),
+      const SizedBox(height: space4),
+      CreateLabelled(
+        label: l.createLettering,
+        child: ZxSegmented<FrameLettering>(
+          segments: <ZxSegment<FrameLettering>>[
+            ZxSegment<FrameLettering>(FrameLettering.bold, l.createTextBold),
+            ZxSegment<FrameLettering>(
+              FrameLettering.regular,
+              l.createTextRegular,
+            ),
+            ZxSegment<FrameLettering>(
+              FrameLettering.spaced,
+              l.createTextSpaced,
+            ),
+          ],
+          value: f.lettering,
+          onChanged: (FrameLettering v) => set(f.copyWith(lettering: v)),
         ),
       ),
       const SizedBox(height: space4),
@@ -648,6 +719,20 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
             value: f.corners,
             onChanged: (FrameCorners c) => set(f.copyWith(corners: c)),
           ),
+        ),
+        const SizedBox(height: space4),
+        ZxGroup(
+          children: <Widget>[
+            ZxRow(
+              title: l.createShadow,
+              detail: l.createShadowDetail,
+              trailing: ZxSwitch(
+                value: f.shadow,
+                semanticLabel: l.createShadow,
+                onChanged: (bool on) => set(f.copyWith(shadow: on)),
+              ),
+            ),
+          ],
         ),
       ],
     ];
@@ -710,11 +795,15 @@ class _PresetTile extends StatelessWidget {
     required this.onTap,
     this.design,
     this.selected = false,
+    this.showFrame = false,
   });
 
   final String name;
   final CodeDesign? design;
   final bool selected;
+
+  /// Draw the design's frame too: a card template.
+  final bool showFrame;
   final VoidCallback onTap;
 
   @override
@@ -753,6 +842,16 @@ class _PresetTile extends StatelessWidget {
                 ),
                 child: design == null
                     ? ScannerIcon(ZxIcons.plus, size: 22, color: c.ink)
+                    : showFrame
+                    // Drawn larger and fitted: the card and its text are
+                    // taller than the code.
+                    ? FittedBox(
+                        child: CodeImage(
+                          spec: _sample,
+                          style: design.toStyle(),
+                          size: 120,
+                        ),
+                      )
                     : CodeImage(
                         spec: _sample,
                         style: design

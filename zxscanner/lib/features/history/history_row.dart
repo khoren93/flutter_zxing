@@ -14,14 +14,16 @@ import '../../ui/icons.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../create/code_design.dart';
 import 'history_state.dart';
 import 'kept_thumbnail.dart';
 
-/// The picture of [code]. A created code is drawn again from its text, as
-/// Create made it (without its style); a scanned one by the picture History
-/// kept of it, exactly as scanned (`code_picture.dart`); without one, as
-/// the library pictures a code whose symbol is not kept: drawn again only
-/// where that gives the same bars, a format icon otherwise.
+/// The picture of [code]. A created code is drawn again from its text in
+/// the style Create gave it (without its frame, too small to read here); a
+/// scanned one by the picture History kept of it, exactly as scanned
+/// (`code_picture.dart`); without one, as the library pictures a code whose
+/// symbol is not kept: drawn again only where that gives the same bars, a
+/// format icon otherwise.
 class CodeThumbnail extends StatelessWidget {
   const CodeThumbnail(this.code, {this.size = 48, super.key});
 
@@ -43,6 +45,8 @@ class CodeThumbnail extends StatelessWidget {
         format.canWrite &&
         code.payload.isNotEmpty) {
       final double radius = size * 0.21;
+      final CodeDesign design = CodeDesign.decode(code.design)
+          .copyWith(frame: () => null, quietZone: false);
       picture = SizedBox.square(
         dimension: size,
         child: DecoratedBox(
@@ -54,13 +58,15 @@ class CodeThumbnail extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(radius),
             child: ColoredBox(
-              color: const Color(0xFFFFFFFF),
+              color: design.background.a > 0
+                  ? design.background
+                  : const Color(0xFFFFFFFF),
               child: Padding(
                 padding: EdgeInsets.all(size * 0.11),
                 child: BarcodeView(
                   code.payload,
                   writer: BarcodeWriter(format),
-                  style: const BarcodeStyle(quietZone: false),
+                  style: design.toStyle(),
                   semanticLabel: '',
                   errorBuilder: (BuildContext context, Object _) =>
                       const SizedBox.shrink(),

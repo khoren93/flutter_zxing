@@ -2,6 +2,7 @@
 // is what a scanner reads.
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/rendering.dart';
 import 'package:zxscanner/features/create/code_design.dart';
@@ -9,6 +10,7 @@ import 'package:zxscanner/features/create/create_draft.dart';
 import 'package:zxscanner/features/create/create_kinds.dart';
 import 'package:zxscanner/platform/code_maker.dart';
 
+import 'code_design_test.dart' show squarePng;
 import 'samples.dart';
 
 void main() {
@@ -63,6 +65,48 @@ void main() {
       );
       expect(read?.text, buildDraft(wifi).payload, reason: d.key);
     }
+  });
+
+  test('every card template reads back, with a round picture logo', () async {
+    final CreateDraft wifi = validSamples[CreateKind.wifi]!.$1;
+    final Uint8List avatar = await squarePng(64, const Color(0xFF6D28D9));
+    for (final FrameTemplate t in FrameTemplate.values) {
+      final CodeDesign design = t.apply(
+        CodeDesign(
+          color: const Color(0xFF1F3A5F),
+          logo: LogoDesign(image: avatar, size: 0.18),
+        ),
+        '@lilit',
+      );
+      final Barcode? read = await roundTrip(wifi, design);
+      expect(read?.text, buildDraft(wifi).payload, reason: t.name);
+    }
+  });
+
+  test('a profile card exports as SVG and PDF', () async {
+    final CreateDraft wifi = validSamples[CreateKind.wifi]!.$1;
+    final BarcodeStyle style = FrameTemplate.profile
+        .apply(
+          CodeDesign(
+            logo: LogoDesign(
+              image: await squarePng(32, const Color(0xFF00735D)),
+              size: 0.18,
+            ),
+          ),
+          '@lilit',
+        )
+        .toStyle();
+    final CodeSpec spec = CodeSpec(
+      format: wifi.format,
+      payload: buildDraft(wifi).payload,
+    );
+    final BarcodeSymbol symbol = await maker.encode(spec, style);
+    final String svg = await maker.svg(symbol, style);
+    expect(svg, contains('@lilit'));
+    expect(svg, contains('letter-spacing'));
+    expect(svg, contains('<image'));
+    final Uint8List pdf = await maker.pdf(symbol, style, width: 50);
+    expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
   });
 
   test('each format of a kind reads back', () async {

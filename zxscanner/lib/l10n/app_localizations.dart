@@ -4363,6 +4363,90 @@ abstract class AppLocalizations {
   /// **'Large'**
   String get createLarge;
 
+  /// Toggle: the logo is cut into a circle, like a profile picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Round logo'**
+  String get createRoundLogo;
+
+  /// Detail of the round logo toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut into a circle, like a profile picture'**
+  String get createRoundLogoDetail;
+
+  /// Label of the row of ready-made cards in the Frame tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Card style'**
+  String get createCardStyle;
+
+  /// Card style: no frame.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get createTemplateNone;
+
+  /// Card style: a profile card like a messenger's, with a round logo and a handle under the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get createTemplateProfile;
+
+  /// Card style: a dark label with large text under the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get createTemplateLabel;
+
+  /// Sample handle a profile card puts under the code when it has no text.
+  ///
+  /// In en, this message translates to:
+  /// **'@your_name'**
+  String get createProfileSample;
+
+  /// Sample text a label card puts under the code when it has no text.
+  ///
+  /// In en, this message translates to:
+  /// **'Front desk'**
+  String get createLabelSample;
+
+  /// Label of how the frame text is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Text style'**
+  String get createLettering;
+
+  /// Text style choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get createTextBold;
+
+  /// Text style choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get createTextRegular;
+
+  /// Text style choice: bold with wide letter spacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaced'**
+  String get createTextSpaced;
+
+  /// Toggle: a soft shadow under the card.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow'**
+  String get createShadow;
+
+  /// Detail of the shadow toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'A soft shadow under the card'**
+  String get createShadowDetail;
+
   /// Title of the sheet that saves a style.
   ///
   /// In en, this message translates to:

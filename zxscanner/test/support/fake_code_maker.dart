@@ -19,6 +19,9 @@ class FakeCodeMaker implements CodeMaker {
   /// Pictures read back as nothing.
   bool unreadable = false;
 
+  /// The styles of the PNGs, SVGs and PDFs made, in order.
+  final List<(String, BarcodeStyle)> drawn = <(String, BarcodeStyle)>[];
+
   /// The label sheets made, with their items.
   final List<(BarcodeLabelSheet, List<String>)> sheets =
       <(BarcodeLabelSheet, List<String>)>[];
@@ -56,11 +59,16 @@ class FakeCodeMaker implements CodeMaker {
     BarcodeSymbol symbol,
     BarcodeStyle style,
     int size,
-  ) async => Uint8List.fromList(utf8.encode(symbol.text ?? ''));
+  ) async {
+    drawn.add(('png', style));
+    return Uint8List.fromList(utf8.encode(symbol.text ?? ''));
+  }
 
   @override
-  Future<String> svg(BarcodeSymbol symbol, BarcodeStyle style) async =>
-      '<svg>${symbol.text}</svg>';
+  Future<String> svg(BarcodeSymbol symbol, BarcodeStyle style) async {
+    drawn.add(('svg', style));
+    return '<svg>${symbol.text}</svg>';
+  }
 
   @override
   Future<Uint8List> pdf(
@@ -68,7 +76,10 @@ class FakeCodeMaker implements CodeMaker {
     BarcodeStyle style, {
     double? width,
     PaperSize? paper,
-  }) async => Uint8List.fromList(utf8.encode('%PDF ${symbol.text}'));
+  }) async {
+    drawn.add(('pdf', style));
+    return Uint8List.fromList(utf8.encode('%PDF ${symbol.text}'));
+  }
 
   @override
   Future<Barcode?> read(Uint8List png) async {

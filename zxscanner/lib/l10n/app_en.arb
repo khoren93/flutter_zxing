@@ -3398,6 +3398,62 @@
   "@createLarge": {
     "description": "Corner choice."
   },
+  "createRoundLogo": "Round logo",
+  "@createRoundLogo": {
+    "description": "Toggle: the logo is cut into a circle, like a profile picture."
+  },
+  "createRoundLogoDetail": "Cut into a circle, like a profile picture",
+  "@createRoundLogoDetail": {
+    "description": "Detail of the round logo toggle."
+  },
+  "createCardStyle": "Card style",
+  "@createCardStyle": {
+    "description": "Label of the row of ready-made cards in the Frame tab."
+  },
+  "createTemplateNone": "None",
+  "@createTemplateNone": {
+    "description": "Card style: no frame."
+  },
+  "createTemplateProfile": "Profile",
+  "@createTemplateProfile": {
+    "description": "Card style: a profile card like a messenger's, with a round logo and a handle under the code."
+  },
+  "createTemplateLabel": "Label",
+  "@createTemplateLabel": {
+    "description": "Card style: a dark label with large text under the code."
+  },
+  "createProfileSample": "@your_name",
+  "@createProfileSample": {
+    "description": "Sample handle a profile card puts under the code when it has no text."
+  },
+  "createLabelSample": "Front desk",
+  "@createLabelSample": {
+    "description": "Sample text a label card puts under the code when it has no text."
+  },
+  "createLettering": "Text style",
+  "@createLettering": {
+    "description": "Label of how the frame text is set."
+  },
+  "createTextBold": "Bold",
+  "@createTextBold": {
+    "description": "Text style choice."
+  },
+  "createTextRegular": "Regular",
+  "@createTextRegular": {
+    "description": "Text style choice."
+  },
+  "createTextSpaced": "Spaced",
+  "@createTextSpaced": {
+    "description": "Text style choice: bold with wide letter spacing."
+  },
+  "createShadow": "Shadow",
+  "@createShadow": {
+    "description": "Toggle: a soft shadow under the card."
+  },
+  "createShadowDetail": "A soft shadow under the card",
+  "@createShadowDetail": {
+    "description": "Detail of the shadow toggle."
+  },
   "createSaveStyle": "Save as a style",
   "@createSaveStyle": {
     "description": "Title of the sheet that saves a style."

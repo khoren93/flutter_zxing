@@ -2537,6 +2537,48 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createLarge => 'Большие';
 
   @override
+  String get createRoundLogo => 'Круглый логотип';
+
+  @override
+  String get createRoundLogoDetail => 'Вырезан кругом, как фото профиля';
+
+  @override
+  String get createCardStyle => 'Стиль карточки';
+
+  @override
+  String get createTemplateNone => 'Без рамки';
+
+  @override
+  String get createTemplateProfile => 'Профиль';
+
+  @override
+  String get createTemplateLabel => 'Табличка';
+
+  @override
+  String get createProfileSample => '@ваше_имя';
+
+  @override
+  String get createLabelSample => 'Ресепшен';
+
+  @override
+  String get createLettering => 'Стиль текста';
+
+  @override
+  String get createTextBold => 'Жирный';
+
+  @override
+  String get createTextRegular => 'Обычный';
+
+  @override
+  String get createTextSpaced => 'Вразрядку';
+
+  @override
+  String get createShadow => 'Тень';
+
+  @override
+  String get createShadowDetail => 'Мягкая тень под карточкой';
+
+  @override
   String get createSaveStyle => 'Сохранить как стиль';
 
   @override
