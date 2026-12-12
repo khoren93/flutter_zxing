@@ -114,26 +114,29 @@ List<Widget> _group(String title, List<BarcodeFormat> formats) => <Widget>[
     builder: (BuildContext context, SliverConstraints box) {
       final ZxTheme zx = ZxTheme.of(context);
       final TextScaler scaler = MediaQuery.textScalerOf(context);
-      // Wider tiles with large text, so the words stay whole: three on a
-      // phone, two at 200 % (one on a narrow phone), more on wide windows.
-      final double least = isLargeText(context)
-          ? 84 * scaler.scale(1)
-          : box.crossAxisExtent >= 600
-          ? 128
-          : 108;
-      final int columns = (box.crossAxisExtent / least).floor().clamp(1, 8);
+      // Two on a phone (one at 200 % on a narrow one), more on wide
+      // windows.
+      final double width = box.crossAxisExtent;
+      final int columns = isLargeText(context)
+          ? (width / (150 * scaler.scale(1))).floor().clamp(1, 4)
+          : width < 600
+          ? 2
+          : (width / 180).floor().clamp(3, 7);
       double lines(TextStyle style, int n) =>
           n *
           scaler.scale(style.fontSize ?? 14) *
           math.max(style.height ?? 1.4, 1.4);
+      // A square sample as wide as the tile, then the name and what goes
+      // in it.
+      final double tile = (width - (columns - 1) * space2) / columns;
       final double extent =
-          2 * space2 +
-          _FormatTile.sampleHeight +
+          tile +
           6 +
-          lines(zx.text.label, 2) +
+          lines(zx.text.label, _FormatTile.nameLines(context)) +
           2 +
-          lines(zx.text.rowDetail, 3) +
-          4;
+          lines(zx.text.rowDetail, 2) +
+          space2 +
+          2;
       return SliverGrid(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: columns,
@@ -157,7 +160,8 @@ class _FormatTile extends StatelessWidget {
 
   final BarcodeFormat format;
 
-  static const double sampleHeight = 48;
+  /// Lines of the name: whole words at large text.
+  static int nameLines(BuildContext context) => isLargeText(context) ? 2 : 1;
 
   @override
   Widget build(BuildContext context) {
@@ -192,34 +196,38 @@ class _FormatTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               // The sample on white in both themes, as codes are printed.
-              Container(
-                height: sampleHeight,
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFFFFF),
-                  borderRadius: BorderRadius.circular(radiusMd),
-                ),
-                child: sample == null
-                    ? null
-                    : FittedBox(
-                        child: CodeImage(
-                          spec: CodeSpec(format: format, payload: sample),
-                          style: _sampleStyle,
-                          size: format.isLinear ? 120 : 40,
+              AspectRatio(
+                aspectRatio: 1,
+                child: Container(
+                  padding: const EdgeInsets.all(space3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(radiusMd),
+                  ),
+                  child: sample == null
+                      ? null
+                      : FittedBox(
+                          child: CodeImage(
+                            spec: CodeSpec(format: format, payload: sample),
+                            style: _sampleStyle,
+                            size: 160,
+                          ),
                         ),
-                      ),
+                ),
               ),
               const SizedBox(height: 6),
               Text(
                 format.displayName,
-                maxLines: 2,
+                textAlign: TextAlign.center,
+                maxLines: nameLines(context),
                 overflow: TextOverflow.ellipsis,
                 style: zx.text.label.copyWith(letterSpacing: 0, color: c.ink),
               ),
               const SizedBox(height: 2),
               Text(
                 hint,
-                maxLines: 3,
+                textAlign: TextAlign.center,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: zx.text.rowDetail.copyWith(color: c.inkMuted),
               ),

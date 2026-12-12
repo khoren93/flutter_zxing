@@ -325,6 +325,8 @@ void main() {
             find.byKey(ValueKey<String>('by-format-${f.name}')),
             200,
             scrollable: page,
+            // One square tile a row at large text: a long way down.
+            maxScrolls: 200,
           );
           expect(tester.takeException(), isNull, reason: f.name);
         }
