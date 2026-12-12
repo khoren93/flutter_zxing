@@ -10,9 +10,8 @@ import '../support/app.dart';
 /// The status bar style the system is given for the top of the screen.
 Brightness? _icons(WidgetTester tester) {
   final RenderView view = tester.binding.renderViews.first;
-  final SystemUiOverlayStyle? style = view.layer!.find<SystemUiOverlayStyle>(
-    const Offset(10, 10),
-  );
+  final SystemUiOverlayStyle? style = view.debugLayer!
+      .find<SystemUiOverlayStyle>(const Offset(10, 10));
   return style?.statusBarIconBrightness;
 }
 
