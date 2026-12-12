@@ -65,6 +65,12 @@ class CreatePage extends ConsumerWidget {
                   label: tileName(l, k),
                   onTap: () => context.push(createFormPath(k.name)),
                 ),
+              KindTile(
+                key: const ValueKey<String>('create-app'),
+                icon: ZxIcons.device,
+                label: l.createKindApp,
+                onTap: () => context.push(createAppPath),
+              ),
             ],
           ),
           const SizedBox(height: space3),

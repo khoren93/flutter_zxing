@@ -85,6 +85,10 @@ void main() {
       '@durov',
     );
     await tester.pumpAndSettle();
+    // The field's selection handle would cover the button under the
+    // taller profile card.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Save to My codes'));
     await tester.pumpAndSettle();
     final AppDatabase db = c.read(databaseProvider);

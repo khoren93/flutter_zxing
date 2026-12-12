@@ -118,9 +118,16 @@ const String labelPaperPath = '/create/many/sheet/paper';
 const String labelPaperNewPath = '/create/many/sheet/paper/new';
 
 /// The form of a kind of code, by the name of its `CreateKind`; a link may
-/// name the service it opens, an edit the made code it starts from.
-String createFormPath(String kind, {String? service, String? from}) {
+/// name the service it opens, an edit the made code it starts from. [app]
+/// opens a link to an app or service, its service still to pick.
+String createFormPath(
+  String kind, {
+  String? service,
+  String? from,
+  bool app = false,
+}) {
   final Map<String, String> query = <String, String>{
+    if (app) 'to': 'app',
     'service': ?service,
     'from': ?from,
   };
@@ -129,3 +136,6 @@ String createFormPath(String kind, {String? service, String? from}) {
     queryParameters: query.isEmpty ? null : query,
   ).toString();
 }
+
+/// The form of a link to an app or service: the App card of Create.
+String get createAppPath => createFormPath('link', app: true);

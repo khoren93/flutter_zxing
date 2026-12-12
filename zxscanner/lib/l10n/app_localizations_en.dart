@@ -1905,6 +1905,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createGroupAnyData => 'Any data';
 
   @override
+  String get createKindApp => 'App';
+
+  @override
   String get createKindLink => 'Link';
 
   @override

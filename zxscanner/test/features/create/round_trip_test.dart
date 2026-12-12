@@ -5,9 +5,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/rendering.dart';
+import 'package:flutter_zxing/scanner.dart' show LinkService, LinkServiceInput;
 import 'package:zxscanner/features/create/code_design.dart';
 import 'package:zxscanner/features/create/create_draft.dart';
 import 'package:zxscanner/features/create/create_kinds.dart';
+import 'package:zxscanner/features/create/frame_caption.dart';
+import 'package:zxscanner/features/create/service_preset.dart';
 import 'package:zxscanner/platform/code_maker.dart';
 
 import 'code_design_test.dart' show squarePng;
@@ -78,6 +81,65 @@ void main() {
             await maker.png(symbol, style, px),
           );
           expect(read?.text, build.payload, reason: '${sign.name} $size $px');
+        }
+      }
+    }
+  });
+
+  test('the profile code of every service reads back, its error correction '
+      'raised for the logo, at 300 and 1200 px', () async {
+    for (final LinkService service in LinkService.values) {
+      if (serviceSign(service) == null) {
+        continue;
+      }
+      final CreateDraft draft = draftOf(CreateKind.link, <String, String>{
+        'linkTo': 'service',
+        'service': service.name,
+        'value': service.input == LinkServiceInput.phone
+            ? '+374 91 234567'
+            : 'lilit_studio',
+      });
+      final DraftBuild build = buildDraft(draft);
+      expect(build.ok, isTrue, reason: service.name);
+      final CodeSpec spec = CodeSpec(
+        format: draft.format,
+        payload: build.payload,
+      );
+      // On the classic style, and on a default style whose level was
+      // chosen low before.
+      for (final CodeDesign base in <CodeDesign>[
+        const CodeDesign(),
+        const CodeDesign(
+          color: Color(0xFF1F3A5F),
+          modules: ModuleShape.rounded,
+          eyes: FinderShape.rounded,
+          errorCorrection: ErrorCorrection.low,
+        ),
+      ]) {
+        final CodeDesign design = servicePreset(
+          base,
+          service,
+          caption: suggestedCaption(draft)!,
+        );
+        expect(design.logo?.sign, serviceSign(service));
+        expect(design.frame?.below, isNotEmpty);
+        final BarcodeStyle style = design.toStyle();
+        expect(
+          style.autoErrorCorrection(spec.format),
+          ErrorCorrection.high,
+          reason: service.name,
+        );
+        // A level below what the logo needs gives way to Auto.
+        expect(design.errorCorrectionFor(spec.format), isNull);
+        final BarcodeSymbol symbol = await maker.encode(
+          spec.withErrorCorrection(design.errorCorrectionFor(spec.format)),
+          style,
+        );
+        for (final int px in <int>[300, 1200]) {
+          final Barcode? read = await maker.read(
+            await maker.png(symbol, style, px),
+          );
+          expect(read?.text, build.payload, reason: '${service.name} $px');
         }
       }
     }

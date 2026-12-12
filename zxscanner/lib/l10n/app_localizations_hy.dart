@@ -1905,6 +1905,9 @@ class AppLocalizationsHy extends AppLocalizations {
   String get createGroupAnyData => 'Ցանկացած տվյալ';
 
   @override
+  String get createKindApp => 'Հավելված';
+
+  @override
   String get createKindLink => 'Հղում';
 
   @override

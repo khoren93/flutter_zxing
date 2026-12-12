@@ -3235,6 +3235,12 @@ abstract class AppLocalizations {
   /// **'Any data'**
   String get createGroupAnyData;
 
+  /// Tile of Create: a link to an app or service, such as Telegram.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get createKindApp;
+
   /// Kind of code.
   ///
   /// In en, this message translates to:
