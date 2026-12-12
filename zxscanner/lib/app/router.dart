@@ -162,6 +162,8 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
           BatchPage(folderId: state.pathParameters['id']!),
         ),
       ),
+      // Edit a copy: the form over the code's page, Back goes back to it.
+      GoRoute(path: '/copy/:kind', builder: createFormOf),
       GoRoute(
         path: myCodePath(':id'),
         builder: (BuildContext context, GoRouterState state) =>

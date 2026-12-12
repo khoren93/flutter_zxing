@@ -148,6 +148,14 @@ String createFormPath(
 /// The form of a link to an app or service: the App card of Create.
 String get createAppPath => createFormPath('link', app: true);
 
-/// Whether the phone's tab bar steps aside for the page at [uri]: the form
-/// of a code, which needs the height.
-bool hidesTabBar(Uri uri) => uri.path.startsWith('/create/new/');
+/// The form of a new code copied from [scan], a code of History ("Edit a
+/// copy"): over the page it is opened from, so Back goes back there.
+String createCopyPath(String kind, String scan) => Uri(
+  path: '/copy/$kind',
+  queryParameters: <String, String>{'scan': scan},
+).toString();
+
+/// Whether the page at [uri] is the form of a code: the phone's tab bar
+/// steps aside for it, and notices keep clear of its buttons.
+bool hidesTabBar(Uri uri) =>
+    uri.path.startsWith('/create/new/') || uri.path.startsWith('/copy/');

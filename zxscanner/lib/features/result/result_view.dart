@@ -172,10 +172,9 @@ class _ResultViewState extends ConsumerState<ResultView> {
       case RevealIntent():
         setState(() => _revealed = true);
       case EditCopyIntent(:final String kind, :final String rowId):
-        // A new code: saving it leaves this one as it is. Go, not push:
-        // this page is over the sections, whose shell cannot be pushed
-        // again.
-        context.go(createFormPath(kind, scan: rowId));
+        // A new code: saving it leaves this one as it is. Over this page,
+        // so Back comes back to it.
+        unawaited(context.push(createCopyPath(kind, rowId)));
     }
   }
 

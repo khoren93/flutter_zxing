@@ -16,26 +16,7 @@ List<RouteBase> createRoutes() => <RouteBase>[
     path: createKindsPath.substring(AppSection.create.path.length + 1),
     builder: (BuildContext context, GoRouterState state) => const KindsPage(),
   ),
-  GoRoute(
-    path: 'new/:kind',
-    builder: (BuildContext context, GoRouterState state) {
-      final CreateKind kind =
-          CreateKind.values.asNameMap()[state.pathParameters['kind']] ??
-          CreateKind.text;
-      return CreateFormPage(
-        key: ValueKey<String>(state.uri.toString()),
-        kind: kind,
-        service: LinkService.values
-            .asNameMap()[state.uri.queryParameters['service']],
-        from: state.uri.queryParameters['from'],
-        app: state.uri.queryParameters['to'] == 'app',
-        scan: state.uri.queryParameters['scan'],
-        format: BarcodeFormat.values
-            .asNameMap()[state.uri.queryParameters['format']],
-        data: state.extra is String ? state.extra! as String : null,
-      );
-    },
-  ),
+  GoRoute(path: 'new/:kind', builder: createFormOf),
   GoRoute(
     path: 'many',
     builder: (BuildContext context, GoRouterState state) =>
@@ -63,3 +44,23 @@ List<RouteBase> createRoutes() => <RouteBase>[
     ],
   ),
 ];
+
+/// The form of a kind of code, from its route: under the Create tab, or
+/// over a code's page for Edit a copy.
+Widget createFormOf(BuildContext context, GoRouterState state) {
+  final CreateKind kind =
+      CreateKind.values.asNameMap()[state.pathParameters['kind']] ??
+      CreateKind.text;
+  return CreateFormPage(
+    key: ValueKey<String>(state.uri.toString()),
+    kind: kind,
+    service: LinkService.values
+        .asNameMap()[state.uri.queryParameters['service']],
+    from: state.uri.queryParameters['from'],
+    app: state.uri.queryParameters['to'] == 'app',
+    scan: state.uri.queryParameters['scan'],
+    format: BarcodeFormat.values
+        .asNameMap()[state.uri.queryParameters['format']],
+    data: state.extra is String ? state.extra! as String : null,
+  );
+}

@@ -107,9 +107,7 @@ Future<void> screenAreaImport(BuildContext context, WidgetRef ref) async {
 /// which has no tab bar, it keeps clear of the Save and Export buttons.
 void showNotice(BuildContext context, String text) {
   final GoRouter? router = GoRouter.maybeOf(context);
-  final bool onForm =
-      router != null &&
-      hidesTabBar(router.routerDelegate.currentConfiguration.uri);
+  final bool onForm = router != null && hidesTabBar(router.state.uri);
   final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(context);
   messenger
     ?..hideCurrentSnackBar()

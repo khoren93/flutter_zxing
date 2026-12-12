@@ -185,8 +185,8 @@ void main() {
     await endApp(tester);
   });
 
-  testWidgets('from a result opened over History, the form opens and '
-      'Create keeps working', (WidgetTester tester) async {
+  testWidgets('from a result opened over History, the form opens over it '
+      'and Create keeps working', (WidgetTester tester) async {
     final ProviderContainer c = await pumpApp(tester);
     final CodeRow row = await _keep(tester, c, code('Hello'));
     c.read(routerProvider).go(AppSection.history.path);
@@ -208,6 +208,13 @@ void main() {
           .value('text'),
       'Hello',
     );
+    // Over the code's page, in the same tab: Back goes back to it.
+    expect(c.read(routerProvider).state.uri.path, '/copy/text');
+    c.read(routerProvider).pop();
+    await _settle(tester);
+    expect(find.byType(CreateFormPage), findsNothing);
+    expect(find.byType(ResultView), findsOneWidget);
+    expect(c.read(routerProvider).state.uri.path, '/result/${row.id}');
     // Away and back: Create still opens its form.
     c.read(routerProvider).go(AppSection.scan.path);
     await _settle(tester);
