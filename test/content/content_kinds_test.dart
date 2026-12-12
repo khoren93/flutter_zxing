@@ -457,6 +457,26 @@ void main() {
       expect(LinkService.instagram.link(url).url, Uri.parse(url));
     });
 
+    test(
+      'names matched in any case link in lower case, as the services do',
+      () {
+        String url(LinkService s, String name) => s.link(name).url.toString();
+        // Telegram's own profile code for @Khoren93 encodes t.me/khoren93.
+        expect(url(LinkService.telegram, 'KHOREN93'), 'https://t.me/khoren93');
+        expect(
+          url(LinkService.instagram, 'Flutter.Dev'),
+          'https://www.instagram.com/flutter.dev',
+        );
+        expect(url(LinkService.tikTok, 'Name'), 'https://www.tiktok.com/@name');
+        expect(
+          url(LinkService.threads, 'Name'),
+          'https://www.threads.net/@name',
+        );
+        // Others keep what was typed.
+        expect(url(LinkService.x, 'FlutterDev'), 'https://x.com/FlutterDev');
+      },
+    );
+
     test('bad input throws', () {
       expect(() => LinkService.whatsApp.link('call me'), throwsArgumentError);
       expect(() => LinkService.telegram.link(' '), throwsArgumentError);

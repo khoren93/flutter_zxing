@@ -167,21 +167,24 @@ enum LinkService {
     String path(String id) => id.split('/').map(Uri.encodeComponent).join('/');
     final String q = Uri.encodeQueryComponent(a);
     final String u = Uri.encodeComponent(a);
+    // User names these services match in any case and link in lower case,
+    // as their own profile codes do: one name, one code.
+    final String lower = Uri.encodeComponent(a.toLowerCase());
     return switch (this) {
       whatsApp =>
         'https://wa.me/$a'
             '${message == null || message.isEmpty ? '' : '?text=${Uri.encodeQueryComponent(message)}'}',
-      telegram => 'https://t.me/$u',
+      telegram => 'https://t.me/$lower',
       signal => 'https://signal.me/#p/+$a',
-      instagram => 'https://www.instagram.com/$u',
+      instagram => 'https://www.instagram.com/$lower',
       facebook => 'https://www.facebook.com/$u',
       x => 'https://x.com/$u',
       linkedIn => 'https://www.linkedin.com/in/$u',
-      tikTok => 'https://www.tiktok.com/@$u',
+      tikTok => 'https://www.tiktok.com/@$lower',
       youTube => 'https://www.youtube.com/@$u',
       snapchat => 'https://www.snapchat.com/add/$u',
       pinterest => 'https://www.pinterest.com/$u',
-      threads => 'https://www.threads.net/@$u',
+      threads => 'https://www.threads.net/@$lower',
       discord => 'https://discord.gg/$u',
       twitch => 'https://www.twitch.tv/$u',
       reddit =>

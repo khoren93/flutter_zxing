@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* `LinkService.telegram`, `instagram`, `tikTok` and `threads` links have the
+  user name in lower case, as those services match it in any case: a
+  Telegram profile code made here is the same as Telegram's own.
 * The title and caption on a `BarcodeCard` sit in the middle of their
   band, as far from the code as from the card's edge, measured to the
   letters rather than the line around them. On a card of another color
