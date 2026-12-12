@@ -8,6 +8,11 @@ import 'screens.dart';
 bool excepted(AuditScreen screen, String failure) =>
     // The test's stand-in for the camera picture writes its name on it.
     (screen.camera && failure.contains('label: "camera preview"')) ||
+    // On a phone the heading of By format, low on the Create tab, starts
+    // under the translucent tab bar: its contrast is measured through it.
+    (screen.name == 'create' &&
+        failure.contains('label: "BY FORMAT"') &&
+        failure.contains('contrast ratio')) ||
     // Selectable text, such as a link's address, is text and not a control:
     // its long press only starts a selection (WCAG 2.5.8 leaves targets in
     // text out).

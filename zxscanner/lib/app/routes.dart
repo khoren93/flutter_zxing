@@ -120,11 +120,15 @@ const String labelPaperNewPath = '/create/many/sheet/paper/new';
 /// The form of a kind of code, by the name of its `CreateKind`; a link may
 /// name the service it opens, an edit the made code it starts from. [app]
 /// opens a link to an app or service, its service still to pick. [scan]
-/// is a code of History a new code is copied from ("Edit a copy").
+/// is a code of History a new code is copied from ("Edit a copy"). [format]
+/// names the `BarcodeFormat` the form starts with, when the kind has it.
+/// (Text the form starts with goes as the route's `extra`, out of the
+/// address: it may be a password.)
 String createFormPath(
   String kind, {
   String? service,
   String? from,
+  String? format,
   bool app = false,
   String? scan,
 }) {
@@ -133,6 +137,7 @@ String createFormPath(
     'service': ?service,
     'from': ?from,
     'scan': ?scan,
+    'format': ?format,
   };
   return Uri(
     path: '/create/new/$kind',

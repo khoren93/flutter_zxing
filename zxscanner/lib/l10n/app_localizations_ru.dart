@@ -1598,6 +1598,27 @@ class AppLocalizationsRu extends AppLocalizations {
       'Меньше видов — чуть быстрее и меньше ложных срабатываний на печатном тексте. Фото и файлы всегда проверяются на все виды.';
 
   @override
+  String settingsFormatsTotal(int kinds, int formats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      kinds,
+      locale: localeName,
+      other: '$kinds вида',
+      many: '$kinds видов',
+      few: '$kinds вида',
+      one: '$kinds вид',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      formats,
+      locale: localeName,
+      other: '$formats формата',
+      many: '$formats форматов',
+      few: '$formats формата',
+      one: '$formats формат',
+    );
+    return 'Читает $_temp0, $_temp1';
+  }
+
+  @override
   String get settingsOnlineHeadline => 'Выключены, пока вы их не включите';
 
   @override
@@ -2071,6 +2092,128 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get createCannotHoldDetail =>
       'Сократите текст или выберите другой формат.';
+
+  @override
+  String get createMoreFormats => 'Другие форматы…';
+
+  @override
+  String get createByFormat => 'По формату';
+
+  @override
+  String get createFormatHintQrCode => 'Любой текст · ссылки, Wi-Fi, оплата';
+
+  @override
+  String get createFormatHintMicroQrCode => 'До 35 цифр · мелкие детали';
+
+  @override
+  String get createFormatHintRmqrCode => 'Короткий текст · узкие этикетки';
+
+  @override
+  String get createFormatHintDataMatrix => 'Любой текст · детали, лекарства';
+
+  @override
+  String get createFormatHintAztec => 'Любой текст · билеты, посадочные';
+
+  @override
+  String get createFormatHintAztecRune => 'Число 0–255 · метки сортировки';
+
+  @override
+  String get createFormatHintPdf417 => 'Любой текст · документы, доставка';
+
+  @override
+  String get createFormatHintCompactPdf417 => 'Любой текст · узкие этикетки';
+
+  @override
+  String get createFormatHintMicroPdf417 =>
+      'Короткий текст · маленькие этикетки';
+
+  @override
+  String get createFormatHintCode128 => 'Текст · доставка, склады';
+
+  @override
+  String get createFormatHintCode39 =>
+      'Заглавные, цифры · производство, пропуска';
+
+  @override
+  String get createFormatHintCode39Extended =>
+      'Английский текст · производство';
+
+  @override
+  String get createFormatHintCode93 => 'Английский текст · почта, логистика';
+
+  @override
+  String get createFormatHintCodabar =>
+      'Цифры между A–D · библиотеки, банки крови';
+
+  @override
+  String get createFormatHintItf => 'Цифры · коробки';
+
+  @override
+  String get createFormatHintEan13 => '12–13 цифр · товары в магазинах';
+
+  @override
+  String get createFormatHintEan8 => '7–8 цифр · мелкие товары';
+
+  @override
+  String get createFormatHintUpcA => '11–12 цифр · товары в Северной Америке';
+
+  @override
+  String get createFormatHintUpcE =>
+      '6–8 цифр · мелкие товары в Северной Америке';
+
+  @override
+  String get createFormatHintIsbn => 'ISBN · книги';
+
+  @override
+  String get createFormatHintDataBarOmni => 'GTIN · свежие продукты';
+
+  @override
+  String get createFormatHintDataBarStacked => 'GTIN · маленькие упаковки';
+
+  @override
+  String get createFormatHintDataBarStackedOmni => 'GTIN · фрукты и овощи';
+
+  @override
+  String get createFormatHintDataBarLimited => 'GTIN · мелкие предметы';
+
+  @override
+  String get createFormatHintDataBarExpanded =>
+      'Данные GS1 · весовые товары, купоны';
+
+  @override
+  String get createFormatHintDataBarExpandedStacked => 'Данные GS1 · купоны';
+
+  @override
+  String get createFormatHintCode32 => '8 цифр · лекарства в Италии';
+
+  @override
+  String get createFormatHintPzn => '7 цифр · лекарства в Германии';
+
+  @override
+  String get createFormatHintTelepen => 'Английский текст · библиотеки';
+
+  @override
+  String get createFormatHintDxFilmEdge => 'Номер DX · фотоплёнка';
+
+  @override
+  String get createFitTooLong => 'Слишком длинно';
+
+  @override
+  String get createFitDigits => 'Только цифры';
+
+  @override
+  String get createFitCode39 =>
+      'Только заглавные латинские, цифры и - . \$ / + %';
+
+  @override
+  String get createFitAscii => 'Только английские буквы, цифры и знаки';
+
+  @override
+  String get createFitLatin1 => 'Только латинские буквы, цифры и знаки';
+
+  @override
+  String get createFitCodabar =>
+      'A–D по краям, между ними цифры и - \$ : / . +';
 
   @override
   String get createSave => 'Сохранить';

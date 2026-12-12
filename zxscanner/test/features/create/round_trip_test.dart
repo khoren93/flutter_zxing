@@ -6,9 +6,11 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/rendering.dart';
 import 'package:flutter_zxing/scanner.dart' show LinkService, LinkServiceInput;
+import 'package:zxscanner/features/create/by_format.dart';
 import 'package:zxscanner/features/create/code_design.dart';
 import 'package:zxscanner/features/create/create_draft.dart';
 import 'package:zxscanner/features/create/create_kinds.dart';
+import 'package:zxscanner/features/create/format_fit.dart';
 import 'package:zxscanner/features/create/frame_caption.dart';
 import 'package:zxscanner/features/create/service_preset.dart';
 import 'package:zxscanner/platform/code_maker.dart';
@@ -207,11 +209,44 @@ void main() {
       if (f == BarcodeFormat.microQrCode) {
         continue; // Holds a few characters only.
       }
+      // Greyed out in the menu: Code 39 and Codabar take a few characters.
+      if (fitProblem(f, 'Hello, world') != null) {
+        continue;
+      }
       final Barcode? read = await roundTrip(
         text.withFormat(f),
         const CodeDesign(),
       );
       expect(read?.text, 'Hello, world', reason: f.name);
+    }
+  });
+
+  test('the sample of every format in By format is made', () async {
+    for (final BarcodeFormat f in byFormatOrder()) {
+      final BarcodeSymbol symbol = await maker.encode(
+        CodeSpec(format: f, payload: f.input!.example),
+        const BarcodeStyle(quietZone: false),
+      );
+      expect(symbol.width, greaterThan(0), reason: f.name);
+    }
+  });
+
+  test('each format of Text that may hold a text takes it', () async {
+    for (final BarcodeFormat f in CreateKind.text.formats) {
+      for (final String text in <String>[
+        'Hello, world',
+        'HELLO 42',
+        'A40156B',
+      ]) {
+        if (fitProblem(f, text) != null) {
+          continue;
+        }
+        final BarcodeSymbol symbol = await maker.encode(
+          CodeSpec(format: f, payload: text),
+          BarcodeStyle.classic,
+        );
+        expect(symbol.width, greaterThan(0), reason: '${f.name} $text');
+      }
     }
   });
 }

@@ -1570,6 +1570,21 @@ class AppLocalizationsHy extends AppLocalizations {
       'Ավելի քիչ տեսակները կարդացվում են մի փոքր ավելի արագ և ավելի քիչ սխալ են տալիս տպագիր տեքստից։ Լուսանկարներն ու ֆայլերը միշտ ստուգվում են բոլոր տեսակներով։';
 
   @override
+  String settingsFormatsTotal(int kinds, int formats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      kinds,
+      locale: localeName,
+      other: '$kinds տեսակ',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      formats,
+      locale: localeName,
+      other: '$formats ձևաչափ',
+    );
+    return 'Կարդում է $_temp0, $_temp1';
+  }
+
+  @override
   String get settingsOnlineHeadline => 'Անջատված են, մինչև դուք չմիացնեք';
 
   @override
@@ -2041,6 +2056,130 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get createCannotHoldDetail => 'Կրճատեք տեքստը կամ ընտրեք այլ ձևաչափ։';
+
+  @override
+  String get createMoreFormats => 'Այլ ձևաչափեր…';
+
+  @override
+  String get createByFormat => 'Ըստ ձևաչափի';
+
+  @override
+  String get createFormatHintQrCode =>
+      'Ցանկացած տեքստ · հղումներ, Wi-Fi, վճարումներ';
+
+  @override
+  String get createFormatHintMicroQrCode => 'Մինչև 35 թվանշան · մանր դետալներ';
+
+  @override
+  String get createFormatHintRmqrCode => 'Կարճ տեքստ · նեղ պիտակներ';
+
+  @override
+  String get createFormatHintDataMatrix => 'Ցանկացած տեքստ · դետալներ, դեղեր';
+
+  @override
+  String get createFormatHintAztec =>
+      'Ցանկացած տեքստ · տոմսեր, նստեցման կտրոններ';
+
+  @override
+  String get createFormatHintAztecRune => 'Թիվ 0–255 · տեսակավորման նշաններ';
+
+  @override
+  String get createFormatHintPdf417 => 'Ցանկացած տեքստ · փաստաթղթեր, առաքում';
+
+  @override
+  String get createFormatHintCompactPdf417 => 'Ցանկացած տեքստ · նեղ պիտակներ';
+
+  @override
+  String get createFormatHintMicroPdf417 => 'Կարճ տեքստ · փոքր պիտակներ';
+
+  @override
+  String get createFormatHintCode128 => 'Տեքստ · առաքում, պահեստներ';
+
+  @override
+  String get createFormatHintCode39 =>
+      'Մեծատառեր, թվանշաններ · արտադրություն, անցաթղթեր';
+
+  @override
+  String get createFormatHintCode39Extended => 'Անգլերեն տեքստ · արտադրություն';
+
+  @override
+  String get createFormatHintCode93 => 'Անգլերեն տեքստ · փոստ, լոգիստիկա';
+
+  @override
+  String get createFormatHintCodabar =>
+      'Թվանշաններ A–D-ի միջև · գրադարաններ, արյան բանկեր';
+
+  @override
+  String get createFormatHintItf => 'Թվանշաններ · տուփեր';
+
+  @override
+  String get createFormatHintEan13 => '12–13 թվանշան · խանութի ապրանքներ';
+
+  @override
+  String get createFormatHintEan8 => '7–8 թվանշան · փոքր ապրանքներ';
+
+  @override
+  String get createFormatHintUpcA =>
+      '11–12 թվանշան · ապրանքներ Հյուսիսային Ամերիկայում';
+
+  @override
+  String get createFormatHintUpcE =>
+      '6–8 թվանշան · փոքր ապրանքներ Հյուսիսային Ամերիկայում';
+
+  @override
+  String get createFormatHintIsbn => 'ISBN · գրքեր';
+
+  @override
+  String get createFormatHintDataBarOmni => 'GTIN · թարմ մթերք';
+
+  @override
+  String get createFormatHintDataBarStacked => 'GTIN · փոքր փաթեթներ';
+
+  @override
+  String get createFormatHintDataBarStackedOmni => 'GTIN · մրգեր և բանջարեղեն';
+
+  @override
+  String get createFormatHintDataBarLimited => 'GTIN · մանր իրեր';
+
+  @override
+  String get createFormatHintDataBarExpanded =>
+      'GS1 տվյալներ · կշռվող ապրանքներ, կտրոններ';
+
+  @override
+  String get createFormatHintDataBarExpandedStacked =>
+      'GS1 տվյալներ · կտրոններ';
+
+  @override
+  String get createFormatHintCode32 => '8 թվանշան · դեղեր Իտալիայում';
+
+  @override
+  String get createFormatHintPzn => '7 թվանշան · դեղեր Գերմանիայում';
+
+  @override
+  String get createFormatHintTelepen => 'Անգլերեն տեքստ · գրադարաններ';
+
+  @override
+  String get createFormatHintDxFilmEdge => 'DX համար · լուսանկարչական ժապավեն';
+
+  @override
+  String get createFitTooLong => 'Չափազանց երկար է';
+
+  @override
+  String get createFitDigits => 'Միայն թվանշաններ';
+
+  @override
+  String get createFitCode39 =>
+      'Միայն լատինական մեծատառեր, թվանշաններ և - . \$ / + %';
+
+  @override
+  String get createFitAscii => 'Միայն անգլերեն տառեր, թվանշաններ և նշաններ';
+
+  @override
+  String get createFitLatin1 => 'Միայն լատինական տառեր, թվանշաններ և նշաններ';
+
+  @override
+  String get createFitCodabar =>
+      'A–D եզրերին, նրանց միջև՝ թվանշաններ և - \$ : / . +';
 
   @override
   String get createSave => 'Պահել';

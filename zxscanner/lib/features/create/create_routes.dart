@@ -1,4 +1,4 @@
-import 'package:flutter_zxing/scanner.dart' show LinkService;
+import 'package:flutter_zxing/scanner.dart' show BarcodeFormat, LinkService;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +30,9 @@ List<RouteBase> createRoutes() => <RouteBase>[
         from: state.uri.queryParameters['from'],
         app: state.uri.queryParameters['to'] == 'app',
         scan: state.uri.queryParameters['scan'],
+        format: BarcodeFormat.values
+            .asNameMap()[state.uri.queryParameters['format']],
+        data: state.extra is String ? state.extra! as String : null,
       );
     },
   ),

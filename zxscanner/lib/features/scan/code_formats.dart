@@ -41,6 +41,52 @@ enum CodeFamily {
   /// A 2D code; otherwise a barcode.
   bool get isMatrix => formats.first.isMatrix;
 
+  /// Every format the family stands for, as the scanner's filter reads
+  /// them: a base format ([BarcodeFormat.code39]) also finds its variants
+  /// (Code 39 Standard, Extended, Code 32, PZN). A variant that is a family
+  /// of its own (MicroPDF417 under PDF417) is left to it; a variant only
+  /// written, never reported (ISBN, read as EAN-13), comes last.
+  List<BarcodeFormat> get includes {
+    final List<BarcodeFormat> out = <BarcodeFormat>[];
+    for (final BarcodeFormat f in formats) {
+      final List<BarcodeFormat> variants = <BarcodeFormat>[
+        if (f.symbology == f)
+          for (final BarcodeFormat v in BarcodeFormat.values)
+            if (v != f &&
+                v.symbology == f &&
+                (v.canRead || v.canWrite) &&
+                !_ofAnother(v))
+              v,
+      ]..sort((BarcodeFormat a, BarcodeFormat b) => _rank(a) - _rank(b));
+      if (variants.isEmpty || _plainSymbols.contains(f)) {
+        out.add(f);
+      }
+      out.addAll(variants);
+    }
+    return out;
+  }
+
+  bool _ofAnother(BarcodeFormat format) => <CodeFamily>[
+    for (final CodeFamily other in values)
+      if (other != this && other.formats.contains(format)) other,
+  ].isNotEmpty;
+
+  /// Read formats first, in the library's order; written-only ones last.
+  static int _rank(BarcodeFormat f) =>
+      (f.canRead ? 0 : BarcodeFormat.values.length) + f.index;
+
+  /// Base formats that are a symbol of their own as well as the name of
+  /// their family: plain ITF and plain PDF417 have no variant standing for
+  /// them (Code 39 has Code 39 Standard, Aztec has Aztec Code).
+  static const Set<BarcodeFormat> _plainSymbols = <BarcodeFormat>{
+    BarcodeFormat.itf,
+    BarcodeFormat.pdf417,
+  };
+
+  /// How many formats [families] stand for together ([includes]).
+  static int formatCount(Iterable<CodeFamily> families) =>
+      families.fold(0, (int n, CodeFamily f) => n + f.includes.length);
+
   /// The 2D families, in the order of the board.
   static List<CodeFamily> get matrix => <CodeFamily>[
     for (final CodeFamily f in values)
