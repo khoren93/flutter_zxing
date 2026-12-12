@@ -395,15 +395,20 @@ class SyncEngine {
 
   /// [json] of a code as a companion. A code without a `picture` field
   /// (from a device that keeps none, or from a version before pictures)
-  /// leaves the picture here as it is.
+  /// leaves the picture here as it is; one without `details` (from a
+  /// version before they were kept) leaves the engine's details as they
+  /// are.
   static Insertable<CodeRow> _codeOf(
     Map<String, dynamic> json, {
     required bool keepPictures,
   }) {
-    final CodesCompanion code = CodeRow.fromJson(
+    CodesCompanion code = CodeRow.fromJson(
       json,
       serializer: _serializer,
     ).toCompanion(false);
+    if (!json.containsKey('details')) {
+      code = code.copyWith(details: const Value<String?>.absent());
+    }
     if (!keepPictures) {
       return code.copyWith(picture: const Value<Uint8List?>(null));
     }

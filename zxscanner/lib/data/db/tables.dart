@@ -97,6 +97,13 @@ class Codes extends Table with Synced {
   /// modules of a matrix code, or the camera's cut-out of a code that is
   /// not drawn again exactly. Only while Settings › Privacy keeps pictures.
   BlobColumn get picture => blob().nullable()();
+
+  /// What the engine told of a scanned code (`code_details.dart`): the
+  /// version, the error correction, the AIM identifier, how it was turned
+  /// and mirrored, its part of a sequence; as JSON. `null` for codes made
+  /// in Create or imported from tables, and for codes saved before it was
+  /// kept.
+  TextColumn get details => text().nullable()();
 }
 
 /// Folders of History. A check-in list is a folder.

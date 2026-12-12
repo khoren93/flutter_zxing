@@ -1753,10 +1753,10 @@ abstract class AppLocalizations {
   /// **'Read'**
   String get resultRead;
 
-  /// Technical details of a code from History.
+  /// Technical details of a code from History saved without the engine's details: made in Create, imported from a table, or saved by an older version.
   ///
   /// In en, this message translates to:
-  /// **'History keeps the format and the text: the version and error correction are known only right after a scan.'**
+  /// **'History has only the format and the text of this code: its version and error correction were not kept.'**
   String get resultDetailsNotKept;
 
   /// Copies the text of a code.

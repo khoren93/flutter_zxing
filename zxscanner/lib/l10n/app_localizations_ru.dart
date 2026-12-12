@@ -1026,7 +1026,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get resultDetailsNotKept =>
-      'История хранит формат и текст: версия и коррекция ошибок известны только сразу после сканирования.';
+      'История хранит только формат и текст этого кода: версия и коррекция ошибок не сохранены.';
 
   @override
   String get resultCopyText => 'Копировать текст';

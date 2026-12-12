@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_zxing/content.dart';
 
+import '../../data/code_details.dart';
 import '../../data/code_picture.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
@@ -29,9 +30,10 @@ final class ResultCode {
       ResultCode(barcode: barcode, content: barcode.content);
 
   /// A code from History. History keeps the format, the text, for binary
-  /// data the bytes, and the picture of a matrix code's modules; the
-  /// barcode is built again from them, so its version, error correction
-  /// and position are not known.
+  /// data the bytes, the picture of a matrix code's modules, and what the
+  /// engine told of a scanned code (version, error correction, rotation…);
+  /// the barcode is built again from them, so its position is not known,
+  /// nor the engine's details of codes saved before they were kept.
   factory ResultCode.stored(
     CodeRow row, {
     String? folder,
@@ -69,7 +71,8 @@ final class ResultCode {
 }
 
 /// [row] as a barcode: what the content parser needs to read it as it was
-/// read the first time, with the modules History kept of a matrix code.
+/// read the first time, with the modules History kept of a matrix code and
+/// what the engine told of it.
 /// GS1 and binary data are known only from the barcode, so they come from
 /// the kind History filed the code under.
 Barcode barcodeOfRow(CodeRow row) {
@@ -85,18 +88,21 @@ Barcode barcodeOfRow(CodeRow row) {
           ? Uint8List(0)
           : Uint8List.fromList(utf8.encode(row.payload)));
   final BarcodeFormat format = _format(row.format);
-  return Barcode(
-    format: format,
-    text: row.payload,
-    bytes: bytes,
-    contentType: type,
-    position: const BarcodePosition(
-      topLeft: Offset.zero,
-      topRight: Offset.zero,
-      bottomRight: Offset.zero,
-      bottomLeft: Offset.zero,
+  return withCodeDetails(
+    Barcode(
+      format: format,
+      text: row.payload,
+      bytes: bytes,
+      contentType: type,
+      position: const BarcodePosition(
+        topLeft: Offset.zero,
+        topRight: Offset.zero,
+        bottomRight: Offset.zero,
+        bottomLeft: Offset.zero,
+      ),
+      symbol: keptSymbol(row.picture, format),
     ),
-    symbol: keptSymbol(row.picture, format),
+    row.details,
   );
 }
 

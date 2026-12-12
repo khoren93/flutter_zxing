@@ -94,7 +94,7 @@ class AppDatabase extends _$AppDatabase {
   String newId() => _newId();
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -115,6 +115,9 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.folders, schema.folders.batch);
         await customStatement(markBatchesSql);
       },
+      // 7: what the engine told of a scanned code, from now on.
+      from6To7: (Migrator m, Schema7 schema) =>
+          m.addColumn(schema.codes, schema.codes.details),
     ),
     beforeOpen: (OpeningDetails details) async {
       await customStatement('PRAGMA foreign_keys = ON');
