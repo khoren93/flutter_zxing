@@ -23,7 +23,8 @@ FrameSink::FrameSink(const Core* core, zxc_session* session,
       listener_(std::move(listener)) {}
 
 void FrameSink::Arm(std::function<void()> on_first,
-                    std::function<void(int error)> on_error) {
+                    std::function<void(int error)> on_error,
+                    int32_t max_frames) {
   {
     std::lock_guard<std::mutex> guard(lock_);
     on_ = true;
@@ -31,7 +32,7 @@ void FrameSink::Arm(std::function<void()> on_first,
     on_first_ = std::move(on_first);
     on_error_ = std::move(on_error);
   }
-  core_->Start(session_, kMaxFrames);
+  core_->Start(session_, max_frames);
   core_started_ = true;
   unreadable_ = 0;
 }

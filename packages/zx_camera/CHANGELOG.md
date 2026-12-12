@@ -8,7 +8,8 @@
   it showed nothing; and a picture of an odd width or height no longer costs
   more with each frame.
 * On Linux, the preview alone no longer shows parts of the next frame of a
-  camera.
+  camera, and a camera with few buffers no longer stands still while
+  processors hold its frames.
 
 ## 0.1.1
 

@@ -67,8 +67,10 @@ class FrameSink {
   // Of the queue of the cameras.
 
   /// Before the frames of a start come: the core takes them from then on.
+  /// Tasks hold no more than `max_frames` of them.
   void Arm(std::function<void()> on_first,
-           std::function<void(int error)> on_error);
+           std::function<void(int error)> on_error,
+           int32_t max_frames = kMaxFrames);
   /// Before they stop: nothing is told of them any more.
   void Silence();
   /// After they stopped coming.
