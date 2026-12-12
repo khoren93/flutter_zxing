@@ -36,7 +36,7 @@ class FoldersPage extends ConsumerWidget {
         ref.watch(folderCountsProvider).value ?? const <FolderCount>[];
     final List<TagCount> tags =
         ref.watch(tagCountsProvider).value ?? const <TagCount>[];
-    final double side = isWideLayout(context) ? 40 : 20;
+    final double side = pageSide(context);
     return Scaffold(
       body: SafeArea(
         bottom: false,

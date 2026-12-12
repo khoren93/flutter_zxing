@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -150,7 +151,7 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
       ..repeatAfter = behaviour.repeatGap
       ..formats = formats.formats
       ..options = formats.cameraOptions;
-    final bool wide = isWideLayout(context);
+    final bool wide = isWideLayout(context) && !isShortLayout(context);
     final Widget camera = ClipRRect(
       borderRadius: BorderRadius.circular(radiusXl),
       child: ColoredBox(
@@ -236,13 +237,17 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
                     ],
                   ),
                 );
-                if (box.maxWidth >= _sideBySideMinWidth) {
+                // A short window (a phone in landscape) has no height for
+                // the codes under the camera: they go beside it.
+                if (box.maxWidth >= _sideBySideMinWidth ||
+                    (box.maxWidth > box.maxHeight &&
+                        box.maxHeight < shortLayoutMaxHeight)) {
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       Expanded(child: pane),
                       Container(
-                        width: 320,
+                        width: math.min(320, box.maxWidth * 0.4),
                         decoration: BoxDecoration(
                           border: Border(
                             left: BorderSide(
@@ -251,7 +256,7 @@ class _WebcamPageState extends ConsumerState<WebcamPage> {
                             ),
                           ),
                         ),
-                        padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+                        padding: EdgeInsets.fromLTRB(16, pad.top, 16, 16),
                         child: const _Session(),
                       ),
                     ],

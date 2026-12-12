@@ -298,6 +298,9 @@ class _Header extends StatelessWidget {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
     final bool wide = isWideLayout(context);
+    // A phone in landscape: the actions beside the title, as wide, in the
+    // phone's small header.
+    final bool large = wide && !isShortLayout(context);
     final bool canPop = GoRouter.of(context).canPop();
     final Widget heading = Row(
       children: <Widget>[
@@ -320,7 +323,7 @@ class _Header extends StatelessWidget {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: (wide ? zx.text.largeTitle : zx.text.title).copyWith(
+                  style: (large ? zx.text.largeTitle : zx.text.title).copyWith(
                     color: c.ink,
                   ),
                 ),
@@ -343,7 +346,7 @@ class _Header extends StatelessWidget {
       ],
     );
     return Padding(
-      padding: wide
+      padding: large
           ? const EdgeInsets.fromLTRB(40, 36, 40, 16)
           : const EdgeInsets.fromLTRB(20, 14, 20, 12),
       child: Column(
@@ -439,9 +442,9 @@ String? _pageOf(BuildContext context, FoundCode code) =>
     code.page == null ? null : context.l10n.importPage(code.page!);
 
 EdgeInsets _listPadding(BuildContext context) => EdgeInsets.fromLTRB(
-  isWideLayout(context) ? 40 : 20,
+  pageSide(context),
   0,
-  isWideLayout(context) ? 40 : 20,
+  pageSide(context),
   24 + MediaQuery.viewPaddingOf(context).bottom,
 );
 

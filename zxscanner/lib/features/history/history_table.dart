@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
+import '../../app/layout.dart';
 import '../../app/routes.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
@@ -56,64 +57,77 @@ class HistoryTable extends ConsumerWidget {
         defaultTargetPlatform == TargetPlatform.macOS ||
         defaultTargetPlatform == TargetPlatform.iOS;
     final int filters = query.filterCount;
+    // A phone in landscape: the same table under a smaller top.
+    final bool short = isShortLayout(context);
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: ListenableBuilder(
           listenable: feed,
           builder: (BuildContext context, Widget? _) => Padding(
-            padding: const EdgeInsets.fromLTRB(32, 28, 32, 0),
+            padding: EdgeInsets.fromLTRB(
+              short ? 20 : 32,
+              short ? 12 : 28,
+              short ? 20 : 32,
+              0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Semantics(
-                        container: true,
-                        header: true,
-                        child: Text(
-                          l10n.sectionHistory,
-                          style: zx.text.largeTitle.copyWith(
-                            fontSize: 28,
-                            color: c.ink,
+                LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints box) => Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Semantics(
+                          container: true,
+                          header: true,
+                          child: Text(
+                            l10n.sectionHistory,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: zx.text.largeTitle.copyWith(
+                              fontSize: short ? 24 : 28,
+                              color: c.ink,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    SizedBox(
-                      width: 300,
-                      child: ZxSearchField(
-                        hint: l10n.historySearchHint,
-                        clearLabel: l10n.historyClearSearch,
-                        controller: page.searchController,
-                        focusNode: page.searchFocus,
-                        onChanged: page.typed,
-                        trailing: ShortcutLabel(apple ? '⌘F' : 'Ctrl+F'),
+                      SizedBox(
+                        // Narrower in a narrow window, as a phone in
+                        // landscape, so the buttons keep their room.
+                        width: (box.maxWidth - 440).clamp(160, 300).toDouble(),
+                        child: ZxSearchField(
+                          hint: l10n.historySearchHint,
+                          clearLabel: l10n.historyClearSearch,
+                          controller: page.searchController,
+                          focusNode: page.searchFocus,
+                          onChanged: page.typed,
+                          trailing: ShortcutLabel(apple ? '⌘F' : 'Ctrl+F'),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    ZxButton(
-                      label: filters == 0
-                          ? l10n.historyFilters
-                          : '${l10n.historyFilters} · $filters',
-                      icon: ZxIcons.filter,
-                      onPressed: () =>
-                          unawaited(showHistoryFilters(context, ref)),
-                    ),
-                    const SizedBox(width: 10),
-                    ZxButton(
-                      label: l10n.transferImport,
-                      icon: ZxIcons.upload,
-                      onPressed: () => unawaited(
-                        context.push(historyTransferPath(import: true)),
+                      const SizedBox(width: 10),
+                      ZxButton(
+                        label: filters == 0
+                            ? l10n.historyFilters
+                            : '${l10n.historyFilters} · $filters',
+                        icon: ZxIcons.filter,
+                        onPressed: () =>
+                            unawaited(showHistoryFilters(context, ref)),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 10),
+                      ZxButton(
+                        label: l10n.transferImport,
+                        icon: ZxIcons.upload,
+                        onPressed: () => unawaited(
+                          context.push(historyTransferPath(import: true)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: space4),
+                SizedBox(height: short ? space3 : space4),
                 HistoryChips(query: query, allCount: feed.count),
-                const SizedBox(height: space4),
+                SizedBox(height: short ? space3 : space4),
                 if (page.selected.isNotEmpty) ...<Widget>[
                   _SelectionBar(page: page),
                   const SizedBox(height: space4),

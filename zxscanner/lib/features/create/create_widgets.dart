@@ -30,7 +30,8 @@ class CreateHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
-    final bool wide = isWideLayout(context);
+    // A phone in landscape keeps the phone's small header.
+    final bool wide = isWideLayout(context) && !isShortLayout(context);
     final bool canPop = onBack != null || GoRouter.of(context).canPop();
     return Padding(
       padding: wide
