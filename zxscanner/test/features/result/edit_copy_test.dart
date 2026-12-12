@@ -184,6 +184,42 @@ void main() {
     await endApp(tester);
   });
 
+  testWidgets('from a result opened over History, the form opens and '
+      'Create keeps working', (WidgetTester tester) async {
+    final ProviderContainer c = await pumpApp(tester);
+    final CodeRow row = await _keep(tester, c, code('Hello'));
+    c.read(routerProvider).go(AppSection.history.path);
+    await tester.pumpAndSettle();
+    unawaited(
+      c.read(routerProvider).push(resultPath(row.id, fromHistory: true)),
+    );
+    await _waitFor(tester, _editCopy);
+    await tester.ensureVisible(_editCopy);
+    await tester.pumpAndSettle();
+    await tester.tap(_editCopy);
+    await _waitFor(tester, find.byType(CreateFormPage));
+    await _settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(
+      tester
+          .state<CreateFormPageState>(find.byType(CreateFormPage))
+          .draft
+          .value('text'),
+      'Hello',
+    );
+    // Away and back: Create still opens its form.
+    c.read(routerProvider).go(AppSection.scan.path);
+    await _settle(tester);
+    c.read(routerProvider).go(createFormPath(CreateKind.wifi.name));
+    await _waitFor(tester, find.byType(CreateFormPage));
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.state<CreateFormPageState>(find.byType(CreateFormPage)).draft.kind,
+      CreateKind.wifi,
+    );
+    await endApp(tester);
+  });
+
   testWidgets('the copy is a new code; the scanned one stays', (
     WidgetTester tester,
   ) async {
