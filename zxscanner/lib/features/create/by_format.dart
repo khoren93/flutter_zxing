@@ -114,14 +114,15 @@ List<Widget> _group(String title, List<BarcodeFormat> formats) => <Widget>[
     builder: (BuildContext context, SliverConstraints box) {
       final ZxTheme zx = ZxTheme.of(context);
       final TextScaler scaler = MediaQuery.textScalerOf(context);
-      // Three on a phone (one at 200 % on a narrow one), more on wide
-      // windows.
+      // As many as fit: two on a small phone, three on most phones, four
+      // or five on a phone on its side, more on wide windows; wider tiles
+      // at large text.
       final double width = box.crossAxisExtent;
       final int columns = isLargeText(context)
           ? (width / (150 * scaler.scale(1))).floor().clamp(1, 4)
           : width < 600
-          ? 3
-          : (width / 180).floor().clamp(3, 7);
+          ? (width / 112).floor().clamp(2, 4)
+          : (width / 160).floor().clamp(4, 7);
       double lines(TextStyle style, int n) =>
           n *
           scaler.scale(style.fontSize ?? 14) *
