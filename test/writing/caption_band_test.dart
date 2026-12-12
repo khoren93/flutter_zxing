@@ -79,7 +79,25 @@ Future<(int, int, int, int)> _band(
       }
     }
   }
-  expect(inkTop, greaterThan(0), reason: 'the caption is drawn');
+  if (inkTop < 0) {
+    // Says what was drawn instead, for a platform where the caption is
+    // missing: the colors of the picture, most used first.
+    final Map<int, int> colors = <int, int>{};
+    for (int i = 0; i < w * h * 4; i += 4) {
+      final int c = rgba.getUint32(i);
+      colors[c] = (colors[c] ?? 0) + 1;
+    }
+    final List<MapEntry<int, int>> most = colors.entries.toList()
+      ..sort(
+        (MapEntry<int, int> a, MapEntry<int, int> b) =>
+            b.value.compareTo(a.value),
+      );
+    fail(
+      'the caption is not drawn in the ${w}x$h PNG; its colors (RGBA): '
+      '${most.take(8).map((MapEntry<int, int> e) => '${e.key.toRadixString(16).padLeft(8, '0')}'
+          ' x${e.value}').join(', ')}',
+    );
+  }
   final int mid = w ~/ 2;
   int bandTop = 0;
   for (int y = inkTop - 1; y >= 0; y--) {
