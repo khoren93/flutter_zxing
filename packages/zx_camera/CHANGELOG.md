@@ -2,6 +2,9 @@
 
 * On the web, a camera chosen by its id opens also when it cannot give the
   frame rate asked for, as a camera chosen by its side did.
+* On Windows, a camera that gives its frames bottom up delivers them, where
+  it showed nothing; and a picture of an odd width or height no longer costs
+  more with each frame.
 
 ## 0.1.1
 

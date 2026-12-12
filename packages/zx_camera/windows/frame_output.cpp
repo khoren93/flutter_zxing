@@ -97,7 +97,10 @@ class LockedBuffer {
     DWORD length = 0;
     if (FAILED(buffer_->Lock(&data, nullptr, &length))) return false;
     pitch = static_cast<LONG>(default_stride);
-    top = pitch >= 0 ? data : data + (rows - 1) * static_cast<int64_t>(-pitch);
+    // Bottom up, as with Lock2D: the chroma rows are below the luma ones.
+    top = pitch >= 0 ? data
+                     : data + (static_cast<int64_t>(rows) * 3 / 2 - 1) *
+                                  static_cast<int64_t>(-pitch);
     Locked(top, pitch, data, length);
     return true;
   }
