@@ -183,15 +183,24 @@ void main() {
             screen,
           );
           // The style is under the fields, in the same scrolling column.
+          // (Its top: the style is taller than this window.)
+          final Finder presets = find.byKey(
+            const ValueKey<String>('create-presets'),
+          );
           await tester.scrollUntilVisible(
-            find.byType(StyleControls),
+            presets,
             200,
             scrollable: find
                 .descendant(of: settings, matching: find.byType(Scrollable))
                 .first,
           );
+          await tester.ensureVisible(presets);
           await tester.pumpAndSettle();
-          expect(find.byType(StyleControls).hitTestable(), findsOneWidget);
+          expect(
+            find.descendant(of: settings, matching: find.byType(StyleControls)),
+            findsOneWidget,
+          );
+          expect(presets.hitTestable(), findsOneWidget);
           // Export stays where it was.
           expectReachable(tester, find.bySemanticsLabel('Export'), screen);
         }
