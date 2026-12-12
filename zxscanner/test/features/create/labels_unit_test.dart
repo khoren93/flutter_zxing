@@ -164,6 +164,14 @@ void main() {
       expect(mine.bottom, closeTo(0.5, 0.001));
       expect(LabelPaper.fromJson(mine.toJson()), mine);
       expect(LabelPaper.fromJson('nothing'), isNull);
+      // A size that is not a number is no paper, not an error.
+      expect(
+        LabelPaper.fromJson(<String, Object?>{
+          ...mine.toJson(),
+          'paperWidth': '210',
+        }),
+        isNull,
+      );
 
       final LabelPaper wide = LabelPaper.fromJson(<String, Object?>{
         ...mine.toJson(),
