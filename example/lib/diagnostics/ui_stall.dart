@@ -61,6 +61,9 @@ Future<Map<String, Object?>> _measure(Future<Object?> Function() work) async {
   final Object? found;
   try {
     found = await work();
+  } on Object {
+    SchedulerBinding.instance.removeTimingsCallback(onTimings);
+    rethrow;
   } finally {
     timer.cancel();
   }
