@@ -421,8 +421,11 @@ void FrameOutput::Deliver(const std::shared_ptr<Stream>& stream,
         ReadFrame(layout, bytes, count, static_cast<uint8_t*>(copy), &frame);
   }
   const bool lend = copy == nullptr && for_core && readable;
-  if (!lend) stream->Requeue(index);
+  // A copy lets the buffer go back to the driver at once. A frame that is
+  // read where it is, by the preview alone, keeps it until it has been shown.
+  if (copy != nullptr) stream->Requeue(index);
   if (!readable) {
+    if (copy == nullptr) stream->Requeue(index);
     std::free(copy);
     sink_.Unreadable();
     return;
@@ -432,6 +435,7 @@ void FrameOutput::Deliver(const std::shared_ptr<Stream>& stream,
     sink_.Hand(&frame, true, Lent::Release, new Lent{stream, index});
   } else {
     sink_.Hand(&frame, for_core, std::free, copy);
+    if (copy == nullptr) stream->Requeue(index);
   }
 }
 

@@ -5,6 +5,8 @@
 * On Windows, a camera that gives its frames bottom up delivers them, where
   it showed nothing; and a picture of an odd width or height no longer costs
   more with each frame.
+* On Linux, the preview alone no longer shows parts of the next frame of a
+  camera.
 
 ## 0.1.1
 
