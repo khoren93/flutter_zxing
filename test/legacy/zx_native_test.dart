@@ -245,6 +245,35 @@ void main() {
     },
   );
 
+  test(
+    'an image too large for the engine is not decoded another way',
+    () async {
+      // 65536 pixels wide: package:image would decode it, and the engine read
+      // it without its size limit.
+      final List<int> png = imglib.encodePng(
+        imglib.Image(width: 65536, height: 1, numChannels: 1),
+      );
+      final Directory dir = Directory.systemTemp.createTempSync(
+        'zx_native_test',
+      );
+      try {
+        final File file = File('${dir.path}/wide.png')..writeAsBytesSync(png);
+        final Code code = await zx.readBarcodeImagePathString(
+          file.path,
+          DecodeParams(),
+        );
+        expect(code.error, contains('Image too large: 65536 x 1 pixels'));
+        final Codes codes = await zx.readBarcodesImagePathString(
+          file.path,
+          DecodeParams(),
+        );
+        expect(codes.error, contains('Image too large'));
+      } finally {
+        dir.deleteSync(recursive: true);
+      }
+    },
+  );
+
   test('the synchronous calls work on other isolates', () async {
     final String? text = await Isolate.run(() {
       final Encode qr = zx.encodeBarcode(

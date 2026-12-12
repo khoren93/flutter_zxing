@@ -419,7 +419,12 @@ final class _EncodedImage {
     }
     try {
       return await BarcodeEngine.shared.readImage(_bytes, options);
-    } on ImageDecodeException {
+    } on ImageDecodeException catch (e) {
+      // Too large for the engine: package:image would decode it anyway,
+      // gigabytes for a small file.
+      if (isImageTooLarge(e)) {
+        rethrow;
+      }
       final Uint8List bytes = _bytes;
       final PixelBuffer? pixels = await Isolate.run(
         () => _decodeWithImagePackage(bytes),
