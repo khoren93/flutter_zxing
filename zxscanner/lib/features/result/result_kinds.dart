@@ -3,9 +3,12 @@ import 'dart:convert';
 import 'package:flutter_zxing/scanner.dart';
 
 import '../../app/l10n.dart';
+import '../../data/db/database.dart' show CodeRow;
 import '../../platform/online_facts.dart';
 import '../../platform/system_actions.dart' show wifiJoinable;
 import '../../ui/icons.dart';
+import '../create/create_draft.dart' show CreateDraft;
+import '../create/scanned_draft.dart';
 import 'link_check.dart';
 import 'result_card.dart';
 import 'result_code.dart';
@@ -32,11 +35,62 @@ final class ResultCards {
   /// The card of [code]. [joined]: its Wi‑Fi network was joined; [saved]:
   /// it was saved, to be joined once the user allows it; [revealed]: the
   /// hidden fields of a driver's license are shown.
+  ///
+  /// A code of History can be copied into Create: "Edit a copy" comes
+  /// after "Show as code". Share is left out of the smaller actions where
+  /// the top of the page has it: wherever there is text to share.
   ResultCard of(
     ResultCode code, {
     bool joined = false,
     bool saved = false,
     bool revealed = false,
+  }) {
+    final ResultCard card = _of(
+      code,
+      joined: joined,
+      saved: saved,
+      revealed: revealed,
+    );
+    final bool topShare = where.canShare && card.copyText != null;
+    final List<ResultAction> chips = <ResultAction>[
+      for (final ResultAction a in card.chips)
+        if (!topShare || a.intent is! ShareIntent) a,
+    ];
+    if (_editCopy(code) case final ResultAction copy) {
+      final int show = chips.indexWhere(
+        (ResultAction a) => a.intent is ShowCodeIntent,
+      );
+      chips.insert(show < 0 ? chips.length : show + 1, copy);
+    }
+    return card.withChips(chips);
+  }
+
+  /// "Edit a copy" of a code of History whose content Create can make.
+  ResultAction? _editCopy(ResultCode code) {
+    final CodeRow? row = code.row;
+    if (row == null || code.otpWithoutSecret) {
+      return null;
+    }
+    final CreateDraft? draft = draftOfScan(
+      code.barcode,
+      content: code.content,
+      now: now,
+    );
+    if (draft == null) {
+      return null;
+    }
+    return ResultAction(
+      l10n.resultEditCopy,
+      EditCopyIntent(draft.kind.name, row.id),
+      icon: ZxIcons.create,
+    );
+  }
+
+  ResultCard _of(
+    ResultCode code, {
+    required bool joined,
+    required bool saved,
+    required bool revealed,
   }) {
     final Barcode barcode = code.barcode;
     final BarcodeContent content = code.content;

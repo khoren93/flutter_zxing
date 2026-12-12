@@ -526,6 +526,9 @@ class AppLocalizationsHy extends AppLocalizations {
   String get resultShowAsCode => 'Ցույց տալ կոդով';
 
   @override
+  String get resultEditCopy => 'Խմբագրել պատճենը';
+
+  @override
   String get resultSearch => 'Որոնել';
 
   @override

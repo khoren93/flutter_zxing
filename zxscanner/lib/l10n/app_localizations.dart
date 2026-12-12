@@ -901,6 +901,12 @@ abstract class AppLocalizations {
   /// **'Show as code'**
   String get resultShowAsCode;
 
+  /// Opens Create with the kind and content of this code filled in, to make a new code from it; the code itself stays as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit a copy'**
+  String get resultEditCopy;
+
   /// Searches the web for a text.
   ///
   /// In en, this message translates to:

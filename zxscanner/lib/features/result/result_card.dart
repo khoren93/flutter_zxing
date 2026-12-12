@@ -85,6 +85,15 @@ final class ShowCodeIntent extends ResultIntent {
   const ShowCodeIntent();
 }
 
+/// Opens Create with the content of the History row [rowId] filled in, as
+/// a new code of [kind] (the name of its `CreateKind`).
+final class EditCopyIntent extends ResultIntent {
+  const EditCopyIntent(this.kind, this.rowId);
+
+  final String kind;
+  final String rowId;
+}
+
 /// Shows the fields kept hidden until asked: a driver's license.
 final class RevealIntent extends ResultIntent {
   const RevealIntent();
@@ -284,6 +293,28 @@ final class ResultCard {
 
   /// What ⌘C copies on a computer; `null` for nothing (a secret).
   final String? copyText;
+
+  /// The same card with the smaller actions [chips].
+  ResultCard withChips(List<ResultAction> chips) => ResultCard(
+    icon: icon,
+    kind: kind,
+    title: title,
+    titleMono: titleMono,
+    subtitle: subtitle,
+    link: link,
+    check: check,
+    primary: primary,
+    primaryInk: primaryInk,
+    secondary: secondary,
+    quick: quick,
+    chips: chips,
+    online: online,
+    fields: fields,
+    notes: notes,
+    asRead: asRead,
+    asReadLabel: asReadLabel,
+    copyText: copyText,
+  );
 }
 
 /// Where the result is shown: what the system can do there.

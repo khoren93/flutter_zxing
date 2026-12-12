@@ -526,6 +526,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultShowAsCode => 'Show as code';
 
   @override
+  String get resultEditCopy => 'Edit a copy';
+
+  @override
   String get resultSearch => 'Search';
 
   @override

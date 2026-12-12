@@ -171,6 +171,9 @@ class _ResultViewState extends ConsumerState<ResultView> {
         await showResultCode(context, widget.code);
       case RevealIntent():
         setState(() => _revealed = true);
+      case EditCopyIntent(:final String kind, :final String rowId):
+        // A new code: saving it leaves this one as it is.
+        unawaited(context.push(createFormPath(kind, scan: rowId)));
     }
   }
 

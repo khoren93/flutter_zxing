@@ -703,6 +703,10 @@
   "@resultShowAsCode": {
     "description": "Shows the code large, to scan it from the screen."
   },
+  "resultEditCopy": "Edit a copy",
+  "@resultEditCopy": {
+    "description": "Opens Create with the kind and content of this code filled in, to make a new code from it; the code itself stays as it is."
+  },
   "resultSearch": "Search",
   "@resultSearch": {
     "description": "Searches the web for a text."
