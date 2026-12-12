@@ -115,6 +115,7 @@ class StyleControls extends ConsumerStatefulWidget {
     this.format = BarcodeFormat.qrCode,
     this.fixedErrorCorrection,
     this.quietStandard = 4,
+    this.mask,
     super.key,
   });
 
@@ -135,6 +136,10 @@ class StyleControls extends ConsumerStatefulWidget {
   /// The quiet zone the code's format needs, in modules: marked on the
   /// slider, and what the design's `null` means. A QR code's by default.
   final int quietStandard;
+
+  /// The QR mask picker, in the Shape tab above the quiet zone; `null` for
+  /// other formats.
+  final Widget? mask;
 
   @override
   ConsumerState<StyleControls> createState() => _StyleControlsState();
@@ -368,6 +373,10 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
           onChanged: (FinderShape s) => _set(d.copyWith(eyes: s)),
         ),
       ),
+      if (widget.mask case final Widget mask) ...<Widget>[
+        const SizedBox(height: space4),
+        mask,
+      ],
       const SizedBox(height: space4),
       _quietZone(l),
     ];

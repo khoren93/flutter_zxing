@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
-import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import 'create_widgets.dart';
 
 /// The draft's value that keeps the picked mask: its number, or empty for
 /// Auto.
@@ -44,42 +44,44 @@ class MaskPicker extends StatelessWidget {
     final AppLocalizations l = context.l10n;
     final ZxTheme zx = ZxTheme.of(context);
     final int? auto = mask == null ? chosen : null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        ZxSectionLabel(l.createMask),
-        SizedBox(
-          height: 52 + MediaQuery.textScalerOf(context).scale(22),
-          child: ListView(
-            key: const ValueKey<String>('create-masks'),
-            scrollDirection: Axis.horizontal,
-            children: <Widget>[
-              _MaskTile(
-                name: l.createMaskAuto,
-                semanticLabel: l.createMaskAuto,
-                selected: mask == null,
-                onTap: () => onChanged(null),
-              ),
-              for (int m = 0; m < 8; m++)
+    return CreateLabelled(
+      label: l.createMask,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SizedBox(
+            height: 52 + MediaQuery.textScalerOf(context).scale(22),
+            child: ListView(
+              key: const ValueKey<String>('create-masks'),
+              scrollDirection: Axis.horizontal,
+              children: <Widget>[
                 _MaskTile(
-                  name: '$m',
-                  semanticLabel: l.createMaskNumber(m),
-                  pattern: m,
-                  selected: mask == m,
-                  onTap: () => onChanged(m),
+                  name: l.createMaskAuto,
+                  semanticLabel: l.createMaskAuto,
+                  selected: mask == null,
+                  onTap: () => onChanged(null),
                 ),
-            ],
+                for (int m = 0; m < 8; m++)
+                  _MaskTile(
+                    name: '$m',
+                    semanticLabel: l.createMaskNumber(m),
+                    pattern: m,
+                    selected: mask == m,
+                    onTap: () => onChanged(m),
+                  ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: space1),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text(
-            auto == null ? l.createMaskDetail : l.createMaskAutoChose(auto),
-            style: zx.text.rowDetail.copyWith(color: zx.colors.inkMuted),
+          const SizedBox(height: space1),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              auto == null ? l.createMaskDetail : l.createMaskAutoChose(auto),
+              style: zx.text.rowDetail.copyWith(color: zx.colors.inkMuted),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -110,7 +112,7 @@ class _MaskTile extends StatelessWidget {
       selected: selected,
       semanticLabel: semanticLabel,
       excludeChildSemantics: true,
-      focusRadius: BorderRadius.circular(26),
+      focusRadius: BorderRadius.circular(radiusMd),
       builder: (BuildContext context, TapState state) => PressFade(
         state: state,
         child: SizedBox(
@@ -120,11 +122,13 @@ class _MaskTile extends StatelessWidget {
               Container(
                 width: 48,
                 height: 48,
-                clipBehavior: Clip.antiAlias,
+                // Room inside, so the corners do not cut the pattern.
+                padding: const EdgeInsets.all(6),
                 alignment: Alignment.center,
                 decoration: ShapeDecoration(
                   color: pattern == null ? c.raised : const Color(0xFFFFFFFF),
-                  shape: CircleBorder(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(radiusMd),
                     side: selected
                         ? BorderSide(
                             color: zx.highContrast ? c.lockInk : zx.accent.fill,
@@ -136,7 +140,7 @@ class _MaskTile extends StatelessWidget {
                 child: pattern == null
                     ? Text('A', style: zx.text.label.copyWith(color: c.ink))
                     : CustomPaint(
-                        size: const Size.square(48),
+                        size: const Size.square(36),
                         painter: _MaskPainter(pattern),
                       ),
               ),

@@ -867,16 +867,22 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
             format: _draft.format,
             fixedErrorCorrection: _build.errorCorrection,
             caption: suggestedCaption(_draft),
+            mask: _draft.format != BarcodeFormat.qrCode
+                ? null
+                : MaskPicker(
+                    mask: _mask,
+                    chosen: switch (_symbol) {
+                      final BarcodeSymbol s => qrMask(
+                        s.width,
+                        s.height,
+                        s.modules,
+                      ),
+                      null => null,
+                    },
+                    onChanged: (int? m) =>
+                        _set(maskValue, m == null ? '' : '$m'),
+                  ),
           ),
-          if (_draft.format == BarcodeFormat.qrCode)
-            MaskPicker(
-              mask: _mask,
-              chosen: switch (_symbol) {
-                final BarcodeSymbol s => qrMask(s.width, s.height, s.modules),
-                null => null,
-              },
-              onChanged: (int? m) => _set(maskValue, m == null ? '' : '$m'),
-            ),
         ];
 
   List<Widget> _spaced(List<Widget> children) => <Widget>[
