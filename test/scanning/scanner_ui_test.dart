@@ -2122,6 +2122,149 @@ void main() {
       expect(window().center.dx, closeTo(422, 0.5));
     });
 
+    group('portrait: the code found rises above a sheet that covers it', () {
+      // A result sheet 460 high: its top at 844 - 34 - 460 = 350, over the
+      // minimal window (257 to 530).
+      Widget tall(BuildContext context, ScannerResult result) => SizedBox(
+        height: 460,
+        child: GestureDetector(
+          onTap: result.scanAgain,
+          child: const Text('tall sheet'),
+        ),
+      );
+      Rect window(WidgetTester tester) => tester
+          .widget<ScannerOverlay>(find.byType(ScannerOverlay))
+          .layout
+          .scanWindow;
+      // The room between the top bar (47 + 72) and the sheet, less 16.
+      const double roomTop = 47 + 72;
+      const double roomBottom = 844 - 34 - 460 - 16;
+
+      testWidgets('with its cut-out, and back for the next code', (
+        WidgetTester tester,
+      ) async {
+        await phone(tester);
+        await tester.pumpWidget(
+          _host(
+            BarcodeScanner(
+              template: ScannerTemplate.minimal(resultBuilder: tall),
+            ),
+          ),
+        );
+        await tester.pump();
+        final Rect searching = window(tester);
+        expect(searching.bottom, greaterThan(roomBottom));
+        final Uint8List gray = Uint8List(390 * 844)
+          ..fillRange(0, 390 * 844, 80);
+        for (int y = 360; y < 440; y++) {
+          gray.fillRange(y * 390 + 240, y * 390 + 320, 230);
+        }
+        camera.push(
+          <Barcode>[
+            _barcode('fly', rect: const Rect.fromLTWH(250, 370, 60, 60)),
+          ],
+          null,
+          false,
+          PixelBuffer(gray, width: 390, height: 844),
+        );
+        await tester.pump();
+        await tester.pump();
+        await _untilCutOut(tester);
+        await tester.pump(const Duration(milliseconds: 16));
+        // The sheet rises after the flight: the window with it, in steps.
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text('tall sheet'), findsOneWidget);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
+        final Rect midway = window(tester);
+        expect(midway.center.dy, lessThan(searching.center.dy));
+        await tester.pump(const Duration(milliseconds: 400));
+        final Rect lifted = window(tester);
+        expect(lifted.center.dy, lessThan(midway.center.dy));
+        // In the middle of the room above the sheet, inside it, made
+        // smaller to fit, still across the middle of the screen.
+        final Rect sheet = tester.getRect(
+          find.ancestor(
+            of: find.text('tall sheet'),
+            matching: find.byType(SingleChildScrollView),
+          ),
+        );
+        expect(sheet.top, closeTo(roomBottom + 16, 0.5));
+        expect(lifted.bottom, lessThanOrEqualTo(sheet.top - 16 + 0.5));
+        expect(lifted.top, greaterThanOrEqualTo(roomTop - 0.5));
+        expect(lifted.center.dy, closeTo((roomTop + roomBottom) / 2, 0.5));
+        expect(lifted.center.dx, closeTo(searching.center.dx, 0.5));
+        expect(lifted.width, lessThan(searching.width));
+        // The code's card went up with it, clear of the sheet.
+        final Rect card = tester.getRect(
+          find.byWidgetPredicate(
+            (Widget w) => w is RawImage && w.fit == BoxFit.fill,
+          ),
+        );
+        expect(lifted.contains(card.center), isTrue);
+        expect(card.bottom, lessThan(sheet.top));
+
+        // Scan again: the window goes back.
+        await tester.tap(find.text('tall sheet'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(window(tester), searching);
+      });
+
+      testWidgets('with reduce motion: at once', (WidgetTester tester) async {
+        await phone(tester);
+        await tester.pumpWidget(
+          _host(
+            BarcodeScanner(
+              template: ScannerTemplate.minimal(resultBuilder: tall),
+            ),
+            reduceMotion: true,
+          ),
+        );
+        await tester.pump();
+        final Rect searching = window(tester);
+        await push(tester, <Barcode>[_barcode('https://pub.dev/packages/x')]);
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text('tall sheet'), findsOneWidget);
+        // The sheet is measured as it shows; the window is up the frame
+        // after, with no steps between.
+        await tester.pump();
+        final Rect lifted = window(tester);
+        expect(lifted.center.dy, closeTo((roomTop + roomBottom) / 2, 0.5));
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(window(tester), lifted);
+        await tester.tap(find.text('tall sheet'));
+        await tester.pump();
+        await tester.pump();
+        expect(window(tester), searching);
+      });
+
+      testWidgets('a sheet that leaves the window clear moves nothing', (
+        WidgetTester tester,
+      ) async {
+        await phone(tester);
+        await tester.pumpWidget(
+          _host(
+            BarcodeScanner(
+              template: ScannerTemplate.minimal(
+                resultBuilder: (BuildContext context, ScannerResult result) =>
+                    const SizedBox(height: 200, child: Text('short sheet')),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final Rect searching = window(tester);
+        await push(tester, <Barcode>[_barcode('https://pub.dev/packages/x')]);
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text('short sheet'), findsOneWidget);
+        expect(window(tester), searching);
+      });
+    });
+
     testWidgets('a tall sheet scrolls below the top bar', (
       WidgetTester tester,
     ) async {
