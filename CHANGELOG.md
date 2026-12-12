@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* In portrait, when a result sheet would cover the code found, the scan
+  window and the code in it now move up into the space above the sheet
+  (at once with reduce motion), and back for the next code.
 * On the web, a hot restart in a debug build stops the barcode engine's
   workers of the run before instead of leaving them running.
 * `BarcodeLabelSheet(startAt:)` starts the first page at a later label,

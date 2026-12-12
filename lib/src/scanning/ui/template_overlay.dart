@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show LongPressGestureRecognizer;
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -102,6 +103,11 @@ class _TemplateOverlayState extends State<TemplateOverlay>
 
   /// The code found, cut out of the frame, flying into the window.
   late final AnimationController _flight;
+
+  /// The height of the sheet shown last ([_sheetKey]), as laid out: the
+  /// window rises above it in portrait ([_windowAbove]).
+  double? _sheetHeight;
+  Key? _sheetKey;
   ui.Image? _cutOut;
   List<Offset>? _cutFrom;
   bool _cutLinear = false;
@@ -1305,24 +1311,81 @@ class _TemplateOverlayState extends State<TemplateOverlay>
   @override
   Widget build(BuildContext context) {
     final Size size = widget.layout.size;
+    final bool landscape = size.width > size.height;
     // In landscape the sheet takes the right half: the window moves to the
     // middle of the left half while it is up (always, for a list or a
     // large hint).
     final bool aside =
-        size.width > size.height &&
+        landscape &&
         (_template.mode == ScannerMode.collect ||
             _template.largeHint ||
             _result != null ||
             _verdict != null);
+    // In portrait the code found rises with its window above the sheet of
+    // the result or the verdict, where the sheet would cover it. Not for a
+    // list or a large hint: the camera reads on in that window.
+    final bool above =
+        !landscape &&
+        _template.mode != ScannerMode.collect &&
+        (_result != null || _verdict != null);
+    final Duration move =
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+        ? Duration.zero
+        : const Duration(milliseconds: 360);
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(end: aside ? 1 : 0),
-      duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
-          ? Duration.zero
-          : const Duration(milliseconds: 360),
+      duration: move,
       curve: Curves.easeInOutCubic,
-      builder: (BuildContext context, double t, Widget? _) =>
-          _build(context, t),
+      builder: (BuildContext context, double side, Widget? _) =>
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: above ? 1 : 0),
+            duration: move,
+            curve: Curves.easeInOutCubic,
+            builder: (BuildContext context, double up, Widget? _) =>
+                _build(context, side, up),
+          ),
     );
+  }
+
+  /// The window in the middle of the room between the top bar and a sheet
+  /// [sheet] high at the bottom of a portrait view, where the sheet covers
+  /// it; made smaller if it does not fit. Where it is clear of the sheet,
+  /// or there is no room for it above, it stays.
+  static Rect _windowAbove(
+    Rect window,
+    Size size,
+    EdgeInsets safe,
+    double sheet,
+  ) {
+    final double bottom = size.height - math.max(safe.bottom, 12) - sheet - 16;
+    if (window.bottom <= bottom) {
+      return window;
+    }
+    final Rect room = Rect.fromLTRB(
+      safe.left,
+      safe.top + 72,
+      size.width - safe.right,
+      bottom,
+    );
+    final double scale = math.min(
+      1,
+      math.min((room.width - 32) / window.width, room.height / window.height),
+    );
+    if (scale < 0.3) {
+      return window;
+    }
+    return Rect.fromCenter(
+      center: Offset(window.center.dx, room.center.dy),
+      width: window.width * scale,
+      height: window.height * scale,
+    );
+  }
+
+  /// A new size of the sheet [key]: the window moves for it.
+  void _onSheetSize(Key key, Size size) {
+    if (mounted && key == _sheetKey && size.height != _sheetHeight) {
+      setState(() => _sheetHeight = size.height);
+    }
   }
 
   /// The window in the middle of the left half of a landscape view, level
@@ -1379,7 +1442,7 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     null => null,
   };
 
-  Widget _build(BuildContext context, double aside) {
+  Widget _build(BuildContext context, double aside, double above) {
     final ScannerTemplate template = _template;
     final ScannerLayout full = widget.layout;
     // Reduce motion: what fades or slides changes at once.
@@ -1410,6 +1473,13 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     if (aside > 0) {
       window = Rect.lerp(window, _windowAside(window, size, safe), aside)!;
     }
+    if (above > 0 && _sheetHeight != null) {
+      window = Rect.lerp(
+        window,
+        _windowAbove(window, size, safe, _sheetHeight!),
+        above,
+      )!;
+    }
     final ScannerLayout layout = window == full.scanWindow
         ? full
         : ScannerLayout(
@@ -1421,6 +1491,12 @@ class _TemplateOverlayState extends State<TemplateOverlay>
             previewRect: full.previewRect,
           );
     final Widget? sheet = _sheet(context, camera);
+    final Key sheetKey = _verdict != null
+        ? ValueKey<int>(_verdicts)
+        : ValueKey<Object?>(_result ?? template.mode);
+    if (sheet != null) {
+      _sheetKey = sheetKey;
+    }
     final bool searching =
         camera &&
         _result == null &&
@@ -1945,12 +2021,13 @@ class _TemplateOverlayState extends State<TemplateOverlay>
                         ),
                 child: sheet == null
                     ? const SizedBox.shrink()
-                    : SingleChildScrollView(
-                        key: _verdict != null
-                            ? ValueKey<int>(_verdicts)
-                            : ValueKey<Object?>(_result ?? template.mode),
-                        reverse: true,
-                        child: sheet,
+                    : _SizeReport(
+                        key: sheetKey,
+                        onSize: (Size size) => _onSheetSize(sheetKey, size),
+                        child: SingleChildScrollView(
+                          reverse: true,
+                          child: sheet,
+                        ),
                       ),
               ),
             ),
@@ -2134,6 +2211,39 @@ class _TemplateOverlayState extends State<TemplateOverlay>
 
 /// Where the controls of a template are.
 enum _ControlsPlace { bottom, side, top }
+
+/// Reports its child's size after each layout that changed it.
+class _SizeReport extends SingleChildRenderObjectWidget {
+  const _SizeReport({required this.onSize, super.key, super.child});
+
+  final ValueChanged<Size> onSize;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSizeReport(onSize);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderSizeReport render) {
+    render.onSize = onSize;
+  }
+}
+
+class _RenderSizeReport extends RenderProxyBox {
+  _RenderSizeReport(this.onSize);
+
+  ValueChanged<Size> onSize;
+  Size? _reported;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (size != _reported) {
+      final Size laid = _reported = size;
+      // Not during layout: the report sets state.
+      SchedulerBinding.instance.addPostFrameCallback((_) => onSize(laid));
+    }
+  }
+}
 
 /// A plate over the scan window: dark once a code settled in it, or
 /// tinted in a verdict's [color].
