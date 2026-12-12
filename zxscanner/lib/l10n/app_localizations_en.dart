@@ -1016,7 +1016,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultDetailsNotKept =>
-      'History keeps the format and the text: the version and error correction are known only right after a scan.';
+      'History has only the format and the text of this code: its version and error correction were not kept.';
 
   @override
   String get resultCopyText => 'Copy text';

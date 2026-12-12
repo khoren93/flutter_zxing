@@ -18,6 +18,10 @@ import 'support.dart';
 /// The picture of a scanned code, as History keeps it.
 final Uint8List _picture = Uint8List.fromList(<int>[1, 0, 2, 0, 2, 0x90]);
 
+/// What the engine told of a scanned code, as History keeps it.
+const String _details =
+    '{"rotation":90,"version":"4","ecLevel":"M","aim":"]Q1","mirrored":true}';
+
 /// A History with a bit of everything: repeats, a favourite, a note, a
 /// folder, tags, a place, bytes, a picture, a created code with its design,
 /// text that needs quoting, a control character and a formula-looking
@@ -39,6 +43,7 @@ Future<void> _seed(AppDatabase db) async {
       latitude: 40.1811,
       longitude: 44.5136,
       picture: _picture,
+      details: _details,
     ),
   );
   await h.edit(link.id, favourite: true, folderId: Value<String?>(work.id));
@@ -123,6 +128,7 @@ void main() {
         sourceDetail: full ? c.sourceDetail : null,
         design: full ? c.design : null,
         picture: full ? c.picture : null,
+        details: full ? c.details : null,
       ),
   ];
 
@@ -219,6 +225,40 @@ void main() {
           to,
         ).codes()).map((TransferCode c) => c.picture),
         everyElement(isNull),
+      );
+    });
+
+    test("the engine's details travel in JSON and backups", () async {
+      final String backup = utf8.decode(await export(ExportFormat.backup));
+      // An object in the file, not text holding one.
+      expect(backup, contains('"details": {'));
+      expect(backup, contains('"aim": "]Q1"'));
+      expect(
+        utf8.decode(await export(ExportFormat.json)),
+        contains('"details": {'),
+      );
+      expect(
+        utf8.decode(await export(ExportFormat.csv)),
+        isNot(contains(']Q1')),
+      );
+
+      await TransferRepository(to).restore(readZxJson(backup) as Backup);
+      final CodeRow link = (await to.select(to.codes).get()).firstWhere(
+        (CodeRow c) => c.payload == 'https://pub.dev',
+      );
+      expect(link.details, _details);
+    });
+
+    test('a file from before details, or with broken ones, reads without '
+        'them', () {
+      final Object read = readZxJson(
+        '{"app":"ZXScanner","type":"codes","version":1,"codes":['
+        '{"text":"a","format":"qrCode"},'
+        '{"text":"b","format":"qrCode","details":"4-M"}]}',
+      );
+      expect(
+        (read as List<TransferCode>).map((TransferCode c) => c.details),
+        <String?>[null, null],
       );
     });
 

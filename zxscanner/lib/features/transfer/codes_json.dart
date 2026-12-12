@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../data/code_details.dart';
 import '../../data/db/tables.dart';
 import '../../data/transfer.dart';
 
@@ -31,6 +32,7 @@ import '../../data/transfer.dart';
 ///     "source": "scan.pdf, page 2",
 ///     "design": "{…}",                 // how a created code is drawn
 ///     "picture": "<base64>",           // the code as scanned
+///     "details": {"version": "4", …},  // what the engine told of it
 ///     "id": "…"                        // backups: links My codes
 ///   }],
 ///   // Backups only:
@@ -94,6 +96,7 @@ Map<String, Object?> _code(TransferCode c, {required bool id}) =>
       'source': ?c.sourceDetail,
       'design': ?c.design,
       if (c.picture case final Uint8List p) 'picture': base64Encode(p),
+      'details': ?codeDetailsJson(c.details),
       if (id) 'id': ?c.id,
     };
 
@@ -153,6 +156,10 @@ TransferCode? _readCode(Map<String, Object?> c) {
     sourceDetail: c['source'] as String?,
     design: c['design'] as String?,
     picture: _base64(c['picture']),
+    details: switch (c['details']) {
+      final Map<String, Object?> details => jsonEncode(details),
+      _ => null,
+    },
     id: c['id'] as String?,
   );
 }

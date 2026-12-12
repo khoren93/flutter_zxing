@@ -1373,6 +1373,8 @@ class ResultDetailsView extends ConsumerWidget {
     final ScannerLocalizations texts = ScannerLocalizations.of(context);
     final Barcode b = code.barcode;
     final CodeRow? row = code.row;
+    // Known of a code just read, and of one History kept them of.
+    final bool told = row == null || row.details != null;
     final List<int> bytes = resultBytes(code);
     final bool secret = code.otpWithoutSecret || code.content is OtpContent;
     final SystemActions system = ref.read(systemActionsProvider);
@@ -1387,7 +1389,7 @@ class ResultDetailsView extends ConsumerWidget {
       ResultField(l10n.resultContent, texts.kindOf(code.content)),
       if (b.version case final String v) ResultField(l10n.resultVersion, v),
       if (b.ecLevel case final String ec) ResultField(l10n.resultEcLevel, ec),
-      if (row == null) ...<ResultField>[
+      if (told) ...<ResultField>[
         ResultField(l10n.resultTurned, '${b.rotation}°'),
         ResultField(
           l10n.resultMirrored,
@@ -1481,7 +1483,7 @@ class ResultDetailsView extends ConsumerWidget {
                 ],
               ),
               _Fields(fields, onRun: (ResultIntent? _) {}),
-              if (row != null) ResultNoteBox(l10n.resultDetailsNotKept),
+              if (!told) ResultNoteBox(l10n.resultDetailsNotKept),
               if (!secret) ...<Widget>[
                 ResultPayload(label: l10n.resultAsRead, text: b.text),
                 ResultPayload(

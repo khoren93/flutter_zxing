@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart' show Characters, StringCharacters;
 import 'package:flutter_zxing/content.dart';
 
+import 'code_details.dart';
 import 'db/tables.dart';
 import 'history.dart';
 
@@ -12,6 +13,8 @@ import 'history.dart';
 /// would hold the secret.
 ///
 /// [picture] is the code as scanned (`pictureOf`), when pictures are kept.
+/// What the engine told of the code, such as its version, is kept too
+/// (`codeDetailsOf`).
 NewCode? scannedCode(
   Barcode barcode,
   CodeOrigin origin, {
@@ -34,6 +37,7 @@ NewCode? scannedCode(
     folderId: folderId,
     sourceDetail: sourceDetail,
     picture: secret ? null : picture,
+    details: codeDetailsOf(barcode),
   );
 }
 

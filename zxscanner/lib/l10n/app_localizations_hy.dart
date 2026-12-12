@@ -1016,7 +1016,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get resultDetailsNotKept =>
-      'Պատմությունը պահում է ձևաչափը և տեքստը․ տարբերակը և սխալների ուղղումը հայտնի են միայն սկանավորումից անմիջապես հետո։';
+      'Պատմությունը պահում է միայն այս կոդի ձևաչափը և տեքստը․ տարբերակը և սխալների ուղղումը չեն պահպանվել։';
 
   @override
   String get resultCopyText => 'Պատճենել տեքստը';

@@ -57,17 +57,22 @@ class _Device {
     return outcome;
   }
 
-  Future<CodeRow> add(String payload, {String? folderId, Uint8List? picture}) =>
-      history.add(
-        NewCode(
-          origin: CodeOrigin.camera,
-          format: 'qrCode',
-          payload: payload,
-          title: payload,
-          folderId: folderId,
-          picture: picture,
-        ),
-      );
+  Future<CodeRow> add(
+    String payload, {
+    String? folderId,
+    Uint8List? picture,
+    String? details,
+  }) => history.add(
+    NewCode(
+      origin: CodeOrigin.camera,
+      format: 'qrCode',
+      payload: payload,
+      title: payload,
+      folderId: folderId,
+      picture: picture,
+      details: details,
+    ),
+  );
 
   Future<CodeRow> code(String id) => (db.select(
     db.codes,
@@ -502,6 +507,50 @@ void main() {
       final CodeRow onA = await a.code(code.id);
       expect(onA.title, 'from an older version');
       expect(onA.picture, picture);
+    });
+  });
+
+  group("the engine's details of the codes", () {
+    const String details = '{"rotation":180,"version":"2","ecLevel":"L"}';
+
+    test('travel with their codes', () async {
+      final CodeRow code = await a.add('read', details: details);
+      await converge();
+      expect((await b.code(code.id)).details, details);
+    });
+
+    test('a file from before them leaves them here', () async {
+      final CodeRow code = await a.add('read', details: details);
+      await a.sync(store);
+      final Map<String, Object?> old = <String, Object?>{
+        ...(await a.code(code.id)).toJson(serializer: const _Epoch()),
+        'note': 'from an older version',
+        'updatedAt': clock.time
+            .add(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
+      }..remove('details');
+      await store.write(
+        const SyncFileName(
+          device: 'old',
+          seq: 1,
+          full: false,
+          platform: 'ios',
+        ).name,
+        SyncChangeset(
+          device: 'old',
+          platform: 'ios',
+          seq: 1,
+          full: false,
+          at: clock.time,
+          rows: <String, List<Map<String, Object?>>>{
+            'codes': <Map<String, Object?>>[old],
+          },
+        ).encode(),
+      );
+      await a.sync(store);
+      final CodeRow onA = await a.code(code.id);
+      expect(onA.note, 'from an older version');
+      expect(onA.details, details);
     });
   });
 

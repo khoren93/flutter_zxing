@@ -966,6 +966,17 @@ class $CodesTable extends Codes with TableInfo<$CodesTable, CodeRow> {
     type: DriftSqlType.blob,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _detailsMeta = const VerificationMeta(
+    'details',
+  );
+  @override
+  late final GeneratedColumn<String> details = GeneratedColumn<String>(
+    'details',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -986,6 +997,7 @@ class $CodesTable extends Codes with TableInfo<$CodesTable, CodeRow> {
     longitude,
     design,
     picture,
+    details,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1087,6 +1099,12 @@ class $CodesTable extends Codes with TableInfo<$CodesTable, CodeRow> {
         picture.isAcceptableOrUnknown(data['picture']!, _pictureMeta),
       );
     }
+    if (data.containsKey('details')) {
+      context.handle(
+        _detailsMeta,
+        details.isAcceptableOrUnknown(data['details']!, _detailsMeta),
+      );
+    }
     return context;
   }
 
@@ -1176,6 +1194,10 @@ class $CodesTable extends Codes with TableInfo<$CodesTable, CodeRow> {
         DriftSqlType.blob,
         data['${effectivePrefix}picture'],
       ),
+      details: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}details'],
+      ),
     );
   }
 
@@ -1236,6 +1258,13 @@ class CodeRow extends DataClass implements Insertable<CodeRow> {
   /// modules of a matrix code, or the camera's cut-out of a code that is
   /// not drawn again exactly. Only while Settings › Privacy keeps pictures.
   final Uint8List? picture;
+
+  /// What the engine told of a scanned code (`code_details.dart`): the
+  /// version, the error correction, the AIM identifier, how it was turned
+  /// and mirrored, its part of a sequence; as JSON. `null` for codes made
+  /// in Create or imported from tables, and for codes saved before it was
+  /// kept.
+  final String? details;
   const CodeRow({
     required this.id,
     required this.createdAt,
@@ -1255,6 +1284,7 @@ class CodeRow extends DataClass implements Insertable<CodeRow> {
     this.longitude,
     this.design,
     this.picture,
+    this.details,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1309,6 +1339,9 @@ class CodeRow extends DataClass implements Insertable<CodeRow> {
     if (!nullToAbsent || picture != null) {
       map['picture'] = Variable<Uint8List>(picture);
     }
+    if (!nullToAbsent || details != null) {
+      map['details'] = Variable<String>(details);
+    }
     return map;
   }
 
@@ -1348,6 +1381,9 @@ class CodeRow extends DataClass implements Insertable<CodeRow> {
       picture: picture == null && nullToAbsent
           ? const Value.absent()
           : Value(picture),
+      details: details == null && nullToAbsent
+          ? const Value.absent()
+          : Value(details),
     );
   }
 
@@ -1377,6 +1413,7 @@ class CodeRow extends DataClass implements Insertable<CodeRow> {
       longitude: serializer.fromJson<double?>(json['longitude']),
       design: serializer.fromJson<String?>(json['design']),
       picture: serializer.fromJson<Uint8List?>(json['picture']),
+      details: serializer.fromJson<String?>(json['details']),
     );
   }
   @override
@@ -1403,6 +1440,7 @@ class CodeRow extends DataClass implements Insertable<CodeRow> {
       'longitude': serializer.toJson<double?>(longitude),
       'design': serializer.toJson<String?>(design),
       'picture': serializer.toJson<Uint8List?>(picture),
+      'details': serializer.toJson<String?>(details),
     };
   }
 
@@ -1425,6 +1463,7 @@ class CodeRow extends DataClass implements Insertable<CodeRow> {
     Value<double?> longitude = const Value.absent(),
     Value<String?> design = const Value.absent(),
     Value<Uint8List?> picture = const Value.absent(),
+    Value<String?> details = const Value.absent(),
   }) => CodeRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -1444,6 +1483,7 @@ class CodeRow extends DataClass implements Insertable<CodeRow> {
     longitude: longitude.present ? longitude.value : this.longitude,
     design: design.present ? design.value : this.design,
     picture: picture.present ? picture.value : this.picture,
+    details: details.present ? details.value : this.details,
   );
   CodeRow copyWithCompanion(CodesCompanion data) {
     return CodeRow(
@@ -1467,6 +1507,7 @@ class CodeRow extends DataClass implements Insertable<CodeRow> {
       longitude: data.longitude.present ? data.longitude.value : this.longitude,
       design: data.design.present ? data.design.value : this.design,
       picture: data.picture.present ? data.picture.value : this.picture,
+      details: data.details.present ? data.details.value : this.details,
     );
   }
 
@@ -1490,7 +1531,8 @@ class CodeRow extends DataClass implements Insertable<CodeRow> {
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
           ..write('design: $design, ')
-          ..write('picture: $picture')
+          ..write('picture: $picture, ')
+          ..write('details: $details')
           ..write(')'))
         .toString();
   }
@@ -1515,6 +1557,7 @@ class CodeRow extends DataClass implements Insertable<CodeRow> {
     longitude,
     design,
     $driftBlobEquality.hash(picture),
+    details,
   );
   @override
   bool operator ==(Object other) =>
@@ -1537,7 +1580,8 @@ class CodeRow extends DataClass implements Insertable<CodeRow> {
           other.latitude == this.latitude &&
           other.longitude == this.longitude &&
           other.design == this.design &&
-          $driftBlobEquality.equals(other.picture, this.picture));
+          $driftBlobEquality.equals(other.picture, this.picture) &&
+          other.details == this.details);
 }
 
 class CodesCompanion extends UpdateCompanion<CodeRow> {
@@ -1559,6 +1603,7 @@ class CodesCompanion extends UpdateCompanion<CodeRow> {
   final Value<double?> longitude;
   final Value<String?> design;
   final Value<Uint8List?> picture;
+  final Value<String?> details;
   final Value<int> rowid;
   const CodesCompanion({
     this.id = const Value.absent(),
@@ -1579,6 +1624,7 @@ class CodesCompanion extends UpdateCompanion<CodeRow> {
     this.longitude = const Value.absent(),
     this.design = const Value.absent(),
     this.picture = const Value.absent(),
+    this.details = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CodesCompanion.insert({
@@ -1600,6 +1646,7 @@ class CodesCompanion extends UpdateCompanion<CodeRow> {
     this.longitude = const Value.absent(),
     this.design = const Value.absent(),
     this.picture = const Value.absent(),
+    this.details = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -1625,6 +1672,7 @@ class CodesCompanion extends UpdateCompanion<CodeRow> {
     Expression<double>? longitude,
     Expression<String>? design,
     Expression<Uint8List>? picture,
+    Expression<String>? details,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1646,6 +1694,7 @@ class CodesCompanion extends UpdateCompanion<CodeRow> {
       if (longitude != null) 'longitude': longitude,
       if (design != null) 'design': design,
       if (picture != null) 'picture': picture,
+      if (details != null) 'details': details,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1669,6 +1718,7 @@ class CodesCompanion extends UpdateCompanion<CodeRow> {
     Value<double?>? longitude,
     Value<String?>? design,
     Value<Uint8List?>? picture,
+    Value<String?>? details,
     Value<int>? rowid,
   }) {
     return CodesCompanion(
@@ -1690,6 +1740,7 @@ class CodesCompanion extends UpdateCompanion<CodeRow> {
       longitude: longitude ?? this.longitude,
       design: design ?? this.design,
       picture: picture ?? this.picture,
+      details: details ?? this.details,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1759,6 +1810,9 @@ class CodesCompanion extends UpdateCompanion<CodeRow> {
     if (picture.present) {
       map['picture'] = Variable<Uint8List>(picture.value);
     }
+    if (details.present) {
+      map['details'] = Variable<String>(details.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1786,6 +1840,7 @@ class CodesCompanion extends UpdateCompanion<CodeRow> {
           ..write('longitude: $longitude, ')
           ..write('design: $design, ')
           ..write('picture: $picture, ')
+          ..write('details: $details, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5223,6 +5278,7 @@ typedef $$CodesTableCreateCompanionBuilder = CodesCompanion Function({
   Value<double?> longitude,
   Value<String?> design,
   Value<Uint8List?> picture,
+  Value<String?> details,
   Value<int> rowid,
 });
 typedef $$CodesTableUpdateCompanionBuilder = CodesCompanion Function({
@@ -5244,6 +5300,7 @@ typedef $$CodesTableUpdateCompanionBuilder = CodesCompanion Function({
   Value<double?> longitude,
   Value<String?> design,
   Value<Uint8List?> picture,
+  Value<String?> details,
   Value<int> rowid,
 });
 
@@ -5418,6 +5475,11 @@ class $$CodesTableFilterComposer extends Composer<_$AppDatabase, $CodesTable> {
 
   ColumnFilters<Uint8List> get picture => $composableBuilder(
     column: $table.picture,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get details => $composableBuilder(
+    column: $table.details,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5614,6 +5676,11 @@ class $$CodesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get details => $composableBuilder(
+    column: $table.details,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$FoldersTableOrderingComposer get folderId {
     final $$FoldersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5699,6 +5766,9 @@ class $$CodesTableAnnotationComposer
 
   GeneratedColumn<Uint8List> get picture =>
       $composableBuilder(column: $table.picture, builder: (column) => column);
+
+  GeneratedColumn<String> get details =>
+      $composableBuilder(column: $table.details, builder: (column) => column);
 
   $$FoldersTableAnnotationComposer get folderId {
     final $$FoldersTableAnnotationComposer composer = $composerBuilder(
@@ -5850,6 +5920,7 @@ class $$CodesTableTableManager
                 Value<double?> longitude = const Value.absent(),
                 Value<String?> design = const Value.absent(),
                 Value<Uint8List?> picture = const Value.absent(),
+                Value<String?> details = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CodesCompanion(
                 id: id,
@@ -5870,6 +5941,7 @@ class $$CodesTableTableManager
                 longitude: longitude,
                 design: design,
                 picture: picture,
+                details: details,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5892,6 +5964,7 @@ class $$CodesTableTableManager
                 Value<double?> longitude = const Value.absent(),
                 Value<String?> design = const Value.absent(),
                 Value<Uint8List?> picture = const Value.absent(),
+                Value<String?> details = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CodesCompanion.insert(
                 id: id,
@@ -5912,6 +5985,7 @@ class $$CodesTableTableManager
                 longitude: longitude,
                 design: design,
                 picture: picture,
+                details: details,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

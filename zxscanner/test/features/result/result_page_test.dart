@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -226,10 +227,62 @@ void main() {
     await _waitFor(tester, find.byType(ResultDetailsView));
 
     expect(find.byType(ResultDetailsView), findsOneWidget);
-    // History does not keep what the engine told.
+    // Kept without what the engine told, as by an older version.
     expect(
-      find.textContaining('known only right after a scan', skipOffstage: false),
+      find.textContaining('were not kept', skipOffstage: false),
       findsOneWidget,
+    );
+    expect(find.text('Turned', skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('the details of a scan from History, as right after it', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await pumpApp(tester);
+    final Barcode read = Barcode(
+      format: BarcodeFormat.qrCode,
+      text: 'Part one',
+      bytes: Uint8List.fromList('Part one'.codeUnits),
+      position: const BarcodePosition(
+        topLeft: Offset.zero,
+        topRight: Offset(10, 0),
+        bottomRight: Offset(10, 10),
+        bottomLeft: Offset(0, 10),
+      ),
+      rotation: 90,
+      isMirrored: true,
+      isInverted: true,
+      version: '3',
+      ecLevel: 'Q',
+      symbologyIdentifier: ']Q1',
+      sequence: const BarcodeSequence(index: 1, size: 3),
+    );
+    final CodeRow row = await _db(
+      tester,
+      () => container
+          .read(historyProvider)
+          .add(scannedCode(read, CodeOrigin.camera)!),
+    );
+    expect(row.details, isNotNull);
+    await _open(
+      tester,
+      container,
+      resultDetailsPath(row.id),
+      find.byType(ResultDetailsView),
+    );
+
+    Finder text(String t) => find.text(t, skipOffstage: false);
+    expect(text('3'), findsOneWidget);
+    expect(text('Q'), findsOneWidget);
+    expect(text('90°'), findsOneWidget);
+    expect(text('Mirrored'), findsOneWidget);
+    expect(text('Yes'), findsOneWidget);
+    expect(text('Inverted colours'), findsOneWidget);
+    expect(text('Part 2 of 3'), findsOneWidget);
+    expect(text(']Q1'), findsOneWidget);
+    expect(
+      find.textContaining('were not kept', skipOffstage: false),
+      findsNothing,
     );
   });
 

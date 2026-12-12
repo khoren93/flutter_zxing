@@ -21,6 +21,7 @@ final class NewCode {
     this.longitude,
     this.design,
     this.picture,
+    this.details,
   });
 
   final CodeOrigin origin;
@@ -38,6 +39,9 @@ final class NewCode {
 
   /// The picture of the code as scanned (`code_picture.dart`).
   final Uint8List? picture;
+
+  /// What the engine told of the code when it read it (`code_details.dart`).
+  final String? details;
 }
 
 /// Which codes of History to show.
@@ -246,6 +250,7 @@ class HistoryRepository {
             longitude: Value<double?>(code.longitude),
             design: Value<String?>(code.design),
             picture: Value<Uint8List?>(code.picture),
+            details: Value<String?>(code.details),
           ),
         );
   }
@@ -325,6 +330,7 @@ class HistoryRepository {
         title: Value<String>(code.title),
         sourceDetail: Value<String?>(code.sourceDetail),
         design: Value<String?>(code.design),
+        details: Value<String?>(code.details),
       ),
     );
     return byId(id);
@@ -1174,6 +1180,7 @@ class HistoryRepository {
     longitude: Value<double?>(null),
     design: Value<String?>(null),
     picture: Value<Uint8List?>(null),
+    details: Value<String?>(null),
   );
 
   /// Empties the codes deleted before [cutoff]: one by one they were kept
@@ -1192,7 +1199,8 @@ class HistoryRepository {
                     c.sourceDetail.isNotNull() |
                     c.latitude.isNotNull() |
                     c.design.isNotNull() |
-                    c.picture.isNotNull()),
+                    c.picture.isNotNull() |
+                    c.details.isNotNull()),
           ))
           .write(_blank);
 

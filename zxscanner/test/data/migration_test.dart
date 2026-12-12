@@ -11,6 +11,7 @@ import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 import 'support.dart';
 
 // The schema of every released version is kept in drift_schemas/app/. When
@@ -23,7 +24,7 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  const List<int> versions = <int>[1, 2, 3, 4, 5, 6];
+  const List<int> versions = <int>[1, 2, 3, 4, 5, 6, 7];
 
   test('the code makes the schema of its version', () async {
     final AppDatabase db = testDatabase(
@@ -42,7 +43,8 @@ void main() {
         3 => v3.DatabaseAtV3(schema.newConnection()),
         4 => v4.DatabaseAtV4(schema.newConnection()),
         5 => v5.DatabaseAtV5(schema.newConnection()),
-        _ => v6.DatabaseAtV6(schema.newConnection()),
+        6 => v6.DatabaseAtV6(schema.newConnection()),
+        _ => v7.DatabaseAtV7(schema.newConnection()),
       };
       await old.customStatement(
         'INSERT INTO codes (id, created_at, updated_at, origin, format, '
@@ -195,6 +197,35 @@ void main() {
     final HistoryRepository history = HistoryRepository(db);
     expect((await history.addFolder('Home')).batch, isFalse);
     expect((await history.addFolder('Batch', batch: true)).batch, isTrue);
+    await db.close();
+  });
+
+  test("v6 to v7 keeps the codes, without the engine's details", () async {
+    final InitializedSchema schema = await verifier.schemaAt(6);
+    final v6.DatabaseAtV6 old = v6.DatabaseAtV6(schema.newConnection());
+    await old.customStatement(
+      'INSERT INTO codes (id, created_at, updated_at, origin, format, '
+      "payload, picture) VALUES ('c1', 1, 1, 'camera', 'qrCode', 'LOT-42', "
+      "x'01000100')",
+    );
+    await old.close();
+    final AppDatabase db = testDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, versions.last);
+    final HistoryRepository history = HistoryRepository(db);
+    final CodeRow kept = (await history.byId('c1'))!;
+    expect(kept.payload, 'LOT-42');
+    expect(kept.picture, <int>[1, 0, 1, 0]);
+    expect(kept.details, equals(null));
+    const String details = '{"rotation":0,"version":"1","ecLevel":"M"}';
+    final CodeRow added = await history.add(
+      const NewCode(
+        origin: CodeOrigin.camera,
+        format: 'qrCode',
+        payload: 'new',
+        details: details,
+      ),
+    );
+    expect((await history.byId(added.id))!.details, details);
     await db.close();
   });
 

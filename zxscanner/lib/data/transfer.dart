@@ -26,6 +26,7 @@ final class TransferCode {
     this.sourceDetail,
     this.design,
     this.picture,
+    this.details,
     this.id,
   });
 
@@ -56,6 +57,9 @@ final class TransferCode {
   /// The picture of the code as scanned (`code_picture.dart`).
   final Uint8List? picture;
 
+  /// What the engine told of the code when it read it (`code_details.dart`).
+  final String? details;
+
   /// The code's id where it came from: a backup links My codes by it.
   final String? id;
 
@@ -81,6 +85,7 @@ final class TransferCode {
     sourceDetail: sourceDetail,
     design: design,
     picture: picture,
+    details: details,
     id: withId ? id : null,
   );
 
@@ -104,6 +109,7 @@ final class TransferCode {
       other.sourceDetail == sourceDetail &&
       other.design == design &&
       listEquals(other.picture, picture) &&
+      other.details == details &&
       other.id == id;
 
   @override
@@ -123,6 +129,7 @@ final class TransferCode {
     longitude,
     sourceDetail,
     design,
+    details,
     id,
   );
 
@@ -230,6 +237,7 @@ class TransferRepository {
           sourceDetail: c.sourceDetail,
           design: c.design,
           picture: c.picture,
+          details: c.details,
         ),
     ];
   }
@@ -552,6 +560,7 @@ class _Import {
             longitude: Value<double?>(code.longitude),
             design: Value<String?>(code.design),
             picture: Value<Uint8List?>(pictures ? code.picture : null),
+            details: Value<String?>(code.details),
           ),
         );
     final Set<String> tagIds = <String>{
