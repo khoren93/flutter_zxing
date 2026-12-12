@@ -1,9 +1,10 @@
-// Why the Camera tab shows no picture, in words for the person holding the
+// Why a tab shows no picture, in words for the person holding the
 // phone: what happened, and what they can do. Where the camera comes back by
 // itself the card only says that it waits.
 import 'package:material_ui/material_ui.dart';
 import 'package:zx_camera/zx_camera.dart';
 
+import 'hub.dart';
 import 'look.dart';
 
 /// What keeps the picture away.
@@ -100,6 +101,41 @@ enum CameraProblem {
       // The app is out of sight: nobody sees the card.
       ZxCameraInterruption.background || null => null,
     };
+  }
+}
+
+/// The card of the showcase camera on Processors and Devices, while
+/// something keeps its picture away.
+class ShowcaseProblem extends StatelessWidget {
+  /// Creates the card.
+  const ShowcaseProblem({super.key, this.gap = 0});
+
+  /// The space under the card, when it shows.
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final hub = HubScope.read(context);
+    return ValueListenableBuilder(
+      valueListenable: hub.showcase,
+      builder: (context, state, _) {
+        final problem = CameraProblem.of(
+          state.error,
+          state.status == ZxCameraStatus.interrupted
+              ? state.interruption
+              : null,
+        );
+        if (problem == null) return const SizedBox.shrink();
+        return Padding(
+          padding: EdgeInsets.only(bottom: gap),
+          child: ProblemCard(
+            problem: problem,
+            details: state.error?.toString(),
+            onRetry: hub.retry,
+          ),
+        );
+      },
+    );
   }
 }
 
