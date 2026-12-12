@@ -103,12 +103,21 @@ Future<void> screenAreaImport(BuildContext context, WidgetRef ref) async {
   }
 }
 
-/// A short message at the bottom of the window.
+/// A short message at the bottom of the window. On the form of a code,
+/// which has no tab bar, it keeps clear of the Save and Export buttons.
 void showNotice(BuildContext context, String text) {
+  final GoRouter? router = GoRouter.maybeOf(context);
+  final bool onForm =
+      router != null &&
+      hidesTabBar(router.routerDelegate.currentConfiguration.uri);
   final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(context);
   messenger
     ?..hideCurrentSnackBar()
     ..showSnackBar(
-      SnackBar(content: Text(text), behavior: SnackBarBehavior.floating),
+      SnackBar(
+        content: Text(text),
+        behavior: SnackBarBehavior.floating,
+        margin: onForm ? const EdgeInsets.fromLTRB(16, 0, 16, 72) : null,
+      ),
     );
 }

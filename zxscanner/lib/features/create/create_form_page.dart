@@ -163,6 +163,43 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
 
   bool _presetDone = false;
 
+  /// The fields and the style, on a phone held upright.
+  final ScrollController _settings = ScrollController();
+
+  /// The code in the list of fields while the keyboard is up.
+  final GlobalKey _typingPreview = GlobalKey();
+
+  /// Whether the keyboard was up at the last build.
+  bool _wasTyping = false;
+
+  /// With the keyboard up the code moves into the list, above the fields:
+  /// the list moves down by as much, so that the field typed in stays where
+  /// it was instead of going under the keyboard, then shows above it.
+  void _keepFocusedField() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final double? moved = _typingPreview.currentContext?.size?.height;
+      if (!mounted || moved == null || !_settings.hasClients) {
+        return;
+      }
+      final ScrollPosition p = _settings.position;
+      if (p.pixels <= 0) {
+        return;
+      }
+      _settings.jumpTo((p.pixels + moved).clamp(0, p.maxScrollExtent));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final BuildContext? field = FocusManager.instance.primaryFocus?.context;
+        if (mounted && field != null && field.mounted) {
+          unawaited(
+            Scrollable.ensureVisible(
+              field,
+              alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+            ),
+          );
+        }
+      });
+    });
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -306,6 +343,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     for (final TextEditingController c in _controllers.values) {
       c.dispose();
     }
+    _settings.dispose();
     super.dispose();
   }
 
@@ -638,6 +676,10 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     // it, so a change of style shows at once. With the keyboard up it
     // scrolls with them: the field typed in needs the room.
     final bool typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    if (typing && !_wasTyping) {
+      _keepFocusedField();
+    }
+    _wasTyping = typing;
     final double height = MediaQuery.sizeOf(context).height;
     final Widget preview = _previewOf(fill: !typing);
     return Scaffold(
@@ -650,7 +692,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
             if (!typing)
               Padding(
                 key: const ValueKey<String>('create-code'),
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, space3),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
                 child: SizedBox(
                   height: (height * 0.3).clamp(180, 300).toDouble(),
                   child: preview,
@@ -659,6 +701,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
             Expanded(
               child: ListView(
                 key: const ValueKey<String>('create-settings'),
+                controller: _settings,
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.fromLTRB(20, typing ? 4 : 0, 20, 20),
@@ -668,7 +711,8 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
                   // moves in or out with the keyboard.
                   if (typing)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: space4),
+                      key: _typingPreview,
+                      padding: const EdgeInsets.only(bottom: space2),
                       child: preview,
                     )
                   else
@@ -1338,7 +1382,7 @@ class _Preview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           if (fill) Expanded(child: code) else code,
-          const SizedBox(height: space2),
+          const SizedBox(height: 4),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[

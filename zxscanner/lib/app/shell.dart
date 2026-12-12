@@ -120,10 +120,15 @@ class _PhoneShell extends StatelessWidget {
             .read(capabilitiesProvider)
             .startsOnCamera &&
         GoRouter.of(context).state.uri.path == AppSection.scan.path;
+    // The form of a new code takes the whole height: no tab bar under it.
+    // The tree stays the same, so the sections keep their state.
+    final bool bar = !hidesTabBar(GoRouter.of(context).state.uri);
     final double bottom = media.padding.bottom > 0
         ? media.padding.bottom
         : tabBarMargin;
-    final double underBar = bottom + tabBarHeight + space3;
+    final double underBar = bar
+        ? bottom + tabBarHeight + space3
+        : media.viewPadding.bottom;
     return Scaffold(
       // The pages move out of the keyboard's way themselves: the tab bar
       // stays under the keyboard, and the keyboard's inset reaches the
@@ -144,7 +149,7 @@ class _PhoneShell extends StatelessWidget {
             ),
             child: shell,
           ),
-          if (!overCamera)
+          if (bar && !overCamera)
             Positioned(
               left: 0,
               right: 0,
@@ -166,17 +171,18 @@ class _PhoneShell extends StatelessWidget {
                 ),
               ),
             ),
-          Positioned(
-            left: tabBarMargin,
-            right: tabBarMargin,
-            bottom: bottom,
-            height: tabBarHeight,
-            child: _TabBar(
-              current: shell.currentIndex,
-              onOpen: onOpen,
-              overCamera: overCamera,
+          if (bar)
+            Positioned(
+              left: tabBarMargin,
+              right: tabBarMargin,
+              bottom: bottom,
+              height: tabBarHeight,
+              child: _TabBar(
+                current: shell.currentIndex,
+                onOpen: onOpen,
+                overCamera: overCamera,
+              ),
             ),
-          ),
         ],
       ),
     );

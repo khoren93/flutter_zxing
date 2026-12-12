@@ -147,3 +147,7 @@ String createFormPath(
 
 /// The form of a link to an app or service: the App card of Create.
 String get createAppPath => createFormPath('link', app: true);
+
+/// Whether the phone's tab bar steps aside for the page at [uri]: the form
+/// of a code, which needs the height.
+bool hidesTabBar(Uri uri) => uri.path.startsWith('/create/new/');

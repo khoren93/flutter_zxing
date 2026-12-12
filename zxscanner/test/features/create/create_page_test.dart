@@ -66,6 +66,18 @@ void main() {
     expect(find.text('Fill in the form'), findsOneWidget);
   });
 
+  testWidgets('the form of a code takes the height of the tab bar', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester);
+    await open(tester, c, AppSection.create.path);
+    expect(find.bySemanticsLabel('History'), findsOneWidget);
+    await open(tester, c, createFormPath('wifi'));
+    expect(find.bySemanticsLabel('History'), findsNothing);
+    await open(tester, c, AppSection.create.path);
+    expect(find.bySemanticsLabel('History'), findsOneWidget);
+  });
+
   testWidgets('a Wi-Fi form shows its code and saves it to History', (
     WidgetTester tester,
   ) async {
@@ -75,7 +87,14 @@ void main() {
 
     await type(tester, field('wifi', 'ssid'), 'Studio 5G');
     await type(tester, field('wifi', 'password'), 'lagoon-guest-24');
-    expect(find.byType(BarcodeView), findsOneWidget);
+    // The code itself; the style presets below have theirs.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('create-code')),
+        matching: find.byType(BarcodeView),
+      ),
+      findsOneWidget,
+    );
     expect(
       maker.encoded.last.payload,
       'WIFI:T:WPA;S:Studio 5G;P:lagoon-guest-24;;',
