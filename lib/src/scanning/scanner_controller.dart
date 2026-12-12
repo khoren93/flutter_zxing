@@ -69,6 +69,11 @@ CameraSource _platformCamera() => switch (_cameraPlugin) {
 /// Creates the camera of a controller; replaced in tests.
 CameraSource Function() _cameraFactory = _platformCamera;
 
+/// Reads the images of [ScannerController.readImage]; replaced in tests.
+BarcodeEngine Function() _photoEngine = _sharedEngine;
+
+BarcodeEngine _sharedEngine() => BarcodeEngine.shared;
+
 /// The clock of [DetectionMode.distinct] and of the outlines; replaced in
 /// tests.
 DateTime Function() _now = DateTime.now;
@@ -862,7 +867,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
   /// image or is too large (see `BarcodeReader.read`), and
   /// [EngineException] if the engine failed (see [EngineException]).
   Future<BarcodeCapture?> readImage(Uint8List encodedImage) async {
-    final EngineReadResult result = await BarcodeEngine.shared.readImage(
+    final EngineReadResult result = await _photoEngine().readImage(
       encodedImage,
       EngineReadOptions.from(
         _formats,
