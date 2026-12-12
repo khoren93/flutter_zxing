@@ -3775,6 +3775,48 @@ abstract class AppLocalizations {
   /// **'Make a strong password'**
   String get createMakePassword;
 
+  /// Name of the country picker before a phone number, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Country code'**
+  String get createPhoneCountry;
+
+  /// Choice of the country picker of a phone number: the number is typed whole, with its + code.
+  ///
+  /// In en, this message translates to:
+  /// **'No country'**
+  String get createPhoneNoCountry;
+
+  /// Detail of the No country choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the + code'**
+  String get createPhoneNoCountryDetail;
+
+  /// Search field at the top of the country list of a phone number.
+  ///
+  /// In en, this message translates to:
+  /// **'Search countries'**
+  String get createPhoneSearch;
+
+  /// Shown in the country list when the search matches none.
+  ///
+  /// In en, this message translates to:
+  /// **'No country found'**
+  String get createPhoneNoMatches;
+
+  /// Warning under a phone number that is not valid for the chosen country; the code is still made.
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn\'t look like a number of this country'**
+  String get createPhoneCheck;
+
+  /// Warning under a phone number typed without a country and without its + code.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a country or type the number with its + code'**
+  String get createPhoneCheckWhole;
+
   /// File field without a file.
   ///
   /// In en, this message translates to:

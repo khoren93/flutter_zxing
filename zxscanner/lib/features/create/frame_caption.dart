@@ -4,6 +4,7 @@ import 'code_design.dart';
 import 'create_draft.dart';
 import 'create_fields.dart';
 import 'create_kinds.dart';
+import 'phone_input.dart';
 
 /// Longest text a card's caption gets from the form.
 const int _longest = 48;
@@ -27,7 +28,13 @@ String? suggestedCaption(CreateDraft draft) {
     CreateKind.wifi => v('ssid'),
     CreateKind.contact => v('name') ?? v('organization'),
     CreateKind.email => v('address'),
-    CreateKind.phone || CreateKind.sms => v('number'),
+    CreateKind.phone || CreateKind.sms => switch (v('number')) {
+      final String n => phoneDisplay(
+        n,
+        phoneCountry(draft.value(phoneCountryKey('number'))),
+      ),
+      null => null,
+    },
     CreateKind.event => v('summary'),
     CreateKind.geo => v('query'),
     CreateKind.sepa ||

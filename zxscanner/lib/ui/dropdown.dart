@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fields.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'tappable.dart';
@@ -21,10 +22,19 @@ final class ZxDropdownItem<T> {
     this.detail,
     this.icon,
     this.enabled = true,
+    this.short,
+    this.keywords,
   });
 
   final T value;
   final String label;
+
+  /// What the button shows when this is chosen, when not [label]: a
+  /// country's flag and calling code where the list has its name.
+  final String? short;
+
+  /// More words a search of the list finds this choice by.
+  final String? keywords;
 
   /// A second, quieter line.
   final String? detail;
@@ -35,13 +45,35 @@ final class ZxDropdownItem<T> {
   final bool enabled;
 }
 
+/// The search field at the top of a long list of a [ZxDropdown].
+@immutable
+final class ZxDropdownSearch {
+  const ZxDropdownSearch({
+    required this.hint,
+    required this.clearLabel,
+    required this.noMatches,
+  });
+
+  /// The empty field's text, and its name for screen readers.
+  final String hint;
+
+  /// The clear button's name.
+  final String clearLabel;
+
+  /// Shown when no choice matches.
+  final String noMatches;
+}
+
 /// The app's one dropdown: a button that opens a list of choices.
 ///
 /// Never the system picker. The list opens in the overlay, so cards,
 /// dialogs and scroll areas do not clip it, below the button or above it
 /// when there is no room. Keyboard: Return, Space or the arrows open it;
 /// the arrows, Home and End move; Return or Space choose; Escape closes;
-/// typing jumps to a choice. Screen readers hear a button with its value
+/// typing jumps to a choice. A long list has a search field on top
+/// ([search]): it takes the keyboard when the list opens, typing on the
+/// closed button starts it, and the arrows, Return and Escape still work
+/// the list from it. Screen readers hear a button with its value
 /// and whether it is expanded, and a list of choices with the chosen one
 /// selected. (Flutter declares a combo box role but does not support it
 /// yet, flutter/flutter#159741; its own dropdowns do the same as this one.)
@@ -55,6 +87,7 @@ class ZxDropdown<T> extends StatefulWidget {
     this.overCamera = false,
     this.placeholder,
     this.menuWidth,
+    this.search,
     super.key,
   });
 
@@ -81,6 +114,9 @@ class ZxDropdown<T> extends StatefulWidget {
   /// never wider than the screen.
   final double? menuWidth;
 
+  /// A search field over the list, for a long one: countries.
+  final ZxDropdownSearch? search;
+
   @override
   State<ZxDropdown<T>> createState() => _ZxDropdownState<T>();
 }
@@ -90,6 +126,7 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
   static const double _maxListHeight = 320;
   static const double _gap = 6;
   static const double _margin = 8;
+  static const double _searchHeight = 48 + 6;
 
   final OverlayPortalController _portal = OverlayPortalController();
   final LayerLink _link = LayerLink();
@@ -98,6 +135,11 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
     onKeyEvent: _onKey,
   );
   final ScrollController _scroll = ScrollController();
+  final TextEditingController _query = TextEditingController();
+  late final FocusNode _searchFocus = FocusNode(
+    debugLabel: 'ZxDropdown search',
+    onKeyEvent: _onSearchKey,
+  );
   late final String _listId = 'zx-dropdown-${identityHashCode(this)}';
 
   int _active = -1;
@@ -117,20 +159,51 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
   void dispose() {
     _typedTimer?.cancel();
     _focus.dispose();
+    _searchFocus.dispose();
+    _query.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
-  void _show() {
-    if (widget.onChanged == null || widget.items.isEmpty) {
+  bool get _searchable => widget.search != null;
+
+  /// Whether choice [i] matches the search; every choice without one.
+  bool _shows(int i) {
+    final String q = _query.text.trim().toLowerCase();
+    if (q.isEmpty) {
+      return true;
+    }
+    final ZxDropdownItem<T> item = widget.items[i];
+    return <String?>[
+      item.label,
+      item.detail,
+      item.short,
+      item.keywords,
+    ].any((String? s) => s != null && s.toLowerCase().contains(q));
+  }
+
+  /// The choices the search leaves, by their index.
+  List<int> get _visible => <int>[
+    for (int i = 0; i < widget.items.length; i++)
+      if (_shows(i)) i,
+  ];
+
+  /// Places the list below the button, or above it when there is more
+  /// room there: on opening, and again for a searchable list when the
+  /// keyboard comes or goes.
+  void _place(MediaQueryData media) {
+    final RenderObject? object = context.findRenderObject();
+    if (object is! RenderBox || !object.attached || !object.hasSize) {
       return;
     }
-    final RenderBox box = context.findRenderObject()! as RenderBox;
+    final RenderBox box = object;
     final Offset topLeft = box.localToGlobal(Offset.zero);
-    final MediaQueryData media = MediaQuery.of(context);
+    final int rows = _searchable
+        ? math.max(_visible.length, 1)
+        : widget.items.length;
     final double want = math.min(
-      widget.items.length * (_rowHeight + 2) + 12,
-      _maxListHeight,
+      rows * (_rowHeight + 2) + 12 + (_searchable ? _searchHeight : 0),
+      _maxListHeight + (_searchable ? _searchHeight : 0),
     );
     final double below =
         media.size.height -
@@ -142,7 +215,7 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
     final double above = topLeft.dy - media.padding.top - _gap - _margin;
     _above = below < want && above > below;
     _maxHeight = math.max(
-      _rowHeight + 12,
+      _rowHeight + 12 + (_searchable ? _searchHeight : 0),
       math.min(want, _above ? above : below),
     );
     _width = widget.inline
@@ -158,18 +231,53 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
       );
     }
     _alignRight = topLeft.dx + _width > media.size.width - _margin;
+  }
+
+  void _show({String query = ''}) {
+    if (widget.onChanged == null || widget.items.isEmpty) {
+      return;
+    }
+    _query.value = TextEditingValue(
+      text: query,
+      selection: TextSelection.collapsed(offset: query.length),
+    );
+    _place(MediaQuery.of(context));
     setState(() {
-      _active = _selectedIndex < 0 ? _step(-1, 1) : _selectedIndex;
+      _active = _selectedIndex < 0 || query.isNotEmpty
+          ? _step(-1, 1)
+          : _selectedIndex;
       _portal.show();
     });
-    _focus.requestFocus();
+    if (_searchable) {
+      _searchFocus.requestFocus();
+    } else {
+      _focus.requestFocus();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
   }
 
   void _hide() {
     if (_open) {
+      final bool searching = _searchFocus.hasFocus;
       setState(_portal.hide);
+      // The keyboard goes back to the button the list came from.
+      if (searching) {
+        _focus.requestFocus();
+      }
     }
+  }
+
+  void _searched(String _) {
+    setState(() {
+      final int selected = _selectedIndex;
+      _active = selected >= 0 && _query.text.trim().isEmpty
+          ? selected
+          : _step(-1, 1);
+    });
+    if (_scroll.hasClients) {
+      _scroll.jumpTo(0);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
   }
 
   void _toggle() => _open ? _hide() : _show();
@@ -179,7 +287,7 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
       return;
     }
     final ZxDropdownItem<T> item = widget.items[index];
-    if (!item.enabled) {
+    if (!item.enabled || !_shows(index)) {
       return;
     }
     _hide();
@@ -201,7 +309,7 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
       i >= 0 && i < widget.items.length;
       i += direction
     ) {
-      if (widget.items[i].enabled) {
+      if (widget.items[i].enabled && _shows(i)) {
         return i;
       }
     }
@@ -213,7 +321,11 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
     if (!_scroll.hasClients || _active < 0) {
       return;
     }
-    final double top = _active * (_rowHeight + 2);
+    final int row = _searchable ? _visible.indexOf(_active) : _active;
+    if (row < 0) {
+      return;
+    }
+    final double top = row * (_rowHeight + 2);
     final double viewport = _scroll.position.viewportDimension;
     if (top < _scroll.offset) {
       _scroll.jumpTo(top);
@@ -245,6 +357,36 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
         return;
       }
     }
+  }
+
+  /// The keys of the search field that work the list; the rest type.
+  KeyEventResult _onSearchKey(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent || !_open) {
+      return KeyEventResult.ignored;
+    }
+    final LogicalKeyboardKey key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowDown) {
+      _move(_step(_active, 1));
+    } else if (key == LogicalKeyboardKey.arrowUp) {
+      _move(_step(_active, -1));
+    } else if (key == LogicalKeyboardKey.pageUp) {
+      _move(_step(-1, 1));
+    } else if (key == LogicalKeyboardKey.pageDown) {
+      _move(_step(widget.items.length, -1));
+    } else if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
+      if (_active >= 0 && _shows(_active)) {
+        _choose(_active);
+      }
+    } else if (key == LogicalKeyboardKey.escape) {
+      _hide();
+    } else if (key == LogicalKeyboardKey.tab) {
+      _hide();
+      return KeyEventResult.ignored;
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -291,7 +433,12 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
         ch.trim().isNotEmpty &&
         !HardwareKeyboard.instance.isMetaPressed &&
         !HardwareKeyboard.instance.isControlPressed) {
-      _typeAhead(ch);
+      // Typing on a searchable list's button starts the search.
+      if (_searchable) {
+        _show(query: ch);
+      } else {
+        _typeAhead(ch);
+      }
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -305,7 +452,8 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
     final ZxDropdownItem<T>? current = selected < 0
         ? null
         : widget.items[selected];
-    final String shown = current?.label ?? widget.placeholder ?? '';
+    final String shown =
+        current?.short ?? current?.label ?? widget.placeholder ?? '';
 
     final Widget button = Tappable(
       onTap: widget.onChanged == null ? null : _toggle,
@@ -439,6 +587,47 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
   Widget _list(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
+    // The keyboard of the search field takes room: the list moves.
+    if (_searchable) {
+      _place(MediaQuery.of(context));
+    }
+    final List<int> visible = _visible;
+    final ZxDropdownSearch? search = widget.search;
+    final Widget choices = SingleChildScrollView(
+      controller: _scroll,
+      padding: EdgeInsets.fromLTRB(6, search == null ? 6 : 0, 6, 6),
+      // The list role sits right above the choices, inside the
+      // scroll view, as screen readers expect.
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        role: SemanticsRole.list,
+        identifier: _listId,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (int k = 0; k < visible.length; k++) ...<Widget>[
+              if (k > 0) const SizedBox(height: 2),
+              _option(context, visible[k]),
+            ],
+            if (visible.isEmpty && search != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: space3,
+                  vertical: space3,
+                ),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    search.noMatches,
+                    style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
     final Alignment target = _above
         ? (_alignRight ? Alignment.topRight : Alignment.topLeft)
         : (_alignRight ? Alignment.bottomRight : Alignment.bottomLeft);
@@ -473,27 +662,29 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(18),
-              child: SingleChildScrollView(
-                controller: _scroll,
-                padding: const EdgeInsets.all(6),
-                // The list role sits right above the choices, inside the
-                // scroll view, as screen readers expect.
-                child: Semantics(
-                  container: true,
-                  explicitChildNodes: true,
-                  role: SemanticsRole.list,
-                  identifier: _listId,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      for (int i = 0; i < widget.items.length; i++) ...<Widget>[
-                        if (i > 0) const SizedBox(height: 2),
-                        _option(context, i),
+              child: search == null
+                  ? choices
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+                          child: Semantics(
+                            label: search.hint,
+                            child: ZxSearchField(
+                              key: const ValueKey<String>('zx-dropdown-search'),
+                              hint: search.hint,
+                              clearLabel: search.clearLabel,
+                              controller: _query,
+                              focusNode: _searchFocus,
+                              onChanged: _searched,
+                            ),
+                          ),
+                        ),
+                        Flexible(child: choices),
                       ],
-                    ],
-                  ),
-                ),
-              ),
+                    ),
             ),
           ),
         ),

@@ -4,6 +4,7 @@ import 'package:flutter_zxing/content.dart';
 import 'create_draft.dart';
 import 'create_fields.dart';
 import 'create_kinds.dart';
+import 'phone_input.dart';
 
 /// The form a copy of a code read with [barcode] starts with ("Edit a
 /// copy" on its result page): the Create kind of its content ([content],
@@ -68,7 +69,10 @@ CreateDraft? draftOfScan(
         'name': name,
         'organization': c.organization,
         'title': c.title,
-        'phones': c.phones.firstOrNull,
+        ...?switch (c.phones.firstOrNull) {
+          final String n => _phoneValues('phones', n),
+          null => null,
+        },
         'emails': c.emails.firstOrNull,
         'urls': c.urls.firstOrNull?.toString(),
         'addresses': c.addresses.firstOrNull,
@@ -86,12 +90,12 @@ CreateDraft? draftOfScan(
       });
     case final PhoneContent p:
       return make(CreateKind.phone, <String, String?>{
-        'number': p.number,
+        ..._phoneValues('number', p.number),
         'type': p.type.name,
       });
     case final SmsContent s:
       return make(CreateKind.sms, <String, String?>{
-        'number': s.number,
+        ..._phoneValues('number', s.number),
         'message': s.message,
       });
     case final GeoContent g:
@@ -220,6 +224,14 @@ CreateDraft? draftOfScan(
     default:
       return _asRead(barcode, make);
   }
+}
+
+/// The phone field [id] for [number]: its country and its digits grouped
+/// when the number has its calling code, else the number as read with no
+/// country.
+Map<String, String?> _phoneValues(String id, String number) {
+  final (String text, String country) = phoneFieldOf(number);
+  return <String, String?>{id: text, phoneCountryKey(id): country};
 }
 
 /// The text as read: Text in a format that holds any text, else the same

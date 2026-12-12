@@ -131,7 +131,8 @@ void main() {
     expect(draft.kind, CreateKind.contact);
     expect(draft.value('name'), 'Lilit Ohanyan');
     expect(draft.value('organization'), 'Lagoon Studio');
-    expect(draft.value('phones'), '+37491234567');
+    expect(draft.value('phones'), '91 234567');
+    expect(draft.value('phonesCountry'), 'AM');
     expect(draft.value('emails'), 'lilit@example.com');
     expect(draft.value('cardFormat'), 'vcard');
     await endApp(tester);

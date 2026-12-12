@@ -86,6 +86,9 @@ dependencies:
   # The camera's permission for Settings, read without asking: the plugin
   # the library already brings.
   zx_camera: ^0.1.1
+  # Phone numbers in Create: grouped as their country writes them, checked,
+  # and kept in E.164 (libphonenumber's data, in Dart; MIT).
+  phone_numbers_parser: ^9.2.6
 
 dev_dependencies:
   flutter_test:
