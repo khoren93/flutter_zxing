@@ -19,6 +19,7 @@ import 'package:zxscanner/platform/entry_links.dart';
 import 'package:zxscanner/platform/home_widgets.dart';
 import 'package:zxscanner/platform/import_sources.dart';
 import 'package:zxscanner/platform/location.dart';
+import 'package:zxscanner/platform/login_item.dart';
 import 'package:zxscanner/platform/pdf_font.dart';
 import 'package:zxscanner/platform/permissions.dart';
 import 'package:zxscanner/platform/scan_caller.dart';
@@ -65,6 +66,7 @@ Future<ProviderContainer> pumpApp(
   TakeShared? shared,
   ScreenArea? screenArea,
   DesktopMenu? desktopMenu,
+  LoginItem? loginItem,
   Location? location,
   Permissions? permissions,
   bool onboarded = true,
@@ -99,6 +101,7 @@ Future<ProviderContainer> pumpApp(
       desktopMenuProvider.overrideWithValue(
         desktopMenu ?? const NoDesktopMenu(),
       ),
+      loginItemProvider.overrideWithValue(loginItem ?? const NoLoginItem()),
       sharedFilesProvider.overrideWithValue(
         shared ?? () async => const <ImportFile>[],
       ),

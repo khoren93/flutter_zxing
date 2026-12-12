@@ -5339,5 +5339,49 @@
         "example": "50"
       }
     }
+  },
+  "settingsMenuBar": "Menu bar",
+  "@settingsMenuBar": {
+    "description": "Settings section on macOS: the app's icon in the menu bar and opening at login."
+  },
+  "settingsTray": "Tray",
+  "@settingsTray": {
+    "description": "Settings section on Windows and Linux: the app's icon in the tray (notification area) and opening at login."
+  },
+  "settingsMenuBarIcon": "Icon in the menu bar",
+  "@settingsMenuBarIcon": {
+    "description": "Settings switch (macOS): the app's icon in the menu bar. On, closing the window keeps the app running there."
+  },
+  "settingsTrayIcon": "Icon in the tray",
+  "@settingsTrayIcon": {
+    "description": "Settings switch (Windows, Linux): the app's icon in the tray. On, closing the window keeps the app running there."
+  },
+  "settingsMenuBarIconDetail": "Scan an area or the clipboard from it",
+  "@settingsMenuBarIconDetail": {
+    "description": "Line under the menu bar or tray icon switch."
+  },
+  "settingsOpenAtLogin": "Open at login",
+  "@settingsOpenAtLogin": {
+    "description": "Settings switch: the app starts when the user logs in to the computer."
+  },
+  "settingsOpenAtLoginMenuBar": "Starts quietly in the menu bar",
+  "@settingsOpenAtLoginMenuBar": {
+    "description": "Line under Open at login (macOS) while the menu bar icon is on: no window at login, only the icon."
+  },
+  "settingsOpenAtLoginTray": "Starts quietly in the tray",
+  "@settingsOpenAtLoginTray": {
+    "description": "Line under Open at login (Windows, Linux) while the tray icon is on: no window at login, only the icon."
+  },
+  "settingsOpenAtLoginWindow": "Opens its window when you log in",
+  "@settingsOpenAtLoginWindow": {
+    "description": "Line under Open at login while the menu bar or tray icon is off: the window opens at login."
+  },
+  "settingsOpenAtLoginApproval": "Allow it in System Settings › Login Items",
+  "@settingsOpenAtLoginApproval": {
+    "description": "Line under Open at login (macOS) when the system waits for the user to allow it; a tap opens that place."
+  },
+  "settingsOpenAtLoginSystem": "Turn it on in Settings › Apps › Startup",
+  "@settingsOpenAtLoginSystem": {
+    "description": "Line under Open at login on Windows (Store package), where Windows itself turns it on; a tap opens that page of Windows Settings."
   }
 }

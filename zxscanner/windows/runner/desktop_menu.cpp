@@ -1,13 +1,16 @@
 #include "desktop_menu.h"
 
+#include <appmodel.h>
 #include <flutter/standard_method_codec.h>
 #include <shellapi.h>
 #include <strsafe.h>
 #include <windowsx.h>
 
+#include <algorithm>
 #include <cstring>
 
 #include "resource.h"
+#include "utils.h"
 
 namespace {
 
@@ -74,6 +77,53 @@ std::wstring MenuLabel(std::wstring text) {
   return out;
 }
 
+// Open at login of a plain build: a value in the user's Run key, the
+// program with `--autostart`.
+constexpr wchar_t kRunKey[] =
+    L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+constexpr wchar_t kRunValue[] = L"ZXScanner";
+
+// The MSIX package has an identity. Its writes to the Run key would stay in
+// the package's own registry, so Windows starts it at login through the
+// package's startup task (msix_config in pubspec.yaml), which the user turns
+// on in Settings > Apps > Startup.
+bool IsPackaged() {
+  UINT32 length = 0;
+  return GetCurrentPackageFullName(&length, nullptr) !=
+         APPMODEL_ERROR_NO_PACKAGE;
+}
+
+bool RunsAtLogin() {
+  return RegGetValueW(HKEY_CURRENT_USER, kRunKey, kRunValue, RRF_RT_REG_SZ,
+                      nullptr, nullptr, nullptr) == ERROR_SUCCESS;
+}
+
+void SetRunsAtLogin(bool on) {
+  if (!on) {
+    RegDeleteKeyValueW(HKEY_CURRENT_USER, kRunKey, kRunValue);
+    return;
+  }
+  wchar_t path[MAX_PATH];
+  const DWORD length = GetModuleFileNameW(nullptr, path, MAX_PATH);
+  if (length == 0 || length >= MAX_PATH) {
+    return;
+  }
+  const std::wstring command =
+      L"\"" + std::wstring(path, length) + L"\" --autostart";
+  RegSetKeyValueW(HKEY_CURRENT_USER, kRunKey, kRunValue, REG_SZ,
+                  command.c_str(),
+                  static_cast<DWORD>((command.size() + 1) * sizeof(wchar_t)));
+}
+
+flutter::EncodableValue LoginStatus() {
+  const char* state =
+      IsPackaged() ? "bySystem" : (RunsAtLogin() ? "on" : "off");
+  return flutter::EncodableValue(flutter::EncodableMap{
+      {flutter::EncodableValue("available"), flutter::EncodableValue(true)},
+      {flutter::EncodableValue("state"), flutter::EncodableValue(state)},
+  });
+}
+
 HICON LoadAppIcon(int width_metric, int height_metric) {
   return static_cast<HICON>(LoadImageW(
       GetModuleHandle(nullptr), MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
@@ -86,6 +136,10 @@ HICON LoadAppIcon(int width_metric, int height_metric) {
 DesktopMenu::DesktopMenu(flutter::BinaryMessenger* messenger, HWND window)
     : window_(window),
       taskbar_created_(RegisterWindowMessageW(L"TaskbarCreated")) {
+  const std::vector<std::string> arguments = GetCommandLineArguments();
+  at_login_ = std::find(arguments.begin(), arguments.end(), "--autostart") !=
+              arguments.end();
+  start_hidden_ = at_login_;
   icon_ = LoadAppIcon(SM_CXSMICON, SM_CYSMICON);
   large_icon_ = LoadAppIcon(SM_CXICON, SM_CYICON);
   channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
@@ -100,12 +154,7 @@ DesktopMenu::DesktopMenu(flutter::BinaryMessenger* messenger, HWND window)
 
 DesktopMenu::~DesktopMenu() {
   channel_->SetMethodCallHandler(nullptr);
-  if (shown_) {
-    NOTIFYICONDATAW data = {sizeof(data)};
-    data.hWnd = window_;
-    data.uID = kIconId;
-    Shell_NotifyIconW(NIM_DELETE, &data);
-  }
+  RemoveIcon();
   if (scan_area_key_) {
     UnregisterHotKey(window_, kScanAreaKey);
   }
@@ -136,15 +185,45 @@ void DesktopMenu::Handle(
         }
       }
     }
-    if (!shown_) {
-      shown_ = AddIcon();
+    if (!started_) {
+      started_ = true;
       RegisterKeys();
     }
+    PlaceIcon();
+    if (start_hidden_) {
+      // Started at login: with no icon to open it from, the window shows.
+      start_hidden_ = false;
+      if (!shown_) {
+        OpenWindow();
+      }
+    }
     result->Success(flutter::EncodableValue(flutter::EncodableMap{
-        {flutter::EncodableValue("tray"), flutter::EncodableValue(shown_)},
+        {flutter::EncodableValue("tray"),
+         flutter::EncodableValue(shown_ || !icon_on_)},
         {flutter::EncodableValue("keys"),
          flutter::EncodableValue(scan_area_key_ && clipboard_key_)},
     }));
+  } else if (method == "icon") {
+    if (const auto* on = std::get_if<bool>(args)) {
+      icon_on_ = *on;
+    }
+    if (started_) {
+      PlaceIcon();
+    }
+    result->Success();
+  } else if (method == "login") {
+    result->Success(LoginStatus());
+  } else if (method == "setLogin") {
+    if (const auto* on = std::get_if<bool>(args)) {
+      if (!IsPackaged()) {
+        SetRunsAtLogin(*on);
+      }
+    }
+    result->Success(LoginStatus());
+  } else if (method == "loginSettings") {
+    ShellExecuteW(nullptr, L"open", L"ms-settings:startupapps", nullptr,
+                  nullptr, SW_SHOWNORMAL);
+    result->Success();
   } else if (method == "recent") {
     recent_.clear();
     if (const auto* list = std::get_if<flutter::EncodableList>(args)) {
@@ -195,6 +274,29 @@ bool DesktopMenu::AddIcon() {
   return true;
 }
 
+void DesktopMenu::RemoveIcon() {
+  if (!shown_) {
+    return;
+  }
+  NOTIFYICONDATAW data = {sizeof(data)};
+  data.hWnd = window_;
+  data.uID = kIconId;
+  Shell_NotifyIconW(NIM_DELETE, &data);
+  shown_ = false;
+  for_notification_ = false;
+}
+
+void DesktopMenu::PlaceIcon() {
+  if (icon_on_) {
+    for_notification_ = false;
+    if (!shown_) {
+      shown_ = AddIcon();
+    }
+  } else if (shown_ && !for_notification_) {
+    RemoveIcon();
+  }
+}
+
 // Ctrl+Alt+S and Ctrl+Alt+V over any app; a key another app holds stays
 // out of the menu.
 void DesktopMenu::RegisterKeys() {
@@ -206,6 +308,11 @@ void DesktopMenu::RegisterKeys() {
 }
 
 bool DesktopMenu::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
+  if (message == WM_CLOSE && shown_ && !for_notification_ && !quitting_) {
+    // The app stays in the tray.
+    ShowWindow(window_, SW_HIDE);
+    return true;
+  }
   if (message == WM_HOTKEY) {
     const int key = static_cast<int>(wparam);
     if (key == kScanAreaKey) {
@@ -230,6 +337,16 @@ bool DesktopMenu::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
         if (!notified_id_.empty()) {
           channel_->InvokeMethod(
               "open", std::make_unique<flutter::EncodableValue>(notified_id_));
+        }
+        if (for_notification_) {
+          RemoveIcon();
+        }
+        break;
+      case NIN_BALLOONHIDE:
+      case NIN_BALLOONTIMEOUT:
+        // The icon that came only for the notification goes with it.
+        if (for_notification_) {
+          RemoveIcon();
         }
         break;
     }
@@ -323,6 +440,7 @@ void DesktopMenu::Run(UINT id) {
     case kQuit:
       // Closed after this call: closing the window ends the app and this
       // menu with it.
+      quitting_ = true;
       PostMessage(window_, WM_CLOSE, 0, 0);
       return;
   }
@@ -343,9 +461,14 @@ void DesktopMenu::Command(const std::string& name) {
 }
 
 // A balloon from the tray icon; Windows 10 and 11 show it as a toast. A
-// click opens the code.
+// click opens the code. While the icon is off, it comes for the balloon
+// and goes with it.
 void DesktopMenu::Notify(const std::wstring& title, const std::wstring& body,
                          const std::string& id) {
+  if (!shown_ && started_) {
+    shown_ = AddIcon();
+    for_notification_ = shown_;
+  }
   if (!shown_) {
     return;
   }

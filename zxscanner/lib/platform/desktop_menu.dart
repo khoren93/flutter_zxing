@@ -142,8 +142,14 @@ abstract interface class DesktopMenu {
   Stream<String> get mineOpened;
 
   /// Shows the item and turns on the keys; tells what of them the system
-  /// gave.
+  /// gave. The item stays out while [setIcon] has it off.
   Future<DesktopMenuStatus> show(DesktopMenuTexts texts);
+
+  /// Icon in the menu bar (the tray): on, the item shows and closing the
+  /// window keeps the app running in it, with its keys; off, the item goes
+  /// and closing the window quits. The keys work either way while the app
+  /// runs. Sent before [show] too, so an icon that is off never flashes.
+  Future<void> setIcon({required bool on});
 
   /// The last codes, newest first.
   Future<void> setRecent(List<RecentCode> codes);
@@ -216,6 +222,10 @@ class ChannelDesktopMenu implements DesktopMenu {
       );
 
   @override
+  Future<void> setIcon({required bool on}) =>
+      _channel.invokeMethod<void>('icon', on);
+
+  @override
   Future<void> setRecent(List<RecentCode> codes) => _channel.invokeMethod<void>(
     'recent',
     <Map<String, String>>[for (final RecentCode c in codes) c.toMap()],
@@ -258,6 +268,9 @@ class NoDesktopMenu implements DesktopMenu {
   @override
   Future<DesktopMenuStatus> show(DesktopMenuTexts texts) async =>
       DesktopMenuStatus.none;
+
+  @override
+  Future<void> setIcon({required bool on}) async {}
 
   @override
   Future<void> setRecent(List<RecentCode> codes) async {}

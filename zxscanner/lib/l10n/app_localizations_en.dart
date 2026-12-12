@@ -3939,4 +3939,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String fileTooLarge(String file, int size) {
     return '$file is larger than $size MB, the most ZXScanner reads.';
   }
+
+  @override
+  String get settingsMenuBar => 'Menu bar';
+
+  @override
+  String get settingsTray => 'Tray';
+
+  @override
+  String get settingsMenuBarIcon => 'Icon in the menu bar';
+
+  @override
+  String get settingsTrayIcon => 'Icon in the tray';
+
+  @override
+  String get settingsMenuBarIconDetail =>
+      'Scan an area or the clipboard from it';
+
+  @override
+  String get settingsOpenAtLogin => 'Open at login';
+
+  @override
+  String get settingsOpenAtLoginMenuBar => 'Starts quietly in the menu bar';
+
+  @override
+  String get settingsOpenAtLoginTray => 'Starts quietly in the tray';
+
+  @override
+  String get settingsOpenAtLoginWindow => 'Opens its window when you log in';
+
+  @override
+  String get settingsOpenAtLoginApproval =>
+      'Allow it in System Settings › Login Items';
+
+  @override
+  String get settingsOpenAtLoginSystem =>
+      'Turn it on in Settings › Apps › Startup';
 }

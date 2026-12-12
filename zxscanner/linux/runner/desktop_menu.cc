@@ -1,5 +1,7 @@
 #include "desktop_menu.h"
 
+#include <glib/gstdio.h>
+
 #include <cstring>
 
 #if defined(HAVE_AYATANA_APPINDICATOR)
@@ -45,6 +47,10 @@ struct _DesktopMenu {
   GPtrArray* mine_ids;
   gboolean shown;
   gboolean keys;
+  // Icon in the tray, as the Dart side last sent it.
+  gboolean icon_on;
+  // Started at login: the window waits for `show`.
+  gboolean start_hidden;
   gchar* icon_dir;
   gchar* icon_path;
 #ifdef HAVE_INDICATOR
@@ -372,11 +378,133 @@ static void add_indicator(DesktopMenu* self) {
       APP_INDICATOR_CATEGORY_APPLICATION_STATUS,
       self->icon_dir != nullptr ? self->icon_dir : "");
   app_indicator_set_title(self->indicator, "ZXScanner");
-  app_indicator_set_status(self->indicator, APP_INDICATOR_STATUS_ACTIVE);
+}
+
+// The icon shows while Icon in the tray is on; off, it is passive (hidden).
+static void place_icon(DesktopMenu* self) {
+  if (self->indicator != nullptr) {
+    app_indicator_set_status(self->indicator,
+                             self->icon_on ? APP_INDICATOR_STATUS_ACTIVE
+                                           : APP_INDICATOR_STATUS_PASSIVE);
+  }
+}
+
+static gboolean icon_shown(DesktopMenu* self) {
+  return self->indicator != nullptr && self->icon_on;
 }
 #else
 static void rebuild(DesktopMenu* self) {}
+static void place_icon(DesktopMenu* self) {}
+static gboolean icon_shown(DesktopMenu* self) { return FALSE; }
 #endif
+
+// Closing the window while the icon is in the tray hides it: the app keeps
+// running there. Quit ends the app without this.
+static gboolean delete_cb(GtkWidget* widget, GdkEvent* event,
+                          gpointer user_data) {
+  DesktopMenu* self = ZXS_DESKTOP_MENU(user_data);
+  if (!icon_shown(self)) {
+    return FALSE;
+  }
+  gtk_widget_hide(widget);
+  return TRUE;
+}
+
+// Open at login ------------------------------------------------------------
+
+static gboolean in_flatpak() {
+  return g_file_test("/.flatpak-info", G_FILE_TEST_EXISTS);
+}
+
+// The XDG autostart entry. In a Snap this is the snap's own config folder,
+// which snapd reads for the app's `autostart` (snapcraft.yaml); in a
+// Flatpak it is the sandbox's, kept only to remember the choice: the
+// Background portal makes the entry the desktop reads.
+static gchar* autostart_path() {
+  return g_build_filename(g_get_user_config_dir(), "autostart",
+                          APPLICATION_ID ".desktop", nullptr);
+}
+
+// Asks the Background portal to start the app at login, or not.
+static void request_background(DesktopMenu* self, gboolean on) {
+  if (self->bus == nullptr) {
+    return;
+  }
+  GVariantBuilder options;
+  g_variant_builder_init(&options, G_VARIANT_TYPE("a{sv}"));
+  g_variant_builder_add(&options, "{sv}", "reason",
+                        g_variant_new_string("Open at login"));
+  g_variant_builder_add(&options, "{sv}", "autostart",
+                        g_variant_new_boolean(on));
+  const gchar* command[] = {"zxscanner", "--autostart", nullptr};
+  g_variant_builder_add(&options, "{sv}", "commandline",
+                        g_variant_new_strv(command, -1));
+  g_dbus_connection_call(
+      self->bus, "org.freedesktop.portal.Desktop",
+      "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Background",
+      "RequestBackground", g_variant_new("(sa{sv})", "", &options), nullptr,
+      G_DBUS_CALL_FLAGS_NONE, -1, nullptr, nullptr, nullptr);
+}
+
+static gboolean runs_at_login() {
+  g_autofree gchar* path = autostart_path();
+  return g_file_test(path, G_FILE_TEST_EXISTS);
+}
+
+static void set_runs_at_login(DesktopMenu* self, gboolean on) {
+  g_autofree gchar* path = autostart_path();
+  if (in_flatpak()) {
+    request_background(self, on);
+  }
+  if (!on) {
+    g_remove(path);
+    return;
+  }
+  g_autofree gchar* exec = nullptr;
+  if (in_flatpak() || g_getenv("SNAP") != nullptr) {
+    exec = g_strdup("zxscanner --autostart");
+  } else {
+    g_autofree gchar* program = g_file_read_link("/proc/self/exe", nullptr);
+    if (program == nullptr) {
+      return;
+    }
+    // Quoted as the Desktop Entry spec asks; its backslash is itself
+    // written twice in the file.
+    GString* quoted = g_string_new("\"");
+    for (const gchar* c = program; *c != '\0'; c++) {
+      if (*c == '\\') {
+        g_string_append(quoted, "\\\\\\\\");
+      } else if (strchr("\"`$", *c) != nullptr) {
+        g_string_append(quoted, "\\\\");
+        g_string_append_c(quoted, *c);
+      } else {
+        g_string_append_c(quoted, *c);
+      }
+    }
+    g_string_append(quoted, "\" --autostart");
+    exec = g_string_free(quoted, FALSE);
+  }
+  g_autofree gchar* dir = g_path_get_dirname(path);
+  g_mkdir_with_parents(dir, 0700);
+  g_autofree gchar* entry = g_strdup_printf(
+      "[Desktop Entry]\n"
+      "Type=Application\n"
+      "Name=ZXScanner\n"
+      "Icon=" APPLICATION_ID "\n"
+      "Exec=%s\n"
+      "Terminal=false\n"
+      "X-GNOME-Autostart-enabled=true\n",
+      exec);
+  g_file_set_contents(path, entry, -1, nullptr);
+}
+
+static FlValue* login_status() {
+  FlValue* status = fl_value_new_map();
+  fl_value_set_string_take(status, "available", fl_value_new_bool(TRUE));
+  fl_value_set_string_take(status, "state",
+                           fl_value_new_string(runs_at_login() ? "on" : "off"));
+  return status;
+}
 
 // Notifications ------------------------------------------------------------
 
@@ -484,7 +612,15 @@ static void show(DesktopMenu* self, FlValue* args) {
     add_indicator(self);
 #endif
   }
+  place_icon(self);
   rebuild(self);
+  if (self->start_hidden) {
+    // Started at login: with no icon to open it from, the window shows.
+    self->start_hidden = FALSE;
+    if (!icon_shown(self)) {
+      gtk_widget_show(GTK_WIDGET(self->window));
+    }
+  }
 }
 
 static void set_recent(DesktopMenu* self, FlValue* args) {
@@ -534,6 +670,24 @@ static void method_call_cb(FlMethodChannel* channel, FlMethodCall* call,
     fl_value_set_string_take(reply, "tray", fl_value_new_bool(tray));
     fl_value_set_string_take(reply, "keys", fl_value_new_bool(self->keys));
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(reply));
+  } else if (strcmp(method, "icon") == 0) {
+    if (args != nullptr && fl_value_get_type(args) == FL_VALUE_TYPE_BOOL) {
+      self->icon_on = fl_value_get_bool(args);
+    }
+    place_icon(self);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (strcmp(method, "login") == 0) {
+    g_autoptr(FlValue) status = login_status();
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(status));
+  } else if (strcmp(method, "setLogin") == 0) {
+    if (args != nullptr && fl_value_get_type(args) == FL_VALUE_TYPE_BOOL) {
+      set_runs_at_login(self, fl_value_get_bool(args));
+    }
+    g_autoptr(FlValue) status = login_status();
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(status));
+  } else if (strcmp(method, "loginSettings") == 0) {
+    // Linux has no one place for it: nothing to open.
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else if (strcmp(method, "recent") == 0) {
     set_recent(self, args);
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
@@ -585,6 +739,7 @@ static void desktop_menu_class_init(DesktopMenuClass* klass) {
 }
 
 static void desktop_menu_init(DesktopMenu* self) {
+  self->icon_on = TRUE;
   self->texts = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
   self->recent_titles = g_ptr_array_new_with_free_func(g_free);
   self->recent_texts = g_ptr_array_new_with_free_func(g_free);
@@ -594,10 +749,24 @@ static void desktop_menu_init(DesktopMenu* self) {
                                       g_free);
 }
 
-DesktopMenu* desktop_menu_new(FlBinaryMessenger* messenger, GtkWindow* window) {
+gboolean desktop_menu_at_login(gchar** arguments) {
+  for (gchar** argument = arguments; argument != nullptr && *argument != nullptr;
+       argument++) {
+    if (g_strcmp0(*argument, "--autostart") == 0) {
+      return TRUE;
+    }
+  }
+  return FALSE;
+}
+
+DesktopMenu* desktop_menu_new(FlBinaryMessenger* messenger, GtkWindow* window,
+                              gboolean at_login) {
   DesktopMenu* self =
       ZXS_DESKTOP_MENU(g_object_new(desktop_menu_get_type(), nullptr));
   self->window = window;
+  self->start_hidden = at_login;
+  // The menu goes with the window, and the handler with them.
+  g_signal_connect(window, "delete-event", G_CALLBACK(delete_cb), self);
   write_icon(self);
 
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();

@@ -40,7 +40,11 @@ bool FlutterWindow::OnCreate() {
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
-    this->Show();
+    // At login the app starts quietly in the tray: DesktopMenu shows the
+    // window only when the tray icon is off.
+    if (!desktop_menu_ || !desktop_menu_->LaunchedAtLogin()) {
+      this->Show();
+    }
   });
 
   // Flutter can complete the first frame before the "show window" callback is

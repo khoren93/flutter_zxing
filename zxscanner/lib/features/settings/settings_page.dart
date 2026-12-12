@@ -11,6 +11,7 @@ import '../../app/preferences.dart';
 import '../../app/routes.dart';
 import '../../app/version.dart';
 import '../../platform/capabilities.dart';
+import '../../platform/desktop_menu.dart';
 import '../../platform/system_actions.dart';
 import '../../ui/controls.dart';
 import '../../ui/dropdown.dart';
@@ -23,6 +24,7 @@ import '../../ui/tokens.dart';
 import '../scan/code_formats.dart';
 import '../scan/scan_behaviour.dart';
 import 'lock.dart';
+import 'menu_bar.dart';
 import 'online.dart';
 import 'privacy.dart';
 import 'settings_scaffold.dart';
@@ -31,11 +33,11 @@ import 'sync_page.dart';
 
 /// Settings, one page (board ZxsSettingsMain): what changes often is right
 /// here, the rest one step deeper.
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
     return SettingsScaffold(
       title: l10n.settings,
@@ -46,6 +48,11 @@ class SettingsPage extends StatelessWidget {
         const SizedBox(height: space4),
         ZxSectionLabel(l10n.settingsAppearance),
         const AppearanceGroup(),
+        // The menu bar item or the tray icon: computers only.
+        if (ref.watch(desktopMenuProvider).supported) ...<Widget>[
+          const SizedBox(height: space4),
+          const MenuBarGroup(),
+        ],
         const SizedBox(height: space4),
         ZxSectionLabel(l10n.settingsPrivacyData),
         const PrivacyDataGroup(),

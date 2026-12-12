@@ -15,13 +15,18 @@ struct _MyApplication {
   // Hands the command lines of later launches to Dart (LaterLaunches in
   // lib/platform/entry_links.dart).
   FlMethodChannel* entry_channel;
+  // Started at login (`--autostart`): the window waits for the tray menu,
+  // which shows it only when the tray icon is off.
+  gboolean at_login;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
-  gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
+  if (!self->at_login) {
+    gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
+  }
 }
 
 // Implements GApplication::activate.
@@ -34,6 +39,7 @@ static void my_application_activate(GApplication* application) {
     return;
   }
 
+  self->at_login = desktop_menu_at_login(self->dart_entrypoint_arguments);
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   self->window = window;
@@ -76,7 +82,8 @@ static void my_application_activate(GApplication* application) {
   // The tray icon, the system-wide keys and the notifications; they go
   // with the window.
   DesktopMenu* desktop_menu = desktop_menu_new(
-      fl_engine_get_binary_messenger(fl_view_get_engine(view)), window);
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)), window,
+      self->at_login);
   g_object_set_data_full(G_OBJECT(window), "zxscanner-desktop-menu",
                          desktop_menu, g_object_unref);
 

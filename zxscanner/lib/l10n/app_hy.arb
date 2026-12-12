@@ -1091,5 +1091,16 @@
   "scanOrReadFrom": "Կամ կարդացեք կոդը",
   "scanPhotoOrFile": "Լուսանկար կամ ֆայլ",
   "menuMyCodes": "Իմ կոդերը",
-  "fileTooLarge": "{file} ֆայլը {size} ՄԲ-ից մեծ է․ ZXScanner-ը ավելի մեծ ֆայլեր չի կարդում։"
+  "fileTooLarge": "{file} ֆայլը {size} ՄԲ-ից մեծ է․ ZXScanner-ը ավելի մեծ ֆայլեր չի կարդում։",
+  "settingsMenuBar": "Ընտրացանկի տող",
+  "settingsTray": "Համակարգային սկուտեղ",
+  "settingsMenuBarIcon": "Պատկերակ ընտրացանկի տողում",
+  "settingsTrayIcon": "Պատկերակ համակարգային սկուտեղում",
+  "settingsMenuBarIconDetail": "Սկանավորեք դրանից էկրանի հատվածը կամ սեղմատախտակը",
+  "settingsOpenAtLogin": "Բացել մուտք գործելիս",
+  "settingsOpenAtLoginMenuBar": "Լուռ գործարկվում է ընտրացանկի տողում",
+  "settingsOpenAtLoginTray": "Լուռ գործարկվում է համակարգային սկուտեղում",
+  "settingsOpenAtLoginWindow": "Բացում է իր պատուհանը համակարգ մուտք գործելիս",
+  "settingsOpenAtLoginApproval": "Թույլատրեք Համակարգի կարգավորումներ › Մուտքի տարրեր բաժնում",
+  "settingsOpenAtLoginSystem": "Միացրեք Կարգավորումներ › Հավելվածներ › Գործարկում բաժնում"
 }

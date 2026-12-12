@@ -12,6 +12,7 @@ import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/history.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/settings/lock.dart';
+import 'package:zxscanner/features/settings/menu_bar.dart';
 import 'package:zxscanner/platform/desktop_menu.dart';
 
 import '../support/app.dart';
@@ -28,6 +29,9 @@ class FakeDesktopMenu implements DesktopMenu {
       StreamController<String>.broadcast();
   final StreamController<String> mineIn = StreamController<String>.broadcast();
   DesktopMenuTexts? texts;
+
+  /// Each call in order: `icon:true`, `show` and so on.
+  final List<String> calls = <String>[];
   List<RecentCode> recent = <RecentCode>[];
   List<MenuCode> mine = <MenuCode>[];
   final List<(String, String, String?)> notes = <(String, String, String?)>[];
@@ -46,9 +50,13 @@ class FakeDesktopMenu implements DesktopMenu {
 
   @override
   Future<DesktopMenuStatus> show(DesktopMenuTexts texts) async {
+    calls.add('show');
     this.texts = texts;
     return const DesktopMenuStatus(tray: true, keys: true);
   }
+
+  @override
+  Future<void> setIcon({required bool on}) async => calls.add('icon:$on');
 
   @override
   Future<void> setRecent(List<RecentCode> codes) async => recent = codes;
@@ -112,6 +120,19 @@ void main() {
   }
 
   Uint8List bytes(String name) => Uint8List.fromList(utf8.encode(name));
+
+  testWidgets('Icon in the menu bar goes to the menu first and on change', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await app(tester, FakeScreenArea());
+    // On by default, and sent before the menu shows: no flash of an icon
+    // that is off.
+    expect(menu.calls.take(2), <String>['icon:true', 'show']);
+    c.read(menuBarIconProvider.notifier).setOn(on: false);
+    await tester.pump();
+    expect(menu.calls.last, 'icon:false');
+    await closeApp(tester);
+  });
 
   testWidgets('the recent codes fold repeats, as History does', (
     WidgetTester tester,
