@@ -21,7 +21,7 @@ import '../../support/app.dart';
 import 'create_page_test.dart' show field, open, path, type;
 import 'my_code_test.dart' show addMine, tapLabel;
 import 'samples.dart';
-import 'style_test.dart' show endApp;
+import 'style_test.dart' show endApp, openStyle, preset;
 
 CodeDesign designOf(WidgetTester tester) =>
     tester.state<CreateFormPageState>(find.byType(CreateFormPage)).design;
@@ -94,6 +94,9 @@ void main() {
     expect(d.logo?.round, isTrue);
     expect(FrameTemplate.of(d), FrameTemplate.profile);
     expect(d.frame?.below, '@your_name');
+    // Soft, as Telegram's own: rounded modules and eyes.
+    expect(d.modules, ModuleShape.rounded);
+    expect(d.eyes, FinderShape.rounded);
 
     await type(tester, field('link', 'value'), 'durov');
     d = designOf(tester);
@@ -114,6 +117,28 @@ void main() {
     await tester.tap(serviceTile('Spotify'));
     await tester.pumpAndSettle();
     expect(designOf(tester), const CodeDesign());
+    await endApp(tester);
+  });
+
+  testWidgets('a ready style keeps the logo and the card of the code', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(tester);
+    await open(tester, c, createKindsPath);
+    await tester.ensureVisible(find.bySemanticsLabel('Telegram'));
+    await tester.tap(find.bySemanticsLabel('Telegram'));
+    await tester.pumpAndSettle();
+    await openStyle(tester);
+    await preset(tester, 'Dots');
+    await preset(tester, 'Studio');
+    await tester.tap(find.bySemanticsLabel('Done'));
+    await tester.pumpAndSettle();
+    final CodeDesign d = designOf(tester);
+    // Studio's shapes; its own logo does not replace the code's.
+    expect(d.modules, ModuleShape.circle);
+    expect(d.eyes, FinderShape.rounded);
+    expect(d.logo?.sign, LogoSign.telegram);
+    expect(FrameTemplate.of(d), FrameTemplate.profile);
     await endApp(tester);
   });
 
@@ -175,11 +200,11 @@ void main() {
       'Wi‑Fi',
       'Contact',
       'Email',
+      'Phone',
+      'SMS',
       'Payment',
       'Event',
       'Location',
-      'Phone',
-      'SMS',
       'Product',
     ];
     final List<Offset> at = <Offset>[
@@ -192,6 +217,10 @@ void main() {
     expect(at[8].dy, greaterThan(at[4].dy));
     expect(at[8].dx, at[0].dx);
     expect(at[11].dy, at[8].dy);
+    // Phone and SMS right of Email.
+    expect(at[6].dy, at[5].dy);
+    expect(at[7].dy, at[5].dy);
+    expect(at[6].dx, greaterThan(at[5].dx));
 
     await tester.ensureVisible(
       find.byKey(const ValueKey<String>('create-app')),

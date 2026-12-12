@@ -31,7 +31,7 @@ ScannerIconData serviceIcon(LinkService service) =>
 const double profileLogoSize = 0.2;
 
 /// A new code of [service] made to look like the service's own profile
-/// code: [base] (the default style, or the classic one) with the
+/// code: [base] (the default style; Soft instead of the classic one) with the
 /// service's round logo in the middle and a profile card with [caption],
 /// the handle, under the code. Colours, shapes and error correction of
 /// [base] stay. [base] itself when the app has no logo for [service].
@@ -44,10 +44,14 @@ CodeDesign servicePreset(
   if (sign == null) {
     return base;
   }
-  return base.copyWith(
+  // Rounded modules and eyes, as Telegram's own profile code.
+  final CodeDesign look = base == const CodeDesign()
+      ? builtInDesigns['Soft']!
+      : base;
+  return look.copyWith(
     logo: () => LogoDesign(
       sign: sign,
-      size: base.logo?.size ?? profileLogoSize,
+      size: look.logo?.size ?? profileLogoSize,
       round: true,
       // In the code's colour, as messengers draw it on their profile codes;
       // another colour is picked in Style.

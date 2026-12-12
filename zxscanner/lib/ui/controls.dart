@@ -81,10 +81,13 @@ class ZxSwitch extends StatelessWidget {
 /// One choice of a [ZxSegmented].
 @immutable
 final class ZxSegment<T> {
-  const ZxSegment(this.value, this.label);
+  const ZxSegment(this.value, this.label, {this.icon});
 
   final T value;
   final String label;
+
+  /// Before the label.
+  final ScannerIconData? icon;
 }
 
 /// A few choices side by side in a pill: the current one is ink.
@@ -140,7 +143,9 @@ class ZxSegmented<T> extends StatelessWidget {
                       duration: motion(context, motionFast),
                       curve: easeStandard,
                       height: 36,
-                      padding: const EdgeInsets.symmetric(horizontal: space3),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: s.icon == null ? space3 : space2,
+                      ),
                       alignment: Alignment.center,
                       decoration: ShapeDecoration(
                         color: on
@@ -150,14 +155,30 @@ class ZxSegmented<T> extends StatelessWidget {
                                   : c.raised.withValues(alpha: 0)),
                         shape: const StadiumBorder(),
                       ),
-                      child: Text(
-                        s.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: zx.text.row.copyWith(
-                          fontSize: 14,
-                          color: on ? c.raised : c.ink,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          if (s.icon
+                              case final ScannerIconData icon) ...<Widget>[
+                            ScannerIcon(
+                              icon,
+                              size: 16,
+                              color: on ? c.raised : c.ink,
+                            ),
+                            const SizedBox(width: 5),
+                          ],
+                          Flexible(
+                            child: Text(
+                              s.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: zx.text.row.copyWith(
+                                fontSize: 14,
+                                color: on ? c.raised : c.ink,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     );
                   },
@@ -165,6 +186,97 @@ class ZxSegmented<T> extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A few choices as tiles sharing the width, each a picture over its
+/// name, such as the shapes of a code's modules: the chosen one outlined
+/// in ink.
+class ZxPictureChoice<T> extends StatelessWidget {
+  const ZxPictureChoice({
+    required this.segments,
+    required this.value,
+    required this.onChanged,
+    this.semanticLabel,
+    super.key,
+  });
+
+  /// The choices; each needs its [ZxSegment.icon], the picture.
+  final List<ZxSegment<T>> segments;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  /// What is chosen, for screen readers.
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxColors c = zx.colors;
+    return Semantics(
+      role: SemanticsRole.radioGroup,
+      label: semanticLabel,
+      child: Row(
+        children: <Widget>[
+          for (final (int i, ZxSegment<T> s) in segments.indexed) ...<Widget>[
+            if (i > 0) const SizedBox(width: space2),
+            Expanded(
+              child: Tappable(
+                onTap: () => onChanged(s.value),
+                selected: s.value == value,
+                semanticLabel: s.label,
+                excludeChildSemantics: true,
+                focusRadius: BorderRadius.circular(radiusMd),
+                builder: (BuildContext context, TapState state) {
+                  final bool on = s.value == value;
+                  return AnimatedContainer(
+                    duration: motion(context, motionFast),
+                    curve: easeStandard,
+                    height: 76,
+                    padding: const EdgeInsets.symmetric(horizontal: space2),
+                    decoration: BoxDecoration(
+                      color: state.hovered
+                          ? Color.alphaBlend(
+                              c.ink.withValues(alpha: 0.04),
+                              c.raised,
+                            )
+                          : c.raised,
+                      borderRadius: BorderRadius.circular(radiusMd),
+                      border: Border.all(
+                        color: on ? c.ink : c.line,
+                        width: on ? 2 : zx.edgeWidth,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        if (s.icon case final ScannerIconData icon)
+                          ScannerIcon(
+                            icon,
+                            size: 28,
+                            color: on ? c.ink : c.inkMuted,
+                          ),
+                        const SizedBox(height: 6),
+                        Text(
+                          s.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: zx.text.row.copyWith(
+                            fontSize: 13,
+                            color: c.ink,
+                            fontWeight: on ? FontWeight.w600 : null,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

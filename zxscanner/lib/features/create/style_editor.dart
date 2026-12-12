@@ -204,7 +204,7 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
                 _PresetTile(
                   name: s.row.name,
                   design: s.design,
-                  selected: _same(s.design, d),
+                  selected: _same(_apply(s.design), d),
                   onTap: () => _set(_apply(s.design)),
                 ),
               for (final MapEntry<String, CodeDesign> e
@@ -212,7 +212,7 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
                 _PresetTile(
                   name: e.key,
                   design: e.value,
-                  selected: _same(e.value, d),
+                  selected: _same(_apply(e.value), d),
                   onTap: () => _set(_apply(e.value)),
                 ),
               _PresetTile(
@@ -235,10 +235,26 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
         const SizedBox(height: space3),
         ZxSegmented<StylePart>(
           segments: <ZxSegment<StylePart>>[
-            ZxSegment<StylePart>(StylePart.shape, l.createStyleShape),
-            ZxSegment<StylePart>(StylePart.colour, l.createStyleColour),
-            ZxSegment<StylePart>(StylePart.logo, l.createStyleLogo),
-            ZxSegment<StylePart>(StylePart.frame, l.createStyleFrame),
+            ZxSegment<StylePart>(
+              StylePart.shape,
+              l.createStyleShape,
+              icon: ZxIcons.qr,
+            ),
+            ZxSegment<StylePart>(
+              StylePart.colour,
+              l.createStyleColour,
+              icon: ZxIcons.palette,
+            ),
+            ZxSegment<StylePart>(
+              StylePart.logo,
+              l.createStyleLogo,
+              icon: ZxIcons.logo,
+            ),
+            ZxSegment<StylePart>(
+              StylePart.frame,
+              l.createStyleFrame,
+              icon: ZxIcons.frame,
+            ),
           ],
           value: _part,
           onChanged: (StylePart p) => setState(() => _part = p),
@@ -265,10 +281,14 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
   }
 
   /// A preset keeps the frame's text of this code: it is the code's own.
+  /// So are the logo, and the frame when the preset has none: a preset
+  /// changes the look, not what the code shows.
   CodeDesign _apply(CodeDesign style) {
     // The error correction is the code's own too.
     final CodeDesign preset = style.copyWith(
       errorCorrection: () => d.errorCorrection,
+      logo: () => d.logo ?? style.logo,
+      frame: () => style.frame ?? d.frame,
     );
     final FrameDesign? frame = d.frame;
     if (frame == null || !frame.hasText) {
@@ -298,11 +318,24 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
     return <Widget>[
       CreateLabelled(
         label: l.createModules,
-        child: ZxSegmented<ModuleShape>(
+        child: ZxPictureChoice<ModuleShape>(
+          semanticLabel: l.createModules,
           segments: <ZxSegment<ModuleShape>>[
-            ZxSegment<ModuleShape>(ModuleShape.square, l.createShapeSquare),
-            ZxSegment<ModuleShape>(ModuleShape.rounded, l.createShapeRounded),
-            ZxSegment<ModuleShape>(ModuleShape.circle, l.createShapeDots),
+            ZxSegment<ModuleShape>(
+              ModuleShape.square,
+              l.createShapeSquare,
+              icon: ZxIcons.modulesSquare,
+            ),
+            ZxSegment<ModuleShape>(
+              ModuleShape.rounded,
+              l.createShapeRounded,
+              icon: ZxIcons.modulesRounded,
+            ),
+            ZxSegment<ModuleShape>(
+              ModuleShape.circle,
+              l.createShapeDots,
+              icon: ZxIcons.modulesDots,
+            ),
           ],
           value: d.modules,
           onChanged: (ModuleShape s) => _set(d.copyWith(modules: s)),
@@ -311,11 +344,24 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
       const SizedBox(height: space4),
       CreateLabelled(
         label: l.createEyes,
-        child: ZxSegmented<FinderShape>(
+        child: ZxPictureChoice<FinderShape>(
+          semanticLabel: l.createEyes,
           segments: <ZxSegment<FinderShape>>[
-            ZxSegment<FinderShape>(FinderShape.square, l.createShapeSquare),
-            ZxSegment<FinderShape>(FinderShape.rounded, l.createShapeRounded),
-            ZxSegment<FinderShape>(FinderShape.circle, l.createShapeCircle),
+            ZxSegment<FinderShape>(
+              FinderShape.square,
+              l.createShapeSquare,
+              icon: ZxIcons.eyeSquare,
+            ),
+            ZxSegment<FinderShape>(
+              FinderShape.rounded,
+              l.createShapeRounded,
+              icon: ZxIcons.eyeRounded,
+            ),
+            ZxSegment<FinderShape>(
+              FinderShape.circle,
+              l.createShapeCircle,
+              icon: ZxIcons.eyeCircle,
+            ),
           ],
           value: d.eyes,
           onChanged: (FinderShape s) => _set(d.copyWith(eyes: s)),

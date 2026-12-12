@@ -112,11 +112,11 @@ const List<CreateKind> frequentKinds = <CreateKind>[
   CreateKind.wifi,
   CreateKind.contact,
   CreateKind.email,
+  CreateKind.phone,
+  CreateKind.sms,
   CreateKind.sepa,
   CreateKind.event,
   CreateKind.geo,
-  CreateKind.phone,
-  CreateKind.sms,
   CreateKind.product,
 ];
 
