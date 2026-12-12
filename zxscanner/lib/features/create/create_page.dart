@@ -101,13 +101,16 @@ class CodeThumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final CodeSpec? spec = specOfRow(row);
     final ZxColors c = ZxTheme.of(context).colors;
+    // Small in a list; larger, as on the result page, with the margins of
+    // the library's thumbnails.
+    final double inset = size < 64 ? 3 : size * 0.11;
     return Container(
       width: size,
       height: size,
-      padding: const EdgeInsets.all(3),
+      padding: EdgeInsets.all(inset),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(size < 64 ? 10 : size * 0.21),
         border: Border.all(color: c.line),
       ),
       alignment: Alignment.center,
@@ -119,7 +122,7 @@ class CodeThumb extends StatelessWidget {
                 style: SavedDesign.decode(row.design).style
                     .copyWith(frame: () => null, quietZone: false)
                     .toStyle(),
-                size: size - 6,
+                size: size - inset * 2,
               ),
             ),
     );

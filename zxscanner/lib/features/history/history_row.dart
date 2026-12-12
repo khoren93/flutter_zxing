@@ -9,6 +9,7 @@ import '../../app/l10n.dart';
 import '../../data/code_picture.dart';
 import '../../data/db/database.dart';
 import '../../data/history.dart';
+import '../../data/scanned.dart' show rowTitle;
 import '../../ui/controls.dart';
 import '../../ui/icons.dart';
 import '../../ui/tappable.dart';
@@ -218,7 +219,7 @@ class HistoryRow extends StatelessWidget {
         ? batch.name
         : code.title.isEmpty
         ? formatLabel(code.format)
-        : code.title;
+        : rowTitle(code);
     final String sub = batch != null
         ? batchLine(context, batch)
         : kindAndFormat(context, entry);

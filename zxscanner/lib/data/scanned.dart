@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart' show Characters, StringCharacters;
 import 'package:flutter_zxing/content.dart';
 
 import 'code_details.dart';
-import 'db/tables.dart';
+import 'db/database.dart';
 import 'history.dart';
 
 /// The History entry of a code read from [origin], or `null` for a code
@@ -75,8 +75,7 @@ String codeTitle(Barcode barcode) =>
 /// [codeTitle] of [content], read from [raw].
 String contentTitle(BarcodeContent content, String raw) {
   final String text = switch (content) {
-    UrlContent(:final Uri url) when url.host.isNotEmpty =>
-      url.host.replaceFirst(RegExp(r'^www\.'), ''),
+    UrlContent(:final Uri url) when url.host.isNotEmpty => linkTitle(url),
     WifiContent(:final String ssid) => ssid,
     ContactContent(:final String? name) when name != null => name,
     OtpContent(:final String? issuer, :final String account) =>
@@ -85,4 +84,46 @@ String contentTitle(BarcodeContent content, String raw) {
   };
   final Characters chars = text.characters;
   return chars.length > 120 ? '${chars.take(119)}…' : text;
+}
+
+/// The line a list shows for the link [url]: its host, and for a link to a
+/// known service (Telegram, Instagram, WhatsApp…) the user name, number or
+/// id after it, "t.me/username", so that two links to one service differ.
+String linkTitle(Uri url) {
+  final String host = url.host.replaceFirst(RegExp(r'^www\.'), '');
+  final LinkService? service = UrlContent(url).service;
+  final String rest = switch (service) {
+    null ||
+    LinkService.googleReview ||
+    LinkService(input: LinkServiceInput.query) => '',
+    LinkService.googlePlay => url.queryParameters['id'] ?? '',
+    LinkService.signal when url.fragment.isNotEmpty => '#${url.fragment}',
+    _ => url.path.replaceFirst(RegExp(r'^/+'), ''),
+  }.replaceFirst(RegExp(r'/+$'), '');
+  if (rest.isEmpty) {
+    return host;
+  }
+  String shown;
+  try {
+    shown = Uri.decodeComponent(rest);
+  } on ArgumentError {
+    shown = rest;
+  }
+  return '$host/$shown';
+}
+
+/// The line a list shows for [row]: its title, or for a link to a service
+/// kept while History named it by the host alone ("t.me"), the host with the
+/// user name ([linkTitle]).
+String rowTitle(CodeRow row) {
+  final String title = row.title;
+  if (row.kind != 'url' || title.isEmpty) {
+    return title;
+  }
+  final Uri? url = Uri.tryParse(row.payload.trim());
+  if (url == null || url.host.isEmpty) {
+    return title;
+  }
+  final String host = url.host.replaceFirst(RegExp(r'^www\.'), '');
+  return title == host ? contentTitle(UrlContent(url), row.payload) : title;
 }

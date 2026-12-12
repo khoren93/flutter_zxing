@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/content.dart';
-import 'package:zxscanner/data/db/tables.dart';
+import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/history.dart';
 import 'package:zxscanner/data/scanned.dart';
 
@@ -88,5 +88,57 @@ void main() {
     final String title = codeTitle(code('👍' * 200));
     expect(title.runes.length, 120);
     expect(title, endsWith('…'));
+  });
+
+  group('a link', () {
+    String title(String url) => codeTitle(code(url));
+
+    test('to a website shows its host', () {
+      expect(title('https://www.pub.dev/packages/flutter_zxing'), 'pub.dev');
+    });
+
+    test('to a service shows the user name, number or id', () {
+      expect(title('https://t.me/durov'), 't.me/durov');
+      expect(
+        title('https://www.instagram.com/flutter.dev/'),
+        'instagram.com/flutter.dev',
+      );
+      expect(title('https://wa.me/37491234567?text=Hi'), 'wa.me/37491234567');
+      expect(title('https://x.com/FlutterDev'), 'x.com/FlutterDev');
+      expect(
+        title('https://www.youtube.com/@flutterdev'),
+        'youtube.com/@flutterdev',
+      );
+      expect(
+        title('https://signal.me/#p/+37491234567'),
+        'signal.me/#p/+37491234567',
+      );
+      expect(
+        title(
+          'https://play.google.com/store/apps/details?id=dev.khoren.zxscanner',
+        ),
+        'play.google.com/dev.khoren.zxscanner',
+      );
+      expect(title('https://maps.apple.com/?q=Yerevan'), 'maps.apple.com');
+    });
+
+    test('kept as its host alone is shown with the user name', () {
+      CodeRow row(String payload, String title, {String kind = 'url'}) =>
+          CodeRow(
+            id: 'a',
+            createdAt: DateTime.utc(2026, 12, 12),
+            updatedAt: DateTime.utc(2026, 12, 12),
+            origin: CodeOrigin.created,
+            format: 'qrCode',
+            payload: payload,
+            kind: kind,
+            title: title,
+            favourite: false,
+          );
+      expect(rowTitle(row('https://t.me/durov', 't.me')), 't.me/durov');
+      expect(rowTitle(row('https://t.me/durov', 'Pavel')), 'Pavel');
+      expect(rowTitle(row('https://pub.dev/x', 'pub.dev')), 'pub.dev');
+      expect(rowTitle(row('t.me', 't.me', kind: 'text')), 't.me');
+    });
   });
 }
