@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* The title and caption on a `BarcodeCard` sit in the middle of their
+  band, as far from the code as from the card's edge, measured to the
+  letters rather than the line around them. On a card of another color
+  the caption no longer touches the code's own background.
 * In portrait, when a result sheet would cover the code found, the scan
   window and the code in it now move up into the space above the sheet
   (at once with reduce motion), and back for the next code.

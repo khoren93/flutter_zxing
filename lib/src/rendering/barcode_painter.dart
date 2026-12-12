@@ -110,9 +110,7 @@ final class BarcodePainter extends CustomPainter {
       frameOrigin.dy + _snap(frame.codeOrigin.dy * m),
     );
     // A card of another color: the code keeps its own background.
-    if (cardColor != null &&
-        cardColor != style.backgroundColor &&
-        style.backgroundColor.a > 0) {
+    if (frame.ownGround) {
       canvas.drawRect(
         origin & Size(layout.width * m, layout.height * m),
         Paint()..color = style.backgroundColor,

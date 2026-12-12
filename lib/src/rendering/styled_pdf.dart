@@ -142,9 +142,7 @@ Future<Uint8List> styledPdf(
   }
   // A card of another color: the code keeps its own background.
   final ui.Rect code = frame.codeRect;
-  if (cardColor != null &&
-      cardColor != style.backgroundColor &&
-      style.backgroundColor.a > 0) {
+  if (frame.ownGround) {
     out.write(
       '${_rgb(style.backgroundColor)} rg\n'
       '${_f(code.left)} ${_f(code.top)} ${_f(code.width)} ${_f(code.height)} '

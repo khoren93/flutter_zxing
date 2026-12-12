@@ -248,9 +248,7 @@ Future<String> styledSvg(
     );
   }
   // A card of another color: the code keeps its own background.
-  if (cardColor != null &&
-      cardColor != style.backgroundColor &&
-      style.backgroundColor.a > 0) {
+  if (frame.ownGround) {
     final ui.Rect r = frame.codeRect;
     svg.write(
       '<rect x="${_n(r.left)}" y="${_n(r.top)}" '
