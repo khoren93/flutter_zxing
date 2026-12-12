@@ -62,7 +62,13 @@ class _HistoryPageState extends State<HistoryPage> {
               ),
             );
           }
-          rows.add(_Row(item, onTap: () => widget.onOpen(item)));
+          rows.add(
+            _Row(
+              item,
+              key: ValueKey<String>(item.id),
+              onTap: () => widget.onOpen(item),
+            ),
+          );
         }
         return CustomScrollView(
           slivers: <Widget>[
@@ -197,7 +203,7 @@ class _HistoryPageState extends State<HistoryPage> {
 }
 
 class _Row extends StatelessWidget {
-  const _Row(this.item, {required this.onTap});
+  const _Row(this.item, {super.key, required this.onTap});
 
   final HistoryItem item;
   final VoidCallback onTap;

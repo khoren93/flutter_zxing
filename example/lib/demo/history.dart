@@ -378,15 +378,31 @@ class _CutOutState extends State<_CutOut> {
     unawaited(_decode());
   }
 
+  @override
+  void didUpdateWidget(_CutOut old) {
+    super.didUpdateWidget(old);
+    // Another item's row: its own picture.
+    if (!identical(widget.png, old.png)) {
+      _image?.dispose();
+      _image = null;
+      unawaited(_decode());
+    }
+  }
+
   Future<void> _decode() async {
-    final ui.Codec codec = await ui.instantiateImageCodec(widget.png);
+    final Uint8List png = widget.png;
+    final ui.Codec codec = await ui.instantiateImageCodec(png);
     final ui.FrameInfo frame = await codec.getNextFrame();
     codec.dispose();
-    if (!mounted) {
+    // Gone, or given another picture meanwhile.
+    if (!mounted || !identical(widget.png, png)) {
       frame.image.dispose();
       return;
     }
-    setState(() => _image = frame.image);
+    setState(() {
+      _image?.dispose();
+      _image = frame.image;
+    });
   }
 
   @override
