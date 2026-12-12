@@ -116,7 +116,11 @@ void main() {
     expect(style.color, const Color(0xFF6D28D9));
     expect(style.backgroundColor, const Color(0xFFF6F1E7));
     expect(style.moduleShape, ModuleShape.circle);
-    expect(style.logo!.image, const SignLogoImage(LogoSign.wifi, round: true));
+    // The sign's plate follows the code's colour.
+    expect(
+      style.logo!.image,
+      const SignLogoImage(LogoSign.wifi, round: true, color: Color(0xFF6D28D9)),
+    );
     expect(style.card, isNull);
     expect(style.caption, isNull);
   });

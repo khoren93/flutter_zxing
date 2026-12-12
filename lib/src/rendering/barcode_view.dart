@@ -185,7 +185,8 @@ class _BarcodeViewState extends State<BarcodeView> {
     if (widget.symbol != oldWidget.symbol ||
         (widget.symbol == null && _Request.of(widget) != _request)) {
       _encode(initial: false);
-    } else if (widget.style.quietZone != oldWidget.style.quietZone) {
+    } else if (widget.style.quietZone != oldWidget.style.quietZone ||
+        widget.style.quietZoneSize != oldWidget.style.quietZoneSize) {
       // The same symbol with or without its quiet zone: nothing to encode.
       // One still being encoded gets the new style when it arrives.
       final BarcodeSymbol? encoded = _encoded;

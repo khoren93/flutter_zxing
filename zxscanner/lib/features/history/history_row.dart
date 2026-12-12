@@ -49,7 +49,7 @@ class CodeThumbnail extends StatelessWidget {
         code.payload.isNotEmpty) {
       final double radius = size * 0.21;
       final CodeDesign design = CodeDesign.decode(code.design)
-          .copyWith(frame: () => null, quietZone: false);
+          .copyWith(frame: () => null, quietZone: () => 0);
       // As My codes draws it: the standard's level, else the design's.
       final ErrorCorrection? level = switch (specOfRow(code)) {
         final CodeSpec spec => spec.errorCorrection,

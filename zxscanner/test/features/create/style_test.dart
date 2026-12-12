@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/library.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/create/code_design.dart';
+import 'package:zxscanner/features/create/colours.dart';
 import 'package:zxscanner/features/create/logo_image.dart';
 import 'package:zxscanner/features/create/style_editor.dart';
 
@@ -148,7 +150,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Dots').first);
     await tester.pumpAndSettle();
     await pickPart(tester, 'Colour');
-    await tapVisible(tester, find.bySemanticsLabel('Colour b91c1c'));
+    await tapVisible(tester, find.bySemanticsLabel('Colour B91C1C'));
     await pickPart(tester, 'Frame');
     await type(
       tester,
@@ -236,7 +238,15 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Wi‑Fi').last);
     await tester.pumpAndSettle();
     expect(find.textContaining('rises to H'), findsOneWidget);
-    await tapVisible(tester, find.bySemanticsLabel('12 %'));
+    // The slider's start: 10 %.
+    final Finder slider = find.byKey(
+      const ValueKey<String>('create-logo-size'),
+    );
+    await tester.ensureVisible(slider);
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getTopLeft(slider) + const Offset(2, 22));
+    await tester.pumpAndSettle();
+    expect(find.text('10 %'), findsOneWidget);
     expect(find.textContaining('rises to M'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Done'));
     await tester.pumpAndSettle();
@@ -245,7 +255,7 @@ void main() {
     final Map<String, Object?> style = savedStyle((await rows(c)).single);
     expect(style['logo'], <String, Object?>{
       'sign': 'wifi',
-      'size': 0.12,
+      'size': 0.1,
       'clear': true,
     });
   });
@@ -317,6 +327,76 @@ void main() {
         const SignLogoImage(LogoSign.wifi, round: true),
       );
     }
+    await endApp(tester);
+  });
+
+  testWidgets('sliders, a service logo in its colour and custom colours '
+      'are saved', (WidgetTester tester) async {
+    final ProviderContainer c = await pumpApp(tester);
+    await open(tester, c, createFormPath('wifi'));
+    await fillWifi(tester);
+    await openStyle(tester);
+
+    // Quiet zone: the format's standard (1 module from the fake maker),
+    // then 3.
+    final SemanticsFinder quiet = find.semantics.byLabel('Quiet zone');
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Quiet zone')).value,
+      '1 module, standard',
+    );
+    tester.semantics.performAction(quiet, SemanticsAction.increase);
+    await tester.pumpAndSettle();
+    tester.semantics.performAction(quiet, SemanticsAction.increase);
+    await tester.pumpAndSettle();
+    expect(find.text('3 modules'), findsOneWidget);
+
+    // A custom code colour by its hex code.
+    await pickPart(tester, 'Colour');
+    await tapVisible(tester, find.bySemanticsLabel('Custom…').first);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('zx-color-hex')),
+        matching: find.byType(EditableText),
+      ),
+      '2B4C7E',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey<String>('zx-color-done')));
+    await tester.pumpAndSettle();
+    expect(c.read(recentColoursProvider), <Color>[const Color(0xFF2B4C7E)]);
+
+    // A paper plane on a plate of the code's colour, then its own.
+    await pickPart(tester, 'Logo');
+    await tapVisible(tester, find.bySemanticsLabel('Telegram'));
+    await tapVisible(tester, find.bySemanticsLabel('Colour 229ED9'));
+
+    // Larger text.
+    await tapVisible(tester, find.bySemanticsLabel('Frame').last);
+    await type(
+      tester,
+      find.byKey(const ValueKey<String>('create-frame-below')),
+      'Guest Wi-Fi',
+    );
+    final SemanticsFinder text = find.semantics.byLabel('Text size');
+    for (int i = 0; i < 3; i++) {
+      tester.semantics.performAction(text, SemanticsAction.increase);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.bySemanticsLabel('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Export'));
+    await tester.pumpAndSettle();
+    final Map<String, Object?> style = savedStyle((await rows(c)).single);
+    expect(style['color'], '#ff2b4c7e');
+    expect(style['quietModules'], 3);
+    expect(style['logo'], <String, Object?>{
+      'sign': 'telegram',
+      'size': 0.22,
+      'clear': true,
+      'color': '#ff229ed9',
+    });
+    expect((style['frame']! as Map<String, Object?>)['textSize'], 0.12);
     await endApp(tester);
   });
 
@@ -423,8 +503,12 @@ void main() {
     expect(choice('H'), findsOneWidget);
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
-    // A small logo lets Q through again.
-    await tapVisible(tester, find.bySemanticsLabel('12 %'));
+    // A small logo lets Q through again: the slider's start, 10 %.
+    final Finder size = find.byKey(const ValueKey<String>('create-logo-size'));
+    await tester.ensureVisible(size);
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getTopLeft(size) + const Offset(2, 22));
+    await tester.pumpAndSettle();
     expect(find.text('Q'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Done'));
     await tester.pumpAndSettle();

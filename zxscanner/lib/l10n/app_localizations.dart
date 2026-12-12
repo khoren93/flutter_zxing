@@ -4183,6 +4183,114 @@ abstract class AppLocalizations {
   /// **'An empty margin that helps cameras find the code'**
   String get createQuietZoneDetail;
 
+  /// Margin around the code, in modules.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No margin} =1{1 module} other{{count} modules}}'**
+  String createQuietZoneModules(int count);
+
+  /// The quiet zone slider's value when it is the format's standard one.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}, standard'**
+  String createQuietZoneStandard(String value);
+
+  /// Label of the colour of a built-in logo.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo colour'**
+  String get createLogoColour;
+
+  /// Logo colour choice: follows the code's colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the code'**
+  String get createSameAsCode;
+
+  /// The first colour of a gradient.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get createGradientStart;
+
+  /// The second colour of a gradient.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get createGradientEnd;
+
+  /// Built-in logo: a website.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get createLogoWeb;
+
+  /// Built-in logo: a message.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get createLogoMessage;
+
+  /// Swatch that opens the colour picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom…'**
+  String get colourCustom;
+
+  /// Title of the colour picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom colour'**
+  String get colourTitle;
+
+  /// Colour picker slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get colourHue;
+
+  /// Colour picker slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get colourSaturation;
+
+  /// Colour picker slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get colourBrightness;
+
+  /// Label of the field of hex digits of a colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Hex code'**
+  String get colourHex;
+
+  /// Under a hex colour field that is not a colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Six hex digits, like 1F3A5F'**
+  String get colourHexProblem;
+
+  /// Label of the colours picked lately.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get colourRecent;
+
+  /// Screen reader: the colour before.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get colourBefore;
+
+  /// Screen reader: the colour picked.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get colourAfter;
+
   /// Label of the colour choice.
   ///
   /// In en, this message translates to:

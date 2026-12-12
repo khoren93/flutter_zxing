@@ -284,6 +284,46 @@ void main() {
         contains('width="${side * 10}"'),
       );
     });
+
+    test(
+      'quietZoneSize sets the margin in modules; quietZone false wins',
+      () async {
+        final BarcodeSymbol symbol = await qr.encode('margin');
+        expect(symbol.quietZone, 4, reason: "a QR code's own");
+        for (final int q in <int>[0, 2, 8]) {
+          final int side = symbol.width + 2 * q;
+          final String svg = await BarcodeStyle(quietZoneSize: q).toSvg(symbol);
+          expect(svg, contains('viewBox="0 0 $side $side"'), reason: '$q');
+          final Uint8List png = await BarcodeStyle(
+            quietZoneSize: q,
+          ).toPng(symbol, moduleSize: 2);
+          final ui.Image image = await decodeImageFromList(png);
+          expect(image.width, side * 2, reason: '$q');
+          image.dispose();
+          expect(
+            await const BarcodeReader().read(
+              await BarcodeStyle(quietZoneSize: q).toPng(symbol, size: 600),
+            ),
+            isNotNull,
+            reason: '$q modules read back',
+          );
+        }
+        final String none = await const BarcodeStyle(
+          quietZone: false,
+          quietZoneSize: 8,
+        ).toSvg(symbol);
+        expect(none, contains('viewBox="0 0 ${symbol.width} ${symbol.width}"'));
+        expect(
+          BarcodeStyle.classic.copyWith(quietZoneSize: () => 2).quietZoneSize,
+          2,
+        );
+        expect(
+          const BarcodeStyle(quietZoneSize: 2) ==
+              const BarcodeStyle(quietZoneSize: 3),
+          isFalse,
+        );
+      },
+    );
   });
 
   group('the logo in an export', () {

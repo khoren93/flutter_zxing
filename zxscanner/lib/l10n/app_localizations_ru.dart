@@ -2437,6 +2437,74 @@ class AppLocalizationsRu extends AppLocalizations {
       'Пустое поле, по которому камера находит код';
 
   @override
+  String createQuietZoneModules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count модуля',
+      many: '$count модулей',
+      few: '$count модуля',
+      one: '$count модуль',
+      zero: 'Без поля',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String createQuietZoneStandard(String value) {
+    return '$value, стандарт';
+  }
+
+  @override
+  String get createLogoColour => 'Цвет логотипа';
+
+  @override
+  String get createSameAsCode => 'Как у кода';
+
+  @override
+  String get createGradientStart => 'Начало';
+
+  @override
+  String get createGradientEnd => 'Конец';
+
+  @override
+  String get createLogoWeb => 'Сайт';
+
+  @override
+  String get createLogoMessage => 'Сообщение';
+
+  @override
+  String get colourCustom => 'Свой…';
+
+  @override
+  String get colourTitle => 'Свой цвет';
+
+  @override
+  String get colourHue => 'Оттенок';
+
+  @override
+  String get colourSaturation => 'Насыщенность';
+
+  @override
+  String get colourBrightness => 'Яркость';
+
+  @override
+  String get colourHex => 'Код hex';
+
+  @override
+  String get colourHexProblem =>
+      'Шесть шестнадцатеричных цифр, например 1F3A5F';
+
+  @override
+  String get colourRecent => 'Недавние';
+
+  @override
+  String get colourBefore => 'Было';
+
+  @override
+  String get colourAfter => 'Стало';
+
+  @override
   String get createCodeColour => 'Цвет кода';
 
   @override

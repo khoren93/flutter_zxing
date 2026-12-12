@@ -228,7 +228,8 @@ final class BarcodeLabelSheet {
   ///
   /// The code part of the style applies: [BarcodeStyle.color],
   /// [BarcodeStyle.gradient], [BarcodeStyle.moduleShape],
-  /// [BarcodeStyle.finderShape], [BarcodeStyle.quietZone] and
+  /// [BarcodeStyle.finderShape], [BarcodeStyle.quietZone],
+  /// [BarcodeStyle.quietZoneSize] and
   /// [BarcodeStyle.logo]. Under a logo each item is encoded with the error
   /// correction the logo needs, as `BarcodeView` and [BarcodeStyle.encode]
   /// do. The label is white paper: a [BarcodeStyle.backgroundColor] other

@@ -3250,6 +3250,90 @@
   "@createQuietZoneDetail": {
     "description": "Detail of the quiet zone toggle."
   },
+  "createQuietZoneModules": "{count, plural, =0{No margin} =1{1 module} other{{count} modules}}",
+  "@createQuietZoneModules": {
+    "description": "Margin around the code, in modules.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "createQuietZoneStandard": "{value}, standard",
+  "@createQuietZoneStandard": {
+    "description": "The quiet zone slider's value when it is the format's standard one.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "4 modules"
+      }
+    }
+  },
+  "createLogoColour": "Logo colour",
+  "@createLogoColour": {
+    "description": "Label of the colour of a built-in logo."
+  },
+  "createSameAsCode": "Same as the code",
+  "@createSameAsCode": {
+    "description": "Logo colour choice: follows the code's colour."
+  },
+  "createGradientStart": "Start",
+  "@createGradientStart": {
+    "description": "The first colour of a gradient."
+  },
+  "createGradientEnd": "End",
+  "@createGradientEnd": {
+    "description": "The second colour of a gradient."
+  },
+  "createLogoWeb": "Website",
+  "@createLogoWeb": {
+    "description": "Built-in logo: a website."
+  },
+  "createLogoMessage": "Message",
+  "@createLogoMessage": {
+    "description": "Built-in logo: a message."
+  },
+  "colourCustom": "Custom…",
+  "@colourCustom": {
+    "description": "Swatch that opens the colour picker."
+  },
+  "colourTitle": "Custom colour",
+  "@colourTitle": {
+    "description": "Title of the colour picker."
+  },
+  "colourHue": "Hue",
+  "@colourHue": {
+    "description": "Colour picker slider."
+  },
+  "colourSaturation": "Saturation",
+  "@colourSaturation": {
+    "description": "Colour picker slider."
+  },
+  "colourBrightness": "Brightness",
+  "@colourBrightness": {
+    "description": "Colour picker slider."
+  },
+  "colourHex": "Hex code",
+  "@colourHex": {
+    "description": "Label of the field of hex digits of a colour."
+  },
+  "colourHexProblem": "Six hex digits, like 1F3A5F",
+  "@colourHexProblem": {
+    "description": "Under a hex colour field that is not a colour."
+  },
+  "colourRecent": "Recent",
+  "@colourRecent": {
+    "description": "Label of the colours picked lately."
+  },
+  "colourBefore": "Before",
+  "@colourBefore": {
+    "description": "Screen reader: the colour before."
+  },
+  "colourAfter": "New",
+  "@colourAfter": {
+    "description": "Screen reader: the colour picked."
+  },
   "createCodeColour": "Code colour",
   "@createCodeColour": {
     "description": "Label of the colour choice."
