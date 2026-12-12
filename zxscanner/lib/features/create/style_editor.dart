@@ -745,7 +745,7 @@ class _PresetTile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(radiusMd),
                     side: selected
                         ? BorderSide(
-                            color: zx.highContrast ? c.lockInk : lockColor,
+                            color: zx.highContrast ? c.lockInk : zx.accent.fill,
                             width: 2.5,
                           )
                         : BorderSide(color: c.line, width: zx.edgeWidth),
@@ -821,7 +821,7 @@ class Swatch extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(
             color: selected
-                ? (zx.highContrast ? c.lockInk : lockColor)
+                ? (zx.highContrast ? c.lockInk : zx.accent.fill)
                 : const Color(0x00000000),
             width: 2.5,
           ),

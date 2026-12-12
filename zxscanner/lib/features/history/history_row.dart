@@ -167,8 +167,8 @@ bool matchesAny(String text, List<String> words) {
   return words.any((String w) => lower.contains(w.toLowerCase()));
 }
 
-/// The behind of a search match: the brand's mint, light.
-Color searchMark(ZxColors c) => lockColor.withValues(alpha: 0.32);
+/// The behind of a search match: the accent, light.
+Color searchMark(ZxTheme zx) => zx.accent.fill.withValues(alpha: 0.32);
 
 /// The kind and format line of [entry]: "Link · QR Code".
 String kindAndFormat(BuildContext context, HistoryEntry entry) =>
@@ -225,7 +225,7 @@ class HistoryRow extends StatelessWidget {
     final bool repeats = batch == null && entry.repeats > 1;
     final bool created = batch == null && code.origin == CodeOrigin.created;
     final bool favourite = batch == null && entry.favourite;
-    final Color mark = searchMark(c);
+    final Color mark = searchMark(zx);
     // The note, or the tags when the search found the code by a tag.
     final String? note = batch != null
         ? null

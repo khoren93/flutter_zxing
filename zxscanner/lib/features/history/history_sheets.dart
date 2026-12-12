@@ -296,7 +296,7 @@ class _Snack extends StatelessWidget {
                       action!,
                       style: zx.text.row.copyWith(
                         fontSize: 14,
-                        color: zx.highContrast ? c.raised : lockColor,
+                        color: zx.highContrast ? c.raised : zx.accent.fill,
                         decoration: zx.highContrast
                             ? TextDecoration.underline
                             : null,

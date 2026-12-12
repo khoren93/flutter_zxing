@@ -8,7 +8,7 @@ import 'tappable.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
-/// An on/off switch, 52 × 32: mint when on.
+/// An on/off switch, 52 × 32: the accent when on.
 class ZxSwitch extends StatelessWidget {
   const ZxSwitch({
     required this.value,
@@ -261,7 +261,7 @@ class ZxChip extends StatelessWidget {
   }
 }
 
-/// A round check mark for selecting rows: mint with a tick when on.
+/// A round check mark for selecting rows: the accent with a tick when on.
 class ZxCheck extends StatelessWidget {
   const ZxCheck({required this.value, super.key});
 
@@ -316,7 +316,7 @@ class _TickPainter extends CustomPainter {
   bool shouldRepaint(_TickPainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// A radio mark: a thick mint ring when on.
+/// A radio mark: a thick ring of the accent when on.
 class ZxRadio extends StatelessWidget {
   const ZxRadio({required this.value, super.key});
 

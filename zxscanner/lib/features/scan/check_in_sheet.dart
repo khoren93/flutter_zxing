@@ -39,12 +39,13 @@ class CheckInSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final ZxTypography type = ZxTheme.of(context).text;
+    final ZxTheme zx = ZxTheme.of(context);
+    final ZxTypography type = zx.text;
     const ZxColors c = ZxColors.dark;
     final CheckInVerdict verdict = shown.verdict;
     final bool ok = verdict.kind == CheckInKind.admitted;
-    final Color fill = ok ? lockColor : signalColor;
-    final Color onFill = ok ? onLockColor : onSignalColor;
+    final Color fill = ok ? zx.accent.fill : signalColor;
+    final Color onFill = ok ? zx.accent.onFill : onSignalColor;
     final String sub = switch (verdict.earlier) {
       final CheckInRow earlier when !ok => _when(
         context,

@@ -397,7 +397,7 @@ class _Reading extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: progress,
                     minHeight: 6,
-                    color: lockColor,
+                    color: zx.accent.fill,
                     backgroundColor: c.line,
                   ),
                 ),
@@ -957,7 +957,7 @@ class _PageTile extends StatelessWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(radiusSm),
                       border: Border.all(
-                        color: selected ? lockColor : c.line,
+                        color: selected ? zx.accent.fill : c.line,
                         width: selected ? 2 : zx.edgeWidth,
                       ),
                     ),
@@ -974,13 +974,15 @@ class _PageTile extends StatelessWidget {
                       height: 24,
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       alignment: Alignment.center,
-                      decoration: const ShapeDecoration(
-                        color: lockColor,
-                        shape: StadiumBorder(),
+                      decoration: ShapeDecoration(
+                        color: zx.accent.fill,
+                        shape: const StadiumBorder(),
                       ),
                       child: Text(
                         '$codes',
-                        style: zx.text.caption.copyWith(color: onLockColor),
+                        style: zx.text.caption.copyWith(
+                          color: zx.accent.onFill,
+                        ),
                       ),
                     ),
                   ),

@@ -310,7 +310,7 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
         final Color ink = widget.inline && !_open ? c.inkMuted : c.ink;
         final BorderSide side = _open
             ? BorderSide(
-                color: zx.highContrast ? c.lockInk : lockColor,
+                color: zx.highContrast ? c.lockInk : zx.accent.fill,
                 width: 2,
               )
             : widget.inline
@@ -386,6 +386,7 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
     data: buildTheme(
       brightness: Brightness.dark,
       highContrast: ZxTheme.of(context).highContrast,
+      accent: ZxTheme.of(context).accent,
       latin: usesLatinScript(Localizations.localeOf(context)),
     ),
     child: Builder(builder: _list),

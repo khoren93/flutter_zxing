@@ -7,8 +7,8 @@ import 'tappable.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
-/// Draws a field's box: raised with an edge, a mint ring while it is being
-/// edited.
+/// Draws a field's box: raised with an edge, a ring of the accent while it
+/// is being edited.
 class FieldBox extends StatelessWidget {
   const FieldBox({
     required this.active,
@@ -45,7 +45,7 @@ class FieldBox extends StatelessWidget {
               ? BorderSide(color: c.danger, width: 2)
               : active
               ? BorderSide(
-                  color: zx.highContrast ? c.lockInk : lockColor,
+                  color: zx.highContrast ? c.lockInk : zx.accent.fill,
                   width: 2,
                 )
               : BorderSide(color: c.line, width: zx.edgeWidth),
