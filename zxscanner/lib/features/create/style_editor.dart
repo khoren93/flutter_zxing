@@ -330,17 +330,17 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
             ZxSegment<ModuleShape>(
               ModuleShape.square,
               l.createShapeSquare,
-              icon: ZxIcons.modulesSquare,
+              glyph: Icons.grid_view_sharp,
             ),
             ZxSegment<ModuleShape>(
               ModuleShape.rounded,
               l.createShapeRounded,
-              icon: ZxIcons.modulesRounded,
+              glyph: Icons.grid_view_rounded,
             ),
             ZxSegment<ModuleShape>(
               ModuleShape.circle,
               l.createShapeDots,
-              icon: ZxIcons.modulesDots,
+              glyph: Icons.blur_on_rounded,
             ),
           ],
           value: d.modules,
@@ -356,17 +356,17 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
             ZxSegment<FinderShape>(
               FinderShape.square,
               l.createShapeSquare,
-              icon: ZxIcons.eyeSquare,
+              glyph: Icons.crop_square_rounded,
             ),
             ZxSegment<FinderShape>(
               FinderShape.rounded,
               l.createShapeRounded,
-              icon: ZxIcons.eyeRounded,
+              glyph: Icons.rounded_corner_rounded,
             ),
             ZxSegment<FinderShape>(
               FinderShape.circle,
               l.createShapeCircle,
-              icon: ZxIcons.eyeCircle,
+              glyph: Icons.radio_button_checked_rounded,
             ),
           ],
           value: d.eyes,

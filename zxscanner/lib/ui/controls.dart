@@ -81,13 +81,17 @@ class ZxSwitch extends StatelessWidget {
 /// One choice of a [ZxSegmented].
 @immutable
 final class ZxSegment<T> {
-  const ZxSegment(this.value, this.label, {this.icon});
+  const ZxSegment(this.value, this.label, {this.icon, this.glyph});
 
   final T value;
   final String label;
 
   /// Before the label.
   final ScannerIconData? icon;
+
+  /// A Material icon in place of [icon], for a [ZxPictureChoice]: the
+  /// shapes of modules and eyes, as the library's example shows them.
+  final IconData? glyph;
 }
 
 /// A few choices side by side in a pill: the current one is ink.
@@ -252,7 +256,9 @@ class ZxPictureChoice<T> extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
-                        if (s.icon case final ScannerIconData icon)
+                        if (s.glyph case final IconData glyph)
+                          Icon(glyph, size: 28, color: on ? c.ink : c.inkMuted)
+                        else if (s.icon case final ScannerIconData icon)
                           ScannerIcon(
                             icon,
                             size: 28,
