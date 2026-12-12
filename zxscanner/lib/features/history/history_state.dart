@@ -79,9 +79,6 @@ final class HistoryQuery {
   /// Whether anything at all narrows the list.
   bool get narrowed => searching || filterCount > 0;
 
-  /// The same filters without the search.
-  HistoryQuery get withoutText => copyWith(text: '');
-
   /// The repository's filter, with times counted from [now] in local time.
   /// With nothing narrowing History a saved batch is one entry (boards
   /// ZxsHistoryList, ZxsHistoryDesktop); a search or a filter lists the
@@ -218,6 +215,7 @@ const List<String> moreKinds = <String>[
   'wifiDpp',
   'smartHome',
   'boardingPass',
+  'driverLicense',
   'vin',
   'gs1',
   'binary',
@@ -354,6 +352,23 @@ String timeOfDay(BuildContext context, DateTime time) =>
       TimeOfDay.fromDateTime(time.toLocal()),
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
+
+/// [dateTimeStamp] with what it needs of [context] read now, for a name
+/// made later.
+String Function(DateTime time) dateTimeStamper(BuildContext context) {
+  final MaterialLocalizations dates = MaterialLocalizations.of(context);
+  final bool h24 = MediaQuery.alwaysUse24HourFormatOf(context);
+  return (DateTime time) {
+    final DateTime local = time.toLocal();
+    return '${dates.formatMediumDate(local)}, '
+        '${dates.formatTimeOfDay(TimeOfDay.fromDateTime(local), alwaysUse24HourFormat: h24)}';
+  };
+}
+
+/// The date and time of [time] as the system writes them, "Sat, Dec 12,
+/// 2:22 PM": the name of a batch or of an import's folder.
+String dateTimeStamp(BuildContext context, DateTime time) =>
+    dateTimeStamper(context)(time);
 
 /// When [time] was in full: "Today, 14:22".
 String fullWhen(BuildContext context, DateTime time, DateTime now) =>

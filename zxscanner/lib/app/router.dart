@@ -162,7 +162,8 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
           BatchPage(folderId: state.pathParameters['id']!),
         ),
       ),
-      // Edit a copy: the form over the code's page, Back goes back to it.
+      // Edit a copy, and the forms it opens: over the code's page, Back
+      // goes back to it.
       GoRoute(path: '/copy/:kind', builder: createFormOf),
       GoRoute(
         path: myCodePath(':id'),
@@ -210,6 +211,13 @@ Widget _sectionPage(AppSection section) => switch (section) {
   AppSection.history => const HistoryLockGate(child: HistoryPage()),
   AppSection.create => const CreatePage(),
 };
+
+/// Whether the sections are on top in [router]: a page of a section can
+/// be pushed over them. Over a page outside them (Settings, a result) it
+/// cannot, for the sections' shell is under that page: go there instead.
+bool sectionsOnTop(GoRouter router) =>
+    router.routerDelegate.currentConfiguration.matches.lastOrNull
+        is ShellRouteMatch;
 
 /// [page] behind the History lock when it was opened from History.
 Widget _overHistory(GoRouterState state, Widget page) =>

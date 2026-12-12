@@ -28,6 +28,7 @@ import '../create/create_data.dart' show specOfRow;
 import '../create/create_page.dart' show CodeThumb;
 import '../history/history_lock.dart';
 import '../history/history_sheets.dart';
+import '../history/history_state.dart';
 import '../history/kept_thumbnail.dart';
 import '../history/note_sheet.dart';
 import '../import/import_start.dart' show showNotice;
@@ -1242,21 +1243,14 @@ class ResultPayload extends StatelessWidget {
 // technical details. Editing them is History's (C3).
 
 /// "Today, 14:22", "Yesterday, 18:30", or the date.
+/// The time is written as the system writes it (14:22 or 2:22 PM), as
+/// History does.
 String resultWhen(BuildContext context, DateTime at, {DateTime? now}) {
-  final DateTime local = at.toLocal();
-  final DateTime today = now ?? DateTime.now();
-  String two(int n) => n.toString().padLeft(2, '0');
-  final String time = '${two(local.hour)}:${two(local.minute)}';
-  final DateTime day = DateTime(local.year, local.month, local.day);
-  final int ago = DateTime(
-    today.year,
-    today.month,
-    today.day,
-  ).difference(day).inDays;
-  return switch (ago) {
+  final String time = timeOfDay(context, at);
+  return switch (dayOf(now ?? DateTime.now()).difference(dayOf(at)).inDays) {
     0 => context.l10n.resultToday(time),
     1 => context.l10n.resultYesterday(time),
-    _ => '${ScannerLocalizations.of(context).fullDate(local)}, $time',
+    _ => '${ScannerLocalizations.of(context).fullDate(at.toLocal())}, $time',
   };
 }
 

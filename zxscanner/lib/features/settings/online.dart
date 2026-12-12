@@ -13,10 +13,10 @@ enum OnlineFeature {
   /// Follows short links (bit.ly and the like) without opening them.
   shortLinks,
 
-  /// Product facts by barcode (Open Food Facts).
+  /// Product facts by barcode (Open Food Facts, then Open Beauty Facts).
   products,
 
-  /// Book facts by ISBN (Open Library).
+  /// Book facts by ISBN (Open Library, then Google Books).
   books,
 
   /// Vehicle facts by VIN (NHTSA vPIC).

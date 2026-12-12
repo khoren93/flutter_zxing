@@ -19,6 +19,11 @@ import '../support/fake_capabilities.dart';
 import '../support/fake_code_files.dart';
 import '../support/fake_pdf_font.dart';
 
+/// The grab handle Material draws when a sheet does not draw its own.
+final Finder _materialHandle = find.byWidgetPredicate(
+  (Widget w) => w.runtimeType.toString() == '_DragHandle',
+);
+
 String _path(ProviderContainer container) =>
     container.read(routerProvider).state.uri.path;
 
@@ -224,6 +229,8 @@ void main() {
     await _tap(tester, find.text('Import'));
     await _tap(tester, find.text('Choose a file'));
     expect(find.byType(ColumnsSheet), findsOneWidget);
+    // Its own grab handle only, not Material's over the gap above it.
+    expect(_materialHandle, findsNothing);
     expect(find.text('Import 2 codes'), findsOneWidget);
 
     // The note is in "Remark": the guess missed it.

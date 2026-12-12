@@ -201,6 +201,23 @@ void main() {
       await history.delete(<String>[a.id]);
       await expectation;
     });
+
+    test(
+      'watchNewest keeps to the newest few the filter lets through',
+      () async {
+        await add('a', origin: CodeOrigin.created);
+        await add('b');
+        await add('c', origin: CodeOrigin.created);
+        await add('d', origin: CodeOrigin.created);
+        final List<CodeRow> newest = await history
+            .watchNewest(
+              const HistoryFilter(origins: <CodeOrigin>{CodeOrigin.created}),
+              2,
+            )
+            .first;
+        expect(newest.map((CodeRow c) => c.payload), <String>['d', 'c']);
+      },
+    );
   });
 
   group('search', () {

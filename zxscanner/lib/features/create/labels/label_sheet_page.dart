@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/rendering.dart';
@@ -18,6 +19,7 @@ import '../../../ui/icons.dart';
 import '../../../ui/surfaces.dart';
 import '../../../ui/theme.dart';
 import '../../../ui/tokens.dart';
+import '../../import/import_start.dart' show showNotice;
 import '../../settings/pdf_font.dart';
 import '../code_image.dart';
 import '../create_widgets.dart';
@@ -25,8 +27,20 @@ import 'label_batch.dart';
 import 'label_papers.dart';
 import 'label_widgets.dart';
 
-/// Whether the user's country prints on US Letter.
-bool usesLetter(BuildContext context) => const <String>{
+/// Whether the user's country prints on US Letter: the device's region,
+/// which the app's language (`en`, `ru`, `hy`, with no country) does not
+/// carry.
+bool usesLetter(BuildContext context) {
+  final PlatformDispatcher d = View.of(context).platformDispatcher;
+  for (final Locale locale in <Locale>[d.locale, ...d.locales]) {
+    if (locale.countryCode case final String country? when country.isNotEmpty) {
+      return _letterCountries.contains(country.toUpperCase());
+    }
+  }
+  return false;
+}
+
+const Set<String> _letterCountries = <String>{
   'US',
   'CA',
   'MX',
@@ -34,7 +48,7 @@ bool usesLetter(BuildContext context) => const <String>{
   'CL',
   'CO',
   'VE',
-}.contains(Localizations.maybeLocaleOf(context)?.countryCode);
+};
 
 /// The codes of Many codes on label paper (board ZxsCreateSheet): the
 /// paper, a page of the sheet as it prints, and the PDF to print or share.
@@ -106,19 +120,19 @@ class _LabelSheetPageState extends ConsumerState<LabelSheetPage> {
           'labels-${paper.code.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-')}.pdf';
       final bool ok = await send(pdf, name);
       if (mounted && ok && done != null) {
-        showCreateNotice(context, done);
+        showNotice(context, done);
       }
     } on BarcodeWriteException {
       if (mounted) {
-        showCreateNotice(context, l.labelsItemFailed);
+        showNotice(context, l.labelsItemFailed);
       }
     } on ArgumentError {
       if (mounted) {
-        showCreateNotice(context, l.labelsNoRoom);
+        showNotice(context, l.labelsNoRoom);
       }
     } on Object {
       if (mounted) {
-        showCreateNotice(context, l.createExportFailed);
+        showNotice(context, l.createExportFailed);
       }
     } finally {
       if (mounted) {

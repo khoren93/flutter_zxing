@@ -232,13 +232,15 @@ Future<void> _folderMenu(
         }
       }),
       MenuAction(ZxIcons.trash, l10n.historyDelete, () async {
-        await history.deleteFolder(f.folder.id);
+        // Read now: the page may be gone once the folder is deleted.
         final HistoryQueryNotifier query = ref.read(
           historyQueryProvider.notifier,
         );
-        if (ref.read(historyQueryProvider).folderId == f.folder.id) {
-          query.update((HistoryQuery q) => q.copyWith(folderId: () => null));
-        }
+        await history.deleteFolder(f.folder.id);
+        query.update(
+          (HistoryQuery q) =>
+              q.folderId == f.folder.id ? q.copyWith(folderId: () => null) : q,
+        );
         if (context.mounted) {
           showHistorySnack(context, l10n.historyDeleteFolderDetail);
         }
@@ -266,12 +268,14 @@ Future<void> _tagMenu(BuildContext context, WidgetRef ref, TagCount t) async {
         }
       }),
       MenuAction(ZxIcons.trash, l10n.historyDelete, () async {
+        final HistoryQueryNotifier query = ref.read(
+          historyQueryProvider.notifier,
+        );
         await history.deleteTag(t.tag.id);
-        if (ref.read(historyQueryProvider).tagId == t.tag.id) {
-          ref
-              .read(historyQueryProvider.notifier)
-              .update((HistoryQuery q) => q.copyWith(tagId: () => null));
-        }
+        query.update(
+          (HistoryQuery q) =>
+              q.tagId == t.tag.id ? q.copyWith(tagId: () => null) : q,
+        );
         if (context.mounted) {
           showHistorySnack(context, l10n.historyDeleteTagDetail);
         }

@@ -20,12 +20,11 @@ import '../../ui/tokens.dart';
 import 'history_state.dart';
 
 /// Opens a sheet of History over everything, the tab bar too: a grab
-/// handle, [title] with [trailing] at its end, and what [builder] makes.
+/// handle, [title], and what [builder] makes.
 Future<T?> showHistorySheet<T>(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
-  Widget Function(BuildContext context)? trailing,
 }) => showModalBottomSheet<T>(
   context: context,
   useRootNavigator: true,
@@ -33,11 +32,8 @@ Future<T?> showHistorySheet<T>(
   showDragHandle: false,
   backgroundColor: Colors.transparent,
   constraints: const BoxConstraints(maxWidth: 560),
-  builder: (BuildContext context) => HistorySheet(
-    title: title,
-    trailing: trailing?.call(context),
-    child: builder(context),
-  ),
+  builder: (BuildContext context) =>
+      HistorySheet(title: title, child: builder(context)),
 );
 
 /// The frame of a History sheet: surface, rounded top, grab handle, a
@@ -427,7 +423,9 @@ class _FolderPicker extends ConsumerWidget {
               return;
             }
             final FolderRow folder = await history.addFolder(name);
-            pick(folder.id, folder.name);
+            if (context.mounted) {
+              pick(folder.id, folder.name);
+            }
           },
         ),
       ],

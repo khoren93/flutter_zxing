@@ -140,9 +140,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get back => 'Back';
 
   @override
-  String get resultTitle => 'Result';
-
-  @override
   String get settingsAppearance => 'Appearance';
 
   @override
@@ -1487,10 +1484,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyTagWith => 'Put a tag';
 
   @override
-  String get historySwipeHint =>
-      'Swipe left to delete, right to add to favourites';
-
-  @override
   String get settingsCodesToRead => 'Codes to read';
 
   @override
@@ -2212,9 +2205,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createSaveToMine => 'Save to My codes';
 
   @override
-  String get createSaved => 'Saved to History';
-
-  @override
   String get createAddedToMine => 'Added to My codes';
 
   @override
@@ -2570,9 +2560,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createClose => 'Close';
-
-  @override
-  String get createReset => 'Reset';
 
   @override
   String get createDone => 'Done';
@@ -3134,9 +3121,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkInNoList => 'Pick a list first';
-
-  @override
-  String get checkInList => 'Guest list';
 
   @override
   String get checkInChangeList => 'Change the list';
@@ -3916,9 +3900,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get historyExportSoon => 'Export comes in a later version.';
 
   @override
   String get trayScanArea => 'Scan an area of the screen';

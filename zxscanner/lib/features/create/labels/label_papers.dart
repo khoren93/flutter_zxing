@@ -83,7 +83,10 @@ final class LabelPaper {
     if (json is! Map<String, Object?>) {
       return null;
     }
-    double? n(String key) => (json[key] as num?)?.toDouble();
+    double? n(String key) => switch (json[key]) {
+      final num v => v.toDouble(),
+      _ => null,
+    };
     final Object? id = json['id'];
     final Object? name = json['name'];
     final double? pw = n('paperWidth');

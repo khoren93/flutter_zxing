@@ -2,14 +2,53 @@ import 'dart:ui' show Rect;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/rendering.dart';
+import 'package:material_ui/material_ui.dart' hide Rect;
 import 'package:zxscanner/features/create/labels/label_batch.dart';
 import 'package:zxscanner/features/create/labels/label_papers.dart';
+import 'package:zxscanner/features/create/labels/label_sheet_page.dart';
 
 import '../../support/fake_code_maker.dart';
 
 LabelPaper _paper(String id) => paperById(id)!;
 
+/// Whether a page in English sees Letter on a device of [locales].
+Future<bool> _letterOn(WidgetTester tester, List<Locale> locales) async {
+  tester.platformDispatcher
+    ..localeTestValue = locales.first
+    ..localesTestValue = locales;
+  addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+  bool? letter;
+  await tester.pumpWidget(
+    Localizations(
+      locale: const Locale('en'),
+      delegates: const <LocalizationsDelegate<Object?>>[
+        DefaultWidgetsLocalizations.delegate,
+      ],
+      child: Builder(
+        builder: (BuildContext context) {
+          letter = usesLetter(context);
+          return const SizedBox();
+        },
+      ),
+    ),
+  );
+  return letter!;
+}
+
 void main() {
+  testWidgets('the paper follows the device region, not the language', (
+    WidgetTester tester,
+  ) async {
+    expect(await _letterOn(tester, const <Locale>[Locale('en', 'US')]), isTrue);
+    expect(await _letterOn(tester, const <Locale>[Locale('ru', 'CA')]), isTrue);
+    expect(
+      await _letterOn(tester, const <Locale>[Locale('en', 'GB')]),
+      isFalse,
+    );
+    expect(await _letterOn(tester, const <Locale>[Locale('hy')]), isFalse);
+  });
+
   group('catalogue', () {
     test('ids are unique and every sheet fits its page', () {
       final Set<String> ids = <String>{};
@@ -125,6 +164,14 @@ void main() {
       expect(mine.bottom, closeTo(0.5, 0.001));
       expect(LabelPaper.fromJson(mine.toJson()), mine);
       expect(LabelPaper.fromJson('nothing'), isNull);
+      // A size that is not a number is no paper, not an error.
+      expect(
+        LabelPaper.fromJson(<String, Object?>{
+          ...mine.toJson(),
+          'paperWidth': '210',
+        }),
+        isNull,
+      );
 
       final LabelPaper wide = LabelPaper.fromJson(<String, Object?>{
         ...mine.toJson(),

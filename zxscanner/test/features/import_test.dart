@@ -388,6 +388,13 @@ void main() {
       unawaited(showImportSources(camera, camera as WidgetRef));
       await tester.pumpAndSettle();
       expect(find.text('Read codes from'), findsOneWidget);
+      // Its own grab handle only, not Material's over the gap above it.
+      expect(
+        find.byWidgetPredicate(
+          (Widget w) => w.runtimeType.toString() == '_DragHandle',
+        ),
+        findsNothing,
+      );
       return container;
     }
 

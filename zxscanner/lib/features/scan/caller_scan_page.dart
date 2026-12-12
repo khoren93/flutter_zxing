@@ -109,16 +109,18 @@ class _CallerScanPageState extends ConsumerState<CallerScanPage> {
       return null;
     }
     _done = true;
+    // Read now: the page may be gone before the reply, which must still go.
+    final HistoryRepository history = ref.read(historyProvider);
+    final ScanActions actions = ref.read(scanActionsProvider);
     if (_request?.save ?? false) {
       final Uint8List? picture = ref.read(picturesProvider)
           ? await pictureOf(barcode, cutOut: _captures?.cutOutOf(barcode))
           : null;
       if (scannedCode(barcode, CodeOrigin.camera, picture: picture)
           case final NewCode code) {
-        final HistoryRepository history = ref.read(historyProvider);
         final CodeRow row = await history.add(code);
         // The place comes after the reply, if it comes.
-        unawaited(ref.read(scanActionsProvider).place(<String>[row.id]));
+        unawaited(actions.place(<String>[row.id]));
       }
     }
     await _caller.reply(ScanReply.of(barcode));

@@ -11,6 +11,7 @@ import 'package:zxscanner/app/routes.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/history.dart';
 import 'package:zxscanner/data/providers.dart';
+import 'package:zxscanner/features/scan/webcam_page.dart';
 import 'package:zxscanner/features/settings/lock.dart';
 import 'package:zxscanner/features/settings/menu_bar.dart';
 import 'package:zxscanner/platform/desktop_menu.dart';
@@ -273,6 +274,20 @@ void main() {
     menu.commandsIn.add(DesktopCommand.settings);
     await tester.pumpAndSettle();
     expect(c.read(routerProvider).state.uri.path, '/settings');
+    await closeApp(tester);
+  });
+
+  testWidgets('Webcam in the menu opens over a page outside the sections', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await app(tester, FakeScreenArea());
+    menu.commandsIn.add(DesktopCommand.settings);
+    await tester.pumpAndSettle();
+    menu.commandsIn.add(DesktopCommand.webcam);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(c.read(routerProvider).state.uri.path, webcamPath);
+    expect(find.byType(WebcamPage), findsOneWidget);
     await closeApp(tester);
   });
 

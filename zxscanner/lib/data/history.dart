@@ -413,13 +413,25 @@ class HistoryRepository {
   Stream<List<CodeRow>> watch([HistoryFilter filter = const HistoryFilter()]) =>
       _query(filter).watch();
 
-  Selectable<CodeRow> _query(HistoryFilter filter) {
+  /// The newest [limit] codes [filter] lets through, as they change.
+  Stream<List<CodeRow>> watchNewest(HistoryFilter filter, int limit) =>
+      _query(filter, limit: limit).watch();
+
+  Selectable<CodeRow> _query(HistoryFilter filter, {int? limit}) {
     final _Where w = _where(filter);
     final String sql =
         'SELECT c.* FROM codes c ${w.join} WHERE ${w.sql} '
-        'ORDER BY c.created_at DESC, c.rowid DESC';
+        'ORDER BY c.created_at DESC, c.rowid DESC'
+        '${limit == null ? '' : ' LIMIT ?'}';
     return _db
-        .customSelect(sql, variables: w.args, readsFrom: _reads)
+        .customSelect(
+          sql,
+          variables: <Variable<Object>>[
+            ...w.args,
+            if (limit != null) Variable<int>(limit),
+          ],
+          readsFrom: _reads,
+        )
         .map((QueryRow row) => _db.codes.map(row.data));
   }
 

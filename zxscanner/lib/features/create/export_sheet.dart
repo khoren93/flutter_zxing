@@ -21,6 +21,7 @@ import '../../ui/icons.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../import/import_start.dart' show showNotice;
 import 'code_check.dart';
 import 'code_design.dart';
 import 'code_image.dart';
@@ -519,11 +520,11 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
       };
       final bool? ok = await send(bytes, '$_baseName.$ext', mime);
       if (mounted && ok != false && done != null) {
-        showCreateNotice(context, done);
+        showNotice(context, done);
       }
     } on Object {
       if (mounted) {
-        showCreateNotice(context, l.createExportFailed);
+        showNotice(context, l.createExportFailed);
       }
     } finally {
       if (mounted) {
@@ -604,7 +605,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
               _run((Uint8List b, String n, String m) async {
                 final bool? saved = await files.saveToPhotos(b, n);
                 if (saved == false && context.mounted) {
-                  showCreateNotice(context, l.actionPhotosDenied);
+                  showNotice(context, l.actionPhotosDenied);
                 }
                 // The notice only when it is in the library.
                 return saved ?? false;

@@ -9,6 +9,7 @@ import '../../ui/glass.dart';
 import '../../ui/icons.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../history/history_state.dart';
 
 /// What the check-in sheet shows: the list's answer, how far the list is
 /// and its name.
@@ -220,16 +221,10 @@ class CheckInSheet extends StatelessWidget {
   /// "Today at 09:41, on this device".
   static String _when(BuildContext context, CheckInRow row, String device) {
     final AppLocalizations l10n = context.l10n;
-    final MaterialLocalizations dates = MaterialLocalizations.of(context);
-    final DateTime at = row.createdAt.toLocal();
-    final DateTime now = DateTime.now();
-    final String time = dates.formatTimeOfDay(
-      TimeOfDay.fromDateTime(at),
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
-    final bool today =
-        at.year == now.year && at.month == now.month && at.day == now.day;
-    final String when = today ? time : '${dates.formatMediumDate(at)}, $time';
+    final DateTime at = row.createdAt;
+    final String when = dayOf(at) == dayOf(DateTime.now())
+        ? timeOfDay(context, at)
+        : dateTimeStamp(context, at);
     return row.device == device
         ? l10n.checkInAlreadyHere(when)
         : l10n.checkInAlreadyElsewhere(when);

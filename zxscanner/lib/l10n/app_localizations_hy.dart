@@ -140,9 +140,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get back => 'Հետ';
 
   @override
-  String get resultTitle => 'Արդյունք';
-
-  @override
   String get settingsAppearance => 'Արտաքին տեսք';
 
   @override
@@ -1483,10 +1480,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get historyTagWith => 'Ավելացնել պիտակ';
 
   @override
-  String get historySwipeHint =>
-      'Սահեցրեք ձախ՝ ջնջելու, աջ՝ ընտրյալներին ավելացնելու համար';
-
-  @override
   String get settingsCodesToRead => 'Ինչ կոդեր կարդալ';
 
   @override
@@ -2215,9 +2208,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get createSaveToMine => 'Պահել Իմ կոդերում';
 
   @override
-  String get createSaved => 'Պահված է Պատմության մեջ';
-
-  @override
   String get createAddedToMine => 'Ավելացված է Իմ կոդերում';
 
   @override
@@ -2572,9 +2562,6 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get createClose => 'Փակել';
-
-  @override
-  String get createReset => 'Վերակայել';
 
   @override
   String get createDone => 'Պատրաստ է';
@@ -3136,9 +3123,6 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get checkInNoList => 'Նախ ընտրեք ցուցակը';
-
-  @override
-  String get checkInList => 'Հյուրերի ցուցակ';
 
   @override
   String get checkInChangeList => 'Փոխել ցուցակը';
@@ -3926,10 +3910,6 @@ class AppLocalizationsHy extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get historyExportSoon =>
-      'Արտահանումը կհայտնվի հաջորդ տարբերակներից մեկում։';
 
   @override
   String get trayScanArea => 'Սկանավորել էկրանի հատվածը';

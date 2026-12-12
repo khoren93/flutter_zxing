@@ -160,10 +160,6 @@
   "@back": {
     "description": "The button that goes back to the previous page."
   },
-  "resultTitle": "Result",
-  "@resultTitle": {
-    "description": "The title of the page of one code."
-  },
   "settingsAppearance": "Appearance",
   "@settingsAppearance": {
     "description": "Settings section: language, theme and accent."
@@ -2045,10 +2041,6 @@
   "@historyTagWith": {
     "description": "Title of the sheet that puts a tag on codes."
   },
-  "historySwipeHint": "Swipe left to delete, right to add to favourites",
-  "@historySwipeHint": {
-    "description": "Hint for screen readers on a row of History."
-  },
   "settingsCodesToRead": "Codes to read",
   "@settingsCodesToRead": {
     "description": "Opens the kinds of code the camera reads."
@@ -2984,10 +2976,6 @@
   "@createSaveToMine": {
     "description": "Saves the made code into History and My codes."
   },
-  "createSaved": "Saved to History",
-  "@createSaved": {
-    "description": "Notice after saving a made code."
-  },
   "createAddedToMine": "Added to My codes",
   "@createAddedToMine": {
     "description": "Notice after saving to My codes."
@@ -3457,10 +3445,6 @@
   "createClose": "Close",
   "@createClose": {
     "description": "Button that closes a page without keeping changes."
-  },
-  "createReset": "Reset",
-  "@createReset": {
-    "description": "Button of the style editor: back to the classic style."
   },
   "createDone": "Done",
   "@createDone": {
@@ -4270,10 +4254,6 @@
   "checkInNoList": "Pick a list first",
   "@checkInNoList": {
     "description": "Shown when a code is read in check-in without a list"
-  },
-  "checkInList": "Guest list",
-  "@checkInList": {
-    "description": "Title of the sheet that picks the check-in list"
   },
   "checkInChangeList": "Change the list",
   "@checkInChangeList": {
@@ -5302,10 +5282,6 @@
         "example": "24"
       }
     }
-  },
-  "historyExportSoon": "Export comes in a later version.",
-  "@historyExportSoon": {
-    "description": "Shown for Export until it is built."
   },
   "trayScanArea": "Scan an area of the screen",
   "@trayScanArea": {

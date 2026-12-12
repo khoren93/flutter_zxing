@@ -123,7 +123,9 @@ const String labelPaperNewPath = '/create/many/sheet/paper/new';
 /// is a code of History a new code is copied from ("Edit a copy"). [format]
 /// names the `BarcodeFormat` the form starts with, when the kind has it.
 /// (Text the form starts with goes as the route's `extra`, out of the
-/// address: it may be a password.)
+/// address: it may be a password.) [overPage] opens it over a page outside
+/// the sections, which their shell cannot be pushed over: see
+/// [formOverPage].
 String createFormPath(
   String kind, {
   String? service,
@@ -131,6 +133,7 @@ String createFormPath(
   String? format,
   bool app = false,
   String? scan,
+  bool overPage = false,
 }) {
   final Map<String, String> query = <String, String>{
     if (app) 'to': 'app',
@@ -140,7 +143,7 @@ String createFormPath(
     'format': ?format,
   };
   return Uri(
-    path: '/create/new/$kind',
+    path: '${overPage ? _overPageForm : '/create/new/'}$kind',
     queryParameters: query.isEmpty ? null : query,
   ).toString();
 }
@@ -150,12 +153,16 @@ String get createAppPath => createFormPath('link', app: true);
 
 /// The form of a new code copied from [scan], a code of History ("Edit a
 /// copy"): over the page it is opened from, so Back goes back there.
-String createCopyPath(String kind, String scan) => Uri(
-  path: '/copy/$kind',
-  queryParameters: <String, String>{'scan': scan},
-).toString();
+String createCopyPath(String kind, String scan) =>
+    createFormPath(kind, scan: scan, overPage: true);
+
+const String _overPageForm = '/copy/';
+
+/// Whether the form at [uri] is over a page outside the sections (Edit a
+/// copy over a code's page): the forms it opens go over it too.
+bool formOverPage(Uri uri) => uri.path.startsWith(_overPageForm);
 
 /// Whether the page at [uri] is the form of a code: the phone's tab bar
 /// steps aside for it, and notices keep clear of its buttons.
 bool hidesTabBar(Uri uri) =>
-    uri.path.startsWith('/create/new/') || uri.path.startsWith('/copy/');
+    uri.path.startsWith('/create/new/') || formOverPage(uri);

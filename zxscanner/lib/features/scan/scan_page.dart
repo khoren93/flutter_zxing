@@ -33,6 +33,7 @@ import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../history/history_sheets.dart';
+import '../history/history_state.dart';
 import '../import/import_start.dart';
 import '../import/sources_sheet.dart';
 import '../settings/place.dart';
@@ -458,12 +459,10 @@ class _CameraScanState extends ConsumerState<CameraScan> {
         if (pictures) item.cutOut?.clone() else null,
     ];
     final AppLocalizations l10n = context.l10n;
-    final MaterialLocalizations dates = MaterialLocalizations.of(context);
-    final DateTime now = DateTime.now();
-    final String when =
-        '${dates.formatMediumDate(now)}, '
-        '${dates.formatTimeOfDay(TimeOfDay.fromDateTime(now), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))}';
+    final String when = dateTimeStamp(context, DateTime.now());
     final HistoryRepository history = ref.read(historyProvider);
+    // Read now: the page may be gone once the codes are saved.
+    final ScanActions actions = ref.read(scanActionsProvider);
     final FolderRow folder = await history.addFolder(
       l10n.batchFolder(when),
       batch: true,
@@ -494,7 +493,7 @@ class _CameraScanState extends ConsumerState<CameraScan> {
     }
     final List<CodeRow> rows = await history.addAll(codes);
     unawaited(
-      ref.read(scanActionsProvider).place(<String>[
+      actions.place(<String>[
         for (final CodeRow r in rows) r.id,
       ], onPlaceOff: _placeOff),
     );

@@ -149,6 +149,10 @@ class LiveLinkRow extends ConsumerWidget {
   Future<void> _turnOn(BuildContext context, WidgetRef ref) async {
     final AppLocalizations l10n = context.l10n;
     final String host = LinkCheck.of(url).asciiHost;
+    // Read now: the row may be built again while the dialog is open.
+    final OnlineFeaturesNotifier features = ref.read(
+      onlineFeaturesProvider.notifier,
+    );
     final bool? yes = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) => switch (check) {
@@ -163,7 +167,7 @@ class LiveLinkRow extends ConsumerWidget {
       },
     );
     if (yes ?? false) {
-      ref.read(onlineFeaturesProvider.notifier).set(_feature, on: true);
+      features.set(_feature, on: true);
     }
   }
 }

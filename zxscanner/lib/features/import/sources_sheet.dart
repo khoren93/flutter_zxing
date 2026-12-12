@@ -23,6 +23,8 @@ Future<void> showImportSources(BuildContext context, WidgetRef ref) async {
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
+    // The sheet draws its own grab handle.
+    showDragHandle: false,
     backgroundColor: Colors.transparent,
     builder: (BuildContext context) => Theme(
       data: buildTheme(
