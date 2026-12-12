@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
+import '../../data/history.dart';
 import '../../data/online_facts.dart';
 import '../../data/providers.dart';
 import '../../platform/device_lock.dart';
@@ -108,13 +109,16 @@ class PrivacyPage extends ConsumerWidget {
     if (sure != true || !context.mounted) {
       return;
     }
+    // Read now: the page may be gone once the owner is recognised.
+    final HistoryRepository history = ref.read(historyProvider);
+    final OnlineFactsRepository facts = ref.read(onlineFactsProvider);
     // A locked History is not emptied by whoever holds the phone.
     if (!await unlockedByOwner(context, ref)) {
       return;
     }
-    await ref.read(historyProvider).clear();
+    await history.clear();
     // The answers kept by number tell what was scanned too.
-    await ref.read(onlineFactsProvider).clear();
+    await facts.clear();
     if (context.mounted) {
       showNotice(context, context.l10n.settingsCleared);
     }
@@ -132,19 +136,21 @@ Future<void> _keep(
   final Duration? was = from.age;
   final Duration? next = to.age;
   final bool shorter = next != null && (was == null || next < was);
+  final PrivacyNotifier privacy = ref.read(privacyProvider.notifier);
   if (shorter && !await unlockedByOwner(context, ref)) {
     return;
   }
-  await ref.read(privacyProvider.notifier).setKeep(to);
+  await privacy.setKeep(to);
 }
 
 /// Keeps pictures of the codes or not. Off deletes the pictures kept, so a
 /// locked History asks its owner first.
 Future<void> _images(BuildContext context, WidgetRef ref, bool on) async {
+  final PrivacyNotifier privacy = ref.read(privacyProvider.notifier);
   if (!on && !await unlockedByOwner(context, ref)) {
     return;
   }
-  await ref.read(privacyProvider.notifier).setImages(on);
+  await privacy.setImages(on);
 }
 
 /// Whether History may be changed now: it is not locked, or its owner has
@@ -307,10 +313,11 @@ class LockGroup extends ConsumerWidget {
   /// open History without it.
   Future<void> _turn(BuildContext context, WidgetRef ref, bool on) async {
     // Turning it on shows the lock works; turning it off needs the owner.
+    final LockSettingsNotifier lock = ref.read(lockSettingsProvider.notifier);
     if (!await unlockedByOwner(context, ref, always: on)) {
       return;
     }
-    ref.read(lockSettingsProvider.notifier).setOn(on);
+    lock.setOn(on);
   }
 }
 

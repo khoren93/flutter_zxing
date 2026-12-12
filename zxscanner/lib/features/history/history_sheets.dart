@@ -427,7 +427,9 @@ class _FolderPicker extends ConsumerWidget {
               return;
             }
             final FolderRow folder = await history.addFolder(name);
-            pick(folder.id, folder.name);
+            if (context.mounted) {
+              pick(folder.id, folder.name);
+            }
           },
         ),
       ],

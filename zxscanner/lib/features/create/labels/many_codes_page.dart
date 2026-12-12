@@ -244,6 +244,9 @@ class ManyCodesPageState extends ConsumerState<ManyCodesPage> {
       return;
     }
     final AppLocalizations l = context.l10n;
+    // Read now: the page may be gone once the PDF is made.
+    final CodeMaker maker = ref.read(codeMakerProvider);
+    final CodeFiles files = ref.read(codeFilesProvider);
     setState(() => _busy = true);
     try {
       final bool linear = _format.isLinear;
@@ -263,12 +266,8 @@ class ManyCodesPageState extends ConsumerState<ManyCodesPage> {
       if (!mounted) {
         return;
       }
-      final Uint8List pdf = await ref
-          .read(codeMakerProvider)
-          .labelSheetPdf(sheet, items, font: font);
-      final bool saved = await ref
-          .read(codeFilesProvider)
-          .save(pdf, 'codes.pdf', 'application/pdf');
+      final Uint8List pdf = await maker.labelSheetPdf(sheet, items, font: font);
+      final bool saved = await files.save(pdf, 'codes.pdf', 'application/pdf');
       if (mounted && saved) {
         showCreateNotice(context, l.createFileSaved);
       }

@@ -119,21 +119,27 @@ class TransferPageState extends ConsumerState<TransferPage> {
   }
 
   Future<void> _count() async {
-    final TransferRepository transfer = ref.read(transferProvider);
-    final int all = await transfer.count();
-    final int shown = (await _ids(ExportScope.shown))!.length;
-    final int selected = widget.selected.isEmpty
-        ? 0
-        : (await _ids(ExportScope.selected))!.length;
-    final int folder = widget.folderId == null
-        ? 0
-        : (await _ids(ExportScope.folder))!.length;
+    // Asked all at once: the page may be gone after the first answer.
+    final Future<int> all = ref.read(transferProvider).count();
+    final Future<List<String>?> shown = _ids(ExportScope.shown);
+    final Future<List<String>?>? selected = widget.selected.isEmpty
+        ? null
+        : _ids(ExportScope.selected);
+    final Future<List<String>?>? folder = widget.folderId == null
+        ? null
+        : _ids(ExportScope.folder);
+    final (int, int, int, int) n = (
+      await all,
+      (await shown)!.length,
+      (await selected)?.length ?? 0,
+      (await folder)?.length ?? 0,
+    );
     if (mounted) {
       setState(() {
-        counts[ExportScope.all] = all;
-        counts[ExportScope.shown] = shown;
-        counts[ExportScope.selected] = selected;
-        counts[ExportScope.folder] = folder;
+        counts[ExportScope.all] = n.$1;
+        counts[ExportScope.shown] = n.$2;
+        counts[ExportScope.selected] = n.$3;
+        counts[ExportScope.folder] = n.$4;
       });
     }
   }
@@ -172,8 +178,12 @@ class TransferPageState extends ConsumerState<TransferPage> {
   Future<void> export() async {
     setState(() => busy = true);
     final AppLocalizations l10n = context.l10n;
+    // Read now: the page may be gone once the file is made.
+    final TransferRepository transfer = ref.read(transferProvider);
+    final CodeMaker maker = ref.read(codeMakerProvider);
+    final CodeFiles files = ref.read(codeFilesProvider);
+    final bool share = ref.read(capabilitiesProvider).startsOnCamera;
     try {
-      final TransferRepository transfer = ref.read(transferProvider);
       final DateTime now = DateTime.now();
       final ExportFile file;
       if (format == ExportFormat.backup) {
@@ -201,12 +211,11 @@ class TransferPageState extends ConsumerState<TransferPage> {
           codes: codes,
           notes: notes,
           places: places,
-          maker: ref.read(codeMakerProvider),
+          maker: maker,
           pdfFont: font,
         );
       }
-      final CodeFiles files = ref.read(codeFilesProvider);
-      if (ref.read(capabilitiesProvider).startsOnCamera) {
+      if (share) {
         await files.share(file.bytes, file.name, file.mimeType);
       } else if (await files.save(file.bytes, file.name, file.mimeType) &&
           mounted) {
@@ -251,6 +260,10 @@ class TransferPageState extends ConsumerState<TransferPage> {
   /// Reads [bytes] and puts its codes into History; another app's table
   /// has its columns matched first.
   Future<void> importFile(Uint8List bytes) async {
+    // After a file was picked or dropped: the page may be gone.
+    if (!mounted) {
+      return;
+    }
     final AppLocalizations l10n = context.l10n;
     setState(() {
       busy = true;

@@ -141,6 +141,10 @@ class OnlineFactsPanel extends ConsumerWidget {
   /// code of its kind.
   Future<void> _turnOn(BuildContext context, WidgetRef ref) async {
     final AppLocalizations l10n = context.l10n;
+    // Read now: the panel may be built again while the dialog is open.
+    final OnlineFeaturesNotifier features = ref.read(
+      onlineFeaturesProvider.notifier,
+    );
     final bool? yes = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) => OnlineAskDialog(
@@ -153,9 +157,7 @@ class OnlineFactsPanel extends ConsumerWidget {
       ),
     );
     if (yes ?? false) {
-      ref
-          .read(onlineFeaturesProvider.notifier)
-          .set(featureOf(query.kind), on: true);
+      features.set(featureOf(query.kind), on: true);
     }
   }
 }

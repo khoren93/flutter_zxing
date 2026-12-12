@@ -179,6 +179,7 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
 
   Future<void> _delete(SavedStyle style) async {
     final AppLocalizations l = context.l10n;
+    final LibraryRepository library = ref.read(libraryProvider);
     final bool? sure = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) => CreateConfirm(
@@ -187,7 +188,7 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
       ),
     );
     if (sure ?? false) {
-      await ref.read(libraryProvider).deletePreset(style.row.id);
+      await library.deletePreset(style.row.id);
     }
   }
 

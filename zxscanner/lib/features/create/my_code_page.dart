@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/l10n.dart';
 import '../../app/routes.dart';
 import '../../data/db/database.dart';
+import '../../data/library.dart';
 import '../../data/providers.dart';
 import '../../platform/code_files.dart';
 import '../../platform/code_maker.dart';
@@ -72,20 +73,21 @@ class _MyCodePageState extends ConsumerState<MyCodePage> {
       return;
     }
     final CodeMaker maker = ref.read(codeMakerProvider);
+    // Read now: the page may be gone once the picture is made.
+    final CodeFiles files = ref.read(codeFilesProvider);
     final BarcodeStyle style = saved.style.toStyle();
     final BarcodeSymbol symbol = await encodeCached(maker, spec, style);
     final Uint8List png = await maker.png(symbol, style, 1024);
-    await ref
-        .read(codeFilesProvider)
-        .share(
-          png,
-          '${exportFileName(row.title, saved.kind?.name ?? '')}.png',
-          'image/png',
-        );
+    await files.share(
+      png,
+      '${exportFileName(row.title, saved.kind?.name ?? '')}.png',
+      'image/png',
+    );
   }
 
   Future<void> _more(MyCodeRow mine) async {
     final AppLocalizations l = context.l10n;
+    final LibraryRepository library = ref.read(libraryProvider);
     final bool? remove = await showModalBottomSheet<bool>(
       context: context,
       useRootNavigator: true,
@@ -111,7 +113,7 @@ class _MyCodePageState extends ConsumerState<MyCodePage> {
       ),
     );
     if (remove ?? false) {
-      await ref.read(libraryProvider).removeMyCode(mine.id);
+      await library.removeMyCode(mine.id);
     }
   }
 

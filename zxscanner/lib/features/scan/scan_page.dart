@@ -464,6 +464,8 @@ class _CameraScanState extends ConsumerState<CameraScan> {
         '${dates.formatMediumDate(now)}, '
         '${dates.formatTimeOfDay(TimeOfDay.fromDateTime(now), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))}';
     final HistoryRepository history = ref.read(historyProvider);
+    // Read now: the page may be gone once the codes are saved.
+    final ScanActions actions = ref.read(scanActionsProvider);
     final FolderRow folder = await history.addFolder(
       l10n.batchFolder(when),
       batch: true,
@@ -494,7 +496,7 @@ class _CameraScanState extends ConsumerState<CameraScan> {
     }
     final List<CodeRow> rows = await history.addAll(codes);
     unawaited(
-      ref.read(scanActionsProvider).place(<String>[
+      actions.place(<String>[
         for (final CodeRow r in rows) r.id,
       ], onPlaceOff: _placeOff),
     );

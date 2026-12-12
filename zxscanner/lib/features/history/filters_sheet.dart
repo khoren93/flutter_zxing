@@ -19,6 +19,9 @@ import 'history_state.dart';
 /// Opens the filters (board ZxsHistoryFilters) on a copy of what History
 /// shows; "Show N codes" applies them.
 Future<void> showHistoryFilters(BuildContext context, WidgetRef ref) async {
+  // Read now: the widget that opened the sheet may be gone when it closes
+  // (the table and the list swap places as the window changes).
+  final HistoryQueryNotifier query = ref.read(historyQueryProvider.notifier);
   final HistoryQuery? picked = await showModalBottomSheet<HistoryQuery>(
     context: context,
     useRootNavigator: true,
@@ -30,7 +33,7 @@ Future<void> showHistoryFilters(BuildContext context, WidgetRef ref) async {
         FiltersSheet(initial: ref.read(historyQueryProvider)),
   );
   if (picked != null) {
-    ref.read(historyQueryProvider.notifier).set(picked);
+    query.set(picked);
   }
 }
 

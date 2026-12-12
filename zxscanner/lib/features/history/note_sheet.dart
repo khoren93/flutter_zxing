@@ -110,7 +110,7 @@ class _CodeNoteSheetState extends ConsumerState<CodeNoteSheet> {
       return;
     }
     final TagRow tag = await _history.tag(clean);
-    if (_tags.any((TagRow t) => t.id == tag.id)) {
+    if (!mounted || _tags.any((TagRow t) => t.id == tag.id)) {
       return;
     }
     await _setTags(
