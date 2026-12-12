@@ -1,3 +1,4 @@
+import AVFoundation
 import Contacts
 import ContactsUI
 import EventKit
@@ -46,6 +47,31 @@ import UIKit
   }
 }
 
+/// The scan sounds the Dart side made (lib/platform/scan_sound_player.dart),
+/// each kept in a player that is ready, so a sound starts the moment a code
+/// is read. The ambient session: the silent switch mutes
+/// them and music from other apps goes on.
+final class ScanSounds {
+  private var players: [String: AVAudioPlayer] = [:]
+
+  func load(_ args: [String: Any]) {
+    try? AVAudioSession.sharedInstance().setCategory(.ambient)
+    guard let sounds = args["sounds"] as? [String: FlutterStandardTypedData] else { return }
+    for (name, wav) in sounds {
+      guard let player = try? AVAudioPlayer(data: wav.data) else { continue }
+      player.prepareToPlay()
+      players[name] = player
+    }
+  }
+
+  func play(_ name: String) {
+    guard let player = players[name] else { return }
+    player.stop()
+    player.currentTime = 0
+    player.play()
+  }
+}
+
 /// The system's own screens for what the app does with a code, over the
 /// channel `zxscanner/system` (lib/platform/system_actions.dart): the
 /// new-contact and new-event screens, joining Wi‑Fi, the photo library, the
@@ -57,6 +83,7 @@ final class SystemChannel: NSObject, CNContactViewControllerDelegate,
 {
   private let channel: FlutterMethodChannel
   private let eventStore = EKEventStore()
+  private let sounds = ScanSounds()
 
   /// The answer for the contact or event screen while it is open.
   private var pending: FlutterResult?
@@ -108,6 +135,12 @@ final class SystemChannel: NSObject, CNContactViewControllerDelegate,
       printPdf(args, result)
     case "takeShared":
       result(SharedInbox.take())
+    case "loadSounds":
+      sounds.load(args)
+      result(nil)
+    case "playSound":
+      sounds.play(args["name"] as? String ?? "")
+      result(nil)
     case "hideInSwitcher":
       hideInSwitcher = args["hide"] as? Bool ?? false
       if !hideInSwitcher { uncover() }

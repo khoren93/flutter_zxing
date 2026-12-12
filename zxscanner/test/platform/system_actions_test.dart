@@ -291,7 +291,8 @@ void main() {
         expect(a.canJoinWifi, isFalse);
         expect(await a.joinWifi(home), WifiJoin.failed);
       }
-      expect(s.calls, isEmpty);
+      // Only the scan sounds, handed to the Mac ahead of the first scan.
+      expect(s.calls.map((MethodCall c) => c.method), <String>['loadSounds']);
     });
 
     test('an older runner leaves joining off', () async {

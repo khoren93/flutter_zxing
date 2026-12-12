@@ -355,6 +355,48 @@ abstract class AppLocalizations {
   /// **'Sound'**
   String get settingsSound;
 
+  /// Settings dropdown under Sound: which sound plays when a code is read.
+  ///
+  /// In en, this message translates to:
+  /// **'Beep'**
+  String get settingsTone;
+
+  /// Scan sound: a shop scanner's high beep.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic scanner'**
+  String get toneClassic;
+
+  /// Scan sound: a lower, round beep.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft'**
+  String get toneSoft;
+
+  /// Scan sound: a tone gliding up.
+  ///
+  /// In en, this message translates to:
+  /// **'Rising chirp'**
+  String get toneChirp;
+
+  /// Scan sound: two short beeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Double beep'**
+  String get toneTwice;
+
+  /// Scan sound: a very short beep.
+  ///
+  /// In en, this message translates to:
+  /// **'Short blip'**
+  String get toneBlip;
+
+  /// Scan sound: the low buzz of a refused code.
+  ///
+  /// In en, this message translates to:
+  /// **'Error buzz'**
+  String get toneBuzz;
+
   /// Settings switch: the phone vibrates when a code is read.
   ///
   /// In en, this message translates to:

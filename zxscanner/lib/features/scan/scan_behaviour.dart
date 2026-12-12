@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +16,7 @@ import '../../data/scanned.dart';
 import '../../data/settings.dart';
 import '../../platform/capabilities.dart';
 import '../../platform/location.dart';
+import '../../platform/scan_sounds.dart';
 import '../../platform/system_actions.dart';
 import '../settings/privacy.dart';
 
@@ -43,6 +44,7 @@ const List<Duration> repeatGaps = <Duration>[
 final class ScanBehaviour {
   const ScanBehaviour({
     this.sound = true,
+    this.tone = ScanSound.classic,
     this.vibration = true,
     this.afterScan = AfterScan.showResult,
     this.repeatGap = const Duration(seconds: 10),
@@ -50,6 +52,10 @@ final class ScanBehaviour {
   });
 
   final bool sound;
+
+  /// The sound of a code taken, one of [ScanSound.choices]; a refused one
+  /// buzzes.
+  final ScanSound tone;
   final bool vibration;
   final AfterScan afterScan;
 
@@ -61,12 +67,14 @@ final class ScanBehaviour {
 
   ScanBehaviour copyWith({
     bool? sound,
+    ScanSound? tone,
     bool? vibration,
     AfterScan? afterScan,
     Duration? repeatGap,
     bool? copy,
   }) => ScanBehaviour(
     sound: sound ?? this.sound,
+    tone: tone ?? this.tone,
     vibration: vibration ?? this.vibration,
     afterScan: afterScan ?? this.afterScan,
     repeatGap: repeatGap ?? this.repeatGap,
@@ -95,6 +103,10 @@ class ScanBehaviourNotifier extends StoredNotifier<ScanBehaviour> {
     };
     return ScanBehaviour(
       sound: readBool(map, 'sound', d.sound),
+      tone: switch (ScanSound.values.asNameMap()[map['tone']]) {
+        final ScanSound t when ScanSound.choices.contains(t) => t,
+        _ => d.tone,
+      },
       vibration: readBool(map, 'vibration', d.vibration),
       afterScan: AfterScan.values.asNameMap()[map['afterScan']] ?? d.afterScan,
       // A gap the menu no longer offers goes back to the default.
@@ -106,6 +118,7 @@ class ScanBehaviourNotifier extends StoredNotifier<ScanBehaviour> {
   @override
   Object encode(ScanBehaviour value) => <String, Object?>{
     'sound': value.sound,
+    'tone': value.tone.name,
     'vibration': value.vibration,
     'afterScan': value.afterScan.name,
     'repeatGapMs': value.repeatGap.inMilliseconds,
@@ -117,30 +130,32 @@ class ScanBehaviourNotifier extends StoredNotifier<ScanBehaviour> {
       save(change(state));
 }
 
-/// [template] with the feedback of the settings: on phones and tablets the
-/// scanner's own haptic and click; elsewhere the app's sound, as the
-/// scanner has none there.
+/// [template] with the feedback of the settings, the app's own rather
+/// than the scanner's: the chosen [ScanBehaviour.tone] for a code taken,
+/// a buzz for one refused or flagged, and on phones and tablets a haptic.
 ScannerTemplate withFeedback(
   ScannerTemplate template,
   ScanBehaviour behaviour,
   Capabilities capabilities,
   SystemActions system,
 ) {
-  if (capabilities.canVibrate) {
-    return template.copyWith(
-      haptics: behaviour.vibration,
-      sound: behaviour.sound,
-      onFeedback: () => null,
-    );
-  }
+  final bool haptics = capabilities.canVibrate && behaviour.vibration;
   return template.copyWith(
     haptics: false,
     sound: false,
     onFeedback: () => (ScanFeedback kind) {
+      final bool good =
+          kind == ScanFeedback.found || kind == ScanFeedback.accepted;
       if (behaviour.sound) {
-        system.scanSound(
-          good: kind == ScanFeedback.found || kind == ScanFeedback.accepted,
-        );
+        system.scanSound(good ? behaviour.tone : ScanSound.buzz);
+      }
+      if (haptics) {
+        unawaited(switch (kind) {
+          ScanFeedback.found ||
+          ScanFeedback.accepted => HapticFeedback.mediumImpact(),
+          ScanFeedback.warned => HapticFeedback.heavyImpact(),
+          ScanFeedback.rejected => HapticFeedback.vibrate(),
+        });
       }
     },
   );

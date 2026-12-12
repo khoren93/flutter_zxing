@@ -9,8 +9,9 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'host/host.dart' as host;
+import 'scan_sound_player.dart';
+import 'scan_sounds.dart';
 import 'system_channel.dart';
-import 'tone.dart';
 
 /// How an action handed to the system ended.
 enum SystemOutcome {
@@ -99,6 +100,12 @@ class SystemActions {
   final UrlLauncher _launchUrl;
   final FileHandler _handFile;
   final CommandRunner _runCommand;
+  late final ScanSoundPlayer _sounds = ScanSoundPlayer(
+    platform: _platform,
+    isWeb: _isWeb,
+    channel: _channel,
+    runCommand: _runCommand,
+  );
 
   bool _canJoinWifi = false;
   bool _canAddEsim = false;
@@ -110,6 +117,8 @@ class SystemActions {
 
   /// Asks the system once, before the first screen, what it can do here.
   Future<void> prepare() async {
+    // Ready before the first scan, without holding up the first screen.
+    unawaited(_sounds.prepare());
     if (_isWeb) {
       return;
     }
@@ -263,15 +272,9 @@ class SystemActions {
     return outcome == SystemOutcome.failed ? EsimAdd.failed : EsimAdd.pasteCode;
   }
 
-  /// The scan sound where the scanner has none of its own: a tone in
-  /// browsers, the system's alert sound on computers.
-  void scanSound({required bool good}) {
-    if (kIsWeb) {
-      playTone(good: good);
-    } else {
-      unawaited(SystemSound.play(SystemSoundType.alert));
-    }
-  }
+  /// Plays [sound] at once: a code taken or refused, or a preview in
+  /// Settings.
+  void scanSound(ScanSound sound) => _sounds.play(sound);
 
   Future<SystemOutcome> _call(String method, Map<String, Object?> args) async {
     try {

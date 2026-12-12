@@ -170,6 +170,27 @@ class AppLocalizationsHy extends AppLocalizations {
   String get settingsSound => 'Ձայն';
 
   @override
+  String get settingsTone => 'Ազդանշան';
+
+  @override
+  String get toneClassic => 'Դասական սկաներ';
+
+  @override
+  String get toneSoft => 'Մեղմ';
+
+  @override
+  String get toneChirp => 'Բարձրացող';
+
+  @override
+  String get toneTwice => 'Կրկնակի';
+
+  @override
+  String get toneBlip => 'Կարճ';
+
+  @override
+  String get toneBuzz => 'Սխալ';
+
+  @override
   String get settingsVibration => 'Թրթռոց';
 
   @override

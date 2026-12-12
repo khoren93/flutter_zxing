@@ -1,18 +1,30 @@
+import 'dart:js_interop';
+import 'dart:typed_data';
+
 import 'package:web/web.dart' as web;
 
-web.AudioContext? _context;
+import 'scan_sounds.dart';
 
-/// A short tone made by Web Audio, without a sound file: high for a code
-/// taken, low for one refused or flagged.
-void playTone({required bool good}) {
+web.AudioContext? _context;
+final Map<ScanSound, web.AudioBuffer> _buffers = <ScanSound, web.AudioBuffer>{};
+
+/// Plays [sound] through Web Audio from its samples, without a sound file.
+void playTone(ScanSound sound) {
   final web.AudioContext context = _context ??= web.AudioContext();
-  final web.OscillatorNode tone = context.createOscillator();
-  final web.GainNode volume = context.createGain();
-  tone.frequency.value = good ? 1760 : 440;
-  volume.gain.value = 0.06;
-  tone
-    ..connect(volume)
-    ..start();
-  volume.connect(context.destination);
-  tone.stop(context.currentTime + (good ? 0.07 : 0.18));
+  final web.AudioBuffer buffer = _buffers[sound] ??= _buffer(context, sound);
+  final web.AudioBufferSourceNode source = context.createBufferSource()
+    ..buffer = buffer
+    ..connect(context.destination);
+  source.start();
+}
+
+web.AudioBuffer _buffer(web.AudioContext context, ScanSound sound) {
+  final Float32List samples = Float32List.fromList(scanSoundSamples(sound));
+  final web.AudioBuffer buffer = context.createBuffer(
+    1,
+    samples.length,
+    scanSoundRate,
+  );
+  buffer.copyToChannel(samples.toJS, 0);
+  return buffer;
 }

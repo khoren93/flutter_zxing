@@ -79,6 +79,16 @@ class SystemChannel(
       "printPdf" -> result.success(
         printPdf(call.argument<ByteArray>("bytes") ?: ByteArray(0), call.argument<String>("name") ?: "code.pdf"),
       )
+      "loadSounds" -> {
+        @Suppress("UNCHECKED_CAST")
+        val wavs = call.argument<Map<String, ByteArray>>("sounds") ?: emptyMap()
+        ScanSounds.load(wavs, call.argument<Int>("rate") ?: 44100, call.argument<Int>("header") ?: 44)
+        result.success(null)
+      }
+      "playSound" -> {
+        ScanSounds.play(call.argument<String>("name") ?: "")
+        result.success(null)
+      }
       "takeShared" -> if (shared != null) shared.take(result) else result.success(emptyList<Any>())
       "updateWidgets" -> WidgetStore.save(activity, call.arguments) { result.success(null) }
       "hideInSwitcher" -> {

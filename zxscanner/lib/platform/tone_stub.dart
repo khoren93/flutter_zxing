@@ -1,2 +1,4 @@
-/// A short tone: only browsers play it (`tone_web.dart`).
-void playTone({required bool good}) {}
+import 'scan_sounds.dart';
+
+/// Plays [sound] through Web Audio: only in browsers.
+void playTone(ScanSound sound) {}

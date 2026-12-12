@@ -202,6 +202,34 @@
   "@settingsSound": {
     "description": "Settings switch: a sound when a code is read."
   },
+  "settingsTone": "Beep",
+  "@settingsTone": {
+    "description": "Settings dropdown under Sound: which sound plays when a code is read."
+  },
+  "toneClassic": "Classic scanner",
+  "@toneClassic": {
+    "description": "Scan sound: a shop scanner's high beep."
+  },
+  "toneSoft": "Soft",
+  "@toneSoft": {
+    "description": "Scan sound: a lower, round beep."
+  },
+  "toneChirp": "Rising chirp",
+  "@toneChirp": {
+    "description": "Scan sound: a tone gliding up."
+  },
+  "toneTwice": "Double beep",
+  "@toneTwice": {
+    "description": "Scan sound: two short beeps."
+  },
+  "toneBlip": "Short blip",
+  "@toneBlip": {
+    "description": "Scan sound: a very short beep."
+  },
+  "toneBuzz": "Error buzz",
+  "@toneBuzz": {
+    "description": "Scan sound: the low buzz of a refused code."
+  },
   "settingsVibration": "Vibration",
   "@settingsVibration": {
     "description": "Settings switch: the phone vibrates when a code is read."

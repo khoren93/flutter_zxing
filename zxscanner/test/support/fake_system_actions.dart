@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_zxing/content.dart';
+import 'package:zxscanner/platform/scan_sounds.dart';
 import 'package:zxscanner/platform/system_actions.dart';
 
 /// [SystemActions] that only record what was asked.
@@ -61,8 +62,8 @@ class FakeSystemActions implements SystemActions {
   /// The texts shared.
   final List<String> shared = <String>[];
 
-  /// The sounds played: `true` for a code taken.
-  final List<bool> sounds = <bool>[];
+  /// The sounds played.
+  final List<ScanSound> sounds = <ScanSound>[];
 
   @override
   Future<void> prepare() async {}
@@ -111,5 +112,5 @@ class FakeSystemActions implements SystemActions {
   }
 
   @override
-  void scanSound({required bool good}) => sounds.add(good);
+  void scanSound(ScanSound sound) => sounds.add(sound);
 }

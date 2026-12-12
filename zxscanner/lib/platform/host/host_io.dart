@@ -33,6 +33,24 @@ Future<bool> handFile(
   }
 }
 
+/// The folder of [writeTempFile], made once.
+Directory? _temp;
+
+/// Writes [bytes] to a temporary file called [name], kept for the app's
+/// run; its path, `null` when it could not be written.
+Future<String?> writeTempFile(String name, Uint8List bytes) async {
+  try {
+    final Directory dir = _temp ??= await Directory.systemTemp.createTemp(
+      'zxscanner',
+    );
+    final File file = File('${dir.path}${Platform.pathSeparator}$name');
+    await file.writeAsBytes(bytes, flush: true);
+    return file.path;
+  } on Exception {
+    return null;
+  }
+}
+
 /// Runs [program] with [arguments]; `null` when it is not there.
 Future<CommandRun?> runCommand(String program, List<String> arguments) async {
   try {
