@@ -45,11 +45,15 @@ final class BarcodeStyle {
     this.moduleShape = ModuleShape.square,
     this.finderShape = FinderShape.square,
     this.quietZone = true,
+    this.quietZoneSize,
     this.logo,
     this.title,
     this.caption,
     this.card,
-  });
+  }) : assert(
+         quietZoneSize == null || quietZoneSize >= 0,
+         'quietZoneSize must not be negative',
+       );
 
   /// Black squares on white: the default.
   static const BarcodeStyle classic = BarcodeStyle();
@@ -145,6 +149,18 @@ final class BarcodeStyle {
 
   /// Keep the quiet zone (blank margin) around the symbol.
   final bool quietZone;
+
+  /// The quiet zone on each side in modules, instead of the one the
+  /// symbology needs (`BarcodeSymbol.quietZone`, 4 modules for a QR code);
+  /// `null` keeps the symbology's. Ignored when [quietZone] is `false`.
+  /// A margin narrower than the symbology's may stop scanners reading the
+  /// code next to other print.
+  ///
+  /// ```dart
+  /// // A QR code with a 2-module margin, for a sticker.
+  /// const BarcodeStyle(quietZoneSize: 2)
+  /// ```
+  final int? quietZoneSize;
 
   /// An image in the middle of a QR code. `BarcodeView` and [encode] give
   /// the code the error correction the logo needs.
@@ -365,6 +381,7 @@ final class BarcodeStyle {
     ModuleShape? moduleShape,
     FinderShape? finderShape,
     bool? quietZone,
+    ValueGetter<int?>? quietZoneSize,
     ValueGetter<BarcodeLogo?>? logo,
     ValueGetter<BarcodeCaption?>? title,
     ValueGetter<BarcodeCaption?>? caption,
@@ -376,6 +393,7 @@ final class BarcodeStyle {
     moduleShape: moduleShape ?? this.moduleShape,
     finderShape: finderShape ?? this.finderShape,
     quietZone: quietZone ?? this.quietZone,
+    quietZoneSize: quietZoneSize == null ? this.quietZoneSize : quietZoneSize(),
     logo: logo == null ? this.logo : logo(),
     title: title == null ? this.title : title(),
     caption: caption == null ? this.caption : caption(),
@@ -391,6 +409,7 @@ final class BarcodeStyle {
       other.moduleShape == moduleShape &&
       other.finderShape == finderShape &&
       other.quietZone == quietZone &&
+      other.quietZoneSize == quietZoneSize &&
       other.logo == logo &&
       other.title == title &&
       other.caption == caption &&
@@ -404,6 +423,7 @@ final class BarcodeStyle {
     moduleShape,
     finderShape,
     quietZone,
+    quietZoneSize,
     logo,
     title,
     caption,

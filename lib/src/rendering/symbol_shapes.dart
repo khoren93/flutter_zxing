@@ -57,9 +57,25 @@ bool hasFinderPatterns(BarcodeFormat format) =>
     format == BarcodeFormat.qrCode || format == BarcodeFormat.qrCodeModel2;
 
 /// [symbol] as [style] shows it: without its quiet zone when the style
-/// leaves it out.
-BarcodeSymbol styledSymbol(BarcodeSymbol symbol, BarcodeStyle style) =>
-    style.quietZone ? symbol : withoutQuietZone(symbol);
+/// leaves it out, with the style's [BarcodeStyle.quietZoneSize] when set.
+BarcodeSymbol styledSymbol(BarcodeSymbol symbol, BarcodeStyle style) {
+  if (!style.quietZone) {
+    return withoutQuietZone(symbol);
+  }
+  final int? size = style.quietZoneSize;
+  if (size == null || size == symbol.quietZone) {
+    return symbol;
+  }
+  return BarcodeSymbol(
+    format: symbol.format,
+    width: symbol.width,
+    height: symbol.height,
+    modules: symbol.modules,
+    quietZone: size,
+    text: symbol.text,
+    errorCorrection: symbol.errorCorrection,
+  );
+}
 
 /// The shapes of [symbol] drawn with [style].
 final class SymbolShapes {

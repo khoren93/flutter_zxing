@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* `BarcodeStyle.quietZoneSize` sets the margin around a code in modules,
+  in place of the one its symbology needs.
 * In portrait, when a result sheet would cover the code found, the scan
   window and the code in it now move up into the space above the sheet
   (at once with reduce motion), and back for the next code.
