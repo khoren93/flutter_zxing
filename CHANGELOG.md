@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* The 3.x `readBarcodeImagePath` and `readBarcodesImagePath` no longer
+  decode an image too large to read with package:image: they report it,
+  as `BarcodeReader` does, instead of filling the memory with it.
 * A `BarcodeScanner` under another page for a few seconds, its camera
   released, now scans again when it shows if `resume` was called
   meanwhile, instead of coming back paused.
