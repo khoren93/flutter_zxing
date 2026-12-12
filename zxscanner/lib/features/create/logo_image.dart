@@ -16,12 +16,13 @@ ScannerIconData signIcon(LogoSign sign) => switch (sign) {
 };
 
 /// A built-in logo as a picture for `BarcodeLogo`: the app's line icon,
-/// white on a dark rounded square, drawn at 256 px.
+/// white on a dark rounded square (a circle when [round]), drawn at 256 px.
 @immutable
 class SignLogoImage extends ImageProvider<SignLogoImage> {
-  const SignLogoImage(this.sign);
+  const SignLogoImage(this.sign, {this.round = false});
 
   final LogoSign sign;
+  final bool round;
 
   static const double _side = 256;
 
@@ -41,7 +42,7 @@ class SignLogoImage extends ImageProvider<SignLogoImage> {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         const Rect.fromLTWH(0, 0, _side, _side),
-        const Radius.circular(_side * 0.24),
+        Radius.circular(round ? _side / 2 : _side * 0.24),
       ),
       Paint()..color = const Color(0xFF0E1218),
     );
@@ -69,10 +70,74 @@ class SignLogoImage extends ImageProvider<SignLogoImage> {
 
   @override
   bool operator ==(Object other) =>
-      other is SignLogoImage && other.sign == sign;
+      other is SignLogoImage && other.sign == sign && other.round == round;
 
   @override
-  int get hashCode => sign.hashCode;
+  int get hashCode => Object.hash(sign, round);
+}
+
+/// The user's picture as a logo, cut into a circle when [round] (an
+/// avatar). Equal by its bytes, so a design read again draws the same
+/// image without loading it twice.
+@immutable
+class PictureLogoImage extends ImageProvider<PictureLogoImage> {
+  PictureLogoImage(this.bytes, {this.round = false})
+    : _hash = Object.hashAll(bytes);
+
+  final Uint8List bytes;
+  final bool round;
+  final int _hash;
+
+  @override
+  Future<PictureLogoImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture<PictureLogoImage>(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    PictureLogoImage key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(_load(decode));
+
+  Future<ImageInfo> _load(ImageDecoderCallback decode) async {
+    final ui.Codec codec = await decode(
+      await ui.ImmutableBuffer.fromUint8List(bytes),
+    );
+    final ui.Image image = (await codec.getNextFrame()).image;
+    codec.dispose();
+    if (!round) {
+      return ImageInfo(image: image);
+    }
+    // The middle square of the picture, in a circle.
+    final int side = image.width < image.height ? image.width : image.height;
+    final ui.PictureRecorder recorder = ui.PictureRecorder();
+    final Rect out = Rect.fromLTWH(0, 0, side.toDouble(), side.toDouble());
+    Canvas(recorder)
+      ..clipPath(Path()..addOval(out))
+      ..drawImageRect(
+        image,
+        Rect.fromLTWH(
+          (image.width - side) / 2,
+          (image.height - side) / 2,
+          side.toDouble(),
+          side.toDouble(),
+        ),
+        out,
+        Paint()..filterQuality = FilterQuality.high,
+      );
+    final ui.Image circle = await recorder.endRecording().toImage(side, side);
+    image.dispose();
+    return ImageInfo(image: circle);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is PictureLogoImage &&
+      other._hash == _hash &&
+      other.round == round &&
+      listEquals(other.bytes, bytes);
+
+  @override
+  int get hashCode => Object.hash(_hash, round);
 }
 
 /// SVG path data with M, L, H, V, A, C, Q and Z (and their relative

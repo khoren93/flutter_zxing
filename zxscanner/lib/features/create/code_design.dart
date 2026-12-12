@@ -15,6 +15,10 @@ enum FrameTextSize { s, m, l }
 /// The corners of a frame's card.
 enum FrameCorners { square, small, large }
 
+/// How a frame's text is set: bold, regular, or bold with wide letter
+/// spacing, like a handle on a profile card.
+enum FrameLettering { bold, regular, spaced }
+
 /// The built-in signs a logo can be.
 enum LogoSign { wifi, link, phone, mail }
 
@@ -29,6 +33,7 @@ final class LogoDesign {
     this.image,
     this.size = 0.22,
     this.clear = true,
+    this.round = false,
   });
 
   final LogoSign? sign;
@@ -40,18 +45,30 @@ final class LogoDesign {
   /// Leave the modules under the logo out.
   final bool clear;
 
-  LogoDesign copyWith({double? size, bool? clear}) => LogoDesign(
+  /// Cut into a circle, like a profile picture.
+  final bool round;
+
+  LogoDesign copyWith({double? size, bool? clear, bool? round}) => LogoDesign(
     sign: sign,
     image: image,
     size: size ?? this.size,
     clear: clear ?? this.clear,
+    round: round ?? this.round,
   );
+
+  /// The picture the library draws.
+  ImageProvider get provider => switch (image) {
+    final Uint8List bytes => PictureLogoImage(bytes, round: round),
+    _ => SignLogoImage(sign!, round: round),
+  };
 
   Map<String, Object?> toJson() => <String, Object?>{
     if (sign != null) 'sign': sign!.name,
     if (image != null) 'image': base64Encode(image!),
     'size': size,
     'clear': clear,
+    // Written only when on: designs of earlier versions have no key.
+    if (round) 'round': true,
   };
 
   static LogoDesign? fromJson(Object? json) {
@@ -70,6 +87,7 @@ final class LogoDesign {
       image: image,
       size: (json['size'] as num?)?.toDouble() ?? 0.22,
       clear: json['clear'] as bool? ?? true,
+      round: json['round'] == true,
     );
   }
 
@@ -79,7 +97,8 @@ final class LogoDesign {
       other.sign == sign &&
       listEquals(other.image, image) &&
       other.size == size &&
-      other.clear == clear;
+      other.clear == clear &&
+      other.round == round;
 
   @override
   int get hashCode => Object.hash(
@@ -87,6 +106,7 @@ final class LogoDesign {
     image == null ? null : Object.hashAll(image!),
     size,
     clear,
+    round,
   );
 }
 
@@ -100,6 +120,8 @@ final class FrameDesign {
     this.card = true,
     this.cardColor = const Color(0xFFFFFFFF),
     this.corners = FrameCorners.large,
+    this.shadow = false,
+    this.lettering = FrameLettering.bold,
   });
 
   final String above;
@@ -108,6 +130,10 @@ final class FrameDesign {
   final bool card;
   final Color cardColor;
   final FrameCorners corners;
+
+  /// A soft shadow under the card.
+  final bool shadow;
+  final FrameLettering lettering;
 
   bool get hasText => above.trim().isNotEmpty || below.trim().isNotEmpty;
 
@@ -118,6 +144,8 @@ final class FrameDesign {
     bool? card,
     Color? cardColor,
     FrameCorners? corners,
+    bool? shadow,
+    FrameLettering? lettering,
   }) => FrameDesign(
     above: above ?? this.above,
     below: below ?? this.below,
@@ -125,7 +153,12 @@ final class FrameDesign {
     card: card ?? this.card,
     cardColor: cardColor ?? this.cardColor,
     corners: corners ?? this.corners,
+    shadow: shadow ?? this.shadow,
+    lettering: lettering ?? this.lettering,
   );
+
+  /// The frame without its text: its look.
+  FrameDesign get look => copyWith(above: '', below: '');
 
   Map<String, Object?> toJson() => <String, Object?>{
     'above': above,
@@ -134,6 +167,10 @@ final class FrameDesign {
     'card': card,
     'cardColor': colorHex(cardColor),
     'corners': corners.name,
+    // Written only when not the default: designs of earlier versions have
+    // no keys for them.
+    if (shadow) 'shadow': true,
+    if (lettering != FrameLettering.bold) 'lettering': lettering.name,
   };
 
   static FrameDesign? fromJson(Object? json) {
@@ -150,6 +187,10 @@ final class FrameDesign {
       corners:
           FrameCorners.values.asNameMap()[json['corners']] ??
           FrameCorners.large,
+      shadow: json['shadow'] == true,
+      lettering:
+          FrameLettering.values.asNameMap()[json['lettering']] ??
+          FrameLettering.bold,
     );
   }
 
@@ -161,11 +202,21 @@ final class FrameDesign {
       other.textSize == textSize &&
       other.card == card &&
       other.cardColor == cardColor &&
-      other.corners == corners;
+      other.corners == corners &&
+      other.shadow == shadow &&
+      other.lettering == lettering;
 
   @override
-  int get hashCode =>
-      Object.hash(above, below, textSize, card, cardColor, corners);
+  int get hashCode => Object.hash(
+    above,
+    below,
+    textSize,
+    card,
+    cardColor,
+    corners,
+    shadow,
+    lettering,
+  );
 }
 
 /// `#rrggbbaa`… as `#aarrggbb`, the way the JSON keeps colours.
@@ -302,12 +353,22 @@ final class CodeDesign {
     // The text is drawn on the card, or on the background without one:
     // white where that is dark, else the code's colour.
     final Color under = f != null && f.card ? f.cardColor : ground;
-    final TextStyle? ink = under.computeLuminance() < 0.25
-        ? const TextStyle(color: Color(0xFFFFFFFF))
-        : null;
+    final bool light = under.computeLuminance() < 0.25;
+    final FontWeight weight = f?.lettering == FrameLettering.regular
+        ? FontWeight.w500
+        : FontWeight.w700;
+    final TextStyle ink = TextStyle(
+      color: light ? const Color(0xFFFFFFFF) : null,
+      fontWeight: weight,
+    );
     BarcodeCaption? caption(String t) => t.trim().isEmpty
         ? null
-        : BarcodeCaption(t.trim(), size: text, style: ink);
+        : BarcodeCaption(
+            t.trim(),
+            size: text,
+            style: ink,
+            letterSpacing: f?.lettering == FrameLettering.spaced ? 0.12 : 0,
+          );
     return BarcodeStyle(
       color: color,
       backgroundColor: background,
@@ -330,15 +391,10 @@ final class CodeDesign {
       finderShape: eyes,
       quietZone: quietZone,
       logo: switch (logo) {
-        LogoDesign(:final LogoSign sign) => BarcodeLogo(
-          SignLogoImage(sign),
-          size: logo!.size,
-          clearBackground: logo!.clear,
-        ),
-        LogoDesign(:final Uint8List image) => BarcodeLogo(
-          MemoryImage(image),
-          size: logo!.size,
-          clearBackground: logo!.clear,
+        final LogoDesign l => BarcodeLogo(
+          l.provider,
+          size: l.size,
+          clearBackground: l.clear,
         ),
         _ => null,
       },
@@ -353,6 +409,7 @@ final class CodeDesign {
                 FrameCorners.small => 0.05,
                 FrameCorners.large => 0.12,
               },
+              elevation: f.shadow ? 0.04 : 0,
             ),
     );
   }
@@ -370,11 +427,29 @@ final class CodeDesign {
     if (frame != null) 'frame': frame!.toJson(),
   };
 
+  /// Designs read lately: lists draw the same ones again and again, and a
+  /// design read twice would load its logo twice.
+  static final Map<String, CodeDesign> _decoded = <String, CodeDesign>{};
+
   /// The design kept as text, or the classic one when it cannot be read.
   static CodeDesign decode(String? text) {
     if (text == null) {
       return const CodeDesign();
     }
+    final CodeDesign? known = _decoded.remove(text);
+    if (known != null) {
+      _decoded[text] = known;
+      return known;
+    }
+    final CodeDesign design = _decode(text);
+    _decoded[text] = design;
+    while (_decoded.length > 64) {
+      _decoded.remove(_decoded.keys.first);
+    }
+    return design;
+  }
+
+  static CodeDesign _decode(String text) {
     try {
       final Object? json = jsonDecode(text);
       if (json is Map<String, Object?>) {
@@ -448,6 +523,74 @@ const Map<String, CodeDesign> builtInDesigns = <String, CodeDesign>{
     logo: LogoDesign(sign: LogoSign.wifi),
   ),
 };
+
+/// Ready-made cards of the Frame tab: their look, without text.
+enum FrameTemplate {
+  /// No frame.
+  none,
+
+  /// "Scan me" above the code on a white card.
+  scanMe,
+
+  /// A profile card, like a messenger's: a white card with a soft shadow,
+  /// a round logo (the avatar) and a spaced handle under the code.
+  profile,
+
+  /// A dark label with large text under the code.
+  label;
+
+  /// The frame's look; `null` for [none].
+  FrameDesign? get frame => switch (this) {
+    FrameTemplate.none => null,
+    FrameTemplate.scanMe => const FrameDesign(),
+    FrameTemplate.profile => const FrameDesign(
+      shadow: true,
+      lettering: FrameLettering.spaced,
+    ),
+    FrameTemplate.label => const FrameDesign(
+      textSize: FrameTextSize.l,
+      cardColor: Color(0xFF0E1218),
+      corners: FrameCorners.small,
+    ),
+  };
+
+  /// Where the template's sample text goes: above or under the code.
+  bool get textAbove => this == FrameTemplate.scanMe;
+
+  /// The template [design] has, if any.
+  static FrameTemplate? of(CodeDesign design) {
+    final FrameDesign? look = design.frame?.look;
+    for (final FrameTemplate t in values) {
+      if (t.frame?.look == look) {
+        return t;
+      }
+    }
+    return null;
+  }
+
+  /// [design] in this template: the frame's look changes, its text stays;
+  /// without text, [sample] goes where the template puts it. A profile
+  /// card makes the logo round.
+  CodeDesign apply(CodeDesign design, String sample) {
+    final FrameDesign? look = frame;
+    if (look == null) {
+      return design.copyWith(frame: () => null);
+    }
+    final FrameDesign? before = design.frame;
+    final bool hasText = before?.hasText ?? false;
+    final FrameDesign next = look.copyWith(
+      above: hasText ? before!.above : (textAbove ? sample : ''),
+      below: hasText ? before!.below : (textAbove ? '' : sample),
+    );
+    final LogoDesign? logo = design.logo;
+    return design.copyWith(
+      frame: () => next,
+      logo: this == FrameTemplate.profile && logo != null
+          ? () => logo.copyWith(round: true)
+          : null,
+    );
+  }
+}
 
 /// The contrast of two colours, 1–21 (WCAG).
 double contrastRatio(Color a, Color b) {

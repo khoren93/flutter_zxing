@@ -20,6 +20,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/tappable.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
+import '../create/code_design.dart';
 import '../create/create_data.dart' show specOfRow;
 import '../create/create_page.dart' show CodeThumb;
 import '../history/history_lock.dart';
@@ -1540,6 +1541,11 @@ Future<void> showResultCode(BuildContext context, ResultCode code) {
     gs1: b.contentType == BarcodeContentType.gs1,
   );
   final String kind = ScannerLocalizations.of(context).kindOf(code.content);
+  // A code made in Create is shown in its style, frame and all.
+  final CodeRow? row = code.row;
+  final BarcodeStyle style = row != null && row.origin == CodeOrigin.created
+      ? CodeDesign.decode(row.design).toStyle()
+      : BarcodeStyle.classic;
   return showDialog<void>(
     context: context,
     builder: (BuildContext context) {
@@ -1573,12 +1579,14 @@ Future<void> showResultCode(BuildContext context, ResultCode code) {
                       ? BarcodeView.bytes(
                           b.bytes,
                           writer: writer,
+                          style: style,
                           semanticLabel: kind,
                           errorBuilder: failed,
                         )
                       : BarcodeView(
                           b.text,
                           writer: writer,
+                          style: style,
                           semanticLabel: kind,
                           errorBuilder: failed,
                         ),

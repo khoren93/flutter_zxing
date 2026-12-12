@@ -1,10 +1,13 @@
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:zxscanner/data/code_picture.dart';
 import 'package:zxscanner/data/db/database.dart';
+import 'package:zxscanner/features/create/code_design.dart';
+import 'package:zxscanner/features/create/logo_image.dart';
 import 'package:zxscanner/features/history/history_row.dart';
 
 /// A row of History as the list reads it.
@@ -93,5 +96,28 @@ void main() {
     expect(find.byType(BarcodeView), findsNothing);
     await _show(tester, _row('ean13', '5901234123457'));
     expect(find.byType(BarcodeView), findsOneWidget);
+  });
+
+  testWidgets('a made code is drawn in its style, without its frame', (
+    WidgetTester tester,
+  ) async {
+    final CodeRow row = _row('qrCode', 'Hello').copyWith(
+      origin: CodeOrigin.created,
+      design: const Value<String?>(
+        '{"style":{"color":"#ff6d28d9","background":"#fff6f1e7",'
+        '"modules":"circle","logo":{"sign":"wifi","round":true},'
+        '"frame":{"below":"@lilit","shadow":true}}}',
+      ),
+    );
+    await _show(tester, row);
+    final BarcodeStyle style = tester
+        .widget<BarcodeView>(find.byType(BarcodeView))
+        .style;
+    expect(style.color, const Color(0xFF6D28D9));
+    expect(style.backgroundColor, const Color(0xFFF6F1E7));
+    expect(style.moduleShape, ModuleShape.circle);
+    expect(style.logo!.image, const SignLogoImage(LogoSign.wifi, round: true));
+    expect(style.card, isNull);
+    expect(style.caption, isNull);
   });
 }

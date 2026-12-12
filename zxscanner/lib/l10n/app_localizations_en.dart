@@ -2505,6 +2505,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createLarge => 'Large';
 
   @override
+  String get createRoundLogo => 'Round logo';
+
+  @override
+  String get createRoundLogoDetail =>
+      'Cut into a circle, like a profile picture';
+
+  @override
+  String get createCardStyle => 'Card style';
+
+  @override
+  String get createTemplateNone => 'None';
+
+  @override
+  String get createTemplateProfile => 'Profile';
+
+  @override
+  String get createTemplateLabel => 'Label';
+
+  @override
+  String get createProfileSample => '@your_name';
+
+  @override
+  String get createLabelSample => 'Front desk';
+
+  @override
+  String get createLettering => 'Text style';
+
+  @override
+  String get createTextBold => 'Bold';
+
+  @override
+  String get createTextRegular => 'Regular';
+
+  @override
+  String get createTextSpaced => 'Spaced';
+
+  @override
+  String get createShadow => 'Shadow';
+
+  @override
+  String get createShadowDetail => 'A soft shadow under the card';
+
+  @override
   String get createSaveStyle => 'Save as a style';
 
   @override

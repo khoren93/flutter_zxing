@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart' show SnackBar;
+import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/features/result/result_code.dart';
 import 'package:zxscanner/features/result/result_view.dart';
 import 'package:zxscanner/platform/system_actions.dart';
@@ -739,5 +742,57 @@ void main() {
     final Offset details = tester.getTopLeft(find.text('Technical details'));
     expect(details.dx, greaterThan(title.dx + 300));
     expect(find.text('AS READ'), findsOneWidget);
+  });
+
+  testWidgets('Show as code draws a made code in its style', (
+    WidgetTester tester,
+  ) async {
+    const String wifi = 'WIFI:T:WPA;S:Studio 5G;P:lagoon-guest-24;;';
+    final CodeRow row = CodeRow(
+      id: 'm',
+      createdAt: DateTime.utc(2026, 12, 12),
+      updatedAt: DateTime.utc(2026, 12, 12),
+      origin: CodeOrigin.created,
+      format: 'qrCode',
+      payload: wifi,
+      kind: 'wifi',
+      title: 'Studio 5G',
+      favourite: false,
+      design: jsonEncode(<String, Object?>{
+        'style': <String, Object?>{
+          'modules': 'rounded',
+          'frame': <String, Object?>{
+            'above': 'Scan for Wi-Fi',
+            'shadow': true,
+            'lettering': 'spaced',
+          },
+        },
+      }),
+    );
+    await pumpResult(tester, ResultCode.stored(row));
+    await tester.tap(find.bySemanticsLabel('Show as code').first);
+    await tester.pumpAndSettle();
+    final BarcodeStyle style = tester
+        .widget<BarcodeView>(find.byType(BarcodeView))
+        .style;
+    expect(style.moduleShape, ModuleShape.rounded);
+    expect(style.title!.text, 'Scan for Wi-Fi');
+    expect(style.title!.letterSpacing, 0.12);
+    expect(style.card!.elevation, 0.04);
+  });
+
+  testWidgets('Show as code draws a scanned code plain', (
+    WidgetTester tester,
+  ) async {
+    await pumpResult(
+      tester,
+      ResultCode.read(code('WIFI:T:WPA;S:Studio 5G;P:lagoon-guest-24;;')),
+    );
+    await tester.tap(find.bySemanticsLabel('Show as code').first);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<BarcodeView>(find.byType(BarcodeView)).style,
+      BarcodeStyle.classic,
+    );
   });
 }
