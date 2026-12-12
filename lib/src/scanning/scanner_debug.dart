@@ -65,6 +65,11 @@ extension ScannerControllerDebug on ScannerController {
   static ScannerCameraPlugin get cameraPlugin => _cameraPlugin;
   static set cameraPlugin(ScannerCameraPlugin plugin) => _cameraPlugin = plugin;
 
+  /// Replaces the engine that reads the images of
+  /// [ScannerController.readImage]; `null` restores the shared one.
+  static set photoEngine(BarcodeEngine? engine) =>
+      _photoEngine = engine == null ? _sharedEngine : () => engine;
+
   /// Replaces the clock of every controller; `null` restores the real one.
   static set clock(DateTime Function()? now) => _now = now ?? DateTime.now;
 

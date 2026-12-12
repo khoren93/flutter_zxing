@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
+import 'package:flutter_zxing/src/engine/engine.dart' show BarcodeEngine;
 import 'package:flutter_zxing/src/scanning/camera/camera_source.dart';
 import 'package:flutter_zxing/src/scanning/frame_geometry.dart';
 import 'package:flutter_zxing/src/scanning/scanner_controller.dart'
@@ -536,11 +537,9 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      // The cut-out is made off the test clock.
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-      await tester.pump();
+      // The cut-out is made off the test clock: let it finish, then start
+      // the flight.
+      await _untilCutOut(tester);
       // The flight starts on the next frame and takes 360 ms.
       await tester.pump(const Duration(milliseconds: 16));
       await tester.pump(const Duration(milliseconds: 400));
@@ -781,9 +780,7 @@ void main() {
       );
       await tester.pump();
       await push(tester, <Barcode>[_barcode('no pixels')]);
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      // No pixels, no cut-out to wait for.
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(RawImage), findsNothing);
       expect(find.byType(BarcodeOutlines), findsOneWidget);
@@ -1078,6 +1075,53 @@ void main() {
       await tester.pump();
       expect(camera.opened, hasLength(2));
       expect(find.text('Camera access is off'), findsNothing);
+    });
+
+    testWidgets('a photo the engine fails on throws EngineException', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await phone(tester);
+      int starts = 0;
+      ScannerControllerDebug.photoEngine = BarcodeEngine(
+        'failing',
+        factory: (String _) async {
+          starts++;
+          throw StateError('no engine');
+        },
+      );
+      addTearDown(() => ScannerControllerDebug.photoEngine = null);
+      final List<Object> errors = <Object>[];
+      await tester.pumpWidget(
+        _host(
+          BarcodeScanner(
+            template: const ScannerTemplate.minimal(),
+            onPickImage: (ScannerController controller) async {
+              try {
+                await controller.readImage(Uint8List.fromList(<int>[1, 2]));
+              } on EngineException catch (e) {
+                errors.add(e);
+              }
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('Read a code from a photo'));
+      await tester.pump();
+      await tester.pump();
+      expect(errors.single, isA<EngineException>());
+      // Not taken for a photo without a code, and the camera scans on.
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('No code found in this photo'), findsNothing);
+      expect(_findController(tester).value.status, ScannerStatus.running);
+      // The next photo starts the engine again.
+      await tester.tap(find.bySemanticsLabel('Read a code from a photo'));
+      await tester.pump();
+      await tester.pump();
+      expect(errors, hasLength(2));
+      expect(starts, 2);
+      semantics.dispose();
     });
 
     testWidgets('a missing camera without a template', (
@@ -3071,4 +3115,17 @@ class _BrazilianAmounts extends ScannerLocalizationsEn {
   String amount(String amount, String currency) => currency == 'BRL'
       ? 'R\$ ${amount.replaceAll('.', ',')}'
       : '$amount $currency';
+}
+
+/// Lets the scanner's cut-out, made by the engine off the test clock,
+/// finish and show: one real event-loop turn at a time, not a fixed wait.
+Future<void> _untilCutOut(WidgetTester tester) async {
+  for (int i = 0; i < 1000; i++) {
+    await tester.runAsync(() => Future<void>(() {}));
+    await tester.pump();
+    if (find.byType(RawImage).evaluate().isNotEmpty) {
+      return;
+    }
+  }
+  fail('The cut-out did not show');
 }
