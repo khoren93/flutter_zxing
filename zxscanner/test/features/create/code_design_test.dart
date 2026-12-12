@@ -92,7 +92,7 @@ void main() {
       });
       final CodeDesign d = CodeDesign.decode(before);
       expect(d.modules, ModuleShape.rounded);
-      expect(d.logo, const LogoDesign(sign: LogoSign.wifi));
+      expect(d.logo, const LogoDesign(sign: LogoSign.wifi, size: 0.22));
       expect(d.frame, const FrameDesign(above: 'Scan me'));
       expect(d.frame!.shadow, isFalse);
       expect(d.frame!.lettering, FrameLettering.bold);

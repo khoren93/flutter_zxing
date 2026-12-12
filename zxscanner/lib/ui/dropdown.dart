@@ -15,7 +15,13 @@ import 'tokens.dart';
 /// One choice of a [ZxDropdown].
 @immutable
 final class ZxDropdownItem<T> {
-  const ZxDropdownItem(this.value, this.label, {this.detail, this.icon});
+  const ZxDropdownItem(
+    this.value,
+    this.label, {
+    this.detail,
+    this.icon,
+    this.enabled = true,
+  });
 
   final T value;
   final String label;
@@ -23,6 +29,10 @@ final class ZxDropdownItem<T> {
   /// A second, quieter line.
   final String? detail;
   final ScannerIconData? icon;
+
+  /// `false` shows the choice greyed out, and it cannot be chosen: the
+  /// arrows, Home, End and typing pass over it.
+  final bool enabled;
 }
 
 /// The app's one dropdown: a button that opens a list of choices.
@@ -44,6 +54,7 @@ class ZxDropdown<T> extends StatefulWidget {
     this.inline = false,
     this.overCamera = false,
     this.placeholder,
+    this.menuWidth,
     super.key,
   });
 
@@ -65,6 +76,10 @@ class ZxDropdown<T> extends StatefulWidget {
   final bool overCamera;
 
   final String? placeholder;
+
+  /// The least width of the open list, when its choices carry long details;
+  /// never wider than the screen.
+  final double? menuWidth;
 
   @override
   State<ZxDropdown<T>> createState() => _ZxDropdownState<T>();
@@ -135,9 +150,16 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
         : widget.overCamera
         ? math.max(box.size.width, 200)
         : box.size.width;
+    final double? menuWidth = widget.menuWidth;
+    if (menuWidth != null) {
+      _width = math.min(
+        math.max(_width, menuWidth),
+        media.size.width - 2 * _margin,
+      );
+    }
     _alignRight = topLeft.dx + _width > media.size.width - _margin;
     setState(() {
-      _active = _selectedIndex < 0 ? 0 : _selectedIndex;
+      _active = _selectedIndex < 0 ? _step(-1, 1) : _selectedIndex;
       _portal.show();
     });
     _focus.requestFocus();
@@ -153,7 +175,13 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
   void _toggle() => _open ? _hide() : _show();
 
   void _choose(int index) {
+    if (index < 0) {
+      return;
+    }
     final ZxDropdownItem<T> item = widget.items[index];
+    if (!item.enabled) {
+      return;
+    }
     _hide();
     if (item.value != widget.value) {
       widget.onChanged?.call(item.value);
@@ -163,6 +191,21 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
   void _move(int index) {
     setState(() => _active = index.clamp(0, widget.items.length - 1));
     _reveal();
+  }
+
+  /// The first choice that can be chosen after [from] in [direction] (1 or
+  /// -1), or [from] when there is none.
+  int _step(int from, int direction) {
+    for (
+      int i = from + direction;
+      i >= 0 && i < widget.items.length;
+      i += direction
+    ) {
+      if (widget.items[i].enabled) {
+        return i;
+      }
+    }
+    return from;
   }
 
   /// Scrolls the active row into view.
@@ -192,7 +235,8 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
     final int start = _typed.length == 1 ? _active + 1 : math.max(_active, 0);
     for (int k = 0; k < n; k++) {
       final int i = (start + k) % n;
-      if (widget.items[i].label.toLowerCase().startsWith(_typed)) {
+      if (widget.items[i].enabled &&
+          widget.items[i].label.toLowerCase().startsWith(_typed)) {
         if (!_open) {
           _choose(i);
         } else {
@@ -216,15 +260,15 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
       }
     } else {
       if (key == LogicalKeyboardKey.arrowDown) {
-        _move(_active + 1);
+        _move(_step(_active, 1));
       } else if (key == LogicalKeyboardKey.arrowUp) {
-        _move(_active - 1);
+        _move(_step(_active, -1));
       } else if (key == LogicalKeyboardKey.home ||
           key == LogicalKeyboardKey.pageUp) {
-        _move(0);
+        _move(_step(-1, 1));
       } else if (key == LogicalKeyboardKey.end ||
           key == LogicalKeyboardKey.pageDown) {
-        _move(widget.items.length - 1);
+        _move(_step(widget.items.length, -1));
       } else if (key == LogicalKeyboardKey.enter ||
           key == LogicalKeyboardKey.numpadEnter ||
           key == LogicalKeyboardKey.space) {
@@ -462,18 +506,25 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
     final ZxColors c = zx.colors;
     final ZxDropdownItem<T> item = widget.items[i];
     final bool chosen = item.value == widget.value;
-    final bool active = i == _active;
-    final Color ink = chosen ? c.lockInk : c.ink;
+    final bool enabled = item.enabled;
+    final bool active = enabled && i == _active;
+    final Color ink = chosen
+        ? c.lockInk
+        : (enabled ? c.ink : c.ink.withValues(alpha: 0.38));
+    final Color quiet = enabled
+        ? c.inkMuted
+        : c.inkMuted.withValues(alpha: 0.6);
     return Semantics(
       role: SemanticsRole.listItem,
       selected: chosen,
       button: true,
+      enabled: enabled,
       label: item.detail == null ? item.label : '${item.label}, ${item.detail}',
       excludeSemantics: true,
-      onTap: () => _choose(i),
+      onTap: enabled ? () => _choose(i) : null,
       child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _active = i),
+        cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        onEnter: enabled ? (_) => setState(() => _active = i) : null,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => _choose(i),
@@ -497,25 +548,37 @@ class _ZxDropdownState<T> extends State<ZxDropdown<T>> {
                   ScannerIcon(item.icon!, size: 20, color: ink),
                   const SizedBox(width: 10),
                 ],
-                Expanded(
-                  child: Text(
-                    item.label,
-                    style: zx.text.row.copyWith(fontSize: 14, color: ink),
+                if (item.detail == null)
+                  Expanded(
+                    child: Text(
+                      item.label,
+                      style: zx.text.row.copyWith(fontSize: 14, color: ink),
+                    ),
+                  )
+                else ...<Widget>[
+                  // The label takes only what it needs; the detail the
+                  // rest, on two lines when it is long.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: _width * 0.55),
+                    child: Text(
+                      item.label,
+                      style: zx.text.row.copyWith(fontSize: 14, color: ink),
+                    ),
                   ),
-                ),
-                if (item.detail != null)
-                  // A long detail gives way to the label.
-                  Flexible(
+                  const SizedBox(width: space3),
+                  Expanded(
                     child: Text(
                       item.detail!,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
                       style: zx.text.rowDetail.copyWith(
                         fontSize: 12,
-                        color: c.inkMuted,
+                        color: quiet,
                       ),
                     ),
                   ),
+                ],
                 if (chosen) ...<Widget>[
                   const SizedBox(width: space2),
                   ScannerIcon(ZxIcons.check, size: 18, color: c.lockInk),

@@ -26,7 +26,7 @@ int qrRestores(ErrorCorrection level) =>
 
 /// The error correction of a code (no board: in the Logo part of the style
 /// controls): Auto, which shows the level it picks, or a level. Levels too
-/// little for the logo are not offered; one chosen before the logo grew is
+/// little for the logo are shown greyed out and cannot be chosen; one chosen before the logo grew is
 /// shown with what is used instead. A level a standard fixes is shown and
 /// cannot change.
 class ErrorCorrectionRow extends StatelessWidget {
@@ -92,6 +92,7 @@ class ErrorCorrectionRow extends StatelessWidget {
           detail: detail,
           trailing: ZxDropdown<int>(
             inline: true,
+            menuWidth: 320,
             semanticLabel: l.createEcc,
             value: used?.index ?? _auto,
             items: <ZxDropdownItem<int>>[
@@ -103,7 +104,14 @@ class ErrorCorrectionRow extends StatelessWidget {
                     : l.createEccAutoDetail,
               ),
               for (final ErrorCorrection e in ErrorCorrection.values)
-                if (least == null || e.index >= least.index)
+                if (least != null && e.index < least.index)
+                  ZxDropdownItem<int>(
+                    e.index,
+                    name(e),
+                    detail: l.createEccTooLittle,
+                    enabled: false,
+                  )
+                else
                   ZxDropdownItem<int>(
                     e.index,
                     name(e),

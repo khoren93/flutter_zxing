@@ -6955,6 +6955,12 @@ abstract class AppLocalizations {
   /// **'Restores {percent} % of the code'**
   String createEccRestores(int percent);
 
+  /// A greyed-out error correction level in the menu: the logo needs more.
+  ///
+  /// In en, this message translates to:
+  /// **'Too little for this logo'**
+  String get createEccTooLittle;
+
   /// Line under the Error correction row.
   ///
   /// In en, this message translates to:

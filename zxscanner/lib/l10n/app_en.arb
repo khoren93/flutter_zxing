@@ -5566,6 +5566,10 @@
       }
     }
   },
+  "createEccTooLittle": "Too little for this logo",
+  "@createEccTooLittle": {
+    "description": "A greyed-out error correction level in the menu: the logo needs more."
+  },
   "createEccDetail": "More reads when scratched or under a logo; less keeps the code sparse",
   "@createEccDetail": {
     "description": "Line under the Error correction row."

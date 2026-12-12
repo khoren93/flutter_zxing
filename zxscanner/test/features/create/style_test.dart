@@ -237,7 +237,7 @@ void main() {
     await pickPart(tester, 'Logo');
     await tester.tap(find.bySemanticsLabel('Wi‑Fi').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('rises to H'), findsOneWidget);
+    expect(find.textContaining('rises to Q'), findsOneWidget);
     // The slider's start: 10 %.
     final Finder slider = find.byKey(
       const ValueKey<String>('create-logo-size'),
@@ -301,7 +301,7 @@ void main() {
     final Map<String, Object?> style = savedStyle((await rows(c)).single);
     expect(style['logo'], <String, Object?>{
       'sign': 'wifi',
-      'size': 0.22,
+      'size': 0.2,
       'clear': true,
       'round': true,
     });
@@ -392,7 +392,7 @@ void main() {
     expect(style['quietModules'], 3);
     expect(style['logo'], <String, Object?>{
       'sign': 'telegram',
-      'size': 0.22,
+      'size': 0.2,
       'clear': true,
       'color': '#ff229ed9',
     });
@@ -490,8 +490,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Q'), findsOneWidget);
 
-    // A large logo needs H: Q is not enough, and not offered.
+    // A logo of a fifth, the default, is fine at Q; a larger one needs H.
     await tester.tap(find.bySemanticsLabel('Wi‑Fi').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Q'), findsOneWidget);
+    final Finder size = find.byKey(const ValueKey<String>('create-logo-size'));
+    await tester.ensureVisible(size);
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getTopRight(size) + const Offset(-2, 22));
     await tester.pumpAndSettle();
     expect(
       find.text('Q is too little for this logo: H is used'),
@@ -499,14 +505,15 @@ void main() {
     );
     expect(find.text('Auto · H'), findsOneWidget);
     await tapVisible(tester, find.bySemanticsLabel('Error correction').last);
-    expect(choice('Q'), findsNothing);
-    expect(choice('H'), findsOneWidget);
+    // L, M and Q are shown greyed out, and a tap on one does nothing.
+    expect(choice('Too little for this logo'), findsNWidgets(3));
+    await tester.tap(choice('Q'));
+    await tester.pumpAndSettle();
+    expect(choice('H'), findsOneWidget, reason: 'still open');
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
+    expect(find.text('Auto · H'), findsOneWidget);
     // A small logo lets Q through again: the slider's start, 10 %.
-    final Finder size = find.byKey(const ValueKey<String>('create-logo-size'));
-    await tester.ensureVisible(size);
-    await tester.pumpAndSettle();
     await tester.tapAt(tester.getTopLeft(size) + const Offset(2, 22));
     await tester.pumpAndSettle();
     expect(find.text('Q'), findsOneWidget);

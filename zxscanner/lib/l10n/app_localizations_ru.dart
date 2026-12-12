@@ -4190,6 +4190,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get createEccTooLittle => 'Мало для такого логотипа';
+
+  @override
   String get createEccDetail =>
       'Больше — читается с царапинами и под логотипом; меньше — код реже';
 

@@ -1143,6 +1143,7 @@
   "createEccAutoDetail": "Рекомендуется",
   "createEccAutoLogo": "Рекомендуется: сколько нужно логотипу",
   "createEccRestores": "Восстанавливает {percent} % кода",
+  "createEccTooLittle": "Мало для такого логотипа",
   "createEccDetail": "Больше — читается с царапинами и под логотипом; меньше — код реже",
   "createEccTooLow": "{chosen} мало для этого логотипа: используется {level}",
   "createEccFixed": "{level}, как требует платёжный стандарт",

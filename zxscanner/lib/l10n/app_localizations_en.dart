@@ -4113,6 +4113,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get createEccTooLittle => 'Too little for this logo';
+
+  @override
   String get createEccDetail =>
       'More reads when scratched or under a logo; less keeps the code sparse';
 

@@ -1143,6 +1143,7 @@
   "createEccAutoDetail": "Խորհուրդ է տրվում",
   "createEccAutoLogo": "Խորհուրդ է տրվում՝ որքան պետք է լոգոյին",
   "createEccRestores": "Վերականգնում է կոդի {percent} %-ը",
+  "createEccTooLittle": "Քիչ է այս լոգոյի համար",
   "createEccDetail": "Ավելին՝ կարդացվում է քերծվածքներով և լոգոյի տակ, պակասը՝ կոդն ավելի նոսր է",
   "createEccTooLow": "{chosen}-ը քիչ է այս լոգոյի համար՝ օգտագործվում է {level}",
   "createEccFixed": "{level}, ինչպես պահանջում է վճարման ստանդարտը",

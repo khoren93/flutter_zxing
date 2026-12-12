@@ -56,12 +56,12 @@ enum LogoSign {
 
 /// The logo size's default and the slider's bounds, as a fraction of the
 /// code's width.
-const double logoSize = 0.22;
+const double logoSize = 0.2;
 const double logoMin = 0.10;
 const double logoMax = 0.30;
 
 /// The steps the check tries when the logo is too large to read.
-const List<double> logoSizes = <double>[0.12, 0.18, 0.22, 0.28];
+const List<double> logoSizes = <double>[0.12, 0.18, 0.2, 0.28];
 
 /// The quiet zone slider's top, in modules: twice a QR code's.
 const int quietZoneMax = 8;

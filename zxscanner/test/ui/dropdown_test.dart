@@ -211,4 +211,89 @@ void main() {
     await tester.pumpAndSettle();
     expect(picked, 'eps');
   });
+
+  testWidgets('a disabled choice is greyed out: taps, arrows and typing '
+      'pass over it', (WidgetTester tester) async {
+    String? picked;
+    String value = 'png';
+    await pumpUi(
+      tester,
+      StatefulBuilder(
+        builder: (BuildContext context, StateSetter setState) => SizedBox(
+          width: 300,
+          child: ZxDropdown<String>(
+            semanticLabel: 'Format',
+            value: value,
+            items: const <ZxDropdownItem<String>>[
+              ZxDropdownItem<String>('png', 'PNG'),
+              ZxDropdownItem<String>(
+                'svg',
+                'SVG',
+                detail: 'Not here',
+                enabled: false,
+              ),
+              ZxDropdownItem<String>('pdf', 'PDF'),
+              ZxDropdownItem<String>('eps', 'EPS'),
+            ],
+            onChanged: (String v) => setState(() {
+              value = v;
+              picked = v;
+            }),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(_combo);
+    await tester.pumpAndSettle();
+    await tester.tap(_choice('SVG'));
+    await tester.pumpAndSettle();
+    expect(picked, isNull);
+    expect(_open(tester), isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(picked, 'pdf', reason: 'the arrow passed over SVG');
+
+    await tester.tap(_combo);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(picked, 'pdf', reason: 'typing does not land on SVG');
+  });
+
+  testWidgets('menuWidth widens the open list, within the screen', (
+    WidgetTester tester,
+  ) async {
+    await pumpUi(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 80,
+          child: ZxDropdown<String>(
+            semanticLabel: 'Format',
+            value: 'png',
+            items: _items,
+            menuWidth: 320,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(_combo);
+    await tester.pumpAndSettle();
+    final double width = tester
+        .getSize(
+          find
+              .descendant(
+                of: find.byType(CompositedTransformFollower),
+                matching: find.byType(ConstrainedBox),
+              )
+              .first,
+        )
+        .width;
+    expect(width, 320);
+  });
 }

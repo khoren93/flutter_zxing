@@ -165,7 +165,7 @@ void main() {
         ),
       );
       expect(k.reads, isTrue);
-      expect(k.logoRestores, 0.30);
+      expect(k.logoRestores, 0.25);
       expect(k.verdict, CheckLevel.ok);
     });
 

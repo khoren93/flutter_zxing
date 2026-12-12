@@ -4128,6 +4128,9 @@ class AppLocalizationsHy extends AppLocalizations {
   }
 
   @override
+  String get createEccTooLittle => 'Քիչ է այս լոգոյի համար';
+
+  @override
   String get createEccDetail =>
       'Ավելին՝ կարդացվում է քերծվածքներով և լոգոյի տակ, պակասը՝ կոդն ավելի նոսր է';
 
