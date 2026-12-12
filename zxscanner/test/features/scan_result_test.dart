@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
@@ -9,6 +10,7 @@ import 'package:zxscanner/data/history.dart';
 import 'package:zxscanner/data/providers.dart';
 import 'package:zxscanner/features/scan/check_in.dart';
 import 'package:zxscanner/features/scan/check_in_sheet.dart';
+import 'package:zxscanner/features/scan/scan_behaviour.dart';
 import 'package:zxscanner/features/scan/scan_mode.dart';
 
 import '../support/app.dart';
@@ -136,6 +138,67 @@ void main() {
     expect(find.byType(BarcodeResultSheet), findsNothing);
     expect(_path(c), before);
     await _end(tester);
+  });
+
+  group("with Open the code's page", () {
+    Future<ProviderContainer> pump(
+      WidgetTester tester,
+      FakeScanners scanners,
+    ) async {
+      final ProviderContainer c = await pumpApp(tester, scanners: scanners);
+      c
+          .read(scanBehaviourProvider.notifier)
+          .update(
+            (ScanBehaviour b) => b.copyWith(afterScan: AfterScan.openPage),
+          );
+      await _settle(tester);
+      return c;
+    }
+
+    testWidgets('a scan opens the page of the code saved, with no sheet; '
+        'back, the scanner scans again', (WidgetTester tester) async {
+      final FakeScanners scanners = FakeScanners();
+      final ProviderContainer c = await pump(tester, scanners);
+      final String id = await _scan(tester, c, scanners, 'LOT-42');
+      expect(find.byType(BarcodeResultSheet), findsNothing);
+
+      await _settle(tester);
+      expect(_path(c), resultPath(id));
+      expect(scanners.scannedAgain, 0, reason: 'paused while the page shows');
+
+      await _back(tester, c);
+      expect(_path(c), isNot(resultPath(id)));
+      expect(scanners.scannedAgain, 1);
+      expect(scanners.result.value, isNull);
+      expect(find.byType(BarcodeResultSheet), findsNothing);
+      await _end(tester);
+    });
+
+    testWidgets('a code History does not keep shows its sheet', (
+      WidgetTester tester,
+    ) async {
+      final FakeScanners scanners = FakeScanners();
+      final ProviderContainer c = await pump(tester, scanners);
+      final String before = _path(c);
+      final Barcode license = Barcode(
+        format: BarcodeFormat.pdf417,
+        bytes: Uint8List(0),
+        position: qr('').position,
+        text:
+            '@\n\x1e\rANSI 636014080102DL00410288ZC03290015DLDAQD1234562\n'
+            'DCSPUBLIC\nDDEN\nDACJOHN\nDDFN\nDADQUINCY\nDDGN\nDCAC\n'
+            'DCBNONE\nDCDNONE\nDBD08312013\nDBB08311977\nDBA08312020\n'
+            'DBC1\nDAU069 IN\nDAG123 MAIN STREET\nDAIANYTOWN\nDAJCA\n'
+            'DAK902230000  \nDCGUSA\r',
+      );
+      await tester.runAsync(() async => scanners.template!.check!(license));
+      scanners.result.value = license;
+      await _settle(tester);
+
+      expect(find.byType(BarcodeResultSheet), findsOneWidget);
+      expect(_path(c), before);
+      await _end(tester);
+    });
   });
 
   testWidgets('check-in keeps its own answer with Next', (

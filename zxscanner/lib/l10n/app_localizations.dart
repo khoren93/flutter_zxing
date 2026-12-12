@@ -373,16 +373,22 @@ abstract class AppLocalizations {
   /// **'After a scan'**
   String get settingsAfterScan;
 
-  /// After a scan: the result of the code shows.
+  /// After a scan: a card with the code shows over the camera.
   ///
   /// In en, this message translates to:
-  /// **'Show the result'**
+  /// **'Show a card'**
   String get afterScanResult;
+
+  /// After a scan: the code's full page opens at once, as from History, instead of the card.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the code\'s page'**
+  String get afterScanOpenPage;
 
   /// After a scan: a web link opens in the browser at once.
   ///
   /// In en, this message translates to:
-  /// **'Open links at once'**
+  /// **'Open web links at once'**
   String get afterScanOpenLinks;
 
   /// Settings row: how long a code just read is not read again.

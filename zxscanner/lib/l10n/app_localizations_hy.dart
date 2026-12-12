@@ -179,7 +179,10 @@ class AppLocalizationsHy extends AppLocalizations {
   String get settingsAfterScan => 'Սկանավորումից հետո';
 
   @override
-  String get afterScanResult => 'Ցույց տալ արդյունքը';
+  String get afterScanResult => 'Ցույց տալ քարտը';
+
+  @override
+  String get afterScanOpenPage => 'Բացել կոդի էջը';
 
   @override
   String get afterScanOpenLinks => 'Հղումները բացել անմիջապես';

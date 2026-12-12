@@ -240,13 +240,18 @@ class _CameraScanState extends ConsumerState<CameraScan> {
   }
 
   /// A code taken in single mode: saved, and copied or opened as the
-  /// settings say. The result shows whatever the app does with it.
+  /// settings say. The result shows whatever the app does with it, or
+  /// with "Open the code's page" its page opens in place of the sheet.
   ScanVerdict? _taken(Barcode barcode) {
     final Completer<String?> saved = Completer<String?>();
     // A code History does not keep has no page to open.
     _saved = scannedCode(barcode, CodeOrigin.camera) == null
         ? null
         : saved.future;
+    _pageAtOnce =
+        ref.read(scanBehaviourProvider).afterScan == AfterScan.openPage
+        ? _saved
+        : null;
     unawaited(
       ref
           .read(scanActionsProvider)
@@ -273,6 +278,11 @@ class _CameraScanState extends ConsumerState<CameraScan> {
   /// Whether the page of a code is on its way.
   bool _opening = false;
 
+  /// The code taken whose page opens at once, without its sheet
+  /// ([AfterScan.openPage]), and the one whose page was asked for already.
+  Future<String?>? _pageAtOnce;
+  Future<String?>? _pageOpened;
+
   /// The sheet of a code taken in single mode: Open and a tap on it show
   /// its page, as History does; the close button and a tap outside scan
   /// again. A code History does not keep gets the scanner's own sheet.
@@ -284,6 +294,16 @@ class _CameraScanState extends ConsumerState<CameraScan> {
     final Future<String?>? saved = _saved;
     if (saved == null) {
       return null;
+    }
+    if (identical(saved, _pageAtOnce)) {
+      // The page opens once the code is saved; nothing shows meanwhile.
+      if (!identical(saved, _pageOpened)) {
+        _pageOpened = saved;
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => unawaited(_open(saved, result.scanAgain)),
+        );
+      }
+      return const SizedBox.shrink();
     }
     void open() => unawaited(_open(saved, result.scanAgain));
     return Semantics(
@@ -319,7 +339,8 @@ class _CameraScanState extends ConsumerState<CameraScan> {
   }
 
   /// Shows the page of the code [saved] once it is in History, the camera
-  /// paused; back from it, the scanner is ready for the next code.
+  /// paused; back from it, the scanner is ready for the next code. A code
+  /// that was not saved shows its sheet instead.
   Future<void> _open(Future<String?> saved, VoidCallback scanAgain) async {
     if (_opening) {
       return;
@@ -327,7 +348,13 @@ class _CameraScanState extends ConsumerState<CameraScan> {
     _opening = true;
     try {
       final String? id = await saved;
-      if (id == null || !mounted) {
+      if (!mounted) {
+        return;
+      }
+      if (id == null) {
+        if (identical(saved, _pageAtOnce)) {
+          setState(() => _pageAtOnce = null);
+        }
         return;
       }
       await context.push<void>(resultPath(id));
