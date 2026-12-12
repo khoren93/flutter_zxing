@@ -219,7 +219,7 @@ class ReaderWidget extends StatefulWidget {
 }
 
 class _ReaderWidgetState extends State<ReaderWidget>
-    with TickerProviderStateMixin, WidgetsBindingObserver {
+    with WidgetsBindingObserver {
   List<CameraDescription> cameras = <CameraDescription>[];
   CameraDescription? selectedCamera;
   CameraController? controller;

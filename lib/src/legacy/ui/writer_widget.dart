@@ -42,15 +42,12 @@ class WriterWidget extends StatefulWidget {
   State<WriterWidget> createState() => _WriterWidgetState();
 }
 
-class _WriterWidgetState extends State<WriterWidget>
-    with TickerProviderStateMixin {
+class _WriterWidgetState extends State<WriterWidget> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _textController = TextEditingController();
   final TextEditingController _widthController = TextEditingController();
   final TextEditingController _heightController = TextEditingController();
   final TextEditingController _marginController = TextEditingController();
-
-  bool isAndroid() => Theme.of(context).platform == TargetPlatform.android;
 
   final List<int> _supportedFormats = CodeFormat.supportedEncodeFormats;
 
