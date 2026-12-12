@@ -77,6 +77,32 @@ void main() {
     expectAboveKeyboard(tester, find.bySemanticsLabel('Export').first);
   });
 
+  testWidgets("the keyboard's key goes to the next field and closes on the "
+      'last, which keeps its focus away', (WidgetTester tester) async {
+    final ProviderContainer c = await pumpApp(tester);
+    iPhone(tester);
+    c.read(routerProvider).go(createFormPath('wifi'));
+    await tester.pumpAndSettle();
+    TextInputAction action(String id) =>
+        tester.widget<EditableText>(editable('wifi', id)).textInputAction!;
+    expect(action('ssid'), TextInputAction.next);
+    expect(action('password'), TextInputAction.done);
+
+    // A form of one field: Done closes the keyboard, and it stays closed.
+    c.read(routerProvider).go(createFormPath('text'));
+    await tester.pumpAndSettle();
+    final Finder text = editable('text', 'text');
+    expect(action2(tester, text), TextInputAction.done);
+    await typeIn(tester, text);
+    await tester.enterText(text, 'Hello');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    expect(tester.widget<EditableText>(text).focusNode.hasFocus, isFalse);
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.widget<EditableText>(text).focusNode.hasFocus, isFalse);
+  });
+
   testWidgets('a phone in landscape keeps the form and the typed field '
       'above the keyboard', (WidgetTester tester) async {
     // An iPhone 16 Pro on its side: its keyboard takes about half.
@@ -192,3 +218,6 @@ void main() {
     await settle(tester);
   });
 }
+
+TextInputAction action2(WidgetTester tester, Finder f) =>
+    tester.widget<EditableText>(f).textInputAction!;

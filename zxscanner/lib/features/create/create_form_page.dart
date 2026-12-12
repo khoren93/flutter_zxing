@@ -536,12 +536,22 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
             Expanded(
               child: ListView(
                 key: const ValueKey<String>('create-settings'),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.fromLTRB(20, typing ? 4 : 0, 20, 20),
-                children: _spaced(<Widget>[
-                  if (typing) preview,
-                  ...fields,
-                  ..._styleSection(l),
-                ]),
+                children: <Widget>[
+                  // Always the first child, so that the fields keep their
+                  // places, their state and their focus when the code
+                  // moves in or out with the keyboard.
+                  if (typing)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: space4),
+                      child: preview,
+                    )
+                  else
+                    const SizedBox.shrink(),
+                  ..._spaced(<Widget>[...fields, ..._styleSection(l)]),
+                ],
               ),
             ),
             Padding(
@@ -708,6 +718,12 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
         ),
       );
     }
+    // The keyboard's key on the last text field closes it; on the others
+    // it goes to the next one.
+    final String? lastText = fieldsOf(_draft.kind)
+        .where((FieldSpec f) => f is TextSpec && f.visible(_draft.values))
+        .lastOrNull
+        ?.id;
     for (final FieldSpec spec in fieldsOf(_draft.kind)) {
       if (!spec.visible(_draft.values)) {
         continue;
@@ -718,7 +734,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
               ? _writeProblem(_encodeError!)
               : null);
       out.add(switch (spec) {
-        TextSpec() => _text(context, spec, problem),
+        TextSpec() => _text(context, spec, problem, last: spec.id == lastText),
         ChoiceSpec() => _choice(context, spec),
         ToggleSpec() => ZxGroup(
           children: <Widget>[
@@ -780,7 +796,12 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     _ => null,
   };
 
-  Widget _text(BuildContext context, TextSpec spec, FieldProblem? problem) {
+  Widget _text(
+    BuildContext context,
+    TextSpec spec,
+    FieldProblem? problem, {
+    bool last = false,
+  }) {
     final AppLocalizations l = context.l10n;
     final bool secret = spec.input == FieldInput.secret;
     final bool shown = _revealed.contains(spec.id);
@@ -810,7 +831,7 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
         FieldInput.secret => TextInputType.visiblePassword,
         _ => TextInputType.text,
       },
-      textInputAction: TextInputAction.next,
+      textInputAction: last ? TextInputAction.done : TextInputAction.next,
       error: problem == null ? null : problemText(context, problem),
       onChanged: (String v) => _set(spec.id, v),
       trailing: <Widget>[
