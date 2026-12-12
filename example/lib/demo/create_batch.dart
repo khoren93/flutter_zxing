@@ -1945,6 +1945,11 @@ class _ZoomState extends State<_Zoom> with SingleTickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 220),
   )..addListener(_step);
+  // One curve for every double tap: each would add a listener of its own.
+  late final CurvedAnimation _curve = CurvedAnimation(
+    parent: _animation,
+    curve: Curves.easeOutCubic,
+  );
   Animation<Matrix4>? _tween;
   Offset _tap = Offset.zero;
 
@@ -1970,6 +1975,7 @@ class _ZoomState extends State<_Zoom> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
+    _curve.dispose();
     _animation.dispose();
     _controller.dispose();
     super.dispose();
@@ -2006,10 +2012,7 @@ class _ZoomState extends State<_Zoom> with SingleTickerProviderStateMixin {
         ..scaleByDouble(zoom, zoom, 1, 1)
         ..translateByDouble(-scene.dx, -scene.dy, 0, 1);
     }
-    _tween = Matrix4Tween(
-      begin: from,
-      end: to,
-    ).animate(CurvedAnimation(parent: _animation, curve: Curves.easeOutCubic));
+    _tween = Matrix4Tween(begin: from, end: to).animate(_curve);
     unawaited(_animation.forward(from: 0));
   }
 

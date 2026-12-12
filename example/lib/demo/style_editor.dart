@@ -68,7 +68,9 @@ Future<Uint8List> sampleLogoPng() async {
     );
   }
   c.drawCircle(const Offset(64, 88), 8, Paint()..color = Fz.lock);
-  final ui.Image image = await r.endRecording().toImage(128, 128);
+  final ui.Picture picture = r.endRecording();
+  final ui.Image image = await picture.toImage(128, 128);
+  picture.dispose();
   final ByteData png = (await image.toByteData(
     format: ui.ImageByteFormat.png,
   ))!;
