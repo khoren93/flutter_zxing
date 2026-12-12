@@ -34,6 +34,56 @@ extension type _Message._(JSObject _) implements JSObject {
   external String? get version;
 }
 
+// The engine workers of this page, in debug builds: a hot restart starts
+// Dart again but leaves the page's workers running, each with its
+// WebAssembly heap. They are listed on the page's global object, which
+// outlives the restart, and the first worker started after it terminates
+// those of the run before.
+const String _workersKey = '__flutterZxingEngineWorkers';
+
+/// Whether this run has terminated the workers of the run before.
+bool _workersCleaned = false;
+
+List<web.Worker> get _workers {
+  final JSAny? list = globalContext.getProperty(_workersKey.toJS);
+  return list != null && list.isA<JSArray<web.Worker>>()
+      ? (list as JSArray<web.Worker>).toDart
+      : <web.Worker>[];
+}
+
+set _workers(List<web.Worker> list) =>
+    globalContext.setProperty(_workersKey.toJS, list.toJS);
+
+/// Lists [worker] for the next hot restart (debug builds only).
+void _keepWorker(web.Worker worker) {
+  if (!kDebugMode) {
+    return;
+  }
+  List<web.Worker> list = _workers;
+  if (!_workersCleaned) {
+    _workersCleaned = true;
+    for (final web.Worker left in list) {
+      left
+        ..onmessage = null
+        ..onerror = null
+        ..terminate();
+    }
+    list = <web.Worker>[];
+  }
+  _workers = <web.Worker>[...list, worker];
+}
+
+/// Takes a terminated [worker] off the list.
+void _forgetWorker(web.Worker worker) {
+  if (!kDebugMode) {
+    return;
+  }
+  _workers = <web.Worker>[
+    for (final web.Worker w in _workers)
+      if (!w.strictEquals(worker).toDart) w,
+  ];
+}
+
 /// The engine in a Web Worker.
 final class WebBackend implements EngineBackend {
   WebBackend._(this._worker);
@@ -44,6 +94,7 @@ final class WebBackend implements EngineBackend {
       engineAssetUrl('fzx_worker.js').toJS,
       web.WorkerOptions(type: 'module', name: name),
     );
+    _keepWorker(worker);
     final WebBackend backend = WebBackend._(worker);
     worker
       ..onmessage = backend._handleMessage.toJS
@@ -111,6 +162,7 @@ final class WebBackend implements EngineBackend {
       return;
     }
     _done.complete();
+    _forgetWorker(_worker);
     // Also after a failure: the worker may still hold its WebAssembly heap.
     _worker
       ..onmessage = null
