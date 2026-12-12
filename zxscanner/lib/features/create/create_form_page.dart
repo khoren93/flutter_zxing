@@ -409,7 +409,12 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
         : writableFormats.first;
     unawaited(
       context.push(
-        createFormPath(CreateKind.anyFormat.name, format: format.name),
+        createFormPath(
+          CreateKind.anyFormat.name,
+          format: format.name,
+          // Over Edit a copy, it stays over the code's page.
+          overPage: formOverPage(GoRouterState.of(context).uri),
+        ),
         extra: _build.payload,
       ),
     );

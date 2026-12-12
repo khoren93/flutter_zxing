@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zxscanner/app/router.dart';
 import 'package:zxscanner/app/routes.dart';
@@ -225,6 +226,45 @@ void main() {
       tester.state<CreateFormPageState>(find.byType(CreateFormPage)).draft.kind,
       CreateKind.wifi,
     );
+    await endApp(tester);
+  });
+
+  testWidgets('More formats… of a copy over History opens over it', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await pumpApp(
+      tester,
+      size: const Size(390, 1400),
+    );
+    final CodeRow row = await _keep(tester, c, code('Hello'));
+    final GoRouter router = c.read(routerProvider)..go(AppSection.history.path);
+    await tester.pumpAndSettle();
+    unawaited(router.push(resultPath(row.id, fromHistory: true)));
+    await _waitFor(tester, _editCopy);
+    await tester.ensureVisible(_editCopy);
+    await tester.pumpAndSettle();
+    await tester.tap(_editCopy);
+    await _waitFor(tester, find.byType(CreateFormPage));
+    await _settle(tester);
+    final Finder menu = find.bySemanticsLabel('Format');
+    await tester.ensureVisible(menu);
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    final Finder more = find.bySemanticsLabel('More formats…');
+    await tester.ensureVisible(more);
+    await tester.pumpAndSettle();
+    await tester.tap(more, warnIfMissed: false);
+    await _settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(router.state.uri.path, '/copy/anyFormat');
+    final CreateFormPageState form = tester.state<CreateFormPageState>(
+      find.byType(CreateFormPage),
+    );
+    expect(form.draft.kind, CreateKind.anyFormat);
+    expect(form.draft.value('data'), 'Hello');
+    router.pop();
+    await _settle(tester);
+    expect(router.state.uri.path, '/copy/text');
     await endApp(tester);
   });
 
