@@ -1019,6 +1019,26 @@ class AppLocalizationsHy extends AppLocalizations {
       'Մոդուլների վրայի նախշը, 0–7. ամեն ստեղծող ընտրում է իրենը, ուստի նույն տեքստը կարող է տարբեր տեսք ունենալ';
 
   @override
+  String get createMask => 'Դիմակ';
+
+  @override
+  String get createMaskAuto => 'Ավտո';
+
+  @override
+  String createMaskNumber(int number) {
+    return 'Դիմակ $number';
+  }
+
+  @override
+  String get createMaskDetail =>
+      'Մոդուլների վրա դրված նախշը։ Ցանկացած դիմակով կոդը նույն կերպ է կարդացվում';
+
+  @override
+  String createMaskAutoChose(int number) {
+    return 'Ավտոն ընտրեց $number դիմակը, որով մոդուլներն ամենահավասարաչափ են բաշխված';
+  }
+
+  @override
   String get resultEcLevel => 'Սխալների ուղղում';
 
   @override

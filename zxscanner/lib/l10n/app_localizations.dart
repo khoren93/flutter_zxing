@@ -1765,6 +1765,36 @@ abstract class AppLocalizations {
   /// **'The pattern over the modules, 0–7: each maker picks its own, so one text can look different'**
   String get resultMaskDetail;
 
+  /// Create, the QR mask picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Mask'**
+  String get createMask;
+
+  /// Create, the QR mask picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get createMaskAuto;
+
+  /// Create, the QR mask picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Mask {number}'**
+  String createMaskNumber(int number);
+
+  /// Create, the QR mask picker.
+  ///
+  /// In en, this message translates to:
+  /// **'The pattern laid over the modules. The code reads the same with any of them'**
+  String get createMaskDetail;
+
+  /// Create, the QR mask picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto picked mask {number}, the one with the most even modules'**
+  String createMaskAutoChose(int number);
+
   /// Technical details: the error correction level.
   ///
   /// In en, this message translates to:

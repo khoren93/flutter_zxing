@@ -11,6 +11,7 @@ final class CodeSpec {
     this.bytes,
     this.gs1 = false,
     this.errorCorrection,
+    this.mask,
   });
 
   final BarcodeFormat format;
@@ -18,6 +19,9 @@ final class CodeSpec {
   final Uint8List? bytes;
   final bool gs1;
   final ErrorCorrection? errorCorrection;
+
+  /// The QR mask, 0 to 7; `null` lets the library pick the best.
+  final int? mask;
 
   /// This code with [errorCorrection] when it has none of its own (a
   /// standard's, like EPC's M).
@@ -30,12 +34,16 @@ final class CodeSpec {
           bytes: bytes,
           gs1: gs1,
           errorCorrection: level,
+          mask: mask,
         );
 
   BarcodeWriter get writer => BarcodeWriter(
     format,
     gs1: gs1,
     errorCorrection: format.hasErrorCorrection ? errorCorrection : null,
+    zxingOptions: mask != null && format == BarcodeFormat.qrCode
+        ? 'dataMask=$mask'
+        : null,
   );
 
   @override
@@ -45,7 +53,8 @@ final class CodeSpec {
       other.payload == payload &&
       listEquals(other.bytes, bytes) &&
       other.gs1 == gs1 &&
-      other.errorCorrection == errorCorrection;
+      other.errorCorrection == errorCorrection &&
+      other.mask == mask;
 
   @override
   int get hashCode => Object.hash(
@@ -54,6 +63,7 @@ final class CodeSpec {
     bytes == null ? null : Object.hashAll(bytes!),
     gs1,
     errorCorrection,
+    mask,
   );
 }
 

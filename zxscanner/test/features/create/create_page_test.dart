@@ -9,8 +9,10 @@ import 'package:zxscanner/app/router.dart';
 import 'package:zxscanner/app/routes.dart';
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/data/providers.dart';
+import 'package:zxscanner/features/create/create_form_page.dart';
 import 'package:zxscanner/features/create/export_sheet.dart';
 import 'package:zxscanner/platform/code_files.dart';
+import 'package:zxscanner/platform/code_maker.dart';
 
 import '../../support/app.dart';
 import '../../support/fake_code_files.dart';
@@ -76,6 +78,62 @@ void main() {
     expect(find.bySemanticsLabel('History'), findsNothing);
     await open(tester, c, AppSection.create.path);
     expect(find.bySemanticsLabel('History'), findsOneWidget);
+  });
+
+  testWidgets('a QR code takes the mask picked at the bottom', (
+    WidgetTester tester,
+  ) async {
+    final FakeCodeMaker maker = FakeCodeMaker();
+    final ProviderContainer c = await pumpApp(tester, maker: maker);
+    await open(tester, c, createFormPath('wifi'));
+    // A network of its own: codes drawn once are kept for every test.
+    await type(tester, field('wifi', 'ssid'), 'Mask Lab');
+    await type(tester, field('wifi', 'password'), 'mask-lab-2026');
+    // The form's code, not the samples of the styles.
+    CodeSpec last() => maker.encoded.lastWhere(
+      (CodeSpec s) => s.payload?.contains('Mask Lab') ?? false,
+    );
+    expect(last().mask, isNull);
+    expect(last().writer.zxingOptions, isNull);
+    Future<void> pick(String key) async {
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey<String>('create-masks')),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const ValueKey<String>('create-settings')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      final Finder tile = find.byKey(ValueKey<String>('create-mask-$key'));
+      await tester.scrollUntilVisible(
+        tile,
+        key == 'auto' ? -60 : 60,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const ValueKey<String>('create-masks')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+    }
+
+    await pick('5');
+    expect(last().mask, 5);
+    expect(last().writer.zxingOptions, 'dataMask=5');
+    await pick('auto');
+    // Drawn before with no mask: the code comes from the cache.
+    expect(
+      tester
+          .state<CreateFormPageState>(find.byType(CreateFormPage))
+          .draft
+          .value('mask'),
+      isEmpty,
+    );
   });
 
   testWidgets('a Wi-Fi form shows its code and saves it to History', (

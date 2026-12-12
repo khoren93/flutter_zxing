@@ -1423,6 +1423,36 @@
   "@resultMaskDetail": {
     "description": "Technical details: under the mask number, what the mask is."
   },
+  "createMask": "Mask",
+  "@createMask": {
+    "description": "Create, the QR mask picker."
+  },
+  "createMaskAuto": "Auto",
+  "@createMaskAuto": {
+    "description": "Create, the QR mask picker."
+  },
+  "createMaskNumber": "Mask {number}",
+  "@createMaskNumber": {
+    "description": "Create, the QR mask picker.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "createMaskDetail": "The pattern laid over the modules. The code reads the same with any of them",
+  "@createMaskDetail": {
+    "description": "Create, the QR mask picker."
+  },
+  "createMaskAutoChose": "Auto picked mask {number}, the one with the most even modules",
+  "@createMaskAutoChose": {
+    "description": "Create, the QR mask picker.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "resultEcLevel": "Error correction",
   "@resultEcLevel": {
     "description": "Technical details: the error correction level."

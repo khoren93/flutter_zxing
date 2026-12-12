@@ -13,6 +13,7 @@ import '../../app/layout.dart';
 import '../../app/routes.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
+import '../../data/qr_format.dart';
 import '../../platform/code_files.dart';
 import '../../platform/code_maker.dart';
 import '../../platform/file_limits.dart';
@@ -38,6 +39,7 @@ import 'create_widgets.dart';
 import 'export_sheet.dart';
 import 'format_fit.dart';
 import 'frame_caption.dart';
+import 'mask_picker.dart';
 import 'phone_field.dart';
 import 'phone_input.dart';
 import 'scanned_draft.dart';
@@ -278,10 +280,18 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
     if (row == null || !mounted) {
       return;
     }
-    final CreateDraft? copy = draftOfScan(barcodeOfRow(row));
-    if (copy == null || copy.kind != widget.kind) {
+    final Barcode scanned = barcodeOfRow(row);
+    final CreateDraft? read = draftOfScan(scanned);
+    if (read == null || read.kind != widget.kind) {
       return;
     }
+    // The scanned code's mask, so the copy looks the same until changed.
+    final int? mask = read.format == BarcodeFormat.qrCode
+        ? qrMaskOf(scanned, row.picture)
+        : null;
+    final CreateDraft copy = mask == null
+        ? read
+        : read.withValue(maskValue, '$mask');
     setState(() {
       _follow(() => _draft = copy);
       for (final MapEntry<String, TextEditingController> c
@@ -435,7 +445,13 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
           bytes: _build.bytes,
           gs1: _build.gs1,
           errorCorrection: _build.errorCorrection,
+          mask: _mask,
         )
+      : null;
+
+  /// The QR mask picked at the bottom of the form; `null` for Auto.
+  int? get _mask => _draft.format == BarcodeFormat.qrCode
+      ? int.tryParse(_draft.value(maskValue))
       : null;
 
   /// The code as it is drawn: with the error correction of its design.
@@ -852,6 +868,15 @@ class CreateFormPageState extends ConsumerState<CreateFormPage> {
             fixedErrorCorrection: _build.errorCorrection,
             caption: suggestedCaption(_draft),
           ),
+          if (_draft.format == BarcodeFormat.qrCode)
+            MaskPicker(
+              mask: _mask,
+              chosen: switch (_symbol) {
+                final BarcodeSymbol s => qrMask(s.width, s.height, s.modules),
+                null => null,
+              },
+              onChanged: (int? m) => _set(maskValue, m == null ? '' : '$m'),
+            ),
         ];
 
   List<Widget> _spaced(List<Widget> children) => <Widget>[

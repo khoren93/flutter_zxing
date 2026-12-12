@@ -1030,6 +1030,26 @@ class AppLocalizationsRu extends AppLocalizations {
       'Узор поверх модулей, 0–7: генераторы выбирают его по-своему, поэтому один и тот же текст может выглядеть по-разному';
 
   @override
+  String get createMask => 'Маска';
+
+  @override
+  String get createMaskAuto => 'Авто';
+
+  @override
+  String createMaskNumber(int number) {
+    return 'Маска $number';
+  }
+
+  @override
+  String get createMaskDetail =>
+      'Узор поверх модулей. С любой маской код читается одинаково';
+
+  @override
+  String createMaskAutoChose(int number) {
+    return 'Авто выбрал маску $number: с ней модули распределены ровнее всего';
+  }
+
+  @override
   String get resultEcLevel => 'Коррекция ошибок';
 
   @override

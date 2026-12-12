@@ -1019,6 +1019,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'The pattern over the modules, 0–7: each maker picks its own, so one text can look different';
 
   @override
+  String get createMask => 'Mask';
+
+  @override
+  String get createMaskAuto => 'Auto';
+
+  @override
+  String createMaskNumber(int number) {
+    return 'Mask $number';
+  }
+
+  @override
+  String get createMaskDetail =>
+      'The pattern laid over the modules. The code reads the same with any of them';
+
+  @override
+  String createMaskAutoChose(int number) {
+    return 'Auto picked mask $number, the one with the most even modules';
+  }
+
+  @override
   String get resultEcLevel => 'Error correction';
 
   @override
