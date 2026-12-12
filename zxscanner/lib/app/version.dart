@@ -3,7 +3,7 @@
 const String appVersion = '2.0.0';
 
 /// The build number after the `+` of the version in `pubspec.yaml`.
-const int appBuild = 1;
+const int appBuild = 15;
 
 /// The source code of the app, in the repository of flutter_zxing.
 final Uri sourceCodeUrl = Uri.parse(
