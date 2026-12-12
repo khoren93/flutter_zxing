@@ -359,6 +359,10 @@ class _WideShell extends StatelessWidget {
       onTap: () => context.push(settingsPath),
     );
     return Scaffold(
+      // The pages move out of the keyboard's way themselves, as in the
+      // phone shell: taken off here too, a phone in landscape loses its page
+      // to the keyboard twice over.
+      resizeToAvoidBottomInset: false,
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

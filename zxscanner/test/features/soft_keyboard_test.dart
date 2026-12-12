@@ -77,6 +77,33 @@ void main() {
     expectAboveKeyboard(tester, find.bySemanticsLabel('Export').first);
   });
 
+  testWidgets('a phone in landscape keeps the form and the typed field '
+      'above the keyboard', (WidgetTester tester) async {
+    // An iPhone 16 Pro on its side: its keyboard takes about half.
+    const Size landscape = Size(874, 402);
+    const double low = 200;
+    // pumpApp draws a logical pixel to a physical one.
+    tester.view
+      ..padding = const FakeViewPadding(left: 62, right: 62)
+      ..viewPadding = const FakeViewPadding(left: 62, right: 62);
+    addTearDown(tester.view.reset);
+    final ProviderContainer c = await pumpApp(tester, size: landscape);
+    c.read(routerProvider).go(createFormPath('wifi'));
+    await tester.pumpAndSettle();
+
+    final Finder name = editable('wifi', 'ssid');
+    await tester.showKeyboard(name);
+    await tester.pump();
+    tester.view.viewInsets = const FakeViewPadding(bottom: low);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull, reason: 'no overflow');
+    final Rect box = tester.getRect(name);
+    expect(box.top, greaterThanOrEqualTo(0), reason: '$box');
+    expect(box.bottom, lessThanOrEqualTo(landscape.height - low));
+    expect(box.height, greaterThan(16), reason: 'not squeezed: $box');
+  });
+
   testWidgets('the last field of a long Create form scrolls into view', (
     WidgetTester tester,
   ) async {
