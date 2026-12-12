@@ -794,6 +794,48 @@ void main() {
       await tester.runAsync(() async => controller.dispose());
     });
 
+    testWidgets('resumed while hidden and released, it scans when it shows', (
+      WidgetTester tester,
+    ) async {
+      await phone(tester);
+      final ScannerController controller = ScannerController();
+      bool shown = true;
+      late StateSetter set;
+      await tester.pumpWidget(
+        _host(
+          StatefulBuilder(
+            builder: (BuildContext context, StateSetter setState) {
+              set = setState;
+              return TickerMode(
+                enabled: shown,
+                child: BarcodeScanner(controller: controller),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      // A result paused it, then a page went over it long enough for the
+      // camera to go.
+      await controller.pause();
+      set(() => shown = false);
+      for (int i = 0; i < 7; i++) {
+        await push(tester, <Barcode>[]);
+        await tester.pump(const Duration(milliseconds: 600));
+      }
+      await tester.pump();
+      expect(camera.isOpen, isFalse);
+      // Scan again, asked as the page goes, before the scanner shows.
+      await controller.resume();
+      set(() => shown = true);
+      await tester.pump();
+      await tester.pump();
+      expect(camera.isOpen, isTrue);
+      expect(controller.value.status, ScannerStatus.running);
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(() async => controller.dispose());
+    });
+
     testWidgets('a scanner hidden from the start does not open the camera', (
       WidgetTester tester,
     ) async {

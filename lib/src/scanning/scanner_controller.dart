@@ -823,6 +823,7 @@ class ScannerController extends ValueNotifier<ScannerState> {
   /// paused scanner costs little more than the preview. While the camera is
   /// starting, it starts paused.
   Future<void> pause() async {
+    _resumedWhileStopped = false;
     if (value.status == ScannerStatus.running) {
       _set(value.copyWith(status: ScannerStatus.paused));
     } else if (value.status == ScannerStatus.starting) {
@@ -836,10 +837,16 @@ class ScannerController extends ValueNotifier<ScannerState> {
   /// Whether [pause] was called while the camera was starting.
   bool _pauseWhenStarted = false;
 
+  /// Whether [resume] was called with no camera, such as while a hidden
+  /// `BarcodeScanner` had let it go: it comes back scanning, not paused.
+  bool _resumedWhileStopped = false;
+
   /// Resumes decoding after [pause] (or after a [DetectionMode.once] result).
   /// With [DetectionMode.distinct], the codes in view are reported anew.
   Future<void> resume() async {
     _pauseWhenStarted = false;
+    // A hidden scanner let the camera go: it comes back scanning.
+    _resumedWhileStopped = !value.status.hasCamera;
     if (_statusBeforeHide == ScannerStatus.paused) {
       // In the background: the camera comes back scanning.
       _statusBeforeHide = ScannerStatus.running;

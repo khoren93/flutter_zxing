@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* A `BarcodeScanner` under another page for a few seconds, its camera
+  released, now scans again when it shows if `resume` was called
+  meanwhile, instead of coming back paused.
 * `LinkService.telegram`, `instagram`, `tikTok` and `threads` links have the
   user name in lower case, as those services match it in any case: a
   Telegram profile code made here is the same as Telegram's own.

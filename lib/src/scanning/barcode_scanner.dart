@@ -417,7 +417,11 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
     _release = null;
     final ScannerStatus status = controller.value.status;
     if (_stoppedByHiding) {
-      final bool paused = _pausedBeforeStop && !_pausedByHiding;
+      final bool paused =
+          _pausedBeforeStop &&
+          !_pausedByHiding &&
+          !controller._resumedWhileStopped;
+      controller._resumedWhileStopped = false;
       _stoppedByHiding = false;
       _pausedByHiding = false;
       if (status == ScannerStatus.idle || status == ScannerStatus.error) {
