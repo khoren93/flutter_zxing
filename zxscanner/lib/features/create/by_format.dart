@@ -126,17 +126,15 @@ List<Widget> _group(String title, List<BarcodeFormat> formats) => <Widget>[
           n *
           scaler.scale(style.fontSize ?? 14) *
           math.max(style.height ?? 1.4, 1.4);
-      // A square sample as wide as the tile, then the name and what goes
-      // in it.
+      // Square tiles: the sample in the top half, the name and what goes
+      // in it in the bottom half; taller when large text needs it.
       final double tile = (width - (columns - 1) * space2) / columns;
-      final double extent =
-          tile +
+      final double text =
           6 +
           lines(zx.text.label, _FormatTile.nameLines(context)) +
           2 +
-          lines(zx.text.rowDetail, 2) +
-          space2 +
-          2;
+          lines(zx.text.rowDetail, 2);
+      final double extent = math.max(tile, 2 * text + 2 * space2 + 2);
       return SliverGrid(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: columns,
@@ -196,10 +194,9 @@ class _FormatTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               // The sample on white in both themes, as codes are printed.
-              AspectRatio(
-                aspectRatio: 1,
+              Expanded(
                 child: Container(
-                  padding: const EdgeInsets.all(space3),
+                  padding: const EdgeInsets.all(space2),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFFFFF),
                     borderRadius: BorderRadius.circular(radiusMd),
@@ -210,26 +207,36 @@ class _FormatTile extends StatelessWidget {
                           child: CodeImage(
                             spec: CodeSpec(format: format, payload: sample),
                             style: _sampleStyle,
-                            size: 160,
+                            size: 120,
                           ),
                         ),
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                format.displayName,
-                textAlign: TextAlign.center,
-                maxLines: nameLines(context),
-                overflow: TextOverflow.ellipsis,
-                style: zx.text.label.copyWith(letterSpacing: 0, color: c.ink),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                hint,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    const SizedBox(height: 6),
+                    Text(
+                      format.displayName,
+                      textAlign: TextAlign.center,
+                      maxLines: nameLines(context),
+                      overflow: TextOverflow.ellipsis,
+                      style: zx.text.label.copyWith(
+                        letterSpacing: 0,
+                        color: c.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      hint,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: zx.text.rowDetail.copyWith(color: c.inkMuted),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
