@@ -4330,18 +4330,22 @@ class AppLocalizationsHy extends AppLocalizations {
       'Միացրեք Կարգավորումներ › Հավելվածներ › Գործարկում բաժնում';
 
   @override
+  String createEccAutoChose(String level) {
+    return 'Ավտոն ընտրեց $level՝ խորհուրդ է տրվում';
+  }
+
+  @override
+  String createEccAutoChoseLogo(String level) {
+    return 'Ավտոն ընտրեց $level՝ որքան պետք է լոգոյի համար';
+  }
+
+  @override
   String get createEcc => 'Սխալների ուղղում';
 
   @override
   String createEccAuto(String level) {
     return 'Ավտո · $level';
   }
-
-  @override
-  String get createEccAutoDetail => 'Խորհուրդ է տրվում';
-
-  @override
-  String get createEccAutoLogo => 'Խորհուրդ է տրվում՝ որքան պետք է լոգոյին';
 
   @override
   String createEccRestores(int percent) {

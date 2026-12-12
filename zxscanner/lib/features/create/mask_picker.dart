@@ -55,19 +55,26 @@ class MaskPicker extends StatelessWidget {
               key: const ValueKey<String>('create-masks'),
               scrollDirection: Axis.horizontal,
               children: <Widget>[
-                _MaskTile(
+                ChoiceTile(
+                  key: const ValueKey<String>('create-mask-auto'),
                   name: l.createMaskAuto,
                   semanticLabel: l.createMaskAuto,
                   selected: mask == null,
                   onTap: () => onChanged(null),
+                  child: const ChoiceLetter('A'),
                 ),
                 for (int m = 0; m < 8; m++)
-                  _MaskTile(
+                  ChoiceTile(
+                    key: ValueKey<String>('create-mask-$m'),
                     name: '$m',
                     semanticLabel: l.createMaskNumber(m),
-                    pattern: m,
                     selected: mask == m,
+                    white: true,
                     onTap: () => onChanged(m),
+                    child: CustomPaint(
+                      size: const Size.square(36),
+                      painter: _MaskPainter(m),
+                    ),
                   ),
               ],
             ),
@@ -86,28 +93,38 @@ class MaskPicker extends StatelessWidget {
   }
 }
 
-class _MaskTile extends StatelessWidget {
-  const _MaskTile({
+/// A choice of the Shape tab shown as a small rounded square over its
+/// name: a mask's pattern, an error correction level, Auto.
+class ChoiceTile extends StatelessWidget {
+  const ChoiceTile({
     required this.name,
     required this.semanticLabel,
     required this.selected,
     required this.onTap,
-    this.pattern,
+    required this.child,
+    this.white = false,
+    super.key,
   });
 
   final String name;
   final String semanticLabel;
-  final int? pattern;
   final bool selected;
-  final VoidCallback onTap;
+
+  /// `null` greys the choice out: it cannot be picked.
+  final VoidCallback? onTap;
+
+  /// What the square shows.
+  final Widget child;
+
+  /// A white square in both themes, for a pattern drawn in black.
+  final bool white;
 
   @override
   Widget build(BuildContext context) {
     final ZxTheme zx = ZxTheme.of(context);
     final ZxColors c = zx.colors;
-    final int? pattern = this.pattern;
+    final bool enabled = onTap != null;
     return Tappable(
-      key: ValueKey<String>('create-mask-${pattern ?? 'auto'}'),
       onTap: onTap,
       selected: selected,
       semanticLabel: semanticLabel,
@@ -115,48 +132,63 @@ class _MaskTile extends StatelessWidget {
       focusRadius: BorderRadius.circular(radiusMd),
       builder: (BuildContext context, TapState state) => PressFade(
         state: state,
-        child: SizedBox(
-          width: 60,
-          child: Column(
-            children: <Widget>[
-              Container(
-                width: 48,
-                height: 48,
-                // Room inside, so the corners do not cut the pattern.
-                padding: const EdgeInsets.all(6),
-                alignment: Alignment.center,
-                decoration: ShapeDecoration(
-                  color: pattern == null ? c.raised : const Color(0xFFFFFFFF),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(radiusMd),
-                    side: selected
-                        ? BorderSide(
-                            color: zx.highContrast ? c.lockInk : zx.accent.fill,
-                            width: 2.5,
-                          )
-                        : BorderSide(color: c.line, width: zx.edgeWidth),
+        child: Opacity(
+          opacity: enabled ? 1 : 0.4,
+          child: SizedBox(
+            width: 60,
+            child: Column(
+              children: <Widget>[
+                Container(
+                  width: 48,
+                  height: 48,
+                  // Room inside, so the corners do not cut a pattern.
+                  padding: const EdgeInsets.all(6),
+                  alignment: Alignment.center,
+                  decoration: ShapeDecoration(
+                    color: white ? const Color(0xFFFFFFFF) : c.raised,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(radiusMd),
+                      side: selected
+                          ? BorderSide(
+                              color: zx.highContrast
+                                  ? c.lockInk
+                                  : zx.accent.fill,
+                              width: 2.5,
+                            )
+                          : BorderSide(color: c.line, width: zx.edgeWidth),
+                    ),
+                  ),
+                  child: child,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: zx.text.rowDetail.copyWith(
+                    color: selected ? c.ink : c.inkMuted,
                   ),
                 ),
-                child: pattern == null
-                    ? Text('A', style: zx.text.label.copyWith(color: c.ink))
-                    : CustomPaint(
-                        size: const Size.square(36),
-                        painter: _MaskPainter(pattern),
-                      ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: zx.text.rowDetail.copyWith(
-                  color: selected ? c.ink : c.inkMuted,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A letter or a short value in a [ChoiceTile].
+class ChoiceLetter extends StatelessWidget {
+  const ChoiceLetter(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final ZxTheme zx = ZxTheme.of(context);
+    return FittedBox(
+      child: Text(text, style: zx.text.label.copyWith(color: zx.colors.ink)),
     );
   }
 }

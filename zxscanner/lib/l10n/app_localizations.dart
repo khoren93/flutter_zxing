@@ -7309,6 +7309,18 @@ abstract class AppLocalizations {
   /// **'Turn it on in Settings › Apps › Startup'**
   String get settingsOpenAtLoginSystem;
 
+  /// Create, error correction: the level Auto picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto picked {level}: recommended'**
+  String createEccAutoChose(String level);
+
+  /// Create, error correction: the level Auto picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto picked {level}: what the logo needs'**
+  String createEccAutoChoseLogo(String level);
+
   /// Row title in Create's style controls: the QR error correction level.
   ///
   /// In en, this message translates to:
@@ -7320,18 +7332,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Auto · {level}'**
   String createEccAuto(String level);
-
-  /// Second line of the Auto choice of the error correction menu.
-  ///
-  /// In en, this message translates to:
-  /// **'Recommended'**
-  String get createEccAutoDetail;
-
-  /// Second line of the Auto choice when a logo decides the level.
-  ///
-  /// In en, this message translates to:
-  /// **'Recommended: what the logo needs'**
-  String get createEccAutoLogo;
 
   /// Second line of a QR error correction level in its menu.
   ///

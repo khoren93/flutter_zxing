@@ -4396,18 +4396,22 @@ class AppLocalizationsRu extends AppLocalizations {
       'Включите в Параметрах › Приложения › Автозагрузка';
 
   @override
+  String createEccAutoChose(String level) {
+    return 'Авто выбрал $level: рекомендуется';
+  }
+
+  @override
+  String createEccAutoChoseLogo(String level) {
+    return 'Авто выбрал $level: столько нужно для логотипа';
+  }
+
+  @override
   String get createEcc => 'Коррекция ошибок';
 
   @override
   String createEccAuto(String level) {
     return 'Авто · $level';
   }
-
-  @override
-  String get createEccAutoDetail => 'Рекомендуется';
-
-  @override
-  String get createEccAutoLogo => 'Рекомендуется: сколько нужно логотипу';
 
   @override
   String createEccRestores(int percent) {

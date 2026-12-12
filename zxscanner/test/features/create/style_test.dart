@@ -13,6 +13,7 @@ import 'package:zxscanner/features/create/code_design.dart';
 import 'package:zxscanner/features/create/colours.dart';
 import 'package:zxscanner/features/create/create_form_page.dart';
 import 'package:zxscanner/features/create/logo_image.dart';
+import 'package:zxscanner/features/create/mask_picker.dart';
 import 'package:zxscanner/features/create/style_editor.dart';
 
 import '../../data/support.dart';
@@ -333,7 +334,18 @@ void main() {
     await openStyle(tester);
 
     // Quiet zone: the format's standard (1 module from the fake maker),
-    // then 3.
+    // then 3. Below the error correction and the mask.
+    await tester.scrollUntilVisible(
+      find.bySemanticsLabel('Quiet zone'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey<String>('create-settings')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
     final SemanticsFinder quiet = find.semantics.byLabel('Quiet zone');
     expect(
       tester.getSemantics(find.bySemanticsLabel('Quiet zone')).value,
@@ -468,47 +480,54 @@ void main() {
     await open(tester, c, createFormPath('wifi'));
     await fillWifi(tester);
     await openStyle(tester);
-    await pickPart(tester, 'Logo');
-    expect(find.text('Auto · M'), findsOneWidget);
-    Finder choice(String label) => find.descendant(
-      of: find.byType(CompositedTransformFollower),
-      matching: find.text(label),
-    );
-    await tapVisible(tester, find.bySemanticsLabel('Error correction').last);
-    expect(choice('L'), findsOneWidget);
-    await tester.tap(choice('Q'));
-    await tester.pumpAndSettle();
-    expect(find.text('Q'), findsOneWidget);
+    // In the Shape tab, as tiles like the mask's.
+    expect(find.text('Auto picked M: recommended'), findsOneWidget);
+    Finder tile(String level) =>
+        find.byKey(ValueKey<String>('create-ecc-$level'));
+    bool chosen(String level) =>
+        tester.widget<ChoiceTile>(tile(level)).selected;
+    Future<void> tapTile(String level) async {
+      await tester.ensureVisible(tile(level));
+      await tester.pumpAndSettle();
+      await tester.tap(tile(level));
+      await tester.pumpAndSettle();
+    }
+
+    await tapTile('quartile');
+    expect(chosen('quartile'), isTrue);
+    expect(chosen('auto'), isFalse);
 
     // A logo of a fifth, the default, is fine at Q; a larger one needs H.
+    await pickPart(tester, 'Logo');
     await tester.tap(find.bySemanticsLabel('Wi‑Fi').last);
     await tester.pumpAndSettle();
-    expect(find.text('Q'), findsOneWidget);
     final Finder size = find.byKey(const ValueKey<String>('create-logo-size'));
     await tester.ensureVisible(size);
     await tester.pumpAndSettle();
     await tester.tapAt(tester.getTopRight(size) + const Offset(-2, 22));
     await tester.pumpAndSettle();
+    await pickPart(tester, 'Shape');
     expect(
       find.text('Q is too little for this logo: H is used'),
       findsOneWidget,
     );
-    expect(find.text('Auto · H'), findsOneWidget);
-    await tapVisible(tester, find.bySemanticsLabel('Error correction').last);
-    // L, M and Q are shown greyed out, and a tap on one does nothing.
-    expect(choice('Too little for this logo'), findsNWidgets(3));
-    await tester.tap(choice('Q'));
-    await tester.pumpAndSettle();
-    expect(choice('H'), findsOneWidget, reason: 'still open');
-    await tester.tapAt(const Offset(5, 5));
-    await tester.pumpAndSettle();
-    expect(find.text('Auto · H'), findsOneWidget);
+    // L, M and Q are greyed out, and a tap on one does nothing.
+    for (final String level in <String>['low', 'medium', 'quartile']) {
+      expect(tester.widget<ChoiceTile>(tile(level)).onTap, isNull);
+    }
+    await tapTile('quartile');
+    expect(
+      find.text('Q is too little for this logo: H is used'),
+      findsOneWidget,
+    );
     // A small logo lets Q through again: the slider's start, 10 %.
+    await pickPart(tester, 'Logo');
     await tester.ensureVisible(size);
     await tester.pumpAndSettle();
     await tester.tapAt(tester.getTopLeft(size) + const Offset(2, 22));
     await tester.pumpAndSettle();
-    expect(find.text('Q'), findsOneWidget);
+    await pickPart(tester, 'Shape');
+    expect(chosen('quartile'), isTrue);
 
     await tester.tap(find.bySemanticsLabel('Export'));
     await tester.pumpAndSettle();

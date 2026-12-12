@@ -5812,6 +5812,24 @@
   "@settingsOpenAtLoginSystem": {
     "description": "Line under Open at login on Windows (Store package), where Windows itself turns it on; a tap opens that page of Windows Settings."
   },
+  "createEccAutoChose": "Auto picked {level}: recommended",
+  "@createEccAutoChose": {
+    "description": "Create, error correction: the level Auto picked.",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "createEccAutoChoseLogo": "Auto picked {level}: what the logo needs",
+  "@createEccAutoChoseLogo": {
+    "description": "Create, error correction: the level Auto picked.",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
   "createEcc": "Error correction",
   "@createEcc": {
     "description": "Row title in Create's style controls: the QR error correction level."
@@ -5824,14 +5842,6 @@
         "type": "String"
       }
     }
-  },
-  "createEccAutoDetail": "Recommended",
-  "@createEccAutoDetail": {
-    "description": "Second line of the Auto choice of the error correction menu."
-  },
-  "createEccAutoLogo": "Recommended: what the logo needs",
-  "@createEccAutoLogo": {
-    "description": "Second line of the Auto choice when a logo decides the level."
   },
   "createEccRestores": "Restores {percent} % of the code",
   "@createEccRestores": {

@@ -4313,18 +4313,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turn it on in Settings › Apps › Startup';
 
   @override
+  String createEccAutoChose(String level) {
+    return 'Auto picked $level: recommended';
+  }
+
+  @override
+  String createEccAutoChoseLogo(String level) {
+    return 'Auto picked $level: what the logo needs';
+  }
+
+  @override
   String get createEcc => 'Error correction';
 
   @override
   String createEccAuto(String level) {
     return 'Auto · $level';
   }
-
-  @override
-  String get createEccAutoDetail => 'Recommended';
-
-  @override
-  String get createEccAutoLogo => 'Recommended: what the logo needs';
 
   @override
   String createEccRestores(int percent) {

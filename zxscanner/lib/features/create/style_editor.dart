@@ -373,6 +373,15 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
           onChanged: (FinderShape s) => _set(d.copyWith(eyes: s)),
         ),
       ),
+      if (widget.format.hasErrorCorrection) ...<Widget>[
+        const SizedBox(height: space4),
+        ErrorCorrectionRow(
+          design: d,
+          format: widget.format,
+          fixed: widget.fixedErrorCorrection,
+          onChanged: _set,
+        ),
+      ],
       if (widget.mask case final Widget mask) ...<Widget>[
         const SizedBox(height: space4),
         mask,
@@ -702,15 +711,6 @@ class _StyleControlsState extends ConsumerState<StyleControls> {
               ),
             ),
           ],
-        ),
-      ],
-      if (widget.format.hasErrorCorrection) ...<Widget>[
-        const SizedBox(height: space4),
-        ErrorCorrectionRow(
-          design: d,
-          format: widget.format,
-          fixed: widget.fixedErrorCorrection,
-          onChanged: _set,
         ),
       ],
     ];

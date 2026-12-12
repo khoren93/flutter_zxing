@@ -2,9 +2,11 @@ import 'package:flutter_zxing/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
-import '../../ui/dropdown.dart';
-import '../../ui/surfaces.dart';
+import '../../ui/theme.dart';
+import '../../ui/tokens.dart';
 import 'code_design.dart';
+import 'create_widgets.dart';
+import 'mask_picker.dart';
 
 /// The name of [level] in [format], as its menu shows it: L–H for QR codes
 /// (Micro QR has no H and rMQR no L: the writer takes the nearest), the
@@ -24,11 +26,11 @@ String eccLabel(BarcodeFormat format, ErrorCorrection level) =>
 int qrRestores(ErrorCorrection level) =>
     const <int>[7, 15, 25, 30][level.index];
 
-/// The error correction of a code (no board: in the Logo part of the style
-/// controls): Auto, which shows the level it picks, or a level. Levels too
-/// little for the logo are shown greyed out and cannot be chosen; one chosen before the logo grew is
-/// shown with what is used instead. A level a standard fixes is shown and
-/// cannot change.
+/// The error correction of a code, in the Shape tab beside the mask and
+/// drawn like it (no board): Auto, which says the level it picks, then the
+/// levels. Levels too little for the logo are greyed out and cannot be
+/// chosen; one chosen before the logo grew says what is used instead. A
+/// level a standard fixes is the only one that can be chosen.
 class ErrorCorrectionRow extends StatelessWidget {
   const ErrorCorrectionRow({
     required this.design,
@@ -45,88 +47,111 @@ class ErrorCorrectionRow extends StatelessWidget {
   /// The level the code's standard fixes, if any.
   final ErrorCorrection? fixed;
 
-  /// The menu's value for Auto.
-  static const int _auto = -1;
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l = context.l10n;
+    final ZxTheme zx = ZxTheme.of(context);
     final BarcodeStyle style = design.toStyle();
     final ErrorCorrection? auto = style.autoErrorCorrection(format);
     final ErrorCorrection? least = style.leastErrorCorrection(format);
     final ErrorCorrection? chosen = design.errorCorrection;
     final ErrorCorrection? used = design.errorCorrectionFor(format);
+    final ErrorCorrection? standard = fixed;
     final bool qr =
         format == BarcodeFormat.qrCode || format == BarcodeFormat.qrCodeModel2;
     String name(ErrorCorrection e) => eccLabel(format, e);
+    void pick(ErrorCorrection? e) =>
+        onChanged(design.copyWith(errorCorrection: () => e));
 
-    final ErrorCorrection? standard = fixed;
+    final String caption;
     if (standard != null) {
-      return ZxGroup(
+      caption = l.createEccFixed(name(standard));
+    } else if (chosen != null && used == null && least != null) {
+      caption = l.createEccTooLow(name(chosen), name(least));
+    } else if (used == null && auto != null) {
+      caption = design.logo != null && least != null
+          ? l.createEccAutoChoseLogo(name(auto))
+          : l.createEccAutoChose(name(auto));
+    } else {
+      caption = l.createEccDetail;
+    }
+    // Micro QR and rMQR name two levels alike: one tile for each name.
+    final List<ErrorCorrection> levels = <ErrorCorrection>[
+      for (final ErrorCorrection e in ErrorCorrection.values)
+        if (ErrorCorrection.values.indexWhere(
+              (ErrorCorrection o) => name(o) == name(e),
+            ) ==
+            e.index)
+          e,
+    ];
+    return CreateLabelled(
+      label: l.createEcc,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          ZxRow(
-            title: l.createEcc,
-            detail: l.createEccFixed(name(standard)),
-            trailing: ZxDropdown<int>(
-              inline: true,
-              semanticLabel: l.createEcc,
-              value: standard.index,
-              items: <ZxDropdownItem<int>>[
-                ZxDropdownItem<int>(standard.index, name(standard)),
+          SizedBox(
+            height: 52 + MediaQuery.textScalerOf(context).scale(22),
+            child: ListView(
+              key: const ValueKey<String>('create-ecc'),
+              scrollDirection: Axis.horizontal,
+              children: <Widget>[
+                ChoiceTile(
+                  key: const ValueKey<String>('create-ecc-auto'),
+                  name: l.createMaskAuto,
+                  semanticLabel: auto == null
+                      ? l.createEccAutoPlain
+                      : l.createEccAuto(name(auto)),
+                  selected: standard == null && used == null,
+                  onTap: standard == null ? () => pick(null) : null,
+                  child: const ChoiceLetter('A'),
+                ),
+                for (final ErrorCorrection e in levels)
+                  _level(
+                    l,
+                    e,
+                    name: name(e),
+                    restores: qr ? '${qrRestores(e)} %' : null,
+                    selected: (standard ?? used) == e,
+                    tooLittle:
+                        standard == null &&
+                        least != null &&
+                        e.index < least.index,
+                    onTap: standard == null ? () => pick(e) : null,
+                  ),
               ],
-              onChanged: null,
+            ),
+          ),
+          const SizedBox(height: space1),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              caption,
+              style: zx.text.rowDetail.copyWith(color: zx.colors.inkMuted),
             ),
           ),
         ],
-      );
-    }
-
-    final String autoName = auto == null ? '' : name(auto);
-    final String detail = chosen != null && used == null && least != null
-        ? l.createEccTooLow(name(chosen), name(least))
-        : l.createEccDetail;
-    return ZxGroup(
-      children: <Widget>[
-        ZxRow(
-          title: l.createEcc,
-          detail: detail,
-          trailing: ZxDropdown<int>(
-            inline: true,
-            menuWidth: 320,
-            semanticLabel: l.createEcc,
-            value: used?.index ?? _auto,
-            items: <ZxDropdownItem<int>>[
-              ZxDropdownItem<int>(
-                _auto,
-                auto == null ? l.createEccAutoPlain : l.createEccAuto(autoName),
-                detail: design.logo != null && least != null
-                    ? l.createEccAutoLogo
-                    : l.createEccAutoDetail,
-              ),
-              for (final ErrorCorrection e in ErrorCorrection.values)
-                if (least != null && e.index < least.index)
-                  ZxDropdownItem<int>(
-                    e.index,
-                    name(e),
-                    detail: l.createEccTooLittle,
-                    enabled: false,
-                  )
-                else
-                  ZxDropdownItem<int>(
-                    e.index,
-                    name(e),
-                    detail: qr ? l.createEccRestores(qrRestores(e)) : null,
-                  ),
-            ],
-            onChanged: (int i) => onChanged(
-              design.copyWith(
-                errorCorrection: () =>
-                    i == _auto ? null : ErrorCorrection.values[i],
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
+
+  Widget _level(
+    AppLocalizations l,
+    ErrorCorrection e, {
+    required String name,
+    required String? restores,
+    required bool selected,
+    required bool tooLittle,
+    required VoidCallback? onTap,
+  }) => ChoiceTile(
+    key: ValueKey<String>('create-ecc-${e.name}'),
+    name: restores ?? name,
+    semanticLabel: <String>[
+      name,
+      if (restores != null) l.createEccRestores(qrRestores(e)),
+      if (tooLittle) l.createEccTooLittle,
+    ].join(', '),
+    selected: selected,
+    onTap: tooLittle ? null : onTap,
+    child: ChoiceLetter(name),
+  );
 }
