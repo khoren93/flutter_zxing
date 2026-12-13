@@ -75,6 +75,41 @@ void main() {
     expect(find.text('pub.dev'), findsOneWidget);
   });
 
+  testWidgets('a share on the first run is read before the onboarding', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await pumpApp(
+      tester,
+      size: desktopSize,
+      onboarded: false,
+      capabilities: FakeCapabilities(startsOnCamera: false),
+      readers: FakeCodeReaders(
+        images: <String, List<Barcode>>{
+          'shared.png': <Barcode>[qr('https://pub.dev')],
+        },
+      ),
+      shared: () async => <ImportFile>[fakeFile('shared.png')],
+    );
+    await tester.runAsync(() async {
+      container.read(routerProvider).go(sharedPath);
+      await tester.pump();
+      await tester.pump();
+      // Within 10 seconds: held back by the onboarding, it never starts.
+      final Stopwatch watch = Stopwatch()..start();
+      while (container.read(importSessionProvider).phase != ImportPhase.done &&
+          watch.elapsed.inSeconds < 10) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(path(container), importPath);
+    expect(find.text('pub.dev'), findsOneWidget);
+    // Then the onboarding, on the way to anything else.
+    container.read(routerProvider).go(AppSection.history.path);
+    await tester.pumpAndSettle();
+    expect(path(container), welcomePath);
+  });
+
   testWidgets('with nothing shared, the scan page', (
     WidgetTester tester,
   ) async {

@@ -32,6 +32,14 @@ import 'preferences.dart';
 import 'routes.dart';
 import 'shell.dart';
 
+/// The pages another app opens that do not wait for the first-run pages:
+/// its scan, and the reading of what it shared.
+const Set<String> _beforeWelcome = <String>{
+  callerScanPath,
+  sharedPath,
+  importPath,
+};
+
 /// The app's routes. Each section keeps its own stack when another is open.
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
   final GoRouter router = GoRouter(
@@ -54,9 +62,12 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         return target.location;
       }
       // The first-run pages come first, once; they are never a way back.
-      // Another app's scan does not wait for them.
+      // Another app's scan does not wait for them, nor what another app
+      // shared: it is read first, and the pages come on the way on.
       final bool welcome = state.matchedLocation == welcomePath;
-      if (!onboarded && !welcome && state.matchedLocation != callerScanPath) {
+      if (!onboarded &&
+          !welcome &&
+          !_beforeWelcome.contains(state.matchedLocation)) {
         return welcomePath;
       }
       if (onboarded && welcome) {
