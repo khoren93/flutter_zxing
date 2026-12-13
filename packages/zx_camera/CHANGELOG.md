@@ -1,4 +1,4 @@
-## Unreleased
+## 0.1.2
 
 * On the web, a camera chosen by its id opens also when it cannot give the
   frame rate asked for, as a camera chosen by its side did.

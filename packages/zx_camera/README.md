@@ -124,7 +124,7 @@ Photos come in 0.2, video recording later. There is no audio.
 
 ```yaml
 dependencies:
-  zx_camera: ^0.1.1
+  zx_camera: ^0.1.2
 ```
 
 - **Android:** nothing. The plugin declares the camera permission.
