@@ -111,9 +111,11 @@ web-engine:
 web-check:
 	tool/web_db_check.sh
 
+# With BASE_HREF=/flutter_zxing/zxscanner/, the build the site serves, checked
+# from its folder.
 web-pwa-check: build-web
 	cd ../tool && npm ci --silent
-	node tool/web_pwa_check.mjs build/web ../third_party/zxing-cpp/test/samples/qrcode-1/1.png
+	BASE_HREF=$(or $(BASE_HREF),/) node tool/web_pwa_check.mjs build/web ../third_party/zxing-cpp/test/samples/qrcode-1/1.png
 
 icons:
 	python3 tool/icons.py
@@ -141,8 +143,9 @@ build-macos:
 
 # CanvasKit from the build, not from Google's CDN, so that the app works
 # offline; then the service worker with the list of the build's files.
+# BASE_HREF is the folder it is served from (the site: /flutter_zxing/zxscanner/).
 build-web: web-db web-engine
-	flutter build web --no-web-resources-cdn $(BUILD_MODE) $(ARGS)
+	flutter build web --no-web-resources-cdn $(BUILD_MODE) $(if $(BASE_HREF),--base-href $(BASE_HREF)) $(ARGS)
 	python3 tool/web_sw.py build/web
 
 build-windows:

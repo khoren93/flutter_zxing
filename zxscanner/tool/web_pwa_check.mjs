@@ -4,6 +4,9 @@
 //
 //   make build-web && node tool/web_pwa_check.mjs build/web <picture with a code>
 //
+// BASE_HREF serves the build under a folder, as the site does
+// (/flutter_zxing/zxscanner/); the build has to be made with that base href.
+//
 // Needs puppeteer-core from the repository's tool/ (`npm ci` there).
 import fs from 'node:fs';
 import http from 'node:http';
@@ -19,9 +22,15 @@ const types = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm',
   '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf', '.otf': 'font/otf',
 };
+const prefix = process.env.BASE_HREF ?? '/';
 const server = http.createServer((req, res) => {
-  let p = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
-  if (p.endsWith('/')) p += 'index.html';
+  const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (!pathname.startsWith(prefix)) {
+    res.writeHead(404);
+    return res.end();
+  }
+  const file = pathname.slice(prefix.length);
+  const p = path.join(root, file === '' || file.endsWith('/') ? `${file}index.html` : file);
   fs.readFile(p, (err, data) => {
     if (err) {
       res.writeHead(404);
@@ -31,7 +40,7 @@ const server = http.createServer((req, res) => {
     res.end(data);
   });
 }).listen(0);
-const base = `http://localhost:${server.address().port}/`;
+const base = `http://localhost:${server.address().port}${prefix}`;
 const chrome = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 const failed = [];
