@@ -4527,31 +4527,31 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'CREATE UNIQUE INDEX tags_by_name ON tags (name COLLATE NOCASE) WHERE deleted_at IS NULL',
   );
   late final Trigger codesSearchInsert = Trigger(
-    'CREATE TRIGGER codes_search_insert AFTER INSERT ON codes BEGIN INSERT INTO codes_search ("rowid", title, body, note, tags) SELECT new."rowid", new.title, new.payload, coalesce(new.note, \'\'), coalesce((SELECT group_concat(t.name, \' \') FROM code_tags AS ct INNER JOIN tags AS t ON t.id = ct.tag_id WHERE ct.code_id = new.id AND ct.deleted_at IS NULL AND t.deleted_at IS NULL), \'\') WHERE new.deleted_at IS NULL;END',
+    'CREATE TRIGGER codes_search_insert AFTER INSERT ON codes BEGIN INSERT INTO codes_search ("rowid", title, body, note, tags) SELECT new."rowid", new.title, new.payload, coalesce(new.note, \'\'), coalesce((SELECT group_concat(t.name, \' \') FROM code_tags AS ct INNER JOIN tags AS t ON t.id = ct.tag_id WHERE ct.code_id = new.id AND ct.deleted_at IS NULL AND t.deleted_at IS NULL), \'\') WHERE new.deleted_at IS NULL; END',
     'codes_search_insert',
   );
   late final Trigger codesSearchUpdate = Trigger(
-    'CREATE TRIGGER codes_search_update AFTER UPDATE ON codes BEGIN DELETE FROM codes_search WHERE "rowid" = old."rowid";INSERT INTO codes_search ("rowid", title, body, note, tags) SELECT new."rowid", new.title, new.payload, coalesce(new.note, \'\'), coalesce((SELECT group_concat(t.name, \' \') FROM code_tags AS ct INNER JOIN tags AS t ON t.id = ct.tag_id WHERE ct.code_id = new.id AND ct.deleted_at IS NULL AND t.deleted_at IS NULL), \'\') WHERE new.deleted_at IS NULL;END',
+    'CREATE TRIGGER codes_search_update AFTER UPDATE ON codes BEGIN DELETE FROM codes_search WHERE "rowid" = old."rowid"; INSERT INTO codes_search ("rowid", title, body, note, tags) SELECT new."rowid", new.title, new.payload, coalesce(new.note, \'\'), coalesce((SELECT group_concat(t.name, \' \') FROM code_tags AS ct INNER JOIN tags AS t ON t.id = ct.tag_id WHERE ct.code_id = new.id AND ct.deleted_at IS NULL AND t.deleted_at IS NULL), \'\') WHERE new.deleted_at IS NULL; END',
     'codes_search_update',
   );
   late final Trigger codesSearchDelete = Trigger(
-    'CREATE TRIGGER codes_search_delete AFTER DELETE ON codes BEGIN DELETE FROM codes_search WHERE "rowid" = old."rowid";END',
+    'CREATE TRIGGER codes_search_delete AFTER DELETE ON codes BEGIN DELETE FROM codes_search WHERE "rowid" = old."rowid"; END',
     'codes_search_delete',
   );
   late final Trigger codeTagsSearchInsert = Trigger(
-    'CREATE TRIGGER code_tags_search_insert AFTER INSERT ON code_tags BEGIN UPDATE codes SET title = title WHERE id = new.code_id;END',
+    'CREATE TRIGGER code_tags_search_insert AFTER INSERT ON code_tags BEGIN UPDATE codes SET title = title WHERE id = new.code_id; END',
     'code_tags_search_insert',
   );
   late final Trigger codeTagsSearchUpdate = Trigger(
-    'CREATE TRIGGER code_tags_search_update AFTER UPDATE ON code_tags BEGIN UPDATE codes SET title = title WHERE id = new.code_id;END',
+    'CREATE TRIGGER code_tags_search_update AFTER UPDATE ON code_tags BEGIN UPDATE codes SET title = title WHERE id = new.code_id; END',
     'code_tags_search_update',
   );
   late final Trigger codeTagsSearchDelete = Trigger(
-    'CREATE TRIGGER code_tags_search_delete AFTER DELETE ON code_tags BEGIN UPDATE codes SET title = title WHERE id = old.code_id;END',
+    'CREATE TRIGGER code_tags_search_delete AFTER DELETE ON code_tags BEGIN UPDATE codes SET title = title WHERE id = old.code_id; END',
     'code_tags_search_delete',
   );
   late final Trigger tagsSearchUpdate = Trigger(
-    'CREATE TRIGGER tags_search_update AFTER UPDATE OF name, deleted_at ON tags BEGIN UPDATE codes SET title = title WHERE id IN (SELECT code_id FROM code_tags WHERE tag_id = new.id);END',
+    'CREATE TRIGGER tags_search_update AFTER UPDATE OF name, deleted_at ON tags BEGIN UPDATE codes SET title = title WHERE id IN (SELECT code_id FROM code_tags WHERE tag_id = new.id); END',
     'tags_search_update',
   );
   late final $StylePresetsTable stylePresets = $StylePresetsTable(this);
