@@ -119,6 +119,12 @@ void main() {
     cameras.submit(columns(30, 0));
     expect(await results.moveNext(), isTrue);
     expect(results.current, 30 / 255);
+    // The frame counts once the processor is done with it, which can be
+    // just after its result has come.
+    final watch = Stopwatch()..start();
+    while (task.stats.processed < 2 && watch.elapsed.inSeconds < 5) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
     expect(task.stats.processed, 2);
   });
 
