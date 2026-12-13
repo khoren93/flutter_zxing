@@ -57,7 +57,7 @@ dependencies:
   web: ^1.1.0
   # The camera of 5.0 (its processors read the frames where they are);
   # the `camera` path stays beside it until they are compared.
-  zx_camera: ^0.1.1
+  zx_camera: ^0.1.2
 
 dev_dependencies:
   flutter_lints: ">=4.0.0 <7.0.0"
