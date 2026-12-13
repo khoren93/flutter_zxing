@@ -678,9 +678,16 @@ _Frame _negative(String name) {
 typedef _Reads = List<String>;
 
 Future<_Reads> _readOurs(_Frame f, ReaderOptions options) async {
-  final List<Barcode> found = await BarcodeReader(
-    options: options,
-  ).readAllPixels(PixelBuffer(f.pixels, width: f.width, height: f.height));
+  final List<Barcode> found;
+  try {
+    found = await BarcodeReader(
+      options: options,
+    ).readAllPixels(PixelBuffer(f.pixels, width: f.width, height: f.height));
+  } on Object catch (error) {
+    // An engine that throws on a frame (zxing-cpp 3.2.2 on some damaged
+    // Compact PDF417) is a wrong read of that frame, shown in the report.
+    return <String>['error|$error'];
+  }
   return <String>[for (final Barcode b in found) '${b.format.name}|${b.text}'];
 }
 
@@ -949,7 +956,15 @@ final class _Pool {
           ready.future.then((SendPort from) => answers.add((from, message)));
         }
       });
-      await Isolate.spawn(_workerMain, _Worker(i, port.sendPort, tmp));
+      // A worker that dies fails the run instead of leaving it waiting.
+      final ReceivePort errors = ReceivePort()
+        ..listen((Object? error) => answers.addError('worker $i: $error'));
+      ports.add(errors);
+      await Isolate.spawn(
+        _workerMain,
+        _Worker(i, port.sendPort, tmp),
+        onError: errors.sendPort,
+      );
       workers.add(await ready.future);
     }
     return _Pool._(workers, answers.stream.asBroadcastStream(), ports, answers);

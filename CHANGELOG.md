@@ -5,6 +5,9 @@
 * zxing-cpp 3.2.2 instead of 3.2.1: a blurred or small PDF417 no longer
   stops the read of the whole image, and QR codes with irregular finder
   patterns read better.
+* Known issue: zxing-cpp 3.2.2 still fails on some damaged Compact PDF417
+  codes, and then nothing else in that image is read either; the app does
+  not crash. The fix belongs in zxing-cpp.
 * `SerialItems` with a padding width of more digits than a number holds,
   such as `{n:99999999999999999999}`, throws the `ArgumentError` it
   documents instead of a `FormatException`.
