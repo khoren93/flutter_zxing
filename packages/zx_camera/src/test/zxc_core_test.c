@@ -930,7 +930,7 @@ static void copies_frames(void) {
 }
 
 static void refuses_frames_that_are_not_sound(void) {
-  static const uint8_t memory[400];
+  static const uint8_t memory[400] = {0};
   zxc_frame sound = {0};
   sound.format = ZXC_FORMAT_NV12;
   sound.width = 8;
