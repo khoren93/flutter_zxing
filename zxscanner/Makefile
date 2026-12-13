@@ -152,9 +152,14 @@ build-linux:
 	flutter build linux $(BUILD_MODE) $(ARGS)
 
 # The packages. Each builds the app for its system, so it runs only there.
+# The MSIX is of the machine's architecture, as the build Flutter makes: the
+# msix package looks for x64 unless told. Dart says it (Git Bash, an x64
+# program, has PROCESSOR_ARCHITECTURE=AMD64 on ARM64 too).
+MSIX_ARCH = $(if $(findstring windows_arm64,$(shell dart --version 2>&1)),arm64,x64)
+
 msix:
 ifeq ($(OS),Windows_NT)
-	dart run msix:create $(ARGS)
+	dart run msix:create --architecture $(MSIX_ARCH) $(ARGS)
 else
 	@echo "make msix builds on Windows only: Flutter builds the Windows app on Windows." >&2
 	@exit 1
