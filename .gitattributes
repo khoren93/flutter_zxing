@@ -3,6 +3,7 @@
 # changed after each build, though only the line endings differ.
 **/flutter/generated_plugin_registrant.* text eol=lf
 **/flutter/generated_plugins.cmake text eol=lf
+**/Flutter/GeneratedPluginRegistrant.swift text eol=lf
 *.g.dart text eol=lf
 *.g.cpp text eol=lf
 *.g.h text eol=lf
