@@ -1,49 +1,56 @@
 # Changelog
 
-## Unreleased
+## 5.0.0-beta.1
 
-* zxing-cpp 3.2.2 instead of 3.2.1: a blurred or small PDF417 no longer
-  stops the read of the whole image, and QR codes with irregular finder
-  patterns read better.
-* Known issue: zxing-cpp 3.2.2 still fails on some damaged Compact PDF417
-  codes, and then nothing else in that image is read either; the app does
-  not crash. The fix belongs in zxing-cpp.
-* `SerialItems` with a padding width of more digits than a number holds,
-  such as `{n:99999999999999999999}`, throws the `ArgumentError` it
-  documents instead of a `FormatException`.
-* A QR Code Model 2 (`BarcodeFormat.qrCodeModel2`) with a logo gets a
-  symbol large enough for the logo, as a `qrCode` does, so it still scans.
-* The 3.x `ReaderWidget` keeps scanning when the barcode engine failed to
-  start (it starts again on the next frame) instead of stopping for good,
-  and no longer calls `onScan` and the other callbacks for a frame read
-  after it was disposed or its camera changed.
-* The 3.x `readBarcodeImagePath` and `readBarcodesImagePath` no longer
-  decode an image too large to read with package:image: they report it,
-  as `BarcodeReader` does, instead of filling the memory with it.
-* A `BarcodeScanner` under another page for a few seconds, its camera
-  released, now scans again when it shows if `resume` was called
-  meanwhile, instead of coming back paused.
-* `LinkService.telegram`, `instagram`, `tikTok` and `threads` links have the
-  user name in lower case, as those services match it in any case: a
-  Telegram profile code made here is the same as Telegram's own.
-* The title and caption on a `BarcodeCard` sit in the middle of their
-  band, as far from the code as from the card's edge, measured to the
-  letters rather than the line around them. On a card of another color
-  the caption no longer touches the code's own background.
-* `BarcodeStyle.autoErrorCorrection`, `leastErrorCorrection` and
-  `errorCorrectionFor` give an error correction menu its Auto level, the
-  levels a logo allows and the level to encode with.
-* `BarcodeStyle.quietZoneSize` sets the margin around a code in modules,
-  in place of the one its symbology needs.
+A beta of 5.0.0: the scanner reads with its own camera, zx_camera, on every
+platform, with about half the CPU of 4.2 on a Pixel 4a and less than half
+the power on an iPhone. The 3.x API keeps working.
+
+### Breaking changes
+
+* The scanner's camera is zx_camera: each frame is read where the camera
+  puts it, in native code or in WebAssembly on the web, and only what was
+  found comes to Dart.
+* The scanner works on macOS, Linux and Windows without `camera_desktop`.
+  It needs Android 7 (API 24), iOS 15, macOS 12, Windows 10, a V4L2 camera
+  and libjpeg on Linux, Chrome, Edge, Safari 16.4 or Firefox 132.
+* `image_picker` is no longer a dependency: the photo buttons of the
+  templates show only when the app picks photos, with `onPickImage` on the
+  template or on `BarcodeScanner`, which now gets the scanner's controller
+  to read them with `readImage`. The template still shows the codes of a
+  photo, or says there is none. `PickImageButton` takes `onPressed`; the
+  3.x `ReaderWidget` has no gallery button.
+* Automatic zoom is gone: `setAutoZoom`, `toggleAutoZoom`,
+  `ScannerState.autoZoom`, `AutoZoomState`, the `autoZoom` setting of the
+  controller and the "Auto" zoom button. Close up, iPhones move to the
+  ultra-wide lens by themselves.
+* `ScannerState.lensZooms` replaces `telephotoZoom`: the zooms of every lens
+  of the side, such as 0.5, 1 and 4; the zoom buttons offer them.
+* Requires `image` 4.3.0 or later: older versions do not build with
+  today's Dart.
+* The 3.x API stays in 5.0, still deprecated, together with the `camera`
+  plugin its `ReaderWidget` uses; it will be removed in a later major
+  version, not in 5.0 as announced.
+
+### New
+
+* `setFocusPoint(point, lock: true)` holds focus and exposure on a place
+  until `resetFocus()`, whatever the scene does; `ScannerState.focusLocked`
+  tells.
+* In `BarcodeScanner`, a long press locks focus and exposure where it was
+  pressed, and an amber pill at the top unlocks them; screen readers get a
+  "Lock focus on the window" action. `FocusLockButton` is that pill for
+  custom overlays.
+* While zooming, the templates show a dial in place of the zoom buttons:
+  during a pinch, and when the buttons are dragged sideways for a smooth
+  zoom. `ZoomControl` and `ZoomDial` bring it to your own overlays.
+* After a tap to focus, sliding one finger up or down makes the picture
+  brighter or darker; a sun beside the focus square shows how much.
+  `ScannerController.setExposureOffset` and `ScannerState.exposureOffset`
+  do it from code.
 * In portrait, when a result sheet would cover the code found, the scan
   window and the code in it now move up into the space above the sheet
   (at once with reduce motion), and back for the next code.
-* On the web, a hot restart in a debug build stops the barcode engine's
-  workers of the run before instead of leaving them running.
-* `BarcodeLabelSheet(startAt:)` starts the first page at a later label,
-  so a sheet with some labels already used can be printed on again.
-* Label captions can have several lines, such as a name, a price and a
-  SKU: put line breaks in the text, and each line is fitted to the label.
 * With VoiceOver or TalkBack on, the scanner templates say how to aim the
   camera, at most every 2 seconds, and after a find move to the result's
   title, read as "Code found"; the viewfinder has a name of its own.
@@ -59,8 +66,10 @@
   viewfinder can take the focus too.
 * `ScannerSettingsButton`, a glass button labelled "Settings", and
   `BarcodeThumbnail.semanticLabel` for a thumbnail that stands alone.
-* The app's licence page lists zxing-cpp and zint, the engine built into
-  the app, once the engine is first used.
+* `ScanWindow.centered(maxWidth:)` caps the scan window's width in logical
+  pixels, so that it stays the size of a code on tablets and desktops.
+* PAY by square, the Slovak payment code, is read and created:
+  `PayBySquareContent`, with standing orders and direct debits.
 * EPC payment codes (GiroCode) in ISO 8859-2, -4, -5, -7, -10 and -15 are
   read in the character set their third line names, like those in UTF-8
   and ISO 8859-1.
@@ -69,53 +78,56 @@
 * `ContactContent.givenName` and `familyName` hold the two halves of the
   vCard `N` and the MeCard `N:family,given`; `toPayload` writes them, and
   `name` stays the full name.
-* `ScanWindow.centered(maxWidth:)` caps the scan window's width in logical
-  pixels, so that it stays the size of a code on tablets and desktops.
-* PAY by square, the Slovak payment code, is read and created:
-  `PayBySquareContent`, with standing orders and direct debits.
-* The scanner speaks Portuguese and Japanese.
-* While zooming, the templates show a dial in place of the zoom buttons:
-  during a pinch, and when the buttons are dragged sideways for a smooth
-  zoom. `ZoomControl` and `ZoomDial` bring it to your own overlays.
-* After a tap to focus, sliding one finger up or down makes the picture
-  brighter or darker; a sun beside the focus square shows how much.
-  `ScannerController.setExposureOffset` and `ScannerState.exposureOffset`
-  do it from code.
-* Requires `image` 4.3.0 or later: older versions do not build with
-  today's Dart.
-* The 3.x API stays in 5.0, still deprecated, together with the `camera`
-  plugin its `ReaderWidget` uses; it will be removed in a later major
-  version, not in 5.0 as announced.
-* The scanner's camera is zx_camera: each frame is read where the camera
-  puts it, in native code or in WebAssembly on the web, and only what was
-  found comes to Dart.
-* The scanner works on macOS, Linux and Windows without `camera_desktop`.
-  It needs Android 7 (API 24), iOS 15, macOS 12, Windows 10, a V4L2 camera
-  and libjpeg on Linux, Chrome, Edge, Safari 16.4 or Firefox 132.
-* Automatic zoom is gone: `setAutoZoom`, `toggleAutoZoom`,
-  `ScannerState.autoZoom`, `AutoZoomState`, the `autoZoom` setting of the
-  controller and the "Auto" zoom button. Close up, iPhones move to the
-  ultra-wide lens by themselves.
-* `ScannerState.lensZooms` replaces `telephotoZoom`: the zooms of every lens
-  of the side, such as 0.5, 1 and 4; the zoom buttons offer them.
-* `setFocusPoint(point, lock: true)` holds focus and exposure on a place
-  until `resetFocus()`, whatever the scene does; `ScannerState.focusLocked`
-  tells.
-* In `BarcodeScanner`, a long press locks focus and exposure where it was
-  pressed, and an amber pill at the top unlocks them; screen readers get a
-  "Lock focus on the window" action. `FocusLockButton` is that pill for
-  custom overlays.
-* `image_picker` is no longer a dependency: the photo buttons of the
-  templates show only when the app picks photos, with `onPickImage` on the
-  template or on `BarcodeScanner`, which now gets the scanner's controller
-  to read them with `readImage`. The template still shows the codes of a
-  photo, or says there is none. `PickImageButton` takes `onPressed`; the
-  3.x `ReaderWidget` has no gallery button.
+* `BarcodeStyle.autoErrorCorrection`, `leastErrorCorrection` and
+  `errorCorrectionFor` give an error correction menu its Auto level, the
+  levels a logo allows and the level to encode with.
+* `BarcodeStyle.quietZoneSize` sets the margin around a code in modules,
+  in place of the one its symbology needs.
+* `BarcodeLabelSheet(startAt:)` starts the first page at a later label,
+  so a sheet with some labels already used can be printed on again.
+* Label captions can have several lines, such as a name, a price and a
+  SKU: put line breaks in the text, and each line is fitted to the label.
 * Label sheet PDFs can print captions in Cyrillic, Armenian and other
   scripts: give `BarcodeLabelSheet.pdf(font:)` a TrueType font
   (`PdfFont`), and the file embeds just the letters it uses, which can be
   copied and searched. Without a font the captions stay in Courier, with
   `?` for letters outside Latin-1.
+* The scanner speaks Portuguese and Japanese.
+* The app's licence page lists zxing-cpp and zint, the engine built into
+  the app, once the engine is first used.
+
+### Fixed
+
+* zxing-cpp 3.2.2 instead of 3.2.1: a blurred or small PDF417 no longer
+  stops the read of the whole image, and QR codes with irregular finder
+  patterns read better.
+* Known issue: zxing-cpp 3.2.2 still fails on some damaged Compact PDF417
+  codes, and then nothing else in that image is read either; the app does
+  not crash. The fix belongs in zxing-cpp.
+* A `BarcodeScanner` under another page for a few seconds, its camera
+  released, now scans again when it shows if `resume` was called
+  meanwhile, instead of coming back paused.
+* The 3.x `ReaderWidget` keeps scanning when the barcode engine failed to
+  start (it starts again on the next frame) instead of stopping for good,
+  and no longer calls `onScan` and the other callbacks for a frame read
+  after it was disposed or its camera changed.
+* The 3.x `readBarcodeImagePath` and `readBarcodesImagePath` no longer
+  decode an image too large to read with package:image: they report it,
+  as `BarcodeReader` does, instead of filling the memory with it.
+* On the web, a hot restart in a debug build stops the barcode engine's
+  workers of the run before instead of leaving them running.
+* A QR Code Model 2 (`BarcodeFormat.qrCodeModel2`) with a logo gets a
+  symbol large enough for the logo, as a `qrCode` does, so it still scans.
+* The title and caption on a `BarcodeCard` sit in the middle of their
+  band, as far from the code as from the card's edge, measured to the
+  letters rather than the line around them. On a card of another color
+  the caption no longer touches the code's own background.
+* `LinkService.telegram`, `instagram`, `tikTok` and `threads` links have the
+  user name in lower case, as those services match it in any case: a
+  Telegram profile code made here is the same as Telegram's own.
+* `SerialItems` with a padding width of more digits than a number holds,
+  such as `{n:99999999999999999999}`, throws the `ArgumentError` it
+  documents instead of a `FormatException`.
 
 ## 4.2.0
 

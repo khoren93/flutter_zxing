@@ -63,7 +63,7 @@ Powered by [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp): no ML Kit, no Go
 ## Quick start
 
 ```bash
-flutter pub add flutter_zxing
+flutter pub add flutter_zxing:^5.0.0-beta.1
 ```
 
 ```dart
