@@ -93,9 +93,19 @@ Uint8List tinyFont({bool format12 = false, int fsType = 0}) {
     ..setInt16(4, 800)
     ..setInt16(6, -200)
     ..setUint16(34, tinyGlyphCount);
+  // The limits of the outlines too: the rasterizer of Windows (DirectWrite)
+  // sizes its buffers from them and draws nothing with zeros, where
+  // FreeType on Linux and macOS draws anyway.
   final ByteData maxp = ByteData(32)
     ..setUint32(0, 0x00010000)
-    ..setUint16(4, tinyGlyphCount);
+    ..setUint16(4, tinyGlyphCount)
+    ..setUint16(6, 4) // maxPoints: a square
+    ..setUint16(8, 1) // maxContours
+    ..setUint16(10, 8) // maxCompositePoints: two squares, glyph 8
+    ..setUint16(12, 2) // maxCompositeContours
+    ..setUint16(14, 2) // maxZones
+    ..setUint16(28, 2) // maxComponentElements
+    ..setUint16(30, 1); // maxComponentDepth
   final ByteData os2 = ByteData(96)
     ..setUint16(0, 4)
     ..setUint16(4, 400)
