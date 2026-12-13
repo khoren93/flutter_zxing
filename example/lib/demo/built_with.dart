@@ -1,5 +1,5 @@
-// The way to ZXScanner, the app built with flutter_zxing: off until it is
-// in the stores.
+// The way to ZXScanner, the app built with flutter_zxing: on the web, on the
+// same site as this demo.
 import 'dart:async';
 
 // material.dart is deprecated since Flutter 3.47 in favour of package:material_ui,
@@ -10,18 +10,18 @@ import 'package:flutter/material.dart';
 import 'content.dart';
 import 'tokens.dart';
 
-/// ZXScanner's page; `null` until the app is out. Setting it turns the card
-/// into a link.
-final Uri? zxScannerUrl = null;
+/// ZXScanner on the web.
+final Uri zxScannerUrl = Uri.parse(
+  'https://khoren.dev/flutter_zxing/zxscanner/',
+);
 
-/// "ZXScanner · Built with flutter_zxing", with "Soon" until it is out.
+/// "ZXScanner · Built with flutter_zxing", a link to [zxScannerUrl].
 class BuiltWithCard extends StatelessWidget {
   const BuiltWithCard({super.key});
 
   @override
   Widget build(BuildContext context) {
     final Fz fz = Fz.of(context);
-    final Uri? url = zxScannerUrl;
     final Widget body = Padding(
       padding: const EdgeInsets.all(12),
       child: Row(
@@ -51,43 +51,23 @@ class BuiltWithCard extends StatelessWidget {
               ],
             ),
           ),
-          if (url == null)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: fz.inkMuted.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                'SOON',
-                style: TextStyle(
-                  fontSize: 10,
-                  letterSpacing: 0.6,
-                  fontWeight: FontWeight.w700,
-                  color: fz.inkMuted,
-                ),
-              ),
-            )
-          else
-            Icon(Icons.open_in_new_rounded, size: 18, color: fz.inkMuted),
+          Icon(Icons.open_in_new_rounded, size: 18, color: fz.inkMuted),
         ],
       ),
     );
     return Semantics(
-      button: url != null,
+      button: true,
       child: Material(
         color: fz.raised,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: fz.line),
         ),
-        child: url == null
-            ? body
-            : InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: () => unawaited(openUri(context, url)),
-                child: body,
-              ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => unawaited(openUri(context, zxScannerUrl)),
+          child: body,
+        ),
       ),
     );
   }
