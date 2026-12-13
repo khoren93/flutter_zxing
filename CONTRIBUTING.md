@@ -214,6 +214,11 @@ publishes to pub.dev and makes the GitHub release from the CHANGELOG section
 (`scripts/release_notes.py`). Without the workflow, `make publish` publishes
 from this computer, and the tag follows.
 
+The site, the web demo and ZXScanner on the web are published by
+`.github/workflows/pages.yml` from a release tag (`v…`, `zx_camera-v…`,
+`zxscanner-v…`), not on every push; a fix of the site between releases goes
+out with "Run workflow" on main.
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the

@@ -7,6 +7,9 @@ name: Site and demo
 #   /flutter_zxing/zx_camera/
 #                         the site of packages/zx_camera (its website/), with
 #                         the screenshots of its README, rendered here
+#   /flutter_zxing/zxscanner/
+#                         ZXScanner, the app built with flutter_zxing, as a
+#                         web app (PWA) that works offline
 #   /flutter_zxing/fonts/ the font ZXScanner downloads for Cyrillic and
 #                         Armenian in its PDFs (tool/pdf_font.sh), made here
 #
@@ -16,23 +19,20 @@ name: Site and demo
 # the site; website/public/flutter_service_worker.js removes the service
 # worker an old demo build may have left at the root.
 #
-# Runs on a push to main that changes the site, and by hand ("Run workflow"):
-# after a release, so that the demo and the screenshots show it. The
-# repository's Pages source has to be "GitHub Actions" (Settings -> Pages),
-# and every branch that publishes has to be allowed in the deployment rules
-# of the `github-pages` environment (Settings -> Environments).
+# Runs when a release is tagged, so that the site, the demo and the app show
+# released versions: flutter_zxing (v1.2.3), zx_camera (zx_camera-v1.2.3) and
+# ZXScanner (zxscanner-v1.2.3); and by hand ("Run workflow"), for a fix of the
+# site between releases. Each deployment builds everything from the commit it
+# runs on. The repository's Pages source has to be "GitHub Actions"
+# (Settings -> Pages), and these tags have to be allowed in the deployment
+# rules of the `github-pages` environment (Settings -> Environments), as
+# main is for "Run workflow".
 on:
   push:
-    branches:
-      - main
-    paths:
-      - "website/**"
-      # A new version: the site tells it, and the demo is built again.
-      - "pubspec.yaml"
-      - "packages/zx_camera/website/**"
-      - "packages/zx_camera/pubspec.yaml"
-      - "tool/pdf_font.sh"
-      - ".github/workflows/pages.yml"
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
+      - "zx_camera-v[0-9]+.[0-9]+.[0-9]+*"
+      - "zxscanner-v[0-9]+.[0-9]+.[0-9]+*"
   workflow_dispatch:
 
 # One deployment at a time; a newer push replaces a queued one, but a
@@ -48,7 +48,7 @@ jobs:
   build:
     name: Build the site and the demo
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
@@ -109,6 +109,16 @@ jobs:
           cd example
           flutter build web --release --wasm --base-href /flutter_zxing/demo/
 
+      # ZXScanner as a web app under /flutter_zxing/zxscanner/: CanvasKit
+      # from the build and its own service worker, so that it works offline
+      # (zxscanner/Makefile). Only built here; the app's checks run locally
+      # (make zxscanner-check).
+      - name: Build ZXScanner
+        run: |
+          cd zxscanner
+          flutter pub get --enforce-lockfile
+          make build-web BASE_HREF=/flutter_zxing/zxscanner/
+
       # The templates as the site shows them, from the package itself. Their
       # monospace text needs DejaVu Sans Mono (see scanner_shots_test.dart).
       - name: Render the template screenshots
@@ -137,10 +147,11 @@ jobs:
           python3 tool/render_shots.py
           cd website && npm ci && npm run build
 
-      - name: Put the demo and zx_camera under the site
+      - name: Put the demo, zx_camera and ZXScanner under the site
         run: |
           cp -R example/build/web website/.vitepress/dist/demo
           cp -R packages/zx_camera/website/.vitepress/dist website/.vitepress/dist/zx_camera
+          cp -R zxscanner/build/web website/.vitepress/dist/zxscanner
 
       - uses: actions/upload-pages-artifact@v5
         with:
