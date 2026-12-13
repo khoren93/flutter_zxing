@@ -164,7 +164,12 @@ void main() {
           'notes.txt',
           '',
         ]),
-        <String>['/home/me/a.PNG', r'C:\Users\me\b.pdf', '/home/me/c d.jpg'],
+        <String>[
+          '/home/me/a.PNG',
+          r'C:\Users\me\b.pdf',
+          // A file: URI is a path of the system it runs on.
+          if (Platform.isWindows) r'\home\me\c d.jpg' else '/home/me/c d.jpg',
+        ],
       );
     });
 
