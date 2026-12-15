@@ -27,12 +27,38 @@ keeps the rest small:
 `stop()` releases the camera entirely: use it when the scanner is not on
 screen for long.
 
-## Small or dense codes
+## Small, dense and far codes
 
-Only the scan window of each frame is read. The default camera resolution,
-`CameraResolution.hd` (about 1280×720), is plenty for QR codes on screens
-and labels. For a dense Data Matrix or a long GS1 DataBar, give the decoder
-more pixels:
+A code reads when each module, the narrowest bar or the smallest square,
+covers enough camera pixels. From 3 pixels a module it reads at once; from
+2 pixels it usually reads; below 2 pixels it rarely does, and no reader
+option changes that: only more pixels do. The scanner reads only its scan
+window, but at the camera's full detail, so the window's size does not
+matter here.
+
+Measured on a Pixel 4a at the default `CameraResolution.hd` (about
+1280×720), with codes of 0.5 mm modules on a laptop screen:
+
+| Distance | Zoom | Read |
+|---|---|---|
+| 20 cm | 1× | 14 of 14 2D codes, including a QR code with 1200 characters and a 10×10 Data Matrix |
+| 50 cm | 1× | 1 of 35 codes |
+| 50 cm | 2× | 24 of 35 codes |
+
+For a code that is far, small or dense, in this order:
+
+- **Zoom in.** 2× doubles the pixels per module and costs nothing.
+  `ZoomButtons` and a pinch let people zoom;
+  `ScannerController(initialZoom: 2)` or `ScannerTemplate.small()` starts
+  zoomed in. The scanner never zooms by itself, so the preview does not
+  jump while people aim.
+- **Come closer**, as long as the camera still focuses. iPhones move to the
+  ultra-wide lens by themselves for codes too close for the main camera.
+- **More resolution.** `CameraResolution.fullHd` gives each module half as
+  many pixels again, but decodes more than twice the pixels: on a Pixel 4a
+  it doubles the scanner's CPU load and decodes fewer frames a second. Use
+  it on recent phones, or for one screen that reads a dense Data Matrix or
+  a long GS1 DataBar:
 
 ```dart
 final controller = ScannerController(
@@ -41,10 +67,8 @@ final controller = ScannerController(
 );
 ```
 
-For small codes on parts and boards, start zoomed in:
-`ScannerController(initialZoom: 2)`, or the `ScannerTemplate.small()`
-template. iPhones move to the ultra-wide lens by themselves for codes too
-close for the main camera to focus.
+Thin linear codes close up need the same: at 10 cm a Pixel 4a missed seven
+linear codes with narrow bars at `hd` and read six of them at `fullHd`.
 
 ## Faster frames
 
@@ -104,8 +128,31 @@ The raw data and how to repeat a run are in
 
 ## Limits
 
-- MaxiCode is read from clean images only (a code without background, not
-  skewed), not from the camera: a limit of zxing-cpp.
-- zxing-cpp is a classic decoder. Machine-learning decoders such as ML Kit
-  tend to read damaged, blurred and curved codes that it misses: see
-  [Coming from mobile_scanner](./from-mobile-scanner#compared).
+What zxing-cpp, the engine, does not read or reads wrong, and what to do
+about it.
+
+- **Light-on-dark linear codes and PDF417.** Inverted codes are read only
+  for QR codes (with Micro QR and rMQR), Data Matrix and Aztec. Print other
+  formats dark on light.
+- **Tilted codes.** PDF417, Compact PDF417, MicroPDF417, the stacked
+  DataBar formats, DataBar Limited and MaxiCode need the phone held about
+  parallel to the code. QR codes, Data Matrix, EAN, UPC and Code 128
+  forgive much more.
+- **MaxiCode** is read from clean images only (a code without background,
+  not skewed), not from the camera.
+- **DataBar Stacked Omnidirectional** can be missed among other codes in
+  one image. Alone in the view, it reads.
+- **DataBar Expanded Stacked** sometimes comes back as DataBar Expanded,
+  with its outline mirrored.
+- **Damaged Compact PDF417** codes can stop the read of the whole image:
+  nothing else in it is found either. The app does not crash.
+- **Wrong reads from patterns.** With every format on, the default, ITF can
+  read a short wrong number from stripes or another barcode, and
+  DX Film Edge can read a code backwards. List only the formats the app
+  needs in `formats`.
+- **Scaled images.** A code resized by a fraction, such as 2.5 pixels a
+  module, can be missed where 2 or 3 pixels read. Resize codes by whole
+  numbers before reading them from a file.
+- **Damaged, blurred and curved codes.** zxing-cpp is a classic decoder.
+  Machine-learning decoders such as ML Kit tend to read codes it misses:
+  see [Coming from mobile_scanner](./from-mobile-scanner#compared).

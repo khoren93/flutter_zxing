@@ -135,6 +135,8 @@ web, and only the codes found come to Dart.
 - **Small:** +2.7 MB per Android ABI, +1.0 MB on iOS, 312 KB on the web.
 
 All numbers and how they were measured: [Accuracy and speed](https://khoren.dev/flutter_zxing/more/accuracy-and-speed#measured).
+Far, small and dense codes read with a 2× zoom; what the engine does not
+read and what to do about it: [Limits](https://khoren.dev/flutter_zxing/more/accuracy-and-speed#limits).
 
 ## Why flutter_zxing
 
