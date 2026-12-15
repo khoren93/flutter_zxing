@@ -26,9 +26,9 @@ codes found come to Dart.
 ## The web
 
 The engine is compiled to WebAssembly and runs in a Web Worker. Reading
-loads a 312 KB module (brotli); the 507 KB full module loads when the app
+loads a 313 KB module (brotli); the 510 KB full module loads when the app
 first creates a code. The scanner reads the camera's frames in a module of
-its own, also WebAssembly. See [Installation](./installation#web) for HTTPS
+its own, also WebAssembly, of 308 KB. See [Installation](./installation#web) for HTTPS
 and `--base-href`.
 
 ## Camera on the desktop

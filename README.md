@@ -49,7 +49,7 @@ Powered by [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp): no ML Kit, no Go
   rounded or dot modules and a logo; exported to PNG, SVG and PDF, or laid
   out on label sheets.
 - **Private and fast.** Everything runs on the device, off the UI thread,
-  in WebAssembly on the web. Every camera frame is decoded in 2–4 ms.
+  in WebAssembly on the web. Every camera frame is read, 30 a second.
 
 <p align="center">
   <img src="https://khoren.dev/flutter_zxing/codes/style-soft.png" width="110" alt="Soft style">
@@ -112,7 +112,7 @@ for the web and desktop.
 | **Creating** | [Barcodes as widgets](https://khoren.dev/flutter_zxing/creating/barcode-view) · [Styles and logos](https://khoren.dev/flutter_zxing/creating/styles) · [PNG, SVG and PDF](https://khoren.dev/flutter_zxing/creating/export) · [Label sheets](https://khoren.dev/flutter_zxing/creating/label-sheets) · [Many codes](https://khoren.dev/flutter_zxing/creating/batches) |
 | **Content** | [What is in a code](https://khoren.dev/flutter_zxing/content/overview) · [Payments](https://khoren.dev/flutter_zxing/content/payments) · [Building content](https://khoren.dev/flutter_zxing/content/building) |
 | **Recipes** | [Use cases](https://khoren.dev/flutter_zxing/use-cases): 26 screens to copy, from tickets at the door to a Wi‑Fi card for guests |
-| **Reference** | [Formats](https://khoren.dev/flutter_zxing/formats) · [Accuracy and speed](https://khoren.dev/flutter_zxing/more/accuracy-and-speed) · [API reference](https://pub.dev/documentation/flutter_zxing/latest/) |
+| **Reference** | [Formats](https://khoren.dev/flutter_zxing/formats) · [Accuracy and speed](https://khoren.dev/flutter_zxing/more/accuracy-and-speed) · [Upgrading to 5.0](https://khoren.dev/flutter_zxing/more/upgrading-to-5) · [API reference](https://pub.dev/documentation/flutter_zxing/latest/) |
 
 ## Platforms
 
@@ -128,11 +128,15 @@ web, and only the codes found come to Dart.
 
 ## Performance
 
-- **Every camera frame decoded:** 30 per second on an iPhone 17 Pro Max,
-  25 on a Pixel 4a (2020), no frame skipped and no UI frame late.
+- **Every camera frame read:** 30 per second, where the camera puts them,
+  in about 1 ms with a code on an iPhone 17 Pro Max and 2 ms on a 2020
+  Pixel 4a.
+- **Light on the battery:** about half the CPU of 4.2 on a Pixel 4a, less
+  than half the power on an iPhone.
 - **A 12-megapixel photo** with a small QR code is read in about 0.1 s on a
   MacBook and 0.2 s on a Pixel 4a, without blocking the UI.
-- **Small:** +2.7 MB per Android ABI, +1.0 MB on iOS, 312 KB on the web.
+- **Small:** +3.3 MB per Android ABI, +1.6 MB on iOS, 313 KB on the web
+  and 308 KB more for the camera.
 
 All numbers and how they were measured: [Accuracy and speed](https://khoren.dev/flutter_zxing/more/accuracy-and-speed#measured).
 Far, small and dense codes read with a 2× zoom; what the engine does not
@@ -147,9 +151,14 @@ scanners such as mobile_scanner read damaged and far-away codes better; the
 [honest comparison](https://khoren.dev/flutter_zxing/more/from-mobile-scanner)
 covers both sides and maps its API to ours.
 
-## Upgrading from 3.x
+## Upgrading
 
-The 3.x API keeps working in 4.x and 5.x on the new engine, deprecated, and
+From 4.x, most apps change only the version: the scanner's camera is now
+zx_camera, `camera_desktop` is no longer needed, and a template's photo
+button shows when the app picks the photo. See
+[Upgrading to 5.0](https://khoren.dev/flutter_zxing/more/upgrading-to-5).
+
+From 3.x: the 3.x API keeps working in 4.x and 5.x on the new engine, deprecated, and
 will be removed in a later major version; each deprecated name points to its
 replacement. See
 [Upgrading from 3.x](https://khoren.dev/flutter_zxing/more/upgrading-from-3x)

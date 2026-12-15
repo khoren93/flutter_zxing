@@ -12,6 +12,18 @@ topics:
   - camera
   - zxing
 
+# Rendered from the templates (`make site-shots`), as WebP to keep the
+# package small.
+screenshots:
+  - description: A scanner template with a scan line, reading a barcode.
+    path: screenshots/laser.webp
+  - description: A boarding pass read and shown in the result sheet.
+    path: screenshots/ticket.webp
+  - description: A styled Wi-Fi QR code made with BarcodeView.
+    path: screenshots/create.webp
+  - description: A sheet of numbered labels to print.
+    path: screenshots/label-sheet.webp
+
 # Declared: pub.dev would otherwise take the platforms of `camera` (Android,
 # iOS, web). Reading, creating and the scanner, on zx_camera, work on all
 # six.

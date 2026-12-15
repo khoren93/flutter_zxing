@@ -2,34 +2,30 @@
 
 [mobile_scanner](https://pub.dev/packages/mobile_scanner) is the most used
 scanner package for Flutter. Both are good choices; they make different
-trade-offs. flutter_zxing 4.0's scanner is shaped like mobile_scanner's on
+trade-offs. flutter_zxing's scanner is shaped like mobile_scanner's on
 purpose: a widget, a controller and a capture with a list of barcodes. Most
 code moves over by renaming.
 
 ## Compared
 
-| | flutter_zxing 4.0 | mobile_scanner 7 |
+| | flutter_zxing 5 | mobile_scanner 7 |
 |---|---|---|
 | Decoder | zxing-cpp on every platform | ML Kit (Android), Apple Vision (iOS, macOS), the browser's `BarcodeDetector` or zxing-wasm (web) |
 | Google Play services | Never | Not by default (bundled ML Kit); the smaller "unbundled" option needs them |
 | Network | Never | The web build loads zxing-wasm from a CDN when the browser has no `BarcodeDetector` |
-| Android size | +2.7 MB per ABI | +3–10 MB bundled, ~0.6 MB unbundled |
+| Android size | +3.3 MB per ABI | +3–10 MB bundled, ~0.6 MB unbundled |
 | Platforms | Android, iOS, macOS, Linux, Windows, web | Android, iOS, macOS, web |
 | Creates barcodes | Yes: widget, PNG, SVG, styles | No |
 | Formats | 32 to read, the same on every platform | Depends on the platform's decoder; ML Kit on Android reads 13 (no Micro QR, rMQR, DataBar, MaxiCode, MicroPDF417) |
 | Parsed content | Dart types, the same on every platform | From the platform's decoder |
 | Scanner UI | 16 templates and themable pieces, or your own | Your own (`overlayBuilder`) |
-| Camera | The `camera` plugin: frames pass through Dart (only the scan window is copied); up to 30 fps | Native camera, frames stay native |
+| Camera | Its own, [zx_camera](https://pub.dev/packages/zx_camera): frames stay native (WebAssembly on the web), 30 fps | Native camera, frames stay native |
 
 Where mobile_scanner is ahead:
 
 - **Hard codes.** ML Kit and Apple Vision are machine-learning decoders.
   They tend to read damaged, blurred, curved and low-contrast codes that a
   classic decoder like zxing-cpp misses, and find codes from further away.
-- **The camera.** Frames never reach Dart, so the frame rate is the
-  camera's; ours is limited by how fast the `camera` plugin delivers frames
-  (25 fps on a Pixel 4a). A camera of its own,
-  [zx_camera](https://pub.dev/packages/zx_camera), comes in 5.0.
 - **Maturity.** It has more users and more years on more devices.
 
 Choose flutter_zxing when Google services, offline use or privacy matter,

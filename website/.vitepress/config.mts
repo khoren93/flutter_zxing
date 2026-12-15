@@ -145,6 +145,7 @@ export default defineConfig({
         text: 'More',
         items: [
           { text: 'Accuracy and speed', link: '/more/accuracy-and-speed' },
+          { text: 'Upgrading to 5.0', link: '/more/upgrading-to-5' },
           { text: 'Upgrading from 3.x', link: '/more/upgrading-from-3x' },
           { text: 'Coming from mobile_scanner', link: '/more/from-mobile-scanner' },
         ],

@@ -2,19 +2,24 @@
 
 ## How the scanner works
 
-The `camera` plugin delivers frames to Dart. The scanner copies only the
-scan window of each frame and decodes it on a background isolate, one frame
-at a time: while a frame is decoded, newer frames replace each other, so
-nothing piles up. A frame takes 1–9 ms on an iPhone 17 Pro Max and 2–18 ms
-on a 2020 Pixel 4a, of the 33–40 ms between frames, so every frame the
-camera delivers is decoded, and the frame rate of the camera is the limit.
+The camera is [zx_camera](https://pub.dev/packages/zx_camera). Each frame
+is read where the camera puts it: in native code on a thread of its own, or
+in WebAssembly in a Web Worker on the web. Only the scan window is read,
+and only the codes found come to Dart. Frames are read one at a time: a
+frame that arrives meanwhile replaces the one waiting, so nothing piles up
+and the preview never waits for the reader.
+
+A frame with a code takes about 1 ms on an iPhone 17 Pro Max and 2 ms on a
+2020 Pixel 4a; a frame without one, searched in full, up to about 12 ms on
+the Pixel. That is well within the 33 ms between frames, so all 30 frames a
+second are read.
 
 ## Load and battery
 
-Most of the scanner's work is not decoding. The `camera` plugin copies every
-frame into Dart, which costs more than reading it: about a quarter of a CPU
-core on an iPhone 17 Pro Max and most of a core on a Pixel 4a. The scanner
-keeps the rest small:
+Frames stay where the camera puts them: nothing is copied into Dart. On a
+Pixel 4a the scanner takes about half the CPU of 4.2, which copied every
+frame through the `camera` plugin; on an iPhone, less than half the power
+(see [Measured](#measured)). The scanner keeps the rest small:
 
 - A paused scanner, such as under a result sheet, takes no frames and keeps
   only the preview.
@@ -97,17 +102,20 @@ blocking the UI.
 
 ## Measured
 
-Release builds. The phone was held on a QR code until 1000 frames with the
-code were decoded. Scan window 60% × 80% of the frame, 1280×720 frames.
-*Scan latency* is from the frame arriving in Dart to its barcodes being
-back on the UI isolate.
+Release builds of the example's scanner screen with a template, the phone
+on a stand in front of a scene without a code, then of a QR code: 20
+seconds twice each, the worse of the two. CPU is a share of one core, so
+100 % is a whole core; the power is the energy of the app's process.
+`make perf` in the repository repeats the run.
 
-| Device | Decoded per second | Frames skipped | Scan latency avg / p95 | UI frames over 16 ms |
+| | iPhone 17 Pro Max, 4.2 | iPhone 17 Pro Max, 5.0 | Pixel 4a, 4.2 | Pixel 4a, 5.0 |
 |---|---|---|---|---|
-| iPhone 17 Pro Max | 30 | 0 | 2.6 / 3.6 ms | 0 of 1073 |
-| Pixel 4a (2020) | 24.9 | 0 | 3.0 / 9.5 ms | 0 of 1246 |
-| Safari, MacBook camera | 30 | — | 9.6 / 12 ms | 0 of 1140 |
-| Safari, iPhone 17 Pro Max | 30 | — | 9.0 / 12 ms | 0 of 1129 |
+| Frames read per second | 30 | 30 | 15 | **30** |
+| CPU, no code in view | 75 % | **41 %** | 113 % | **51 %** |
+| CPU, a code in view | 51 % | **31 %** | 88 % | **49 %** |
+| Power, no code in view | 76 mW | **31 mW** | — | — |
+| Power, a code in view | 41 mW | **19 mW** | — | — |
+| Reading a frame with a code, p95 | 1.1 ms | 1.1 ms | 7.0 ms | **2.0 ms** |
 
 | Images | 3.1.1 | 4.0 |
 |---|---|---|
@@ -117,13 +125,16 @@ back on the UI isolate.
 | 12 MP photo, Pixel 4a | not found; UI frozen 1.0 s | **found in 219 ms**, UI not blocked |
 | 12 MP photo, Chrome (WebAssembly) | not supported | found in 204 ms |
 
-| App size, added to an empty app | 3.1.1 | 4.0 |
+| App size, added to an empty app with a scanner | 4.2 | 5.0 |
 |---|---|---|
-| Android APK, per ABI (arm64 / armv7 / x86_64) | +6.1 / 6.0 / 6.3 MB | **+2.7 / 2.6 / 2.9 MB** |
-| iOS `.app`, compressed | +2.2 MB | **+1.0 MB** |
-| Web, brotli | — | 312 KB to read; the 507 KB full module loads when a code is first created |
+| Android APK, per ABI (arm64 / armv7 / x86_64) | +2.9 / 2.8 / 3.1 MB | +3.3 / 3.2 / 3.4 MB |
+| iOS `.app`, compressed | +1.3 MB | +1.6 MB |
+| Web, brotli | 313 KB to read; the 510 KB full module loads when a code is first created | the same, and 308 KB for the camera's frames |
 
-The raw data and how to repeat a run are in
+5.0 is a little larger: it brings its own camera, and the `camera` plugin
+stays beside it for the deprecated 3.x `ReaderWidget`.
+
+The raw data of the image runs and how to repeat them are in
 [benchmark/BENCHMARKS.md](https://github.com/khoren93/flutter_zxing/blob/main/benchmark/BENCHMARKS.md).
 
 ## Limits
