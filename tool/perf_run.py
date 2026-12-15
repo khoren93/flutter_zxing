@@ -146,7 +146,22 @@ class App:
         iso = next(i['id'] for i in vm['result']['isolates']
                    if i['name'] == 'main')
         q = urllib.parse.urlencode({'isolateId': iso, **params})
-        return json.load(urllib.request.urlopen(f'{self.url}{method}?{q}'))
+        answer = json.load(urllib.request.urlopen(f'{self.url}{method}?{q}'))
+        if 'error' in answer:
+            raise RuntimeError(f'{method}: {answer["error"]}')
+        return answer
+
+    def wait_for_page(self):
+        """Until the diagnostics page is built: the VM service is up before
+        it, and a call that comes first finds no page to act on."""
+        deadline = time.time() + 60
+        while True:
+            try:
+                return self.call('ext.diag.ladder', action='status')
+            except (RuntimeError, StopIteration):
+                if time.time() > deadline:
+                    raise
+                time.sleep(1)
 
     def since(self, t0):
         with self.lock:
@@ -162,9 +177,13 @@ class App:
 
 
 def ladder(app, scene):
+    app.wait_for_page()
     t0 = time.time()
-    app.call('ext.diag.ladder', action='run', steps=STEPS, warmup=str(WARMUP),
-             measure=str(MEASURE), repeats=str(REPEATS), scene=scene)
+    answer = app.call('ext.diag.ladder', action='run', steps=STEPS,
+                      warmup=str(WARMUP), measure=str(MEASURE),
+                      repeats=str(REPEATS), scene=scene)
+    if not answer['result'].get('running'):
+        sys.exit(f'the ladder did not start: {answer["result"]}')
     total = len(STEPS.split(',')) * (WARMUP + MEASURE) * REPEATS
     print(f'  ladder {scene}: about {total // 60 + 1} min', flush=True)
     while not any('DIAGLADDER done' in l for _, l in app.since(t0)):
