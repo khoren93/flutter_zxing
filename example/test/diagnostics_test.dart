@@ -61,12 +61,12 @@ void main() {
 
     test('every setting is saved with a run', () {
       final Map<String, Object> json = const DiagSettings(
-        tryInvert: true,
+        tryInvert: false,
         binarizer: Binarizer.globalHistogram,
         maxBarcodes: 0,
         repeatAfterMs: 10000,
       ).toJson();
-      expect(json['tryInvert'], isTrue);
+      expect(json['tryInvert'], isFalse);
       expect(json['binarizer'], 'globalHistogram');
       expect(json['maxBarcodes'], 0);
       expect(json['repeatAfterMs'], 10000);
@@ -192,7 +192,7 @@ void main() {
       await pumpEventQueue();
       expect(recorder.frameCount, 1);
       final RecordedFrame frame = recorder
-          .take(const DiagSettings(tryInvert: true))!
+          .take(const DiagSettings())!
           .frames
           .single;
       expect(frame.pixels, hasLength(frame.width * frame.height));
@@ -231,7 +231,7 @@ void main() {
       addTearDown(controller.dispose);
       await controller.start();
       final Map<String, Object> reader = const DiagSettings(
-        tryInvert: true,
+        tryInvert: false,
       ).toJson();
       final Future<Map<String, Object?>?> run = ScanBenchmark(
         controller,
@@ -296,7 +296,8 @@ void main() {
         frame = camera.push();
         await Future<void>.delayed(const Duration(milliseconds: 20));
       });
-      expect(frame.options!.flags & FzxFlags.tryInvert, FzxFlags.tryInvert);
+      // On by default: the tap turns it off.
+      expect(frame.options!.flags & FzxFlags.tryInvert, 0);
       await close(tester);
     });
 

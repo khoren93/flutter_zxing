@@ -33,7 +33,7 @@ void main() {
     final Uint8List png = await _png(BarcodeFormat.upcA, '697929110035');
     for (final BarcodeReader reader in <BarcodeReader>[
       const BarcodeReader(),
-      const BarcodeReader(options: ReaderOptions.camera()),
+      const BarcodeReader(options: ReaderOptions(tryInvert: false)),
       const BarcodeReader(formats: <BarcodeFormat>{BarcodeFormat.eanUpc}),
       const BarcodeReader(formats: <BarcodeFormat>{BarcodeFormat.upcA}),
     ]) {

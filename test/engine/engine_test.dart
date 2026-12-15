@@ -351,7 +351,10 @@ void main() {
     test('camera options', () {
       expect(
         EngineReadOptions.from(null, const ReaderOptions.camera()).flags,
-        FzxFlags.tryHarder | FzxFlags.tryRotate | FzxFlags.tryDownscale,
+        FzxFlags.tryHarder |
+            FzxFlags.tryRotate |
+            FzxFlags.tryInvert |
+            FzxFlags.tryDownscale,
       );
     });
 

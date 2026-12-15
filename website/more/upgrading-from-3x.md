@@ -113,7 +113,7 @@ and `tryRotate`, so most 3.x scanner settings have no counterpart to set.
 | `ReaderWidget` | 4.0 |
 |---|---|
 | `codeFormat` | `ScannerController(formats:)` |
-| `tryHarder`, `tryInverted`, `tryRotate`, `tryDownscale` | `ScannerController(options: ReaderOptions.camera().copyWith(...))`: plain `ReaderOptions()` is the preset for files, with `tryInvert` on |
+| `tryHarder`, `tryInverted`, `tryRotate`, `tryDownscale` | `ScannerController(options: ReaderOptions.camera().copyWith(...))`; `tryInvert` is on by default (3.x: off) |
 | `cropPercent`, `horizontalCropOffset`, `verticalCropOffset` | `ScannerController(scanWindow: ScanWindow.centered(...))` or `ScanWindow.fromRect(...)` |
 | `scanDelay`, `scanDelaySuccess` | `ScannerController(detection: DetectionMode.distinct)` (each code once, again after it has left the frame), `.continuous` or `.once` |
 | `maxNumberOfSymbols`, `isMultiScan` | `ScannerController(maxBarcodes:)`: 1 by default, `null` for all |

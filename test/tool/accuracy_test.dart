@@ -992,16 +992,14 @@ final String? _causesOf = Platform.environment['ACCURACY_CAUSES'];
 
 /// Other reader options a failed condition is tried with.
 const Map<String, ReaderOptions> _optionProbes = <String, ReaderOptions>{
-  'minLineCount=1': ReaderOptions(tryInvert: false, minLineCount: 1),
+  'minLineCount=1': ReaderOptions(minLineCount: 1),
   'binarizer=globalHistogram': ReaderOptions(
-    tryInvert: false,
     binarizer: Binarizer.globalHistogram,
   ),
   'binarizer=fixedThreshold': ReaderOptions(
-    tryInvert: false,
     binarizer: Binarizer.fixedThreshold,
   ),
-  'tryDownscale=false': ReaderOptions(tryInvert: false, tryDownscale: false),
+  'tryDownscale=false': ReaderOptions(tryDownscale: false),
 };
 
 final class _ProbeJob {

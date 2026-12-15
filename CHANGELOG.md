@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+* The scanner reads light-on-dark (inverted) codes too: `tryInvert` is now
+  on in `ReaderOptions.camera()`. `copyWith(tryInvert: false)` turns it off
+  in an app that never reads them, which saves some CPU on frames without
+  a code.
+
 ## 5.0.0-beta.1
 
 A beta of 5.0.0: the scanner reads with its own camera, zx_camera, on every

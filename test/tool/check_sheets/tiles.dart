@@ -811,8 +811,7 @@ List<_Section> _sections(Uint8List logo) {
             ),
             card: BarcodeCard(color: Color(0xFF0E1218)),
           ),
-          warning: true,
-          note: 'Light on dark: a camera needs tryInvert',
+          note: 'Light on dark',
         ),
         const _Tile(
           'EAN-13, title and caption',
@@ -849,9 +848,8 @@ List<_Section> _sections(Uint8List logo) {
             color: Color(0xFFFFFFFF),
             backgroundColor: Color(0xFF000000),
           ),
-          warning: true,
           note:
-              'ReaderOptions.camera() skips inverted codes: not read live unless tryInvert',
+              'Light on dark: read live since tryInvert is on in the camera preset',
         ),
         const _Tile(
           'Low contrast',
@@ -892,7 +890,6 @@ List<_Section> _sections(Uint8List logo) {
             color: Color(0xFFFFFFFF),
             backgroundColor: Color(0xFF000000),
           ),
-          warning: true,
           note: 'Same as the inverted QR',
         ),
         const _Tile(

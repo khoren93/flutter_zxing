@@ -51,7 +51,7 @@ final class DiagSettings {
   const DiagSettings({
     this.tryHarder = true,
     this.tryRotate = true,
-    this.tryInvert = false,
+    this.tryInvert = true,
     this.tryDownscale = true,
     this.tryDenoise = false,
     this.isPure = false,

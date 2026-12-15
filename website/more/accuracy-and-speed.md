@@ -55,8 +55,9 @@ close for the main camera to focus.
   `ScannerController`, stops at the first code: several times faster on a
   frame with a code. Templates read every code in a frame, to label several
   in view, except `continuous` ones.
-- **The camera preset.** `ReaderOptions.camera()` leaves out light-on-dark
-  codes. Turn `tryInvert` on only if the app reads them.
+- **Light-on-dark codes.** `ReaderOptions.camera()` reads them too, which
+  makes a frame without a code about 15 % slower. An app that never reads
+  them saves that with `copyWith(tryInvert: false)`.
 - **Slow phones.** The dimmed camera around the window is blurred again for
   every frame. Left unset, the scanner turns its blur off by itself when the
   device does not draw its frames in time; `ScannerTheme(scrimBlur: false,

@@ -90,11 +90,11 @@ void main() {
               engineMicros: 6,
               reads: const <RecordedRead>[],
             ),
-          ], settings: const DiagSettings(tryInvert: true)).encode(),
+          ], settings: const DiagSettings(tryInvert: false)).encode(),
         ),
       );
       expect(r.device, 'test device');
-      expect(DiagSettings.fromJson(r.settings).tryInvert, isTrue);
+      expect(DiagSettings.fromJson(r.settings).tryInvert, isFalse);
       expect(r.frames.first.pixels, <int>[1, 2, 3, 4]);
       expect(r.frames.first.mirrored, isTrue);
       expect(r.frames.first.reads.single.text, 'Привет');
@@ -163,12 +163,12 @@ void main() {
       ]);
       final ReplayReport off = await replayRecording(
         recording,
-        const DiagSettings().engineOptions,
+        const DiagSettings(tryInvert: false).engineOptions,
       );
       expect(off.same, 1);
       final ReplayReport on = await replayRecording(
         recording,
-        const DiagSettings(tryInvert: true).engineOptions,
+        const DiagSettings().engineOptions,
       );
       expect(on.gained, 1);
       expect(on.frames.single.reads.single.text, 'night');

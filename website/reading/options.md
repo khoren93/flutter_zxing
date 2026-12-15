@@ -2,8 +2,8 @@
 
 `ReaderOptions` sets how hard the engine looks for codes. The defaults suit
 photos and files: every search strategy is on. `ReaderOptions.camera()`,
-the default of the scanner, leaves out light-on-dark codes, so each camera
-frame takes less work.
+the default of the scanner, is the same today; it names the preset for
+camera frames, which may differ from the one for files later.
 
 ```dart
 const photos = BarcodeReader(); // ReaderOptions()
@@ -18,7 +18,7 @@ const pure = BarcodeReader(
 |---|---|---|
 | `tryHarder` | `true` | Spend more time to find codes in difficult images |
 | `tryRotate` | `true` | Also look for codes turned by 90°, 180° and 270° |
-| `tryInvert` | `true`, `false` in `camera()` | Also look for light-on-dark codes |
+| `tryInvert` | `true` | Also look for light-on-dark codes |
 | `tryDownscale` | `true` | Also search a smaller copy of large images; finds big, blurry codes |
 | `tryDenoise` | `false` | Also look for 2D codes in a cleaned-up copy of the image; finds dot-printed and worn QR, Data Matrix and Aztec codes, at the cost of a second pass |
 | `isPure` | `false` | The image is exactly one clean, unrotated, tightly cropped code |
@@ -32,7 +32,7 @@ const pure = BarcodeReader(
 `copyWith` changes some fields of a set:
 
 ```dart
-final ReaderOptions dark = const ReaderOptions.camera().copyWith(tryInvert: true);
+final ReaderOptions plain = const ReaderOptions.camera().copyWith(tryInvert: false);
 ```
 
 ::: warning returnErrors and maxBarcodes

@@ -7,10 +7,7 @@ void main() {
   group('toString', () {
     test('ReaderOptions shows what differs from the defaults', () {
       expect(const ReaderOptions().toString(), 'ReaderOptions()');
-      expect(
-        const ReaderOptions.camera().toString(),
-        'ReaderOptions(tryInvert: false)',
-      );
+      expect(const ReaderOptions.camera().toString(), 'ReaderOptions()');
       expect(
         const ReaderOptions(
           tryDenoise: true,
@@ -31,7 +28,7 @@ void main() {
       expect(
         const BarcodeReader(
           formats: <BarcodeFormat>{BarcodeFormat.qrCode, BarcodeFormat.ean13},
-          options: ReaderOptions.camera(),
+          options: ReaderOptions(tryInvert: false),
         ).toString(),
         'BarcodeReader(formats: {qrCode, ean13}, '
         'options: ReaderOptions(tryInvert: false))',
