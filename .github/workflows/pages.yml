@@ -119,7 +119,8 @@ jobs:
           flutter pub get --enforce-lockfile
           make build-web BASE_HREF=/flutter_zxing/zxscanner/
 
-      # The templates as the site shows them, from the package itself. Their
+      # The templates as the site shows them, from the package itself, the
+      # charts of the READMEs and ZXScanner's screens for its README. Their
       # monospace text needs DejaVu Sans Mono (see scanner_shots_test.dart).
       - name: Render the template screenshots
         run: |

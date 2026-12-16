@@ -5,7 +5,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help check generated test integration screens generate migrations web-db web-engine web-check web-pwa-check \
+.PHONY: help check generated test integration screens readme-shots generate migrations web-db web-engine web-check web-pwa-check \
 	icons devices run run-web build-android build-ios build-macos build-web \
 	build-windows build-linux msix flatpak snap
 
@@ -31,6 +31,8 @@ help:
 	@echo "                  and PDFs with the real engine and pdfrx"
 	@echo "make screens      Render the screens into build/screens/ to compare with"
 	@echo "                  the design canvas (real fonts; not kept in git)"
+	@echo "make readme-shots The five screens of the README, where the site serves"
+	@echo "                  them (website/public/zxscanner-shots/; not kept in git)"
 	@echo "make generate     The texts from lib/l10n/*.arb and the database code from"
 	@echo "                  its tables, after changing either"
 	@echo "make migrations   After raising schemaVersion: save the new schema into"
@@ -92,6 +94,10 @@ integration:
 
 screens:
 	flutter test test_screens --update-goldens
+
+readme-shots:
+	SHOTS="$(CURDIR)/../website/public/zxscanner-shots" \
+		flutter test test_screens/readme_shots_test.dart --update-goldens
 
 generate:
 	flutter gen-l10n

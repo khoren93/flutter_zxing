@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Draws the charts and buttons of the README, not committed.
+"""Draws the charts and buttons of the READMEs of flutter_zxing and
+ZXScanner, not committed.
 
-The numbers are those of website/more/accuracy-and-speed.md and
-website/more/from-mobile-scanner.md: change them together. Each chart is an
+The numbers are those of website/more/accuracy-and-speed.md,
+website/more/from-mobile-scanner.md and zxscanner/store/en/description.txt:
+change them together. Each chart is an
 SVG on a dark card of its own, so that it reads the same on a light page and
 on a dark one; it makes website/public/charts/.
 
@@ -110,6 +112,21 @@ def button(name, text, width, primary):
                 f'text-anchor="middle">{esc(text)}</text></svg>\n')
 
 
+def tiles(name, title, items):
+    """A row of big numbers, each with what it counts."""
+    h = 196
+    n = len(items)
+    tw = (W - 64 - 16 * (n - 1)) / n
+    body = [f'<text x="32" y="48" font-size="24" font-weight="600" fill="{INK}">{esc(title)}</text>']
+    for i, (big, line1, line2) in enumerate(items):
+        x = 32 + i * (tw + 16)
+        body += [f'<rect x="{x}" y="72" width="{tw}" height="{h - 72 - 28}" rx="12" fill="{CARD}" stroke="{LINE}"/>',
+                 f'<text x="{x + 20}" y="122" font-size="40" font-weight="700" fill="{ACCENT}">{esc(big)}</text>',
+                 f'<text x="{x + 20}" y="148" font-size="14" fill="{INK}">{esc(line1)}</text>',
+                 f'<text x="{x + 20}" y="166" font-size="13" fill="{MUTED}">{esc(line2)}</text>']
+    write(name, h, body, title + ': ' + '; '.join(f'{b} {l1} {l2}' for b, l1, l2 in items))
+
+
 def write(name, h, body, title):
     with open(os.path.join(OUT, name), 'w') as f:
         f.write(svg(W, h, body, title))
@@ -178,7 +195,16 @@ def main():
           'flutter_zxing against mobile_scanner 7: 32 formats read against 13 with ML Kit on Android, '
           '6 platforms against 4, 30 formats created against none, 16 scanner templates against none')
 
+    tiles('zxscanner-numbers.svg', 'ZXScanner in numbers', [
+        ('17', 'kinds of codes', 'camera, photos, PDFs'),
+        ('20+', 'kinds to create', 'styled, to print'),
+        ('7', 'platforms', 'phones, desktop, web'),
+        ('3', 'languages', 'en · ru · hy'),
+        ('0', 'ads or trackers', 'no account, offline'),
+    ])
+
     button('demo-button.svg', '▶  Try the live demo', 280, True)
+    button('zxscanner-web-button.svg', 'Open in the browser →', 280, False)
     button('docs-button.svg', 'Read the documentation →', 300, False)
 
 
