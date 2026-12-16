@@ -227,6 +227,35 @@ void main() {
     await close(t);
   });
 
+  testWidgets('a list collected stays with its template', (
+    WidgetTester t,
+  ) async {
+    const ScannerTemplate collect = ScannerTemplate.minimal(
+      scanWindow: ScanWindow.full(),
+    );
+    final ScannerTemplate qr = collect.copyWith(mode: ScannerMode.collect);
+    Future<void> swap(ScannerTemplate template) async {
+      await t.pumpWidget(
+        _host(BarcodeScanner(controller: c, template: template)),
+      );
+      await _settle(t, 4);
+    }
+
+    await open(t, qr);
+    await code(t, 'Parcel 1');
+    await _settle(t, 4);
+    expect(find.text('Parcel 1'), findsOneWidget);
+    // The same template again: the list stays.
+    await swap(collect.copyWith(mode: ScannerMode.collect));
+    expect(find.text('Parcel 1'), findsOneWidget);
+    // Other formats: a new list.
+    await swap(
+      qr.copyWith(formats: () => <BarcodeFormat>{BarcodeFormat.ean13}),
+    );
+    expect(find.text('Parcel 1'), findsNothing);
+    await close(t);
+  });
+
   testWidgets('closeOnResult on a screen that does not close scans on', (
     WidgetTester t,
   ) async {

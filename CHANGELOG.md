@@ -12,8 +12,8 @@
 ### Fixes
 
 * A template changed on an open scanner (another mode, other formats or the
-  other camera) scans afresh: the code found before no longer stays in the
-  window or on the sheet.
+  other camera) scans afresh: the codes found before no longer stay in the
+  window, on the sheet or in the list.
 
 ## 5.0.0-beta.1
 

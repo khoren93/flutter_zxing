@@ -307,21 +307,31 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     super.didUpdateWidget(oldWidget);
     _listen();
     _severalInView();
-    // A code found belongs to the template it was found with: another mode,
-    // other formats or the other camera scans afresh, without the last
-    // result or its picture in the window.
+    // The codes found belong to the template they were found with: another
+    // mode, other formats or the other camera scans afresh, without the
+    // last result, its picture in the window or the list collected.
     final ScannerTemplate old = oldWidget.template;
-    final bool found = _settled || _result != null || _showResult != null;
-    if (found &&
-        (_template.mode != old.mode ||
-            _template.facing != old.facing ||
-            !setEquals(_template.formats, old.formats))) {
-      // Paused for the result; without a sheet the app resumes it.
-      final bool resume = !_holding && _photo == null;
-      _clearResult();
-      if (resume) {
-        final ScannerController controller = widget.layout.controller;
-        unawaited(Future<void>.microtask(controller.resume));
+    if (_template.mode != old.mode ||
+        _template.facing != old.facing ||
+        !setEquals(_template.formats, old.formats)) {
+      if (_settled || _result != null || _showResult != null) {
+        // Paused for the result; without a sheet the app resumes it.
+        final bool resume = !_holding && _photo == null;
+        _clearResult();
+        if (resume) {
+          final ScannerController controller = widget.layout.controller;
+          unawaited(Future<void>.microtask(controller.resume));
+        }
+      }
+      if (_items.isNotEmpty) {
+        // Their pictures may still be on screen until the next frame.
+        final List<CollectedBarcode> gone = List<CollectedBarcode>.of(_items);
+        _items.clear();
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          for (final CollectedBarcode item in gone) {
+            item.cutOut?.dispose();
+          }
+        });
       }
     }
     // A photo, or a frame frozen by pick, belongs to the mode it opened in.
