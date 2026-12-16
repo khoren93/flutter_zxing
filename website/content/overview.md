@@ -79,6 +79,27 @@ and periodicals, store and variable weight codes (prefixes 02, 04 and 2),
 coupons and unassigned prefixes. The country's name in the user's language
 is the app's to give.
 
+## In the phone's own camera
+
+Codes written with `toPayload()` open in the camera app of the phone, not
+only in a scanner built with this package. Checked with the iPhone Camera
+(iOS 27) and the Pixel Camera (Android 13):
+
+| Kind | iPhone Camera | Pixel Camera |
+|---|---|---|
+| `WifiContent`: WPA, WPA3, open | joins the network | joins the network |
+| `ContactContent`: vCard, `MECARD:` | adds the contact | adds the contact |
+| `EventContent` | adds the event | adds the event |
+| `SmsContent` | writes the message | writes the message |
+| `GeoContent` | opens Maps | opens Maps |
+| `EmailContent` | writes the e-mail | writes the e-mail |
+| `EsimContent` | adds the cellular plan | adds the eSIM |
+| `OtpContent` | adds the code to Passwords | shows a link |
+| `PhoneContent` | calls | shows a link |
+
+WPA3 is written as `T:WPA;R:1`, which both cameras read; a phone that
+does not know `R` takes it as WPA.
+
 ## GS1 labels and boarding passes
 
 A GS1 label names its data by Application Identifier: `elements['17']` is
