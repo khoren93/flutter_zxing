@@ -98,6 +98,7 @@ Widget status(ScannerController controller) => ValueListenableBuilder<ScannerSta
 |---|---|
 | `status` | `idle`, `starting`, `running`, `paused` or `error` |
 | `error` | The `ScannerException` when the status is `error` |
+| `interruption` | A `CameraInUseException` while another app holds the open camera; the scanner goes on by itself when it is free, and `BarcodeScanner` shows it as an error meanwhile |
 | `torch` | `TorchState.unavailable`, `off` or `on` |
 | `zoom`, `minZoom`, `maxZoom` | The zoom and its range; below 1 is an ultra-wide lens |
 | `lensZooms` | The zooms of the lenses on this side, such as 0.5, 1 and 4 |

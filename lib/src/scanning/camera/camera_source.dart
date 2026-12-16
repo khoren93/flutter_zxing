@@ -238,8 +238,13 @@ abstract class CameraSource {
   /// Whether focus and exposure are held now.
   bool get focusLocked => false;
 
-  /// Tells when the camera's controls change by themselves ([focusLocked]);
-  /// `null` where they do not.
+  /// Why the open camera sends no picture now (another app uses it); `null`
+  /// while it does, and where the camera does not tell. It goes on by
+  /// itself.
+  ScannerException? get interruption => null;
+
+  /// Tells when the camera's controls change by themselves ([focusLocked],
+  /// [interruption]); `null` where they do not.
   Listenable? get changes => null;
 
   /// Where the open camera's lens is focused; `null` where unknown: only

@@ -722,7 +722,14 @@ class ScannerController extends ValueNotifier<ScannerState> {
   /// After a denied permission, the camera is tried again when the app
   /// returns to the foreground while a `BarcodeScanner` shows this
   /// controller: the user may have turned access on in the settings.
+  ///
+  /// While another app holds the camera ([ScannerState.interruption]), it
+  /// opens the camera again: "Try again" of the error view.
   Future<void> start() async {
+    if (!_disposed && value.interruption != null && value.status.hasCamera) {
+      await _restart(_pausedNow);
+      return;
+    }
     if (_disposed ||
         value.status == ScannerStatus.starting ||
         value.status == ScannerStatus.running ||
@@ -772,6 +779,8 @@ class ScannerController extends ValueNotifier<ScannerState> {
     _set(
       ScannerState(
         status: paused ? ScannerStatus.paused : ScannerStatus.running,
+        // Taken by another app already: it comes back by itself.
+        interruption: source.interruption,
         torch: _capabilities.hasTorch ? TorchState.off : TorchState.unavailable,
         minZoom:
             _ultraWide ??
@@ -1613,11 +1622,23 @@ class ScannerController extends ValueNotifier<ScannerState> {
     source?.changes?.removeListener(_onSourceChanged);
   }
 
-  /// A lock of focus that began or ended, also by itself (another device).
+  /// A lock of focus that began or ended, also by itself (another device),
+  /// and a camera another app took or gave back.
   void _onSourceChanged() {
+    if (!value.status.hasCamera || _disposed) {
+      return;
+    }
     final bool locked = _source?.focusLocked ?? false;
-    if (locked != value.focusLocked && value.status.hasCamera && !_disposed) {
-      _set(value.copyWith(focusLocked: locked));
+    final ScannerException? interruption = _source?.interruption;
+    ScannerState next = value;
+    if (locked != next.focusLocked) {
+      next = next.copyWith(focusLocked: locked);
+    }
+    if (interruption != next.interruption) {
+      next = next._interrupted(interruption);
+    }
+    if (next != value) {
+      _set(next);
     }
   }
 

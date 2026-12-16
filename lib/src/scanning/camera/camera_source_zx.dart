@@ -144,6 +144,7 @@ final class ZxCameraSource extends CameraSource {
     );
     _camera = camera;
     _locked = false;
+    _interruption = null;
     _failure = null;
     camera.addListener(_onCamera);
     _startTask(camera);
@@ -254,6 +255,14 @@ final class ZxCameraSource extends CameraSource {
     }
     if (state.focusLocked != _locked) {
       _locked = state.focusLocked;
+      _changes.notify();
+    }
+    // Another app took the camera: zx_camera gets it back by itself.
+    final bool inUse =
+        state.status == ZxCameraStatus.interrupted &&
+        state.interruption == ZxCameraInterruption.inUse;
+    if (inUse != (_interruption != null)) {
+      _interruption = inUse ? const CameraInUseException() : null;
       _changes.notify();
     }
     final ZxCameraException? error = state.error;
@@ -497,6 +506,10 @@ final class ZxCameraSource extends CameraSource {
 
   @override
   bool get focusLocked => _camera?.value.focusLocked ?? false;
+
+  @override
+  ScannerException? get interruption => _camera == null ? null : _interruption;
+  ScannerException? _interruption;
 
   /// Whether the camera held focus when it last told.
   bool _locked = false;

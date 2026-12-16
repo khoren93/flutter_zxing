@@ -286,6 +286,45 @@ void main() {
       expect(camera.isOpen, isFalse);
     });
 
+    test('a camera that comes back by itself goes on scanning', () async {
+      final ScannerController c = create();
+      await c.start();
+      camera.interruption = const CameraInUseException();
+      await pumpEventQueue();
+      expect(c.value.status, ScannerStatus.running);
+      expect(c.value.interruption, isA<CameraInUseException>());
+      expect(camera.isOpen, isTrue);
+      // Paused meanwhile: still taken.
+      await c.pause();
+      expect(c.value.interruption, isA<CameraInUseException>());
+      await c.resume();
+      camera.interruption = null;
+      await pumpEventQueue();
+      expect(c.value.status, ScannerStatus.running);
+      expect(c.value.interruption, isNull);
+    });
+
+    test('a camera taken before it opened shows at once', () async {
+      camera.interruption = const CameraInUseException();
+      final ScannerController c = create();
+      await c.start();
+      expect(c.value.status, ScannerStatus.running);
+      expect(c.value.interruption, isA<CameraInUseException>());
+    });
+
+    test('start opens a taken camera again', () async {
+      final ScannerController c = create();
+      await c.start();
+      camera.interruption = const CameraInUseException();
+      await pumpEventQueue();
+      final int closed = camera.closed;
+      await c.start();
+      expect(camera.closed, closed + 1);
+      expect(camera.isOpen, isTrue);
+      // Still taken: it shows again.
+      expect(c.value.interruption, isA<CameraInUseException>());
+    });
+
     test('platform errors map to the exception that fits', () {
       final Map<(String, String?), Type> cases = <(String, String?), Type>{
         ('CameraAccessDenied', 'denied'): CameraPermissionException,

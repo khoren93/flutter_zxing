@@ -535,8 +535,11 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
     final ScannerTemplate? template = widget.template;
     final bool templateOverlay =
         template != null && widget.overlayBuilder == null;
-    final ScannerException? error = state.error;
-    final bool failed = state.status == ScannerStatus.error && error != null;
+    // Another app holding the camera shows as an error until it comes back.
+    final ScannerException? error = state.status == ScannerStatus.error
+        ? state.error
+        : state.interruption;
+    final bool failed = error != null;
     final CameraSource? source = controller._source;
     final FrameTransform? preview = source?.previewTransform.value;
     final bool ready =

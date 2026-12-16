@@ -227,6 +227,30 @@ void main() {
     await close(t);
   });
 
+  testWidgets('a camera another app holds shows until it comes back', (
+    WidgetTester t,
+  ) async {
+    await open(t, const ScannerTemplate.minimal());
+    await code(t);
+    await _settle(t, 6);
+    expect(find.byType(BarcodeResultSheet), findsOneWidget);
+    camera.interruption = const CameraInUseException();
+    await _settle(t, 4);
+    expect(find.byType(ScannerErrorView), findsOneWidget);
+    expect(
+      find.textContaining('Another app is using the camera'),
+      findsOneWidget,
+    );
+    // The result waits under the card.
+    expect(find.byType(BarcodeResultSheet), findsNothing);
+    camera.interruption = null;
+    await _settle(t, 2);
+    expect(find.byType(ScannerErrorView), findsNothing);
+    expect(find.byType(BarcodeResultSheet), findsOneWidget);
+    expect(c.value.status, ScannerStatus.paused);
+    await close(t);
+  });
+
   testWidgets('a list collected stays with its template', (
     WidgetTester t,
   ) async {

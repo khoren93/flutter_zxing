@@ -365,8 +365,19 @@ final class FakeCamera extends CameraSource {
   @override
   bool get focusLocked => _locked.value;
 
+  /// Another app holding the camera ([interrupt]).
+  final ValueNotifier<ScannerException?> _interruption =
+      ValueNotifier<ScannerException?>(null);
+
   @override
-  Listenable get changes => _locked;
+  ScannerException? get interruption => _interruption.value;
+
+  /// Another app takes the camera or gives it back (`null`).
+  set interruption(ScannerException? e) => _interruption.value = e;
+
+  @override
+  Listenable get changes =>
+      Listenable.merge(<Listenable>[_locked, _interruption]);
 
   /// The lens position [lensFocus] reports; `null` like a camera that does
   /// not say.

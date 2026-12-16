@@ -11,6 +11,9 @@
 
 ### Fixes
 
+* When another app takes the camera, the scanner says so and goes on by
+  itself when the camera is free again; `ScannerState.interruption` tells
+  an app's own UI.
 * A template changed on an open scanner (another mode, other formats or the
   other camera) scans afresh: the codes found before no longer stay in the
   window, on the sheet or in the list.

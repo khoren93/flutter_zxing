@@ -7,6 +7,7 @@ final class ScannerState {
   const ScannerState({
     this.status = ScannerStatus.idle,
     this.error,
+    this.interruption,
     this.torch = TorchState.unavailable,
     this.zoom = 1,
     this.minZoom = 1,
@@ -28,6 +29,13 @@ final class ScannerState {
 
   /// Why the scanner stopped, when [status] is [ScannerStatus.error].
   final ScannerException? error;
+
+  /// Why the open camera sends no picture now, such as a
+  /// [CameraInUseException] while another app uses the camera; `null` while
+  /// it does. The [status] stays as it was: the scanner goes on by itself
+  /// when the camera comes back. `BarcodeScanner` shows it as it shows an
+  /// [error].
+  final ScannerException? interruption;
 
   /// Torch availability and state.
   final TorchState torch;
@@ -95,6 +103,7 @@ final class ScannerState {
   ScannerState copyWith({
     ScannerStatus? status,
     ScannerException? error,
+    ScannerException? interruption,
     TorchState? torch,
     double? zoom,
     double? minZoom,
@@ -112,6 +121,7 @@ final class ScannerState {
   }) => ScannerState(
     status: status ?? this.status,
     error: error ?? this.error,
+    interruption: interruption ?? this.interruption,
     torch: torch ?? this.torch,
     zoom: zoom ?? this.zoom,
     minZoom: minZoom ?? this.minZoom,
@@ -128,11 +138,33 @@ final class ScannerState {
     mirrored: mirrored ?? this.mirrored,
   );
 
+  /// A copy with [interruption] set, also to `null`.
+  ScannerState _interrupted(ScannerException? interruption) => ScannerState(
+    status: status,
+    error: error,
+    interruption: interruption,
+    torch: torch,
+    zoom: zoom,
+    minZoom: minZoom,
+    maxZoom: maxZoom,
+    lensZooms: lensZooms,
+    focusLocked: focusLocked,
+    exposureOffset: exposureOffset,
+    minExposureOffset: minExposureOffset,
+    maxExposureOffset: maxExposureOffset,
+    facing: facing,
+    canSwitchCamera: canSwitchCamera,
+    previewSize: previewSize,
+    camera: camera,
+    mirrored: mirrored,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is ScannerState &&
       other.status == status &&
       other.error == error &&
+      other.interruption == interruption &&
       other.torch == torch &&
       other.zoom == zoom &&
       other.minZoom == minZoom &&
@@ -152,6 +184,7 @@ final class ScannerState {
   int get hashCode => Object.hash(
     status,
     error,
+    interruption,
     torch,
     zoom,
     minZoom,

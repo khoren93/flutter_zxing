@@ -1485,7 +1485,8 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     final ScannerController controller = full.controller;
     final ScannerStatus status = full.state.status;
     final bool camera =
-        status == ScannerStatus.running || status == ScannerStatus.paused;
+        (status == ScannerStatus.running || status == ScannerStatus.paused) &&
+        full.state.interruption == null;
     final EdgeInsets safe = MediaQuery.viewPaddingOf(context);
     final Size size = full.size;
     final bool landscape = size.width > size.height;
@@ -1518,7 +1519,12 @@ class _TemplateOverlayState extends State<TemplateOverlay>
             controller: controller,
             previewRect: full.previewRect,
           );
-    final Widget? sheet = _sheet(context, camera);
+    // The error card has the screen to itself: a result or the list waits
+    // under it until the camera comes back.
+    final bool unavailable =
+        full.state.status == ScannerStatus.error ||
+        full.state.interruption != null;
+    final Widget? sheet = unavailable ? null : _sheet(context, camera);
     final Key sheetKey = _verdict != null
         ? ValueKey<int>(_verdicts)
         : ValueKey<Object?>(_result ?? template.mode);
@@ -1593,7 +1599,10 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     );
     _guide(guidance);
 
-    final ScannerException? error = layout.state.error;
+    // Another app holding the camera shows as an error until it comes back.
+    final ScannerException? error = layout.state.status == ScannerStatus.error
+        ? layout.state.error
+        : layout.state.interruption;
     // Where the controls go: the layout's place where it has room, else
     // the adaptive one.
     final Rect scanWindow = full.scanWindow;
@@ -1702,7 +1711,7 @@ class _TemplateOverlayState extends State<TemplateOverlay>
           ),
         if (camera)
           overlay
-        else if (status == ScannerStatus.error && error != null) ...<Widget>[
+        else if (error != null) ...<Widget>[
           if (widget.drawError)
             ScannerErrorView(
               error,
