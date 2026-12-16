@@ -9,6 +9,12 @@
   in an app that never reads them, which saves some CPU on frames without
   a code.
 
+### Fixes
+
+* A template changed on an open scanner (another mode, other formats or the
+  other camera) scans afresh: the code found before no longer stays in the
+  window or on the sheet.
+
 ## 5.0.0-beta.1
 
 A beta of 5.0.0: the scanner reads with its own camera, zx_camera, on every

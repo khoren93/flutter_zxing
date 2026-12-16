@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/gestures.dart' show LongPressGestureRecognizer;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -306,6 +307,23 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     super.didUpdateWidget(oldWidget);
     _listen();
     _severalInView();
+    // A code found belongs to the template it was found with: another mode,
+    // other formats or the other camera scans afresh, without the last
+    // result or its picture in the window.
+    final ScannerTemplate old = oldWidget.template;
+    final bool found = _settled || _result != null || _showResult != null;
+    if (found &&
+        (_template.mode != old.mode ||
+            _template.facing != old.facing ||
+            !setEquals(_template.formats, old.formats))) {
+      // Paused for the result; without a sheet the app resumes it.
+      final bool resume = !_holding && _photo == null;
+      _clearResult();
+      if (resume) {
+        final ScannerController controller = widget.layout.controller;
+        unawaited(Future<void>.microtask(controller.resume));
+      }
+    }
     // A photo, or a frame frozen by pick, belongs to the mode it opened in.
     if (!_picksOnPhoto || _template.mode != oldWidget.template.mode) {
       if (_photo != null) {

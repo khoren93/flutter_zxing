@@ -201,6 +201,32 @@ void main() {
     await close(t);
   });
 
+  testWidgets('another template scans afresh, the same keeps the result', (
+    WidgetTester t,
+  ) async {
+    Future<void> swap(ScannerTemplate template) async {
+      await t.pumpWidget(
+        _host(BarcodeScanner(controller: c, template: template)),
+      );
+      await _settle(t, 4);
+    }
+
+    await open(t, const ScannerTemplate.minimal());
+    await code(t);
+    await _settle(t, 6);
+    expect(find.byType(BarcodeResultSheet), findsOneWidget);
+    expect(c.value.status, ScannerStatus.paused);
+    // Only the look changes: the result stays.
+    await swap(const ScannerTemplate.minimal(closeButton: false));
+    expect(find.byType(BarcodeResultSheet), findsOneWidget);
+    expect(c.value.status, ScannerStatus.paused);
+    // Another mode: no result, the camera scans on.
+    await swap(const ScannerTemplate.retail());
+    expect(find.byType(BarcodeResultSheet), findsNothing);
+    expect(c.value.status, ScannerStatus.running);
+    await close(t);
+  });
+
   testWidgets('closeOnResult on a screen that does not close scans on', (
     WidgetTester t,
   ) async {
