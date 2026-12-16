@@ -9,5 +9,16 @@
         "new": "cpp",
         "ios": "cpp",
         "vector": "cpp"
+    },
+    "C_Cpp.files.exclude": {
+        "**/.dart_tool": true,
+        "**/build": true,
+        "**/node_modules": true,
+        "**/.git": true
+    },
+    "files.watcherExclude": {
+        "**/.dart_tool/**": true,
+        "**/build/**": true,
+        "**/node_modules/**": true
     }
 }
