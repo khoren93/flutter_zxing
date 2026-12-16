@@ -369,6 +369,9 @@ class _ScanPageState extends State<ScanPage> {
   Widget build(BuildContext context) {
     final MediaQueryData mq = MediaQuery.of(context);
     final EdgeInsets top = mq.viewPadding;
+    // On a phone the picker is a round button in the close button's place:
+    // named, it is wider and covers the template's title.
+    final bool narrow = mq.size.width < 600;
     final double bottom =
         (mq.viewPadding.bottom > mq.padding.bottom
             ? mq.viewPadding.bottom
@@ -418,12 +421,13 @@ class _ScanPageState extends State<ScanPage> {
                               return Stack(
                                 children: <Widget>[
                                   Positioned(
-                                    left: top.left + 16,
-                                    top: top.top + 8,
+                                    left: top.left + (narrow ? 20 : 16),
+                                    top: top.top + (narrow ? 12 : 8),
                                     child: _Picker(
                                       picked: _picked,
                                       plugin: _plugin,
                                       open: _menu,
+                                      compact: narrow,
                                       onTap: () =>
                                           setState(() => _menu = !_menu),
                                     ),
@@ -491,9 +495,13 @@ class _Picker extends StatelessWidget {
     required this.plugin,
     required this.open,
     required this.onTap,
+    this.compact = false,
   });
 
   final DemoTemplate picked;
+
+  /// Only the template's icon, in a round button; the name shows in the menu.
+  final bool compact;
 
   /// Named after the template when it is the camera plugin.
   final ScannerCameraPlugin plugin;
@@ -510,45 +518,87 @@ class _Picker extends StatelessWidget {
     excludeSemantics: true,
     child: GestureDetector(
       onTap: onTap,
-      child: ScannerGlass(
-        padding: const EdgeInsets.fromLTRB(16, 0, 12, 0),
-        child: SizedBox(
-          height: 48,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: Fz.lock,
-                  shape: BoxShape.circle,
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: Fz.lock.withValues(alpha: 0.3),
-                      spreadRadius: 3,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                '${picked.label}$_camera',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: ScannerTheme.of(context).inkColor,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Icon(
-                open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-                size: 20,
-                color: ScannerTheme.of(context).inkColor,
-              ),
-            ],
+      child: compact ? _round(context) : _named(context),
+    ),
+  );
+
+  /// A 48 px round button with the template's icon and a small chevron.
+  Widget _round(BuildContext context) {
+    final ScannerTheme theme = ScannerTheme.of(context);
+    return SizedBox.square(
+      dimension: 48,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          ScannerGlass(
+            shape: theme.buttonBorder,
+            child: SizedBox.square(
+              dimension: 48,
+              child: Icon(picked.icon, size: 24, color: theme.inkColor),
+            ),
           ),
-        ),
+          Positioned(
+            right: -2,
+            bottom: -2,
+            child: Container(
+              width: 18,
+              height: 18,
+              decoration: BoxDecoration(
+                color: Fz.lock,
+                shape: BoxShape.circle,
+                boxShadow: const <BoxShadow>[
+                  BoxShadow(color: Color(0x2E000000), spreadRadius: 2),
+                ],
+              ),
+              child: Icon(
+                open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                size: 16,
+                color: const Color(0xFF03261D),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _named(BuildContext context) => ScannerGlass(
+    padding: const EdgeInsets.fromLTRB(16, 0, 12, 0),
+    child: SizedBox(
+      height: 48,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: Fz.lock,
+              shape: BoxShape.circle,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: Fz.lock.withValues(alpha: 0.3),
+                  spreadRadius: 3,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            '${picked.label}$_camera',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: ScannerTheme.of(context).inkColor,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Icon(
+            open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+            size: 20,
+            color: ScannerTheme.of(context).inkColor,
+          ),
+        ],
       ),
     ),
   );
