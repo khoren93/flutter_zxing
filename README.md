@@ -3,9 +3,8 @@
 # flutter_zxing
 
 **Scan and create QR codes and barcodes in Flutter.**<br>
-32 formats on Android, iOS, macOS, Linux, Windows and the web, a ready-made
-scanner you can brand, and styled codes to show, export and print.<br>
-Powered by [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp): no ML Kit, no Google Play services, no network.
+32 formats, six platforms, a ready-made scanner in your brand's colors.<br>
+Everything on the device: no ML Kit, no Google Play services, no network.
 
 [![pub version](https://img.shields.io/pub/v/flutter_zxing.svg?label=pub&color=0175C2)](https://pub.dev/packages/flutter_zxing)
 [![pub likes](https://img.shields.io/pub/likes/flutter_zxing?color=0175C2)](https://pub.dev/packages/flutter_zxing/score)
@@ -13,10 +12,11 @@ Powered by [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp): no ML Kit, no Go
 [![CI](https://github.com/khoren93/flutter_zxing/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/khoren93/flutter_zxing/actions/workflows/main.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/khoren93/flutter_zxing/blob/main/LICENSE)
 
-[![Documentation](https://img.shields.io/badge/Documentation-1FB98A?style=for-the-badge&logo=readthedocs&logoColor=white)](https://khoren.dev/flutter_zxing/)
-[![Live demo](https://img.shields.io/badge/Live_demo-0B1220?style=for-the-badge&logo=flutter&logoColor=white)](https://khoren.dev/flutter_zxing/demo/)
-[![Templates](https://img.shields.io/badge/16_templates-0B1220?style=for-the-badge)](https://khoren.dev/flutter_zxing/templates)
-[![API reference](https://img.shields.io/badge/API_reference-0B1220?style=for-the-badge&logo=dart&logoColor=white)](https://pub.dev/documentation/flutter_zxing/latest/)
+<a href="https://khoren.dev/flutter_zxing/demo/"><img src="https://khoren.dev/flutter_zxing/charts/demo-button.svg" height="48" alt="Try the live demo"></a>
+&nbsp;
+<a href="https://khoren.dev/flutter_zxing/"><img src="https://khoren.dev/flutter_zxing/charts/docs-button.svg" height="48" alt="Read the documentation"></a>
+
+<sub>The demo runs in your browser with your camera. [16 templates](https://khoren.dev/flutter_zxing/templates) · [API reference](https://pub.dev/documentation/flutter_zxing/latest/)</sub>
 
 <img src="https://khoren.dev/flutter_zxing/shots/laser.png" width="148" alt="Scanning with a scan line">
 <img src="https://khoren.dev/flutter_zxing/shots/pick.png" width="148" alt="Several codes labelled in view">
@@ -34,22 +34,17 @@ Powered by [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp): no ML Kit, no Go
 
 ## Features
 
-- **A complete scanner in one line.** 16 ready-made templates (payments,
-  tickets, check-in, retail, pharma, logistics, kiosk…) with a result sheet,
-  or just the camera and your own UI.
-- **Your brand's look.** Accent, scan window, scan line, glass, buttons,
-  icons and text styles; texts in English, Russian, German, Spanish, French,
-  Portuguese, Japanese, Chinese and Armenian, following the app's language.
-- **32 formats to read, 30 to create**, the same on every platform, including
-  Micro QR, rMQR, DataBar, MaxiCode and MicroPDF417, which ML Kit does not read.
-- **Knows what is inside.** URLs, Wi‑Fi, contacts, events, payments (SEPA,
-  Swiss QR-bill, UPI, PIX…), GS1, boarding passes, driver's licenses and more,
-  as Dart types; and builds them back into codes.
-- **Barcodes as widgets.** Sharp at any size, with colors, gradients,
-  rounded or dot modules and a logo; exported to PNG, SVG and PDF, or laid
-  out on label sheets.
-- **Private and fast.** Everything runs on the device, off the UI thread,
-  in WebAssembly on the web. Every camera frame is read, 30 a second.
+- **A whole scanner in one line:** 16 templates (payments, tickets, check-in,
+  retail, logistics…) with a result sheet, or the camera with your own UI.
+- **Your brand's look:** colors, scan window, buttons, icons and texts, in
+  nine languages.
+- **32 formats to read, 30 to create**, the same on every platform.
+- **Knows what is inside:** links, Wi‑Fi, contacts, payments, tickets, GS1
+  and more, as Dart types.
+- **Codes as widgets:** colors, rounded or dot modules, a logo; PNG, SVG, PDF
+  and label sheets.
+- **Fast and private:** every camera frame is read, on the device, off the UI
+  thread.
 
 <p align="center">
   <img src="https://khoren.dev/flutter_zxing/codes/style-soft.png" width="110" alt="Soft style">
@@ -59,6 +54,32 @@ Powered by [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp): no ML Kit, no Go
   <img src="https://khoren.dev/flutter_zxing/codes/logo.png" width="110" alt="QR code with a logo">
   <img src="https://khoren.dev/flutter_zxing/codes/caption-card.png" width="96" alt="QR code on a card with a caption">
 </p>
+
+## Performance
+
+<p align="center">
+<img src="https://khoren.dev/flutter_zxing/charts/scanner.svg" width="100%" alt="The scanner of 5.0 against 4.2: every frame read on a Pixel 4a, 2.2 times less CPU, 2.5 times less power on an iPhone 17 Pro Max, a frame with a code read 3.5 times faster">
+</p>
+
+<p align="center">
+<img src="https://khoren.dev/flutter_zxing/charts/images.svg" width="100%" alt="Images with 4.0 against 3.1.1: 8 to 10 times faster, and a 12 megapixel photo found without freezing the UI where 3.1.1 froze it and found nothing">
+</p>
+
+Small too: +3.3 MB per Android ABI, +1.6 MB on iOS, 313 KB on the web.
+All numbers, how they were measured and what the engine does not read:
+[Accuracy and speed](https://khoren.dev/flutter_zxing/more/accuracy-and-speed).
+
+## Why flutter_zxing
+
+<p align="center">
+<img src="https://khoren.dev/flutter_zxing/charts/compared.svg" width="100%" alt="flutter_zxing against mobile_scanner 7: 32 formats read against 13 with ML Kit on Android, 6 platforms against 4, 30 formats created against none, 16 scanner templates against none">
+</p>
+
+Choose it when privacy, offline use or Google-free builds matter, when you
+need Linux, Windows or rarer formats, or scanning and creating in one package.
+Machine-learning scanners such as mobile_scanner read damaged and far-away
+codes better: [the honest comparison](https://khoren.dev/flutter_zxing/more/from-mobile-scanner)
+covers both sides and maps its API to ours.
 
 ## Quick start
 
@@ -82,26 +103,9 @@ BarcodeScanner(
 const BarcodeView('https://pub.dev/packages/flutter_zxing', width: 200)
 ```
 
-The photo button shows when the app picks photos, for example with
-`image_picker`; the scanner reads them like camera frames:
-
-```dart
-BarcodeScanner(
-  template: const ScannerTemplate.pick(),
-  onPickImage: (controller) async {
-    final photo = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (photo != null) await controller.readImage(await photo.readAsBytes());
-  },
-)
-```
-
-`scanner.dart` is the whole 4.0 API; `flutter_zxing.dart` adds the
-deprecated 3.x API. No CMake, CocoaPods or Gradle setup: a build hook
-compiles the engine.
-Requires Flutter 3.41 or newer. Add the camera permission on
-[iOS and Android](https://khoren.dev/flutter_zxing/guide/installation),
-and see [Platforms](https://khoren.dev/flutter_zxing/guide/platforms)
-for the web and desktop.
+No CMake, CocoaPods or Gradle setup: a build hook compiles the engine.
+Needs Flutter 3.41 or newer and the camera permission on
+[iOS and Android](https://khoren.dev/flutter_zxing/guide/installation).
 
 ## Documentation
 
@@ -116,53 +120,24 @@ for the web and desktop.
 
 ## Platforms
 
-| | Android | iOS | Web | macOS | Linux | Windows |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|
-| Read images and create codes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Camera scanner | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Needs | Android 7 (API 24) | iOS 15 | Chrome, Edge, Safari 16.4, Firefox 132 | macOS 12 | V4L2, libjpeg | Windows 10 |
+| Android | iOS | Web | macOS | Linux | Windows |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| 7+ | 15+ | Chrome, Edge, Safari 16.4+, Firefox 132+ | 12+ | V4L2, libjpeg | 10+ |
 
-The camera is [zx_camera](https://pub.dev/packages/zx_camera): each frame
-is read where the camera puts it, in native code, or in WebAssembly on the
-web, and only the codes found come to Dart.
-
-## Performance
-
-- **Every camera frame read:** 30 per second, where the camera puts them,
-  in about 1 ms with a code on an iPhone 17 Pro Max and 2 ms on a 2020
-  Pixel 4a.
-- **Light on the battery:** about half the CPU of 4.2 on a Pixel 4a, less
-  than half the power on an iPhone.
-- **A 12-megapixel photo** with a small QR code is read in about 0.1 s on a
-  MacBook and 0.2 s on a Pixel 4a, without blocking the UI.
-- **Small:** +3.3 MB per Android ABI, +1.6 MB on iOS, 313 KB on the web
-  and 308 KB more for the camera.
-
-All numbers and how they were measured: [Accuracy and speed](https://khoren.dev/flutter_zxing/more/accuracy-and-speed#measured).
-Far, small and dense codes read with a 2× zoom; what the engine does not
-read and what to do about it: [Limits](https://khoren.dev/flutter_zxing/more/accuracy-and-speed#limits).
-
-## Why flutter_zxing
-
-Choose it when Google services, offline use or privacy matter, when you need
-formats ML Kit does not read, Linux or Windows, the same results on every
-platform, or scanning and generation in one package. Machine-learning
-scanners such as mobile_scanner read damaged and far-away codes better; the
-[honest comparison](https://khoren.dev/flutter_zxing/more/from-mobile-scanner)
-covers both sides and maps its API to ours.
+Scanning, reading images and creating codes work on all six. The camera is
+[zx_camera](https://pub.dev/packages/zx_camera): frames stay in native code,
+or in WebAssembly on the web, and only the codes found come to Dart.
 
 ## Upgrading
 
-From 4.x, most apps change only the version: the scanner's camera is now
-zx_camera, `camera_desktop` is no longer needed, and a template's photo
-button shows when the app picks the photo. See
-[Upgrading to 5.0](https://khoren.dev/flutter_zxing/more/upgrading-to-5).
+- **From 4.x** most apps change only the version:
+  [Upgrading to 5.0](https://khoren.dev/flutter_zxing/more/upgrading-to-5).
+- **From 3.x** the old API keeps working, deprecated, and each old name
+  points to its replacement:
+  [Upgrading from 3.x](https://khoren.dev/flutter_zxing/more/upgrading-from-3x).
 
-From 3.x: the 3.x API keeps working in 4.x and 5.x on the new engine, deprecated, and
-will be removed in a later major version; each deprecated name points to its
-replacement. See
-[Upgrading from 3.x](https://khoren.dev/flutter_zxing/more/upgrading-from-3x)
-and the [CHANGELOG](https://github.com/khoren93/flutter_zxing/blob/main/CHANGELOG.md).
+What changed in each version: the
+[CHANGELOG](https://github.com/khoren93/flutter_zxing/blob/main/CHANGELOG.md).
 
 ## Contributing
 

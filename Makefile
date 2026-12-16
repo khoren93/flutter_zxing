@@ -108,7 +108,7 @@ help:
 	@echo "  make site            Serve it at http://localhost:5173/flutter_zxing/"
 	@echo "                       (renders the template screenshots first if missing)"
 	@echo "  make site-build      Build it into website/.vitepress/dist"
-	@echo "  make site-shots      Render the template screenshots and codes it shows"
+	@echo "  make site-shots      Render the template screenshots, codes and README charts"
 	@echo "  make site-check      Check that every Dart sample on it compiles"
 	@echo "  make site-fonts      Make the font ZXScanner downloads for its PDFs into"
 	@echo "                       website/public/fonts/ (Noto, cut down by fonttools)"
@@ -291,6 +291,7 @@ site-shots:
 		SHOTS="$(CURDIR)/$(SITE_SHOTS)" \
 		SITE_IMAGES="$(CURDIR)/$(SITE_CODES)" \
 		flutter test test/tool/scanner_shots_test.dart test/tool/site_images_test.dart
+	python3 tool/render_readme_charts.py
 
 website/node_modules: website/package-lock.json
 	cd website && npm ci
