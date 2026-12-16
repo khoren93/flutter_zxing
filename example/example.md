@@ -59,4 +59,4 @@ class _HomePageState extends State<HomePage> {
 ```
 
 For iOS, add `NSCameraUsageDescription` to `ios/Runner/Info.plist`; see
-[Installation](https://github.com/khoren93/flutter_zxing/blob/main/README.md#installation).
+[Installation](https://khoren.dev/flutter_zxing/guide/installation).
