@@ -42,3 +42,4 @@ migrate_working_dir/
 /website/.vitepress/cache/
 /website/.vitepress/dist/
 /website/public/shots/
+/website/public/charts/

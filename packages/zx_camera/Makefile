@@ -46,7 +46,8 @@ help:
 	@echo "                with its screenshots"
 	@echo "make site-build The site as Pages serves it, in website/.vitepress/dist/"
 	@echo "make site-shots The screenshots of the site and the README (headless"
-	@echo "                Chrome), into website/public/shots/: not committed"
+	@echo "                Chrome), into website/public/shots/, and the README's"
+	@echo "                charts, into website/public/charts/: not committed"
 	@echo "make site-check That every Dart sample of the site compiles"
 
 test:
@@ -106,6 +107,7 @@ site-build: site-shots site-check
 
 site-shots:
 	python3 tool/render_shots.py
+	python3 tool/render_charts.py
 
 site-check:
 	cd tool && dart run check_site_snippets.dart

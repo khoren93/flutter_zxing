@@ -140,11 +140,13 @@ jobs:
         run: cd website && npm ci && npm run build
 
       # The screens of the example app that its README and site show, from
-      # their pages in packages/zx_camera/website/shots/ (headless Chrome).
+      # their pages in packages/zx_camera/website/shots/ (headless Chrome), and
+      # the charts of its README.
       - name: Build the site of zx_camera
         run: |
           cd packages/zx_camera
           python3 tool/render_shots.py
+          python3 tool/render_charts.py
           cd website && npm ci && npm run build
 
       - name: Put the demo, zx_camera and ZXScanner under the site
