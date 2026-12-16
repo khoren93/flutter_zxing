@@ -159,6 +159,9 @@ class BarcodeResultSheet extends StatelessWidget {
     final ScannerTheme theme = ScannerTheme.of(context);
     final ScannerLocalizations texts = ScannerLocalizations.of(context);
     final BarcodeContent content = barcode.content;
+    // Where the sheet has little height, such as in landscape on a phone.
+    final bool compact = ScannerSheetDensity.compactOf(context);
+    final double gap = compact ? 12 : 16;
     // A code with a secret is never shown as a number.
     final bool card = header == ResultHeader.card && content is! OtpContent;
     final _Summary summary = _Summary.forHeader(barcode, header, texts);
@@ -188,7 +191,9 @@ class BarcodeResultSheet extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           summary.title,
-          style: theme.titleStyle,
+          style: compact
+              ? theme.titleStyle.copyWith(fontSize: 18, height: 24 / 18)
+              : theme.titleStyle,
           maxLines: summary.titleLines,
           overflow: TextOverflow.ellipsis,
         ),
@@ -215,11 +220,18 @@ class BarcodeResultSheet extends StatelessWidget {
           Row(
             children: <Widget>[
               if (header == ResultHeader.icon || card) ...<Widget>[
-                ScannerBadge(icon: card ? theme.icons.card : iconOf(content)),
-                const SizedBox(width: 16),
+                ScannerBadge(
+                  icon: card ? theme.icons.card : iconOf(content),
+                  size: compact ? 44 : 52,
+                ),
+                SizedBox(width: gap),
               ] else if (header != ResultHeader.none) ...<Widget>[
-                BarcodeThumbnail(barcode, cutOut: cutOut, size: 72),
-                const SizedBox(width: 16),
+                BarcodeThumbnail(
+                  barcode,
+                  cutOut: cutOut,
+                  size: compact ? 48 : 72,
+                ),
+                SizedBox(width: gap),
               ],
               Expanded(child: heading),
               if (close != null) ...<Widget>[
@@ -233,33 +245,33 @@ class BarcodeResultSheet extends StatelessWidget {
           ),
           if (verdict case final ScanVerdict v
               when v.title != null || v.message != null) ...<Widget>[
-            const SizedBox(height: 16),
+            SizedBox(height: gap),
             _VerdictLine(v),
           ],
           if (summary.display case final String display) ...<Widget>[
-            const SizedBox(height: 16),
+            SizedBox(height: gap),
             Text(display, style: theme.displayStyle, maxLines: 1),
           ],
           if (summary.detail case final String detail) ...<Widget>[
-            const SizedBox(height: 16),
+            SizedBox(height: gap),
             Text(
               detail,
               style: theme.mutedStyle,
-              maxLines: 3,
+              maxLines: compact ? 2 : 3,
               overflow: TextOverflow.ellipsis,
             ),
           ],
           if (summary.payload case final String payload) ...<Widget>[
-            const SizedBox(height: 16),
+            SizedBox(height: gap),
             Text(
               payload,
               style: theme.dataStyle,
-              maxLines: 4,
+              maxLines: compact ? 1 : 4,
               overflow: TextOverflow.ellipsis,
             ),
           ],
           if (summary.code case final String code) ...<Widget>[
-            const SizedBox(height: 16),
+            SizedBox(height: gap),
             Text(
               code,
               style: theme.dataStyle.copyWith(
@@ -271,14 +283,14 @@ class BarcodeResultSheet extends StatelessWidget {
             ),
           ],
           if (summary.fields.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 16),
+            SizedBox(height: gap),
             ScannerFields(summary.fields, columns: summary.fieldColumns),
           ],
           if (summary.secret case final String secret) ...<Widget>[
-            const SizedBox(height: 16),
+            SizedBox(height: gap),
             _SecretField(secret, texts: texts),
           ],
-          const SizedBox(height: 16),
+          SizedBox(height: gap),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -292,7 +304,7 @@ class BarcodeResultSheet extends StatelessWidget {
             ],
           ),
           if (actions.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 16),
+            SizedBox(height: gap),
             ScannerActions(actions),
           ],
         ],
@@ -1445,6 +1457,7 @@ class ScannerActions extends StatelessWidget {
     builder: (BuildContext context, BoxConstraints constraints) {
       // One filled button: the first primary one.
       final int primary = actions.indexWhere((ScannerAction a) => a.primary);
+      final double gap = ScannerSheetDensity.compactOf(context) ? 8 : 12;
       final bool row =
           actions.length <= 2 &&
           constraints.maxWidth / actions.length >= 130 &&
@@ -1453,7 +1466,7 @@ class ScannerActions extends StatelessWidget {
         return Row(
           children: <Widget>[
             for (int i = 0; i < actions.length; i++) ...<Widget>[
-              if (i > 0) const SizedBox(width: 12),
+              if (i > 0) SizedBox(width: gap),
               Expanded(
                 child: _button(context, actions[i], primary: i == primary),
               ),
@@ -1466,7 +1479,7 @@ class ScannerActions extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           for (int i = 0; i < actions.length; i++) ...<Widget>[
-            if (i > 0) const SizedBox(height: 12),
+            if (i > 0) SizedBox(height: gap),
             _button(context, actions[i], primary: i == primary),
           ],
         ],

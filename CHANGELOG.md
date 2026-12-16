@@ -8,6 +8,8 @@
   on in `ReaderOptions.camera()`. `copyWith(tryInvert: false)` turns it off
   in an app that never reads them, which saves some CPU on frames without
   a code.
+* `ScannerSheetDensity` tells whether the sheets are compact; a sheet of
+  your own can follow it with `ScannerSheetDensity.compactOf(context)`.
 
 ### Fixes
 
@@ -20,6 +22,8 @@
 * `ScannerTemplate.signIn()` and other templates with `closeOnResult` on a
   screen that does not close, such as the app's first, show the result
   sheet instead of taking the same code again every second.
+* On a phone in landscape the result sheet is compact and fits whole: its
+  picture and title are no longer cut at the top.
 
 ## 5.0.0-beta.1
 

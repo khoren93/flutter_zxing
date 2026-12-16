@@ -97,6 +97,10 @@ const Duration _pictureFade = Duration(milliseconds: 150);
 /// How long a sheet takes to come in.
 const Duration _sheetIn = Duration(milliseconds: 320);
 
+/// Below this height of its place the result sheet is compact
+/// ([ScannerSheetDensity]): a phone in landscape.
+const double _compactSheetBelow = 360;
+
 class _TemplateOverlayState extends State<TemplateOverlay>
     with TickerProviderStateMixin {
   StreamSubscription<BarcodeCapture>? _captures;
@@ -2076,7 +2080,17 @@ class _TemplateOverlayState extends State<TemplateOverlay>
                         onSize: (Size size) => _onSheetSize(sheetKey, size),
                         child: SingleChildScrollView(
                           reverse: true,
-                          child: sheet,
+                          // Where its place is low, such as on a phone in
+                          // landscape, a compact sheet fits whole.
+                          child: ScannerSheetDensity(
+                            compact:
+                                size.height -
+                                    safe.top -
+                                    72 -
+                                    math.max(safe.bottom, 12) <
+                                _compactSheetBelow,
+                            child: sheet,
+                          ),
                         ),
                       ),
               ),

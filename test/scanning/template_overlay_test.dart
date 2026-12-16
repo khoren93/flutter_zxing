@@ -280,6 +280,42 @@ void main() {
     await close(t);
   });
 
+  testWidgets('a low landscape gets a compact result sheet that fits', (
+    WidgetTester t,
+  ) async {
+    bool compactOf(Finder sheet) =>
+        ScannerSheetDensity.compactOf(t.element(sheet));
+    // A phone in portrait: the full sheet.
+    await open(t, const ScannerTemplate.minimal());
+    await code(t, 'https://pub.dev/packages/flutter_zxing');
+    await _settle(t);
+    expect(compactOf(find.byType(BarcodeResultSheet)), isFalse);
+    expect(t.getSize(find.byType(BarcodeThumbnail)).height, 72);
+    await close(t);
+
+    // A Pixel 4a in landscape: compact, and whole on the screen.
+    c = ScannerController(
+      scanWindow: const ScanWindow.full(),
+      maxBarcodes: null,
+    );
+    await open(
+      t,
+      const ScannerTemplate.minimal(),
+      size: const Size(851, 393),
+      safe: const EdgeInsets.only(top: 24, bottom: 24),
+    );
+    await code(t, 'https://pub.dev/packages/flutter_zxing');
+    await _settle(t);
+    final Finder sheet = find.byType(BarcodeResultSheet);
+    expect(compactOf(sheet), isTrue);
+    expect(t.getSize(find.byType(BarcodeThumbnail)).height, 48);
+    expect(t.getSize(find.byType(ScannerActionButton).first).height, 44);
+    final Rect box = t.getRect(find.byType(ScannerSheet));
+    expect(box.top, greaterThanOrEqualTo(24 + 72));
+    expect(box.bottom, lessThanOrEqualTo(393 - 24));
+    await close(t);
+  });
+
   testWidgets('closeOnResult on a screen that does not close shows a sheet', (
     WidgetTester t,
   ) async {

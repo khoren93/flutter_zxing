@@ -320,6 +320,37 @@ class ScannerHint extends StatelessWidget {
   }
 }
 
+/// Whether the sheets below are compact: tighter, with a smaller picture
+/// and title and 44 high buttons, where a sheet has little height.
+///
+/// The scanner sets it where the sheet's place is lower than 360, such as
+/// on a phone in landscape. [ScannerSheet], `BarcodeResultSheet` and
+/// [ScannerActionButton] follow it; a sheet of your own can read
+/// [compactOf].
+class ScannerSheetDensity extends InheritedWidget {
+  /// Makes the sheets in [child] compact, or not.
+  const ScannerSheetDensity({
+    super.key,
+    required this.compact,
+    required super.child,
+  });
+
+  /// Whether the sheets are compact.
+  final bool compact;
+
+  /// Whether the sheets at [context] are compact; `false` outside a
+  /// [ScannerSheetDensity].
+  static bool compactOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<ScannerSheetDensity>()
+          ?.compact ??
+      false;
+
+  @override
+  bool updateShouldNotify(ScannerSheetDensity oldWidget) =>
+      compact != oldWidget.compact;
+}
+
 /// A sheet of strong glass at the bottom of the scanner, for results: in
 /// the theme's [ScannerTheme.sheetColor] and [ScannerTheme.sheetBorder]
 /// ([ScannerTheme.sheet] and [ScannerTheme.sheetRadius]).
@@ -327,14 +358,15 @@ class ScannerSheet extends StatelessWidget {
   /// Creates a sheet.
   const ScannerSheet({
     super.key,
-    this.padding = const EdgeInsets.all(24),
+    this.padding,
     this.label,
     this.liveRegion = false,
     required this.child,
   });
 
-  /// Space around [child].
-  final EdgeInsetsGeometry padding;
+  /// Space around [child]: 24 by default, 16 in a compact sheet
+  /// ([ScannerSheetDensity]).
+  final EdgeInsetsGeometry? padding;
 
   /// What the sheet shows, for screen readers.
   final String? label;
@@ -357,7 +389,9 @@ class ScannerSheet extends StatelessWidget {
       child: ScannerGlass(
         shape: theme.sheetBorder,
         strong: true,
-        padding: padding,
+        padding:
+            padding ??
+            EdgeInsets.all(ScannerSheetDensity.compactOf(context) ? 16 : 24),
         child: child,
       ),
     );
@@ -394,7 +428,8 @@ class ScannerActionButton extends StatelessWidget {
   /// Filled with the accent.
   final bool primary;
 
-  /// 44 high with its own width, instead of 52 and as wide as allowed.
+  /// 44 high with its own width, instead of 52 and as wide as allowed. In
+  /// a compact sheet ([ScannerSheetDensity]) every button is 44 high.
   final bool compact;
 
   @override
@@ -438,7 +473,11 @@ class ScannerActionButton extends StatelessWidget {
                   : _withSide(shape, BorderSide(color: theme.lineColor)),
             ),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: compact ? 44 : 52),
+              constraints: BoxConstraints(
+                minHeight: compact || ScannerSheetDensity.compactOf(context)
+                    ? 44
+                    : 52,
+              ),
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: compact ? 20 : 16),
                 child: Center(

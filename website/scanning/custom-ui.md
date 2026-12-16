@@ -85,6 +85,7 @@ scanner's theme:
 | `TorchButton`, `SwitchCameraButton`, `ZoomButtons`, `PickImageButton`, `ScannerCloseButton`, `ScannerSettingsButton` | The buttons |
 | `ScannerButton`, `ScannerHint`, `ScannerChip`, `ScannerGlass` | Glass buttons, hints, chips and panels of your own |
 | `ScannerSheet`, `BarcodeResultSheet`, `BarcodeListSheet` | Sheets for a result or a list of codes |
+| `ScannerSheetDensity` | Compact sheets where they have little height, such as on a phone in landscape; the scanner sets it, a sheet of your own reads `ScannerSheetDensity.compactOf(context)` |
 | `ScannerPlaceholder`, `ScannerErrorView` | What shows while the camera starts, and when it cannot be used |
 | `BarcodeThumbnail` | The picture of a code cut out of the frame |
 
