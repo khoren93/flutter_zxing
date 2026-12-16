@@ -19,6 +19,7 @@ import 'package:flutter_zxing/src/scanning/scanner_controller.dart'
 import '../diagnostics/diagnostics_stub.dart'
     if (dart.library.ffi) '../diagnostics/diagnostics_page.dart';
 import '../photo_picker.dart';
+import 'camera_settings.dart';
 import 'content.dart';
 import 'field_demo_page.dart';
 import 'history.dart';
@@ -393,6 +394,7 @@ class _ScanPageState extends State<ScanPage> {
                 template: _template,
                 onDetect: (BarcodeCapture c) => unawaited(_onDetect(c)),
                 onPickImage: pickPhoto,
+                onOpenSettings: openCameraSettings,
                 // Over the template's screen in its theme: the template
                 // picker where the close button would be (it is off), and the
                 // diagnostics button in the top bar, left of the torch or of
