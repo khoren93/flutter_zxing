@@ -230,7 +230,7 @@ Every template takes these, in its constructor or in `copyWith`:
 | `hiddenExit` | A long press of two seconds in the top-left corner closes the screen: a way out for staff on a kiosk without buttons |
 | `showResult` | Whether a sheet shows the code; see above |
 | `resultHeader` | What the default sheet shows next to its title: `ResultHeader.picture` of the code, an `icon` of its kind, the number of a `card`, or `none` |
-| `closeOnResult` | Once a code is accepted, close the screen with the `Barcode` as the route's result, instead of showing a sheet |
+| `closeOnResult` | Once a code is accepted, close the screen with the `Barcode` as the route's result, instead of showing a sheet; a screen that does not close, such as the app's first, shows the sheet |
 | `resumeAfter` | How long a result shows before scanning goes on by itself: the verdict in continuous mode (2 seconds by default), or the sheet in single mode (`null` waits for the user) |
 | `counter` | In continuous mode, a counter of the accepted codes at the top |
 | `haptics`, `sound` | A haptic and the system click when a code is found, and stronger ones for a flagged or refused code |

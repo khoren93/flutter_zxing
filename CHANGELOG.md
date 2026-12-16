@@ -17,6 +17,9 @@
 * A template changed on an open scanner (another mode, other formats or the
   other camera) scans afresh: the codes found before no longer stay in the
   window, on the sheet or in the list.
+* `ScannerTemplate.signIn()` and other templates with `closeOnResult` on a
+  screen that does not close, such as the app's first, show the result
+  sheet instead of taking the same code again every second.
 
 ## 5.0.0-beta.1
 

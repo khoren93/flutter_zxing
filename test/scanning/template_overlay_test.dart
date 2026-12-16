@@ -280,7 +280,7 @@ void main() {
     await close(t);
   });
 
-  testWidgets('closeOnResult on a screen that does not close scans on', (
+  testWidgets('closeOnResult on a screen that does not close shows a sheet', (
     WidgetTester t,
   ) async {
     t.view
@@ -313,8 +313,21 @@ void main() {
     await code(t);
     await _settle(t);
     expect(checks, 1);
+    expect(found, <String>['A']);
+    // The code is not taken again and again: it stays under a sheet.
+    expect(c.value.status, ScannerStatus.paused);
+    expect(find.byType(BarcodeResultSheet), findsOneWidget);
+    await t.pump(const Duration(seconds: 3));
+    expect(checks, 1);
+    expect(found, <String>['A']);
+    // Scan again: the next code.
+    await t.tap(find.text('Scan again'));
+    await _settle(t, 4);
     expect(c.value.status, ScannerStatus.running);
-    await code(t, 'B', _a.shift(const Offset(0, 320)));
+    // The camera keeps sending frames.
+    await code(t, 'B');
+    await t.pump(const Duration(milliseconds: 100));
+    await code(t, 'B');
     await _settle(t);
     expect(checks, 2);
     expect(found, <String>['A', 'B']);

@@ -637,10 +637,22 @@ class _TemplateOverlayState extends State<TemplateOverlay>
     if (_template.closeOnResult) {
       unawaited(controller.pause());
       _lookForSharper(capture, barcode, lock);
-      // Let the code fly into the window before the screen closes.
+      // Let the code fly into the window before the screen closes. Where it
+      // does not close, the code stays in the window under a result sheet,
+      // as in a single scan, instead of being taken again and again.
       _after = Timer(
         const Duration(milliseconds: 450),
-        () => _closeWith(barcode),
+        () => _closeWith(
+          barcode,
+          otherwise: () {
+            controller.endGlimpse();
+            setState(() {
+              _result = barcode;
+              _resultCapture = capture;
+              _resultVerdict = taken;
+            });
+          },
+        ),
       );
       return;
     }
@@ -688,30 +700,31 @@ class _TemplateOverlayState extends State<TemplateOverlay>
 
   /// Closes the screen with [value], once no other route lies over it.
   /// Where the screen does not close, such as the app's first screen or
-  /// one that refuses to be popped, scanning goes on.
-  void _closeWith(Object? value) {
+  /// one that refuses to be popped, [otherwise] runs, or scanning goes on.
+  void _closeWith(Object? value, {VoidCallback? otherwise}) {
     _after = null;
     if (!mounted) {
       return;
     }
+    final VoidCallback stay = otherwise ?? _scanAgain;
     final ModalRoute<Object?>? route = ModalRoute.of(context);
     if (route == null || route.isCurrent) {
       final NavigatorState? navigator = Navigator.maybeOf(context);
       if (navigator == null) {
-        _scanAgain();
+        stay();
         return;
       }
       unawaited(
         navigator.maybePop(value).then((bool _) {
           if (mounted && (route?.isCurrent ?? true)) {
-            _scanAgain();
+            stay();
           }
         }),
       );
     } else if (route.isActive) {
       _after = Timer(
         const Duration(milliseconds: 200),
-        () => _closeWith(value),
+        () => _closeWith(value, otherwise: otherwise),
       );
     }
   }

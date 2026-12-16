@@ -616,8 +616,9 @@ final class ScannerTemplate {
 
   /// Signing in or pairing a device with a QR code shown on another
   /// screen: a title pill, QR codes only, and the screen closes with the
-  /// code once it is accepted. A [check] refuses codes that are not yours.
-  /// Read the code from `Navigator.push`'s result or from `onDetect`.
+  /// code once it is accepted (on a screen that does not close, a result
+  /// sheet shows). A [check] refuses codes that are not yours. Read the
+  /// code from `Navigator.push`'s result or from `onDetect`.
   const ScannerTemplate.signIn({
     this.theme = const ScannerTheme(),
     this.scanWindow = const ScanWindow.centered(
@@ -1220,7 +1221,8 @@ final class ScannerTemplate {
 
   /// Once a code is accepted, the brackets lock onto it and the scanner's
   /// route is popped with the [Barcode] as its result, instead of showing
-  /// a result sheet.
+  /// a result sheet. Where the route does not close, such as the app's
+  /// first screen, the result sheet shows, as in a single scan.
   final bool closeOnResult;
 
   /// How long a result shows before scanning goes on by itself: the
