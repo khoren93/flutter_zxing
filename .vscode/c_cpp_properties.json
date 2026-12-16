@@ -3,7 +3,10 @@
         {
             "name": "Mac",
             "includePath": [
-                "${workspaceFolder}/**"
+                "${workspaceFolder}/native/**",
+                "${workspaceFolder}/third_party/zxing-cpp/core/src/**",
+                "${workspaceFolder}/third_party/stb",
+                "${workspaceFolder}/packages/zx_camera/src/**"
             ],
             "defines": [],
             "macFrameworkPath": [
