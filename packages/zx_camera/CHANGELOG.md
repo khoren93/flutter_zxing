@@ -1,3 +1,8 @@
+## 0.1.3
+
+* A shorter README, with the measurements against the `camera` plugin as
+  charts; every detail is on [the site](https://khoren.dev/flutter_zxing/zx_camera/).
+
 ## 0.1.2
 
 * On the web, a camera chosen by its id opens also when it cannot give the
