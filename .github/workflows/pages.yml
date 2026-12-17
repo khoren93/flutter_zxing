@@ -6,12 +6,14 @@ name: Site and demo
 #   /flutter_zxing/demo/  the demo app (example/lib/main.dart) on the web
 #   /flutter_zxing/zx_camera/
 #                         the site of packages/zx_camera (its website/), with
-#                         the screenshots of its README, rendered here
+#                         the screenshots and charts of its README
 #   /flutter_zxing/zxscanner/
 #                         ZXScanner, the app built with flutter_zxing, as a
 #                         web app (PWA) that works offline
+#   /flutter_zxing/zxscanner-readme/
+#                         the screens and pictures of ZXScanner's README
 #   /flutter_zxing/fonts/ the font ZXScanner downloads for Cyrillic and
-#                         Armenian in its PDFs (tool/pdf_font.sh), made here
+#                         Armenian in its PDFs (tool/pdf_font.sh)
 #
 # The site embeds the demo next to its code samples, and shows screenshots of
 # the scanner templates rendered here by test/tool/scanner_shots_test.dart.
@@ -19,14 +21,20 @@ name: Site and demo
 # the site; website/public/flutter_service_worker.js removes the service
 # worker an old demo build may have left at the root.
 #
-# Runs when a release is tagged, so that the site, the demo and the app show
-# released versions: flutter_zxing (v1.2.3), zx_camera (zx_camera-v1.2.3) and
-# ZXScanner (zxscanner-v1.2.3); and by hand ("Run workflow"), for a fix of the
-# site between releases. Each deployment builds everything from the commit it
-# runs on. The repository's Pages source has to be "GitHub Actions"
-# (Settings -> Pages), and these tags have to be allowed in the deployment
-# rules of the `github-pages` environment (Settings -> Environments), as
-# main is for "Run workflow".
+# A repository has one Pages site, and a deployment replaces all of it. So
+# that each project shows its own released version, each part is built from
+# the newest tag of its project: the documentation and the demo from
+# flutter_zxing's (v1.2.3), the site of zx_camera from zx_camera's
+# (zx_camera-v1.2.3), ZXScanner from its own (zxscanner-v1.2.3). A tag of one
+# project changes that project's part; the others are built again from their
+# tags, as they were. "Run workflow" builds every part from its tag too, or a
+# part from the branch or commit given for it, such as main for a fix of the
+# documentation between releases.
+#
+# The repository's Pages source has to be "GitHub Actions" (Settings ->
+# Pages), and these tags have to be allowed in the deployment rules of the
+# `github-pages` environment (Settings -> Environments), as main is for "Run
+# workflow".
 on:
   push:
     tags:
@@ -34,6 +42,16 @@ on:
       - "zx_camera-v[0-9]+.[0-9]+.[0-9]+*"
       - "zxscanner-v[0-9]+.[0-9]+.[0-9]+*"
   workflow_dispatch:
+    inputs:
+      flutter_zxing:
+        description: "Documentation and demo from (empty: the newest v… tag)"
+        default: ""
+      zx_camera:
+        description: "Site of zx_camera from (empty: the newest zx_camera-v… tag)"
+        default: ""
+      zxscanner:
+        description: "ZXScanner from (empty: the newest zxscanner-v… tag)"
+        default: ""
 
 # One deployment at a time; a newer push replaces a queued one, but a
 # deployment already running is left to finish.
@@ -45,13 +63,47 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build the site and the demo
+  tags:
+    name: Find the release of each project
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      flutter_zxing: ${{ steps.tags.outputs.flutter_zxing }}
+      zx_camera: ${{ steps.tags.outputs.zx_camera }}
+      zxscanner: ${{ steps.tags.outputs.zxscanner }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: tags
+        env:
+          FZ: ${{ inputs.flutter_zxing }}
+          ZXC: ${{ inputs.zx_camera }}
+          ZXS: ${{ inputs.zxscanner }}
+        run: |
+          newest() {
+            tag=$(git tag --sort=-creatordate --list "$1" | head -n 1)
+            [ -n "$tag" ] || { echo "No tag $1"; exit 1; }
+            echo "$tag"
+          }
+          fz=${FZ:-$(newest 'v[0-9]*')}
+          zxc=${ZXC:-$(newest 'zx_camera-v[0-9]*')}
+          zxs=${ZXS:-$(newest 'zxscanner-v[0-9]*')}
+          {
+            echo "flutter_zxing=$fz"
+            echo "zx_camera=$zxc"
+            echo "zxscanner=$zxs"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  docs:
+    name: Documentation and demo (${{ needs.tags.outputs.flutter_zxing }})
+    needs: tags
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.tags.outputs.flutter_zxing }}
           submodules: recursive
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -64,15 +116,11 @@ jobs:
           flutter pub get
           (cd example && flutter pub get --enforce-lockfile)
           (cd tool && dart pub get --enforce-lockfile)
-          (cd packages/zx_camera && flutter pub get --no-example)
-          (cd packages/zx_camera/tool && dart pub get --enforce-lockfile)
 
       # Every Dart sample on the site compiles against the package (main.yml
       # checks them on a change of the package).
       - name: Check the samples of the site
-        run: |
-          (cd tool && dart run check_site_snippets.dart)
-          (cd packages/zx_camera/tool && dart run check_site_snippets.dart)
+        run: cd tool && dart run check_site_snippets.dart
 
       # The WebAssembly engine is not committed: the modules are cached by the
       # hash of their sources, and the pinned Emscripten is restored only for
@@ -109,60 +157,193 @@ jobs:
           cd example
           flutter build web --release --wasm --base-href /flutter_zxing/demo/
 
+      # The templates as the site shows them, from the package itself, and
+      # the charts of the README. Their monospace text needs DejaVu Sans Mono
+      # (see scanner_shots_test.dart).
+      - name: Render the template screenshots
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
+          make site-shots
+
+      - name: Build the site
+        run: |
+          cd website && npm ci && npm run build
+          cp -R ../example/build/web .vitepress/dist/demo
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docs
+          path: website/.vitepress/dist
+          retention-days: 1
+
+  zx_camera:
+    name: Site of zx_camera (${{ needs.tags.outputs.zx_camera }})
+    needs: tags
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.tags.outputs.zx_camera }}
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Get dependencies
+        run: |
+          cd packages/zx_camera
+          flutter pub get --no-example
+          (cd tool && dart pub get --enforce-lockfile)
+
+      - name: Check the samples of the site
+        run: cd packages/zx_camera/tool && dart run check_site_snippets.dart
+
+      # The screens of the example app that its README and site show, from
+      # their pages in packages/zx_camera/website/shots/ (headless Chrome), and
+      # the charts of its README (from zx_camera 0.1.3).
+      - name: Build the site
+        run: |
+          cd packages/zx_camera
+          python3 tool/render_shots.py
+          if [ -f tool/render_charts.py ]; then python3 tool/render_charts.py; fi
+          cd website && npm ci && npm run build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zx_camera
+          path: packages/zx_camera/website/.vitepress/dist
+          retention-days: 1
+
+  zxscanner:
+    name: ZXScanner (${{ needs.tags.outputs.zxscanner }})
+    needs: tags
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.tags.outputs.zxscanner }}
+          submodules: recursive
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+
+      # ZXScanner takes flutter_zxing from this checkout, with its engine.
+      - name: Hash the engine sources
+        id: wasm
+        run: echo "hash=$(tool/wasm_sources_hash.sh)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        id: wasm-cache
+        with:
+          path: |
+            assets/web/fzx.js
+            assets/web/fzx.wasm
+            assets/web/fzx_reader.js
+            assets/web/fzx_reader.wasm
+            assets/web/fzx_camera.wasm
+          key: wasm-engine-${{ steps.wasm.outputs.hash }}
+
+      - uses: actions/cache@v6
+        if: steps.wasm-cache.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/flutter_zxing/emsdk
+          key: emsdk-${{ hashFiles('tool/wasm_config.sh') }}
+
+      - name: Build the WebAssembly engine
+        run: tool/build_wasm.sh
+
       # ZXScanner as a web app under /flutter_zxing/zxscanner/: CanvasKit
       # from the build and its own service worker, so that it works offline
       # (zxscanner/Makefile). Only built here; the app's checks run locally
       # (make zxscanner-check).
       - name: Build ZXScanner
         run: |
+          flutter pub get
           cd zxscanner
           flutter pub get --enforce-lockfile
           make build-web BASE_HREF=/flutter_zxing/zxscanner/
 
-      # The templates as the site shows them, from the package itself, the
-      # charts of the READMEs and ZXScanner's screens for its README. Their
-      # monospace text needs DejaVu Sans Mono (see scanner_shots_test.dart).
-      - name: Render the template screenshots
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
-          make site-shots
-
       # Noto Sans and Noto Sans Armenian, pinned and checked by SHA-256, cut
       # down to Latin, Cyrillic and Armenian with fonttools and merged, with
-      # a manifest and the OFL: into website/public/fonts/, so the site
-      # build copies them to /flutter_zxing/fonts/. Not kept in git.
+      # a manifest and the OFL, for /flutter_zxing/fonts/. Not kept in git.
       - name: Make the PDF font
         run: |
           python3 -m venv "$RUNNER_TEMP/fonttools"
           "$RUNNER_TEMP/fonttools/bin/pip" install --quiet fonttools==4.69.1
-          PYTHON="$RUNNER_TEMP/fonttools/bin/python" tool/pdf_font.sh
+          PYTHON="$RUNNER_TEMP/fonttools/bin/python" tool/pdf_font.sh "$RUNNER_TEMP/fonts"
 
-      - name: Build the site
-        run: cd website && npm ci && npm run build
-
-      # The screens of the example app that its README and site show, from
-      # their pages in packages/zx_camera/website/shots/ (headless Chrome), and
-      # the charts of its README.
-      - name: Build the site of zx_camera
+      # The README's screens and pictures, from the release when it has them;
+      # a release made before them takes them from the commit this runs on.
+      - name: Where the README's pictures come from
+        id: readme
         run: |
-          cd packages/zx_camera
-          python3 tool/render_shots.py
-          python3 tool/render_charts.py
-          cd website && npm ci && npm run build
+          if [ -f zxscanner/test_screens/readme_shots_test.dart ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=readme-source" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Put the demo, zx_camera and ZXScanner under the site
+      - uses: actions/checkout@v7
+        if: steps.readme.outputs.dir != '.'
+        with:
+          ref: ${{ github.sha }}
+          path: readme-source
+          submodules: recursive
+
+      - name: Render the README's pictures
         run: |
-          cp -R example/build/web website/.vitepress/dist/demo
-          cp -R packages/zx_camera/website/.vitepress/dist website/.vitepress/dist/zx_camera
-          cp -R zxscanner/build/web website/.vitepress/dist/zxscanner
+          cd "${{ steps.readme.outputs.dir }}"
+          flutter pub get
+          (cd zxscanner && flutter pub get --enforce-lockfile)
+          python3 tool/render_readme_charts.py
+          mkdir -p "$RUNNER_TEMP/readme"
+          (cd zxscanner && SHOTS="$RUNNER_TEMP/readme" \
+            flutter test test_screens/readme_shots_test.dart --update-goldens)
+          cp website/public/charts/zxscanner-*.svg "$RUNNER_TEMP/readme/"
 
+      - name: Gather ZXScanner's part
+        run: |
+          mkdir -p "$RUNNER_TEMP/part"
+          cp -R zxscanner/build/web "$RUNNER_TEMP/part/zxscanner"
+          cp -R "$RUNNER_TEMP/readme" "$RUNNER_TEMP/part/zxscanner-readme"
+          cp -R "$RUNNER_TEMP/fonts" "$RUNNER_TEMP/part/fonts"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zxscanner
+          path: ${{ runner.temp }}/part
+          retention-days: 1
+
+  site:
+    name: Put the parts together
+    needs: [docs, zx_camera, zxscanner]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: docs
+          path: site
+      - uses: actions/download-artifact@v8
+        with:
+          name: zx_camera
+          path: site/zx_camera
+      - uses: actions/download-artifact@v8
+        with:
+          name: zxscanner
+          path: site
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: website/.vitepress/dist
+          path: site
 
   deploy:
     name: Publish to GitHub Pages
-    needs: build
+    needs: site
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

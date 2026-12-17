@@ -31,8 +31,8 @@ help:
 	@echo "                  and PDFs with the real engine and pdfrx"
 	@echo "make screens      Render the screens into build/screens/ to compare with"
 	@echo "                  the design canvas (real fonts; not kept in git)"
-	@echo "make readme-shots The five screens of the README, where the site serves"
-	@echo "                  them (website/public/zxscanner-shots/; not kept in git)"
+	@echo "make readme-shots The five screens of the README into build/readme/; the"
+	@echo "                  site serves them from its release (not kept in git)"
 	@echo "make generate     The texts from lib/l10n/*.arb and the database code from"
 	@echo "                  its tables, after changing either"
 	@echo "make migrations   After raising schemaVersion: save the new schema into"
@@ -96,7 +96,7 @@ screens:
 	flutter test test_screens --update-goldens
 
 readme-shots:
-	SHOTS="$(CURDIR)/../website/public/zxscanner-shots" \
+	SHOTS="$(CURDIR)/build/readme" \
 		flutter test test_screens/readme_shots_test.dart --update-goldens
 
 generate:

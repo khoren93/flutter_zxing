@@ -40,12 +40,11 @@ tool/node_modules/
 website/node_modules/
 website/.vitepress/cache/
 website/.vitepress/dist/
-# Template screenshots, codes, the READMEs' charts and ZXScanner's screens,
-# rendered by `make site-shots`
+# Template screenshots, codes and the READMEs' charts, rendered by
+# `make site-shots`
 website/public/shots/
 website/public/codes/
 website/public/charts/
-website/public/zxscanner-shots/
 # The font ZXScanner downloads for its PDFs, made by tool/pdf_font.sh
 website/public/fonts/
 

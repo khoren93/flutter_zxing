@@ -7,20 +7,20 @@ Free and open source: no ads, no account, no tracking. Works offline.<br>
 Built on [flutter_zxing](https://pub.dev/packages/flutter_zxing).
 
 <a href="https://play.google.com/store/apps/details?id=com.markosyan.zxscanner"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="72" alt="Get it on Google Play"></a>
-<a href="https://khoren.dev/flutter_zxing/zxscanner/"><img src="https://khoren.dev/flutter_zxing/charts/zxscanner-web-button.svg" height="48" alt="Open in the browser"></a>
+<a href="https://khoren.dev/flutter_zxing/zxscanner/"><img src="https://khoren.dev/flutter_zxing/zxscanner-readme/zxscanner-web-button.svg" height="48" alt="Open in the browser"></a>
 
 <sub>Version 2.0 comes to Google Play soon, then to the App Store, Mac, Windows and Linux.</sub>
 
-<img src="https://khoren.dev/flutter_zxing/zxscanner-shots/scan.png" width="150" alt="Scanning a Wi‑Fi code: the network and Open and Copy under the camera">
-<img src="https://khoren.dev/flutter_zxing/zxscanner-shots/result.png" width="150" alt="A Wi‑Fi network in History: copy the password, show it as a code, edit a copy">
-<img src="https://khoren.dev/flutter_zxing/zxscanner-shots/history.png" width="150" alt="History: links, Wi‑Fi, events, products, contacts and boarding passes, with search and folders">
-<img src="https://khoren.dev/flutter_zxing/zxscanner-shots/create.png" width="150" alt="Create: My codes and twelve kinds of codes to make">
-<img src="https://khoren.dev/flutter_zxing/zxscanner-shots/my-code.png" width="150" alt="A Wi‑Fi code in its own style, full screen, ready to scan">
+<img src="https://khoren.dev/flutter_zxing/zxscanner-readme/scan.png" width="150" alt="Scanning a Wi‑Fi code: the network and Open and Copy under the camera">
+<img src="https://khoren.dev/flutter_zxing/zxscanner-readme/result.png" width="150" alt="A Wi‑Fi network in History: copy the password, show it as a code, edit a copy">
+<img src="https://khoren.dev/flutter_zxing/zxscanner-readme/history.png" width="150" alt="History: links, Wi‑Fi, events, products, contacts and boarding passes, with search and folders">
+<img src="https://khoren.dev/flutter_zxing/zxscanner-readme/create.png" width="150" alt="Create: My codes and twelve kinds of codes to make">
+<img src="https://khoren.dev/flutter_zxing/zxscanner-readme/my-code.png" width="150" alt="A Wi‑Fi code in its own style, full screen, ready to scan">
 
 </div>
 
 <p align="center">
-<img src="https://khoren.dev/flutter_zxing/charts/zxscanner-numbers.svg" width="100%" alt="ZXScanner in numbers: 17 kinds of codes read, more than 20 kinds to create, 7 platforms, 3 languages, no ads or trackers">
+<img src="https://khoren.dev/flutter_zxing/zxscanner-readme/zxscanner-numbers.svg" width="100%" alt="ZXScanner in numbers: 17 kinds of codes read, more than 20 kinds to create, 7 platforms, 3 languages, no ads or trackers">
 </p>
 
 ## What it does

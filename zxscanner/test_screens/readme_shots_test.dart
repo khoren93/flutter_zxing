@@ -3,7 +3,8 @@
 //
 //   SHOTS=/tmp/shots flutter test test_screens/readme_shots_test.dart
 //
-// `make readme-shots` writes them where the site serves them.
+// `make readme-shots` writes them into build/readme/; the site renders them
+// from ZXScanner's release (.github/workflows/pages.yml).
 
 import 'dart:convert';
 import 'dart:io';

@@ -215,9 +215,11 @@ publishes to pub.dev and makes the GitHub release from the CHANGELOG section
 from this computer, and the tag follows.
 
 The site, the web demo and ZXScanner on the web are published by
-`.github/workflows/pages.yml` from a release tag (`v…`, `zx_camera-v…`,
-`zxscanner-v…`), not on every push; a fix of the site between releases goes
-out with "Run workflow" on main.
+`.github/workflows/pages.yml` when a release is tagged (`v…`, `zx_camera-v…`,
+`zxscanner-v…`), not on every push. Each part is built from the newest tag
+of its own project, so a tag changes only its project's part. A fix of the
+documentation between releases goes out with "Run workflow", with `main`
+given for that part.
 
 ## License
 
