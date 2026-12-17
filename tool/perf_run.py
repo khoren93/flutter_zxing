@@ -9,7 +9,7 @@ number with its budget. Budgets are known for the phones they were set on
 
   python3 tool/perf_run.py DEVICE [SCENES]     SCENES: ABM (default), any of
   A (no code), B (a code in the window), M (memory: SOAK=300 s open, then
-  camera open/close cycles)
+  camera open/close cycles, counted after a few that warm the camera up)
 
 QUICK=1 is the check between full runs: each step measured 10 s once instead
 of 20 s twice, the paused scanner 10 s, scenes AB by default; about 5 minutes
@@ -52,6 +52,11 @@ SOAK_STEPS = os.environ.get('SOAK_STEPS', 'L13').split(',')
 # after 15), so Android waits 10 minutes.
 SOAK_WARMUP, HEAP_EVERY, CYCLES = 300, 10, 10
 ANDROID_SOAK_WARMUP = 600
+# Cycles before the cycles are measured. The first openings of the camera
+# keep what the system needs for it once: on a Pixel 4a about 28 MB that the
+# first 10 cycles add and the next 50 do not (2026-12-17), which a count from
+# before them took for a leak.
+CYCLES_WARMUP = 5
 
 # Memory budgets: no growth beyond noise. First estimates (2026-11-23), to
 # tighten with more runs. MB over the soak (last minute against the first),
@@ -305,14 +310,19 @@ def memory(app):
         return st.median(values) if values else 0.0, min(
             h[1] for h in [_heap(app), _heap(app)])
 
+    def cycles(count):
+        for _ in range(count):
+            app.call('ext.diag.ladder', action='step', step='L11')
+            time.sleep(4)
+            app.call('ext.diag.ladder', action='step', step='L0')
+            time.sleep(3)
+
     app.call('ext.diag.ladder', action='step', step='L0')
     time.sleep(5)
+    cycles(CYCLES_WARMUP)
+    time.sleep(10)
     rss_before, heap_before = settled()
-    for _ in range(CYCLES):
-        app.call('ext.diag.ladder', action='step', step='L11')
-        time.sleep(4)
-        app.call('ext.diag.ladder', action='step', step='L0')
-        time.sleep(3)
+    cycles(CYCLES)
     time.sleep(10)
     rss_after, heap_after = settled()
     out.update({
