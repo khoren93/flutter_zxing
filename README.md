@@ -84,7 +84,7 @@ covers both sides and maps its API to ours.
 ## Quick start
 
 ```bash
-flutter pub add flutter_zxing:^5.0.0-beta.1
+flutter pub add flutter_zxing:^5.0.0-beta.2
 ```
 
 ```dart

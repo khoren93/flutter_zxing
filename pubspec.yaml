@@ -1,6 +1,6 @@
 name: flutter_zxing
 description: Scan 32 barcode formats and create 30, QR codes included, on Android, iOS, macOS, Linux, Windows and the web with zxing-cpp. No ML Kit, no Play services.
-version: 5.0.0-beta.1
+version: 5.0.0-beta.2
 homepage: https://khoren.dev/flutter_zxing/
 repository: https://github.com/khoren93/flutter_zxing
 issue_tracker: https://github.com/khoren93/flutter_zxing/issues
@@ -69,7 +69,7 @@ dependencies:
   web: ^1.1.0
   # The camera of 5.0 (its processors read the frames where they are);
   # the `camera` path stays beside it until they are compared.
-  zx_camera: ^0.1.2
+  zx_camera: ^0.1.3
 
 dev_dependencies:
   flutter_lints: ">=4.0.0 <7.0.0"

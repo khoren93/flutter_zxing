@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 5.0.0-beta.2
+
+The second beta of 5.0.0: light-on-dark codes, a scanner that waits out
+another app holding the camera, and fixes of the templates. The README is
+shorter, with the numbers as charts.
 
 ### New
 
@@ -10,6 +14,7 @@
   a code.
 * `ScannerSheetDensity` tells whether the sheets are compact; a sheet of
   your own can follow it with `ScannerSheetDensity.compactOf(context)`.
+* zx_camera 0.1.3.
 
 ### Fixes
 
