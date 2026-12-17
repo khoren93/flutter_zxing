@@ -1,24 +1,20 @@
-import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:zx_camera/zx_camera.dart';
 
 /// Opens where the user turns camera access back on, for the scanner's
-/// "Open Settings" ([BarcodeScanner.onOpenSettings]); `null` where there is
-/// no such place to open (the web, Linux), and the scanner offers "Try
-/// again" instead.
+/// "Open Settings" ([BarcodeScanner.onOpenSettings]): the app's page of the
+/// system's settings on Android and iOS, the camera's privacy page on macOS
+/// and Windows. `null` where there is no such place to open (the web,
+/// Linux), and the scanner offers "Try again" instead.
 VoidCallback? get openCameraSettings {
   if (kIsWeb) {
     return null;
   }
   return switch (defaultTargetPlatform) {
-    TargetPlatform.windows => () => launchUrl(
-      Uri.parse('ms-settings:privacy-webcam'),
-    ),
-    TargetPlatform.macOS => () => AppSettings.openAppSettings(
-      type: AppSettingsType.camera,
-    ),
     TargetPlatform.android ||
-    TargetPlatform.iOS => () => AppSettings.openAppSettings(),
+    TargetPlatform.iOS ||
+    TargetPlatform.macOS ||
+    TargetPlatform.windows => () => ZxCamera.openSettings().ignore(),
     _ => null,
   };
 }
