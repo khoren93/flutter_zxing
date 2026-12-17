@@ -124,9 +124,21 @@ Needs Flutter 3.41 or newer and the camera permission on
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | 7+ | 15+ | Chrome, Edge, Safari 16.4+, Firefox 132+ | 12+ | V4L2, libjpeg | 10+ |
 
-Scanning, reading images and creating codes work on all six. The camera is
-[zx_camera](https://pub.dev/packages/zx_camera): frames stay in native code,
-or in WebAssembly on the web, and only the codes found come to Dart.
+Scanning, reading images and creating codes work on all six.
+
+## Built on and with
+
+- **[zx_camera](https://pub.dev/packages/zx_camera)**
+  ([repository](https://github.com/khoren93/flutter_zxing/tree/main/packages/zx_camera)) is the
+  scanner's camera, from the same authors: frames stay in native code, or in
+  WebAssembly on the web, and only the codes found come to Dart. Use it on its
+  own for OpenCV, machine learning or any work on camera frames.
+- **[zxing-cpp](https://github.com/zxing-cpp/zxing-cpp)** is the engine that
+  reads and writes the codes.
+- **[ZXScanner](https://github.com/khoren93/flutter_zxing/tree/main/zxscanner)** is a free scanner app built
+  with flutter_zxing:
+  [Google Play](https://play.google.com/store/apps/details?id=com.markosyan.zxscanner)
+  · [in the browser](https://khoren.dev/flutter_zxing/zxscanner/).
 
 ## Upgrading
 

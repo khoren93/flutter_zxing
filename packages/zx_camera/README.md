@@ -96,6 +96,13 @@ need a camera usage line in `Info.plist`, and Linux needs libjpeg:
 Photos come in 0.2, video recording later.
 [What each platform can do](https://khoren.dev/flutter_zxing/zx_camera/guide/platforms).
 
+## Used by
+
+- **[flutter_zxing](https://pub.dev/packages/flutter_zxing)**
+  ([repository](https://github.com/khoren93/flutter_zxing)): QR code and barcode scanning
+  for Flutter. Its scanner runs on zx_camera and reads every frame in native
+  code.
+
 ## Documentation
 
 | | |

@@ -3,7 +3,8 @@
 # ZXScanner
 
 **Scan and make QR codes and barcodes.**<br>
-Free and open source: no ads, no account, no tracking. Works offline.
+Free and open source: no ads, no account, no tracking. Works offline.<br>
+Built on [flutter_zxing](https://pub.dev/packages/flutter_zxing).
 
 <a href="https://play.google.com/store/apps/details?id=com.markosyan.zxscanner"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="72" alt="Get it on Google Play"></a>
 <a href="https://khoren.dev/flutter_zxing/zxscanner/"><img src="https://khoren.dev/flutter_zxing/charts/zxscanner-web-button.svg" height="48" alt="Open in the browser"></a>
@@ -46,7 +47,14 @@ you turn them on, and each sends only what it looks up. Every detail:
 
 ## Built with
 
-ZXScanner is built on [flutter_zxing](https://pub.dev/packages/flutter_zxing)
-and the [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) engine, under the
-MIT License. To build it, check it and package it, see
+- **[flutter_zxing](https://pub.dev/packages/flutter_zxing)**
+  ([repository](https://github.com/khoren93/flutter_zxing)): the scanner, the reading of
+  photos and PDFs, what a code holds, and the codes it makes.
+- **[zx_camera](https://pub.dev/packages/zx_camera)**
+  ([repository](https://github.com/khoren93/flutter_zxing/tree/main/packages/zx_camera)): the
+  camera under flutter_zxing's scanner.
+- **[zxing-cpp](https://github.com/zxing-cpp/zxing-cpp)**: the engine that
+  reads and writes the codes.
+
+ZXScanner is open source under the MIT License. To build it, check it and package it, see
 [DEVELOPMENT.md](DEVELOPMENT.md).
