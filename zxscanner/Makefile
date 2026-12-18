@@ -6,7 +6,7 @@
 .DEFAULT_GOAL := help
 
 .PHONY: help check generated test integration screens readme-shots generate migrations web-db web-engine web-check web-pwa-check \
-	icons devices run run-web build-android build-ios build-macos build-web \
+	icons devices run run-web build-android build-aab build-ios build-macos build-web \
 	build-windows build-linux msix flatpak snap
 
 DEVICE ?=
@@ -54,6 +54,8 @@ help:
 	@echo "make build-<platform>"
 	@echo "                  Build for android (APK), ios (unsigned), macos, web,"
 	@echo "                  windows or linux"
+	@echo "make build-aab    The bundle for Google Play, signed with the upload key"
+	@echo "                  (ZXS_ANDROID_KEY_PROPERTIES = path of its key.properties)"
 	@echo ""
 	@echo "make msix         The Windows package with its tiles, on Windows (ARGS=--store"
 	@echo "                  for the Microsoft Store)"
@@ -140,6 +142,12 @@ BUILD_MODE = --$(if $(filter command line,$(origin MODE)),$(MODE),release)
 
 build-android:
 	flutter build apk $(BUILD_MODE) $(ARGS)
+
+# The bundle for Google Play, signed with the upload key that
+# ZXS_ANDROID_KEY_PROPERTIES names (see android/app/build.gradle.kts).
+build-aab:
+	@test -n "$$ZXS_ANDROID_KEY_PROPERTIES" || { echo "Set ZXS_ANDROID_KEY_PROPERTIES to the upload key's key.properties"; exit 1; }
+	flutter build appbundle $(BUILD_MODE) $(ARGS)
 
 build-ios:
 	flutter build ios --no-codesign $(BUILD_MODE) $(ARGS)

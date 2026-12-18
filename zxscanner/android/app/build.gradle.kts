@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The upload key stays outside the repository: ZXS_ANDROID_KEY_PROPERTIES names
+// its key.properties (storePassword, keyPassword, keyAlias, storeFile; a
+// relative storeFile is read from the folder of that file). Without it a
+// release build is signed with the debug key, so `flutter run --release` works.
+val uploadKeyProperties = System.getenv("ZXS_ANDROID_KEY_PROPERTIES")
+    ?.takeIf { it.isNotBlank() }
+    ?.let { file(it) }
 
 android {
     namespace = "com.markosyan.zxscanner"
@@ -29,11 +39,23 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (uploadKeyProperties != null) {
+            create("upload") {
+                val properties = Properties().apply {
+                    uploadKeyProperties.inputStream().use { load(it) }
+                }
+                keyAlias = properties.getProperty("keyAlias")
+                keyPassword = properties.getProperty("keyPassword")
+                storePassword = properties.getProperty("storePassword")
+                storeFile = uploadKeyProperties.parentFile.resolve(properties.getProperty("storeFile"))
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }
     }
 }
