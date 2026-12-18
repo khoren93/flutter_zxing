@@ -18,10 +18,10 @@ import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import 'settings_scaffold.dart';
 
-/// The app's privacy policy. It lives with the source code until the
-/// project's site publishes it.
+/// The app's privacy policy on the project's site, which shows
+/// PRIVACY_POLICY.md of the source code.
 final Uri privacyPolicyUrl = Uri.parse(
-  'https://github.com/khoren93/flutter_zxing/blob/main/zxscanner/PRIVACY_POLICY.md',
+  'https://khoren.dev/flutter_zxing/zxscanner-privacy',
 );
 
 /// Settings › About (board ZxsSettingsAbout): the mark, the version, what

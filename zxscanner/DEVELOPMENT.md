@@ -5,7 +5,7 @@ is and does: [README.md](README.md).
 
 The store listings (name, subtitle, descriptions, keywords, release notes) are in `store/<language>/`; `tool/check_store_texts.py` checks their length limits and runs in `make check`.
 
-The privacy policy is [PRIVACY_POLICY.md](PRIVACY_POLICY.md); the About page links to it. A change that sends anything new must update the policy first.
+The privacy policy is [PRIVACY_POLICY.md](PRIVACY_POLICY.md). The project's site shows it at https://khoren.dev/flutter_zxing/zxscanner-privacy (`website/zxscanner-privacy.md` includes the file), and the About page, the store texts and the Google sign-in screen link there. A change that sends anything new must update the policy first.
 
 ## Architecture
 
