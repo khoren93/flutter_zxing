@@ -55,7 +55,9 @@ help:
 	@echo "                  Build for android (APK), ios (unsigned), macos, web,"
 	@echo "                  windows or linux"
 	@echo "make build-aab    The bundle for Google Play, signed with the upload key"
-	@echo "                  (ZXS_ANDROID_KEY_PROPERTIES = path of its key.properties)"
+	@echo "                  (ZXS_ANDROID_KEY_PROPERTIES = path of its key.properties;"
+	@echo "                  ZXS_GOOGLE_WEB_CLIENT_JSON = the Web OAuth client's JSON,"
+	@echo "                  for sync with Google Drive)"
 	@echo ""
 	@echo "make msix         The Windows package with its tiles, on Windows (ARGS=--store"
 	@echo "                  for the Microsoft Store)"
@@ -140,14 +142,20 @@ run-web: web-db web-engine
 # Builds are release unless MODE is given on the command line.
 BUILD_MODE = --$(if $(filter command line,$(origin MODE)),$(MODE),release)
 
+# Sync with Google Drive on Android and the web needs the id of the "Web
+# application" OAuth client: ZXS_GOOGLE_WEB_CLIENT_JSON names the JSON file
+# Google Cloud gives for it, kept outside the repository. Only its client_id
+# goes into the build.
+GOOGLE_DEFINES = $(if $(ZXS_GOOGLE_WEB_CLIENT_JSON),--dart-define=ZXS_GOOGLE_CLIENT_ID_WEB=$(shell python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["web"]["client_id"])' "$(ZXS_GOOGLE_WEB_CLIENT_JSON)"))
+
 build-android:
-	flutter build apk $(BUILD_MODE) $(ARGS)
+	flutter build apk $(BUILD_MODE) $(GOOGLE_DEFINES) $(ARGS)
 
 # The bundle for Google Play, signed with the upload key that
 # ZXS_ANDROID_KEY_PROPERTIES names (see android/app/build.gradle.kts).
 build-aab:
 	@test -n "$$ZXS_ANDROID_KEY_PROPERTIES" || { echo "Set ZXS_ANDROID_KEY_PROPERTIES to the upload key's key.properties"; exit 1; }
-	flutter build appbundle $(BUILD_MODE) $(ARGS)
+	flutter build appbundle $(BUILD_MODE) $(GOOGLE_DEFINES) $(ARGS)
 
 build-ios:
 	flutter build ios --no-codesign $(BUILD_MODE) $(ARGS)
