@@ -1551,10 +1551,23 @@ Future<void> showResultCode(BuildContext context, ResultCode code) {
   final CodeSpec? made = row != null && row.origin == CodeOrigin.created
       ? specOfRow(row)
       : null;
+  // A scanned matrix code is shown by the modules that were read (kept in
+  // History with its picture), so it is the same picture, mask and all;
+  // encoded again, one text can make another picture. Without them it is
+  // encoded with the error correction and version that were read.
+  final BarcodeSymbol? scanned =
+      made == null && b.format != BarcodeFormat.maxiCode ? b.symbol : null;
+  final bool sameFormat = format == b.format;
   final BarcodeWriter writer = BarcodeWriter(
     format,
     gs1: b.contentType == BarcodeContentType.gs1,
-    errorCorrection: format.hasErrorCorrection ? made?.errorCorrection : null,
+    errorCorrection: format.hasErrorCorrection
+        ? made?.errorCorrection ??
+              (sameFormat ? _qrErrorCorrection(b.ecLevel) : null)
+        : null,
+    version: made == null && sameFormat && format == BarcodeFormat.qrCode
+        ? int.tryParse(b.version ?? '')
+        : null,
   );
   final BarcodeStyle style = row != null && row.origin == CodeOrigin.created
       ? CodeDesign.decode(row.design).toStyle()
@@ -1588,7 +1601,9 @@ Future<void> showResultCode(BuildContext context, ResultCode code) {
                 ),
                 child: AspectRatio(
                   aspectRatio: format.isLinear ? 2 : 1,
-                  child: b.contentType == BarcodeContentType.binary
+                  child: scanned != null
+                      ? BarcodeView.symbol(scanned, semanticLabel: kind)
+                      : b.contentType == BarcodeContentType.binary
                       ? BarcodeView.bytes(
                           b.bytes,
                           writer: writer,
@@ -1618,6 +1633,16 @@ Future<void> showResultCode(BuildContext context, ResultCode code) {
     },
   );
 }
+
+/// The error correction a QR, Micro QR or rMQR code was read with (`L`,
+/// `M`, `Q`, `H`); `null` for other levels.
+ErrorCorrection? _qrErrorCorrection(String? level) => switch (level) {
+  'L' => ErrorCorrection.low,
+  'M' => ErrorCorrection.medium,
+  'Q' => ErrorCorrection.quartile,
+  'H' => ErrorCorrection.high,
+  _ => null,
+};
 
 /// The code [id] of History on its page; says so once it is deleted.
 class StoredResultView extends ConsumerWidget {

@@ -1,9 +1,10 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
-import 'package:material_ui/material_ui.dart' show SnackBar;
+import 'package:material_ui/material_ui.dart' show Dialog, SnackBar;
 import 'package:zxscanner/data/db/database.dart';
 import 'package:zxscanner/features/result/result_code.dart';
 import 'package:zxscanner/features/result/result_view.dart';
@@ -794,5 +795,55 @@ void main() {
       tester.widget<BarcodeView>(find.byType(BarcodeView)).style,
       BarcodeStyle.classic,
     );
+  });
+  testWidgets('Show as code draws a scanned code by the modules read', (
+    WidgetTester tester,
+  ) async {
+    final BarcodeSymbol modules = BarcodeSymbol(
+      format: BarcodeFormat.qrCode,
+      width: 21,
+      height: 21,
+      modules: Uint8List(21 * 21)..[0] = 1,
+    );
+    final Barcode read = code('https://example.com');
+    await pumpResult(
+      tester,
+      ResultCode.read(
+        Barcode(
+          format: read.format,
+          text: read.text,
+          bytes: read.bytes,
+          contentType: read.contentType,
+          position: read.position,
+          symbologyIdentifier: read.symbologyIdentifier,
+          symbol: modules,
+        ),
+      ),
+    );
+    await tester.tap(find.bySemanticsLabel('Show as code').first);
+    await tester.pumpAndSettle();
+    final BarcodeView view = tester.widget<BarcodeView>(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(BarcodeView),
+      ),
+    );
+    expect(view.symbol, same(modules));
+  });
+
+  testWidgets('Show as code without modules keeps the read correction', (
+    WidgetTester tester,
+  ) async {
+    await pumpResult(
+      tester,
+      ResultCode.read(code('https://example.com', version: '3', ecLevel: 'H')),
+    );
+    await tester.tap(find.bySemanticsLabel('Show as code').first);
+    await tester.pumpAndSettle();
+    final BarcodeWriter writer = tester
+        .widget<BarcodeView>(find.byType(BarcodeView))
+        .writer!;
+    expect(writer.errorCorrection, ErrorCorrection.high);
+    expect(writer.version, 3);
   });
 }
