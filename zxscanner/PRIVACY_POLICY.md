@@ -1,6 +1,6 @@
 # ZXScanner privacy policy
 
-Last updated: 12 December 2026
+Last updated: 18 December 2026
 
 ZXScanner is a free, open-source barcode and QR code scanner and generator. It runs on iPhone, iPad, Android, macOS, Windows, Linux and in web browsers. Its source code is public at <https://github.com/khoren93/flutter_zxing/tree/main/zxscanner>, so anyone can check what this policy says.
 
@@ -64,7 +64,7 @@ The short-link check asks only for headers: it does not load the page, and it se
 
 Sync keeps History on your devices through cloud storage of your own. It does not pass through any server of ZXScanner's.
 
-- **Google Drive:** ZXScanner asks Google only for access to its own hidden app folder in your Drive (the `drive.appdata` permission). It cannot see your other files. Google tells the app the address of the account you sign in with, which is shown on the Sync page and kept on the device. On macOS, Windows and Linux the sign-in token is kept in the system's secure store (the Keychain, Windows data protection, the Secret Service keyring), never in the app's database or its exports. [Google privacy policy](https://policies.google.com/privacy).
+- **Google Drive:** ZXScanner asks Google only for access to its own hidden app folder in your Drive (the `drive.appdata` permission). It cannot see your other files. Google tells the app the address of the account you sign in with, which is shown on the Sync page and kept on the device. On macOS, Windows and Linux the sign-in token is kept in the system's secure store (the Keychain, Windows data protection, the Secret Service keyring), never in the app's database or its exports. ZXScanner's use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. [Google privacy policy](https://policies.google.com/privacy).
 - **iCloud** (iPhone, iPad and Mac, where offered): the data goes to ZXScanner's own space in your iCloud. [Apple privacy policy](https://www.apple.com/legal/privacy/).
 
 What is synced: your codes with their contents, notes, folders, tags, favourites, places and pictures (if any), My codes, code styles (with their logos) and check-ins. Each sync file is named with the device's random id and its kind of system (such as `ios` or `web`), so the Sync page can list your devices. The files are not encrypted by ZXScanner beyond what Google and Apple apply to your storage. Settings are not synced.
