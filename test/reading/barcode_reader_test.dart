@@ -11,12 +11,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
 
 /// A grayscale PNG of [width] x [height] pixels, all [gray]; [header] only
-/// writes the header, the pixels are left out.
+/// writes the header, the pixels are left out; [extra] bytes of data follow the
+/// pixels.
 Uint8List _grayPng(
   int width,
   int height, {
   int gray = 255,
   bool header = false,
+  int extra = 0,
 }) {
   final BytesBuilder png = BytesBuilder()
     ..add(<int>[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
@@ -44,7 +46,7 @@ Uint8List _grayPng(
     8, 0, 0, 0, 0, // 8-bit gray, deflate, no filter, no interlace
   ]);
   if (!header) {
-    final Uint8List rows = Uint8List((width + 1) * height);
+    final Uint8List rows = Uint8List((width + 1) * height + extra);
     for (int y = 0; y < height; y++) {
       rows.fillRange(y * (width + 1) + 1, (y + 1) * (width + 1), gray);
     }
@@ -52,6 +54,32 @@ Uint8List _grayPng(
   }
   chunk('IEND', const <int>[]);
   return png.takeBytes();
+}
+
+/// A 24-bit BMP of [width] x [height] pixels stored from top to bottom, which
+/// a BMP writes as a negative height; [gray] has a byte per pixel, without it
+/// the pixels are left out.
+Uint8List _topDownBmp(int width, int height, [Uint8List? gray]) {
+  final int stride = (width * 3 + 3) & ~3;
+  final Uint8List bmp = Uint8List(54 + (gray == null ? 0 : stride * height));
+  ByteData.sublistView(bmp)
+    ..setUint16(0, 0x424D) // BM
+    ..setUint32(2, bmp.length, Endian.little)
+    ..setUint32(10, 54, Endian.little)
+    ..setUint32(14, 40, Endian.little)
+    ..setInt32(18, width, Endian.little)
+    ..setInt32(22, -height, Endian.little)
+    ..setUint16(26, 1, Endian.little)
+    ..setUint16(28, 24, Endian.little);
+  if (gray != null) {
+    for (int y = 0; y < height; y++) {
+      for (int x = 0; x < width; x++) {
+        final int pixel = 54 + y * stride + 3 * x;
+        bmp.fillRange(pixel, pixel + 3, gray[y * width + x]);
+      }
+    }
+  }
+  return bmp;
 }
 
 /// zxing-cpp's samples, from the submodule the engine is built from.
@@ -391,6 +419,49 @@ void main() {
         reader.readAll(_grayPng(65536, 1)),
         throwsA(isA<ImageDecodeException>()),
       );
+    });
+
+    test('a BMP stored from top to bottom throws too', () async {
+      await expectLater(
+        reader.read(_topDownBmp(20000, 20000)),
+        throwsA(
+          isA<ImageDecodeException>().having(
+            (ImageDecodeException e) => e.message,
+            'message',
+            startsWith('Image too large: 20000 x 20000 pixels'),
+          ),
+        ),
+      );
+    });
+
+    test('a BMP stored from top to bottom within the limit is read', () async {
+      final BarcodeSymbol symbol = await const BarcodeWriter(
+        BarcodeFormat.dataMatrix,
+      ).encode('top-down');
+      final BarcodeImage image = await symbol.toImage(moduleSize: 5);
+      final Uint8List bmp = _topDownBmp(
+        image.width,
+        image.height,
+        image.pixels,
+      );
+      expect((await reader.read(bmp))?.text, 'top-down');
+    });
+
+    test('a PNG with far more data than its pixels throws', () async {
+      await expectLater(
+        reader.read(_grayPng(1, 1, extra: 50000000)),
+        throwsA(
+          isA<ImageDecodeException>().having(
+            (ImageDecodeException e) => e.message,
+            'message',
+            startsWith('Image too large: the file holds more data'),
+          ),
+        ),
+      );
+    });
+
+    test('a PNG with a little data after its pixels is read', () async {
+      expect(await reader.read(_grayPng(100, 100, extra: 1000)), isNull);
     });
   });
 }

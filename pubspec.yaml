@@ -45,7 +45,9 @@ dependencies:
   flutter:
     sdk: flutter
   hooks: ">=2.0.2 <3.0.0"
-  image: ^4.1.0
+  # 4.13.0 and later: older ones can fill gigabytes of memory from a small
+  # crafted file.
+  image: ^4.13.0
   image_picker: ^1.0.0
   # Plurals and dates of the scanner's texts (ScannerLocalizations).
   # flutter_localizations, which apps use next to it, pins intl: 0.20.2 on

@@ -274,6 +274,82 @@ void main() {
     },
   );
 
+  group('a file read with package:image', () {
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('zx_native_test'));
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    Future<Code> read(String name, List<int> bytes) =>
+        zx.readBarcodeImagePathString(
+          (File('${dir.path}/$name')..writeAsBytesSync(bytes)).path,
+          DecodeParams(),
+        );
+
+    test('is not decoded if its image is too large', () async {
+      // The header of a TGA file of 20000 x 20000 pixels and one run of white
+      // pixels.
+      final Uint8List tga = Uint8List(22)
+        ..[2] = 10
+        ..[16] = 24
+        ..[17] = 0x20
+        ..fillRange(18, 22, 255);
+      ByteData.sublistView(tga)
+        ..setUint16(12, 20000, Endian.little)
+        ..setUint16(14, 20000, Endian.little);
+      final Code code = await read('large.tga', tga);
+      expect(code.error, contains('Image too large: 20000 x 20000 pixels'));
+      final Codes codes = await zx.readBarcodesImagePathString(
+        '${dir.path}/large.tga',
+        DecodeParams(),
+      );
+      expect(codes.error, contains('Image too large'));
+    });
+
+    test('is not called too large if it is no image', () async {
+      // Its bytes 12 to 16 look like the size and the depth of a TGA file.
+      final Code code = await read(
+        'letter.txt',
+        'This is a letter to you, not an image.'.codeUnits,
+      );
+      expect(code.error, contains('Cannot decode image'));
+    });
+
+    test('is read from its first page only', () async {
+      final Encode qr = _qr('first page');
+      final Uint8List page = imglib.encodeTiff(
+        imglib.Image.fromBytes(
+          width: qr.width!,
+          height: qr.height!,
+          bytes: Uint8List.fromList(qr.data!).buffer,
+          numChannels: 1,
+        ),
+      );
+      // A second page, a copy of the first that says it has 20000 x 20000
+      // pixels, in the byte order of the file.
+      final Endian order = page[0] == 0x49 ? Endian.little : Endian.big;
+      final int start = ByteData.sublistView(page).getUint32(4, order);
+      final Uint8List tiff = Uint8List.fromList(<int>[
+        ...page,
+        ...page.sublist(start),
+      ]);
+      final ByteData data = ByteData.sublistView(tiff);
+      final int tags = data.getUint16(start, order);
+      data.setUint32(start + 2 + 12 * tags, page.length, order);
+      for (int i = 0; i < tags; i++) {
+        final int tag = page.length + 2 + 12 * i;
+        // ImageWidth and ImageLength, as 32-bit numbers.
+        if (<int>[256, 257].contains(data.getUint16(tag, order))) {
+          data
+            ..setUint16(tag + 2, 4, order)
+            ..setUint32(tag + 8, 20000, order);
+        }
+      }
+      expect(imglib.TiffDecoder().startDecode(tiff)?.numFrames, 2);
+      final Code code = await read('pages.tiff', tiff);
+      expect(code.text, 'first page', reason: code.error);
+    });
+  });
+
   test('the synchronous calls work on other isolates', () async {
     final String? text = await Isolate.run(() {
       final Encode qr = zx.encodeBarcode(

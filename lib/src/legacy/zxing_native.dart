@@ -440,22 +440,49 @@ final class _EncodedImage {
 
 PixelBuffer? _decodeWithImagePackage(Uint8List bytes) {
   try {
-    final imglib.Image? image = imglib.decodeImage(bytes);
+    // For the decoders that read pixels with the header (EXR). Only this
+    // isolate's: an app's own setting stays as it is.
+    imglib.Decoder.defaultMaxPixels = fzxMaxImagePixels;
+    final imglib.Decoder? decoder = imglib.findDecoderForData(bytes);
+    final imglib.DecodeInfo? info = decoder?.startDecode(bytes);
+    if (decoder == null || info == null) {
+      return null;
+    }
+    // TGA has no signature, so a text file can pass for one: only the types
+    // package:image decodes have a size to check.
+    if (info is imglib.TgaInfo && !_tgaTypes.contains(info.imageType)) {
+      return null;
+    }
+    checkImageSize(info.width, info.height);
+    // The first page only: the others are not read.
+    final imglib.Image? image = decoder.decodeFrame(0);
     if (image == null) {
       return null;
     }
+    // Again, for a picture larger than its header says (ICO).
+    checkImageSize(image.width, image.height);
     return PixelBuffer(
       rgbBytes(image),
       width: image.width,
       height: image.height,
       layout: PixelLayout.rgb,
     );
+  } on ImageDecodeException {
+    rethrow;
   } on Object {
     // A truncated or corrupt file can make a decoder throw rather than
     // decline.
     return null;
   }
 }
+
+/// The TGA types package:image decodes.
+const Set<imglib.TgaImageType> _tgaTypes = <imglib.TgaImageType>{
+  imglib.TgaImageType.palette,
+  imglib.TgaImageType.rgb,
+  imglib.TgaImageType.paletteRle,
+  imglib.TgaImageType.rgbRle,
+};
 
 /// fzx on the calling isolate, for the synchronous 3.x calls.
 final _SyncEngine _syncEngine = _SyncEngine();
