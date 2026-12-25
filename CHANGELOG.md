@@ -10,6 +10,15 @@
   (10^30 raw = 1 XNO, divided as text). A `switch` over `CryptoCurrency`
   needs a case for it, or a `default`.
 
+### Fixes
+
+* A small crafted BMP or PNG file, or a TIFF, TGA or other file read by the
+  3.x `readBarcodeImage...` and `readBarcodesImage...` calls, can no longer
+  take gigabytes of memory: they are held to the size limit for images, 128
+  megapixels and 65535 pixels a side.
+* The 3.x calls read the first page only of a file with several.
+* `image` 4.13.0 or later is required.
+
 ## 5.0.0-beta.2
 
 The second beta of 5.0.0: light-on-dark codes, a scanner that waits out

@@ -44,6 +44,31 @@
 #include "WriteBarcode.h"
 #endif
 
+#include <cstddef>
+#include <cstdlib>
+
+// How much stb_image may grow a buffer to while fzx_read_file decodes.
+// stb_image inflates all the data of a PNG, whatever size its header
+// states: a file of a few kilobytes that says 1 x 1 can fill gigabytes.
+struct GrowLimit
+{
+	size_t bytes = SIZE_MAX;
+	bool exceeded = false;
+};
+static thread_local GrowLimit growLimit;
+
+static void* limitedRealloc(void* p, size_t size)
+{
+	if (size > growLimit.bytes) {
+		growLimit.exceeded = true;
+		return nullptr;
+	}
+	return std::realloc(p, size);
+}
+
+#define STBI_MALLOC(size) std::malloc(size)
+#define STBI_REALLOC(p, size) limitedRealloc(p, size)
+#define STBI_FREE(p) std::free(p)
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_STATIC
 #define STBI_NO_STDIO
@@ -541,15 +566,30 @@ int fzx_read_file(fzx_ctx* ctx, const uint8_t* data, int size, const char* forma
 		int w = 0, h = 0, channels = 0;
 		if (!stbi_info_from_memory(data, size, &w, &h, &channels))
 			return fail(ctx, FZX_ERR_IMAGE, std::string("Cannot decode image: ") + stbi_failure_reason());
-		if (w > FZX_MAX_IMAGE_SIDE || h > FZX_MAX_IMAGE_SIDE || static_cast<int64_t>(w) * h > FZX_MAX_IMAGE_PIXELS)
+		// Without the signs: a BMP stored from top to bottom has a negative
+		// height.
+		const int64_t width = std::abs(static_cast<int64_t>(w));
+		const int64_t height = std::abs(static_cast<int64_t>(h));
+		if (width > FZX_MAX_IMAGE_SIDE || height > FZX_MAX_IMAGE_SIDE || width * height > FZX_MAX_IMAGE_PIXELS)
 			return fail(ctx, FZX_ERR_IMAGE,
-						"Image too large: " + std::to_string(w) + " x " + std::to_string(h)
+						"Image too large: " + std::to_string(width) + " x " + std::to_string(height)
 							+ " pixels, at most 128 megapixels and 65535 pixels a side are read");
 		// With alpha, as gray and alpha to put on white; stb_image would
 		// drop the alpha.
 		const bool alpha = (channels == 2 || channels == 4) && !(flags & FZX_IGNORE_ALPHA);
+		// Twice what the pixels can take (16 bits a channel, a filter byte a
+		// row), as interlaced rows take more and stb_image doubles its buffer;
+		// and twice the file, whose compressed data is put together first.
+		const int64_t rows = (width * channels * 2 + 1) * height;
+		growLimit = {static_cast<size_t>(std::min<int64_t>(2 * std::max<int64_t>(rows, size) + 65536, SIZE_MAX / 2)), false};
 		std::unique_ptr<stbi_uc, void (*)(void*)> pixels(
 			stbi_load_from_memory(data, size, &w, &h, &channels, alpha ? 2 : 1), stbi_image_free);
+		const bool exceeded = growLimit.exceeded;
+		growLimit = {};
+		if (!pixels && exceeded)
+			return fail(ctx, FZX_ERR_IMAGE,
+						"Image too large: the file holds more data than its " + std::to_string(width) + " x "
+							+ std::to_string(height) + " pixels");
 		if (!pixels)
 			return fail(ctx, FZX_ERR_IMAGE, std::string("Cannot decode image: ") + stbi_failure_reason());
 		if (alpha) {
