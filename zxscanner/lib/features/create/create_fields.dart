@@ -96,7 +96,9 @@ bool _isService(Map<String, String> v) => v['linkTo'] == 'service';
 bool _isWebsite(Map<String, String> v) => !_isService(v);
 
 bool _cryptoWithText(Map<String, String> v) =>
-    v['currency'] == 'bitcoin' || v['currency'] == 'litecoin';
+    v['currency'] == 'bitcoin' ||
+    v['currency'] == 'litecoin' ||
+    v['currency'] == 'nano';
 
 /// The label of the service's value: a phone number, a user name…
 String serviceValueLabel(AppLocalizations l, LinkService service) =>
@@ -709,6 +711,7 @@ String _cryptoName(CryptoCurrency c) => switch (c) {
   CryptoCurrency.bitcoin => 'Bitcoin',
   CryptoCurrency.ethereum => 'Ethereum',
   CryptoCurrency.litecoin => 'Litecoin',
+  CryptoCurrency.nano => 'Nano',
   CryptoCurrency.lightning => 'Lightning',
 };
 

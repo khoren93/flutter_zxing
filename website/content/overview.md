@@ -58,7 +58,7 @@ codes that others issue (airlines, states, device makers); their
 | `GeoContent` | latitude, longitude, altitude, search | `geo:` | yes |
 | `OtpContent` | secret, account, issuer, TOTP or HOTP, algorithm, digits, period, counter | `otpauth://totp/…` | yes |
 | `EsimContent` | SM-DP+ address, Matching ID, OID, confirmation code | `LPA:1$…` | yes |
-| `CryptoContent` | network, address, `amount` in coins, `value` as written (wei), label, message, chain id | `bitcoin:`, `litecoin:`, `ethereum:`, `lightning:` | yes |
+| `CryptoContent` | network, address, `amount` in coins, `value` as written (wei, raw), label, message, chain id | `bitcoin:`, `litecoin:`, `ethereum:`, `nano:`, `lightning:` | yes |
 | `Gs1Content` | Application Identifiers and values; `gtin` and its `country`, `sscc`, `contentsGtin`, `count`, `batch`, `serial`, `expiryDate`, `bestBeforeDate` | GS1 element strings | yes, with `encodeContent` or `gs1: true` |
 | `BinaryContent` | bytes | binary | with `encodeContent` or `BarcodeView.bytes` |
 | `PaymentContent` | payee, account, amount, currency, reference; a kind per standard | see [Payments](./payments) | yes |

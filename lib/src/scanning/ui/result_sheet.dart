@@ -977,6 +977,7 @@ final class _Summary {
     CryptoCurrency.bitcoin => 'Bitcoin',
     CryptoCurrency.ethereum => 'Ethereum',
     CryptoCurrency.litecoin => 'Litecoin',
+    CryptoCurrency.nano => 'Nano',
     CryptoCurrency.lightning => 'Lightning',
   };
 

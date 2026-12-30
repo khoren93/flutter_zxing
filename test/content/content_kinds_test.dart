@@ -315,6 +315,115 @@ void main() {
       );
     });
 
+    test('the Nano URI example, the amount in raw', () {
+      const String address =
+          'nano_3wm37qz19zhei7nzscjcopbrbnnachs4p1gnwo5oroi3qonw6inwgoeuufdp';
+      expect(
+        _parse(
+          'nano:$address?amount=1000&label=Developers%20Fund'
+          '&message=Donate%20Now',
+        ),
+        const CryptoContent(
+          currency: CryptoCurrency.nano,
+          address: address,
+          amount: '0.000000000000000000000000001',
+          value: '1000',
+          label: 'Developers Fund',
+          message: 'Donate Now',
+        ),
+      );
+      String? xno(String raw) =>
+          (_parse('nano:$address?amount=$raw') as CryptoContent).amount;
+      expect(xno('1000000000000000000000000000000'), '1');
+      expect(xno('1500000000000000000000000000000'), '1.5');
+      expect(xno('133248297000000000000000000000000000000'), '133248297');
+      expect(xno('0'), '0');
+      expect(
+        (_parse('NANO:${address.toUpperCase()}') as CryptoContent).currency,
+        CryptoCurrency.nano,
+      );
+      expect(
+        (_parse('nano:xrb_${address.substring(5)}') as CryptoContent).address,
+        'xrb_${address.substring(5)}',
+      );
+      // Not a Nano address, or an amount that is not whole raw: text.
+      expect(_parse('nano:nano_1234'), isA<TextContent>());
+      expect(_parse('nano:${address}0'), isA<TextContent>());
+      expect(_parse('nano:$address?amount=1.5'), isA<TextContent>());
+      expect(_parse('nano:$address?amount=${'1' * 40}'), isA<TextContent>());
+    });
+
+    test('Nano builds the amount in raw, or the value as written', () {
+      const String address =
+          'nano_3wm37qz19zhei7nzscjcopbrbnnachs4p1gnwo5oroi3qonw6inwgoeuufdp';
+      expect(
+        const CryptoContent(
+          currency: CryptoCurrency.nano,
+          address: address,
+          amount: '1.5',
+          label: 'Café & co',
+        ).toPayload(),
+        'nano:$address?amount=1500000000000000000000000000000'
+        '&label=Caf%C3%A9%20%26%20co',
+      );
+      expect(
+        const CryptoContent(
+          currency: CryptoCurrency.nano,
+          address: address,
+          value: '1000',
+        ).toPayload(),
+        'nano:$address?amount=1000',
+      );
+      expect(
+        const CryptoContent(
+          currency: CryptoCurrency.nano,
+          address: address,
+        ).toPayload(),
+        'nano:$address',
+      );
+      expect(
+        const CryptoContent(
+          currency: CryptoCurrency.nano,
+          address: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',
+        ).validate(),
+        _issue('address'),
+      );
+      expect(
+        CryptoContent(
+          currency: CryptoCurrency.nano,
+          address: address,
+          amount: '0.${'0' * 30}1',
+        ).validate(),
+        _issue('amount'),
+      );
+      expect(
+        const CryptoContent(
+          currency: CryptoCurrency.nano,
+          address: address,
+          value: '1.5',
+        ).validate(),
+        _issue('value'),
+      );
+      expect(
+        const CryptoContent(
+          currency: CryptoCurrency.nano,
+          address: address,
+          amount: '2',
+          value: '1000000000000000000000000000000',
+        ).validate(),
+        _issue('value'),
+      );
+      expect(
+        const CryptoContent(
+          currency: CryptoCurrency.nano,
+          address: address,
+          amount: '1',
+          value: '1000000000000000000000000000000',
+        ).validate(),
+        isEmpty,
+      );
+    });
+
     test('Lightning invoices, bare and with the scheme', () {
       const String invoice =
           'lnbc2500u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4jsxqzpuaztrnwngzn3kdzw5hydlzf03qdgm2hdq27cqv3agm2awhz5se903vruatfhq77w3ls4evs3ch9zw97j25emudupq63nyw24cg27h2rspfj9srp';
@@ -348,6 +457,17 @@ void main() {
           amount: '1.5',
           value: '1500000000000000000',
           chainId: 1,
+        ),
+      );
+      _roundTrips(
+        const CryptoContent(
+          currency: CryptoCurrency.nano,
+          address:
+              'nano_3wm37qz19zhei7nzscjcopbrbnnachs4p1gnwo5oroi3qonw6inwgoeuufdp',
+          amount: '0.5',
+          value: '500000000000000000000000000000',
+          label: 'Café & co',
+          message: 'Order #12',
         ),
       );
     });

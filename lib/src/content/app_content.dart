@@ -198,6 +198,17 @@ List<ContentIssue> validateEsim(EsimContent c) => <ContentIssue>[
 
 final RegExp _coins = RegExp(r'^\d+(\.\d{1,8})?$');
 final RegExp _ether = RegExp(r'^\d+(\.\d{1,18})?$');
+final RegExp _xno = RegExp(r'^\d+(\.\d{1,30})?$');
+
+/// A Nano amount in raw (10^-30 XNO): an integer below 2^128.
+final RegExp _raw = RegExp(r'^\d{1,39}$');
+
+/// A Nano address: `nano_` (or the older `xrb_`) and 60 characters of
+/// Nano's base32 alphabet, the first `1` or `3`.
+final RegExp _nanoAddress = RegExp(
+  r'^(nano|xrb)_[13][13-9a-km-uw-z]{59}$',
+  caseSensitive: false,
+);
 final RegExp _wei = RegExp(r'^(\d+)(?:\.(\d+))?(?:[eE](\d+))?$');
 
 /// [digits] with a decimal point after the first [point] of them, without
@@ -234,12 +245,22 @@ String? weiToEther(String wei) {
   return _decimal('$whole${m.group(2) ?? ''}', point - 18);
 }
 
-/// [ether] (`2.014`, up to 18 decimals) in wei (`2014000000000000000`).
-String _etherToWei(String ether) {
-  final List<String> parts = ether.split('.');
-  final String fraction = (parts.length > 1 ? parts[1] : '').padRight(18, '0');
-  return _decimal('${parts[0]}$fraction', parts[0].length + 18);
+/// [coins] (`2.014`, up to [decimals] decimals) in the smallest unit
+/// (`2014000000000000000` for 18).
+String _coinsToUnits(String coins, int decimals) {
+  final List<String> parts = coins.split('.');
+  final String fraction = (parts.length > 1 ? parts[1] : '').padRight(
+    decimals,
+    '0',
+  );
+  return _decimal('${parts[0]}$fraction', parts[0].length + decimals);
 }
+
+/// [ether] (`2.014`, up to 18 decimals) in wei (`2014000000000000000`).
+String _etherToWei(String ether) => _coinsToUnits(ether, 18);
+
+/// [raw] (`1000000000000000000000000000000`) in XNO (`1`), as text.
+String _rawToXno(String raw) => _decimal(raw, raw.length - 30);
 
 final RegExp _cryptoAddress = RegExp(r'^[^\s?&@/:]+$');
 
@@ -249,8 +270,8 @@ final RegExp _lightning = RegExp(
   caseSensitive: false,
 );
 
-/// `bitcoin:`, `litecoin:`, `ethereum:`, `lightning:` and bare Lightning
-/// invoices. [t] is the whole trimmed payload.
+/// `bitcoin:`, `litecoin:`, `ethereum:`, `nano:`, `lightning:` and bare
+/// Lightning invoices. [t] is the whole trimmed payload.
 CryptoContent? parseCrypto(String t) {
   if (hasPrefix(t, 'BITCOIN:')) {
     return _bip21(CryptoCurrency.bitcoin, t.substring(8));
@@ -260,6 +281,9 @@ CryptoContent? parseCrypto(String t) {
   }
   if (hasPrefix(t, 'ETHEREUM:')) {
     return _eip681(t.substring(9));
+  }
+  if (hasPrefix(t, 'NANO:')) {
+    return _nano(t.substring(5));
   }
   final String invoice = hasPrefix(t, 'LIGHTNING:') ? t.substring(10) : t;
   return _lightning.hasMatch(invoice)
@@ -272,6 +296,7 @@ bool isCryptoPayload(String t) =>
     hasPrefix(t, 'BITCOIN:') ||
     hasPrefix(t, 'LITECOIN:') ||
     hasPrefix(t, 'ETHEREUM:') ||
+    hasPrefix(t, 'NANO:') ||
     hasPrefix(t, 'LIGHTNING:') ||
     _lightning.hasMatch(t);
 
@@ -339,6 +364,34 @@ CryptoContent? _eip681(String body) {
   );
 }
 
+/// `nano:address[?amount=…&label=…&message=…]`, the Nano URI: `amount` is
+/// in raw, kept in [CryptoContent.value], and in XNO in
+/// [CryptoContent.amount].
+CryptoContent? _nano(String body) {
+  final int q = body.indexOf('?');
+  final String address = decodeComponent(
+    q < 0 ? body : body.substring(0, q),
+  ).trim();
+  if (!_nanoAddress.hasMatch(address)) {
+    return null;
+  }
+  final Map<String, String> params = queryParameters(
+    q < 0 ? '' : body.substring(q + 1),
+  );
+  final String? raw = orNull(params['amount']?.trim());
+  if (raw != null && !_raw.hasMatch(raw)) {
+    return null;
+  }
+  return CryptoContent(
+    currency: CryptoCurrency.nano,
+    address: address,
+    amount: raw == null ? null : _rawToXno(raw),
+    value: raw,
+    label: orNull(params['label']),
+    message: orNull(params['message']),
+  );
+}
+
 /// [CryptoContent.toPayload].
 String buildCrypto(CryptoContent c) {
   checkIssues(validateCrypto(c));
@@ -362,6 +415,19 @@ String buildCrypto(CryptoContent c) {
       return 'ethereum:$address'
           '${c.chainId == null ? '' : '@${c.chainId}'}'
           '${value == null ? '' : '?value=$value'}';
+    case CryptoCurrency.nano:
+      final String? raw =
+          orNull(c.value?.trim()) ??
+          (amount == null ? null : _coinsToUnits(amount, 30));
+      final List<String> params = <String>[
+        if (raw != null) 'amount=$raw',
+        if (orNull(c.label) case final String label)
+          'label=${Uri.encodeComponent(label)}',
+        if (orNull(c.message) case final String message)
+          'message=${Uri.encodeComponent(message)}',
+      ];
+      return 'nano:$address'
+          '${params.isEmpty ? '' : '?${params.join('&')}'}';
     case CryptoCurrency.lightning:
       return 'lightning:$address';
   }
@@ -374,7 +440,8 @@ List<ContentIssue> validateCrypto(CryptoContent c) {
   final String? value = orNull(c.value?.trim());
   final bool lightning = c.currency == CryptoCurrency.lightning;
   final bool ethereum = c.currency == CryptoCurrency.ethereum;
-  final String? ether = value == null ? null : weiToEther(value);
+  final bool nano = c.currency == CryptoCurrency.nano;
+  final String? ether = value == null || nano ? null : weiToEther(value);
   return <ContentIssue>[
     if (address.isEmpty)
       const ContentIssue(
@@ -384,6 +451,8 @@ List<ContentIssue> validateCrypto(CryptoContent c) {
       )
     else if (lightning && !_lightning.hasMatch(address))
       const ContentIssue('address', 'Not a Lightning invoice or LNURL')
+    else if (nano && !_nanoAddress.hasMatch(address))
+      const ContentIssue('address', 'Not a Nano address (nano_…)')
     else if (!lightning && !_cryptoAddress.hasMatch(address))
       const ContentIssue('address', 'Address has characters it cannot have'),
     if (amount != null && lightning)
@@ -397,18 +466,35 @@ List<ContentIssue> validateCrypto(CryptoContent c) {
         'amount',
         'Amount must be a number of ether, 18 decimals at most',
       )
-    else if (amount != null && !ethereum && !_coins.hasMatch(amount))
+    else if (amount != null && nano && !_xno.hasMatch(amount))
+      const ContentIssue(
+        'amount',
+        'Amount must be a number of XNO, 30 decimals at most',
+      )
+    else if (amount != null && !ethereum && !nano && !_coins.hasMatch(amount))
       const ContentIssue(
         'amount',
         'Amount must be a number, 8 decimals at most',
       ),
-    if (value != null && !ethereum)
+    if (value != null && !ethereum && !nano)
       const ContentIssue(
         'value',
-        'Only Ethereum links have a value in wei',
+        'Only Ethereum (wei) and Nano (raw) links have a value',
         kind: ContentIssueKind.conflict,
       )
-    else if (value != null && ether == null)
+    else if (value != null && nano && !_raw.hasMatch(value))
+      const ContentIssue('value', 'Value must be a whole number of raw')
+    else if (value != null &&
+        nano &&
+        amount != null &&
+        _xno.hasMatch(amount) &&
+        _rawToXno(value) != _rawToXno(_coinsToUnits(amount, 30)))
+      const ContentIssue(
+        'value',
+        'Value and amount are not the same amount',
+        kind: ContentIssueKind.conflict,
+      )
+    else if (value != null && !nano && ether == null)
       const ContentIssue('value', 'Value must be a number of wei')
     else if (ether != null &&
         amount != null &&

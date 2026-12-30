@@ -799,6 +799,18 @@ void main() {
         ),
       );
       expect(
+        const CryptoContent(
+          currency: CryptoCurrency.nano,
+          address:
+              'nano_3wm37qz19zhei7nzscjcopbrbnnachs4p1gnwo5oroi3qonw6inwgoeuufdp',
+          amount: '1',
+        ).uri,
+        Uri.parse(
+          'nano:nano_3wm37qz19zhei7nzscjcopbrbnnachs4p1gnwo5oroi3qonw6inwgoeuufdp'
+          '?amount=1000000000000000000000000000000',
+        ),
+      );
+      expect(
         const UpiPaymentContent(address: 'shop@okbank', amount: '10').uri,
         Uri.parse('upi://pay?pa=shop@okbank&am=10&cu=INR'),
       );

@@ -1043,6 +1043,7 @@ final class ResultCards {
       CryptoCurrency.bitcoin => 'Bitcoin',
       CryptoCurrency.ethereum => 'Ethereum',
       CryptoCurrency.litecoin => 'Litecoin',
+      CryptoCurrency.nano => 'Nano',
       CryptoCurrency.lightning => 'Lightning',
     };
     final Uri? uri = c.uri;
