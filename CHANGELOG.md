@@ -18,6 +18,8 @@
   megapixels and 65535 pixels a side.
 * The 3.x calls read the first page only of a file with several.
 * `image` 4.13.0 or later is required.
+* Windows: with `camera_desktop` 3 the marks of the scanner and its window are
+  on the right side of the picture.
 
 ## 5.0.0-beta.2
 
