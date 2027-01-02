@@ -176,8 +176,11 @@ final class _FakePlatform extends CameraPlatform
   Future<void> setExposurePoint(int cameraId, Point<double>? point) async =>
       exposurePoints.add(point);
 
+  /// The preview; camera_desktop 2 on Windows gives a [Transform].
+  Widget preview = const SizedBox();
+
   @override
-  Widget buildPreview(int cameraId) => const SizedBox();
+  Widget buildPreview(int cameraId) => preview;
 
   @override
   Future<void> dispose(int cameraId) async {
@@ -375,42 +378,41 @@ void main() {
     expect(open(CameraFacing.front), throwsA(isA<CameraNotFoundException>()));
   });
 
-  test(
-    'desktop: on Windows the preview is mirrored, the frames are not',
-    () async {
-      platform.cameras = const <CameraDescription>[
-        CameraDescription(
-          name: 'webcam',
-          lensDirection: CameraLensDirection.external,
-          sensorOrientation: 0,
-        ),
-      ];
-      for (final (TargetPlatform os, bool mirrored) in <(TargetPlatform, bool)>[
-        (TargetPlatform.macOS, false),
-        (TargetPlatform.linux, false),
-        (TargetPlatform.windows, true),
-      ]) {
-        debugDefaultTargetPlatformOverride = os;
-        await open();
-        final Future<CameraFrame?> next = source.nextFrame();
-        platform.frame(
-          platform.lastId,
-          group: ImageFormatGroup.bgra8888,
-          raw: 0,
-        );
-        final CameraFrame? frame = await next;
-        expect(frame?.transform.mirrored, mirrored, reason: '$os');
-        expect(
-          source.previewTransform.value?.mirrored,
-          mirrored,
-          reason: '$os',
-        );
-        // The engine gets the frame as the camera saw it.
-        expect(frame?.mirrored, isFalse, reason: '$os');
-        await source.close();
-      }
-    },
-  );
+  test('desktop: with camera_desktop 2 on Windows the preview is mirrored, the '
+      'frames are not', () async {
+    platform.cameras = const <CameraDescription>[
+      CameraDescription(
+        name: 'webcam',
+        lensDirection: CameraLensDirection.external,
+        sensorOrientation: 0,
+      ),
+    ];
+    const Widget texture = Texture(textureId: 1);
+    for (final (TargetPlatform os, Widget preview, bool mirrored)
+        in <(TargetPlatform, Widget, bool)>[
+          (TargetPlatform.macOS, texture, false),
+          (TargetPlatform.linux, texture, false),
+          (
+            TargetPlatform.windows,
+            Transform.flip(flipX: true, child: texture),
+            true,
+          ),
+          // camera_desktop 3: the frames are mirrored too.
+          (TargetPlatform.windows, texture, false),
+        ]) {
+      debugDefaultTargetPlatformOverride = os;
+      platform.preview = preview;
+      await open();
+      final Future<CameraFrame?> next = source.nextFrame();
+      platform.frame(platform.lastId, group: ImageFormatGroup.bgra8888, raw: 0);
+      final CameraFrame? frame = await next;
+      expect(frame?.transform.mirrored, mirrored, reason: '$os');
+      expect(source.previewTransform.value?.mirrored, mirrored, reason: '$os');
+      // The engine gets the frame as the camera saw it.
+      expect(frame?.mirrored, isFalse, reason: '$os');
+      await source.close();
+    }
+  });
 
   group('choosing a camera', () {
     test('phones list the main camera of each side, without names', () async {

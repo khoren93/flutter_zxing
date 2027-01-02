@@ -530,9 +530,17 @@ final class NativeCameraSource implements CameraSource {
       // (rule 5 of the prototype); this preview then turns them too.
       return FrameTransform(size, rotation: iosFrameRotation(size, _ui));
     }
-    // camera_desktop mirrors its preview on Windows in Flutter, not the
-    // frames (on macOS and Linux it mirrors both, at the source).
-    return FrameTransform(size, mirrored: _windows);
+    return FrameTransform(size, mirrored: _windows && _previewFlipped);
+  }
+
+  /// Whether the preview is flipped in Flutter and the frames are not:
+  /// camera_desktop 2 on Windows. Since 3.0, as on macOS and Linux, both are
+  /// mirrored at the source.
+  bool get _previewFlipped {
+    final CameraController? camera = _camera;
+    return camera != null &&
+        camera.value.isInitialized &&
+        camera.buildPreview() is Transform;
   }
 
   @override
