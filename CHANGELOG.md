@@ -21,6 +21,21 @@
 * Windows: with `camera_desktop` 3 the marks of the scanner and its window are
   on the right side of the picture.
 
+## 4.2.1
+
+* A small crafted BMP or PNG file, or a TIFF, TGA or other file read by the
+  3.x `readBarcodeImage...` and `readBarcodesImage...` calls, can no longer
+  take gigabytes of memory: they are held to the size limit for images, 128
+  megapixels and 65535 pixels a side. Requires `image` 4.13.0 or later.
+* The 3.x calls read the first page only of a file with several.
+* Windows: with `camera_desktop` 3 the marks of the scanner and its window are
+  on the right side of the picture. `camera_desktop` 2 works as before.
+* zxing-cpp 3.2.2 instead of 3.2.1: a blurred or small PDF417 no longer
+  stops the read of the whole image, and a read outside of the image's
+  memory is fixed.
+* Known issue: zxing-cpp 3.2.2 still fails on some damaged Compact PDF417
+  codes.
+
 ## 5.0.0-beta.2
 
 The second beta of 5.0.0: light-on-dark codes, a scanner that waits out
