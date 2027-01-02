@@ -351,6 +351,13 @@ void main() {
       expect(_parse('nano:${address}0'), isA<TextContent>());
       expect(_parse('nano:$address?amount=1.5'), isA<TextContent>());
       expect(_parse('nano:$address?amount=${'1' * 40}'), isA<TextContent>());
+      // The largest amount is 2^128 - 1 raw.
+      const String max = '340282366920938463463374607431768211455';
+      expect(xno(max), '340282366.920938463463374607431768211455');
+      expect(
+        _parse('nano:$address?amount=340282366920938463463374607431768211456'),
+        isA<TextContent>(),
+      );
     });
 
     test('Nano builds the amount in raw, or the value as written', () {
@@ -393,6 +400,15 @@ void main() {
           currency: CryptoCurrency.nano,
           address: address,
           amount: '0.${'0' * 30}1',
+        ).validate(),
+        _issue('amount'),
+      );
+      // More than a link can hold: it would not read back.
+      expect(
+        const CryptoContent(
+          currency: CryptoCurrency.nano,
+          address: address,
+          amount: '1000000000',
         ).validate(),
         _issue('amount'),
       );

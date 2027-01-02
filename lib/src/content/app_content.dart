@@ -202,6 +202,9 @@ final RegExp _xno = RegExp(r'^\d+(\.\d{1,30})?$');
 
 /// A Nano amount in raw (10^-30 XNO): an integer below 2^128.
 final RegExp _raw = RegExp(r'^\d{1,39}$');
+final BigInt _maxRaw = (BigInt.one << 128) - BigInt.one;
+
+bool _isRaw(String raw) => _raw.hasMatch(raw) && BigInt.parse(raw) <= _maxRaw;
 
 /// A Nano address: `nano_` (or the older `xrb_`) and 60 characters of
 /// Nano's base32 alphabet, the first `1` or `3`.
@@ -379,7 +382,7 @@ CryptoContent? _nano(String body) {
     q < 0 ? '' : body.substring(q + 1),
   );
   final String? raw = orNull(params['amount']?.trim());
-  if (raw != null && !_raw.hasMatch(raw)) {
+  if (raw != null && !_isRaw(raw)) {
     return null;
   }
   return CryptoContent(
@@ -471,6 +474,12 @@ List<ContentIssue> validateCrypto(CryptoContent c) {
         'amount',
         'Amount must be a number of XNO, 30 decimals at most',
       )
+    else if (amount != null && nano && !_isRaw(_coinsToUnits(amount, 30)))
+      const ContentIssue(
+        'amount',
+        'Amount is more XNO than a link can hold',
+        kind: ContentIssueKind.outOfRange,
+      )
     else if (amount != null && !ethereum && !nano && !_coins.hasMatch(amount))
       const ContentIssue(
         'amount',
@@ -482,7 +491,7 @@ List<ContentIssue> validateCrypto(CryptoContent c) {
         'Only Ethereum (wei) and Nano (raw) links have a value',
         kind: ContentIssueKind.conflict,
       )
-    else if (value != null && nano && !_raw.hasMatch(value))
+    else if (value != null && nano && !_isRaw(value))
       const ContentIssue('value', 'Value must be a whole number of raw')
     else if (value != null &&
         nano &&
