@@ -1,25 +1,50 @@
 # Changelog
 
-## Unreleased
+## 5.0.0
+
+The scanner reads with its own camera, zx_camera, on every platform, with
+about half the CPU of 4.2 on a Pixel 4a and less than half the power on an
+iPhone. The 3.x API keeps working. Most apps change only the version; see
+[Upgrading to 5.0](https://khoren.dev/flutter_zxing/more/upgrading-to-5).
+
+### Breaking changes
+
+* The camera needs Android 7 (API 24), iOS 15, macOS 12, Windows 10, a V4L2
+  camera and libjpeg on Linux, Chrome, Edge, Safari 16.4 or Firefox 132.
+  `camera_desktop` is no longer needed.
+* `image_picker` is no longer a dependency: the photo buttons show only when
+  the app picks photos, with `onPickImage`.
+* Automatic zoom is gone: `setAutoZoom`, `toggleAutoZoom`,
+  `ScannerState.autoZoom` and the "Auto" zoom button.
+* `ScannerState.lensZooms` replaces `telephotoZoom`.
+* Requires `image` 4.13.0 or later.
 
 ### New
 
-* `CryptoContent` reads and builds Nano (XNO) payment codes,
-  `nano:nano_…?amount=…&label=…&message=…`: `CryptoCurrency.nano`, with
-  the amount in raw as written in `value` and in XNO in `amount`
-  (10^30 raw = 1 XNO, divided as text). A `switch` over `CryptoCurrency`
-  needs a case for it, or a `default`.
+* Focus lock with a long press, brightness with one finger, a zoom dial, and
+  light-on-dark codes.
+* The scanner works with VoiceOver, TalkBack, increased contrast and reduced
+  motion, and speaks Portuguese and Japanese.
+* PAY by square, and more of e-mails, contacts and EPC payments.
+* Label sheets: captions in any script and of several lines, and a start at a
+  later label.
+* All of it is listed under 5.0.0-beta.1 and 5.0.0-beta.2 below.
 
-### Fixes
+### New since 5.0.0-beta.2
+
+* `CryptoContent` reads and builds Nano (XNO) payment codes:
+  `CryptoCurrency.nano`, with the amount in raw in `value` and in XNO in
+  `amount`. A `switch` over `CryptoCurrency` needs a `default`.
+
+### Fixed since 5.0.0-beta.2
 
 * A small crafted BMP or PNG file, or a TIFF, TGA or other file read by the
   3.x `readBarcodeImage...` and `readBarcodesImage...` calls, can no longer
   take gigabytes of memory: they are held to the size limit for images, 128
   megapixels and 65535 pixels a side.
 * The 3.x calls read the first page only of a file with several.
-* `image` 4.13.0 or later is required.
-* Windows: with `camera_desktop` 3 the marks of the scanner and its window are
-  on the right side of the picture.
+* Known issue: zxing-cpp 3.2.2 still fails on some damaged Compact PDF417
+  codes, and then nothing else in that image is read either.
 
 ## 4.2.1
 

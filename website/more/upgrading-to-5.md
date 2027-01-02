@@ -84,7 +84,7 @@ gallery button any more. See
 | `ScannerState.telephotoZoom` | `ScannerState.lensZooms`: the zooms of every lens of the side, such as 0.5, 1 and 4 |
 | `onPickImage: () { ... }` | `onPickImage: (controller) { ... }` |
 | `PickImageButton(controller, onResult: ...)` | `PickImageButton(onPressed: ...)` |
-| `image` 4.0 to 4.2 | `image` 4.3.0 or later: older ones do not build with today's Dart |
+| `image` 4.0 to 4.12 | `image` 4.13.0 or later: older ones can fill gigabytes of memory from a small crafted file |
 
 Close up, iPhones still move to the ultra-wide lens by themselves: the
 scanner opens the camera that joins the lenses of the back. For far, small
