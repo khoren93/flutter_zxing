@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+* `CryptoContent` reads and builds Nano (XNO) payment codes,
+  `nano:nano_…?amount=…&label=…&message=…`: `CryptoCurrency.nano`, with
+  the amount in raw as written in `value` and in XNO in `amount`
+  (10^30 raw = 1 XNO, divided as text). A `switch` over `CryptoCurrency`
+  needs a case for it, or a `default`.
+
 ## 5.0.0-beta.2
 
 The second beta of 5.0.0: light-on-dark codes, a scanner that waits out

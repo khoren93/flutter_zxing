@@ -169,6 +169,9 @@ enum CryptoCurrency {
   /// Litecoin (`litecoin:`, as BIP 21).
   litecoin('litecoin', 'LTC'),
 
+  /// Nano (`nano:`, with the amount in raw, 10^-30 XNO).
+  nano('nano', 'XNO'),
+
   /// Bitcoin Lightning (`lightning:` and bare `lnbc…` invoices, LNURL).
   lightning('lightning', 'BTC');
 
@@ -186,12 +189,13 @@ enum CryptoCurrency {
 ///
 /// From `bitcoin:` and `litecoin:` (BIP 21: `amount`, `label`, `message`),
 /// `ethereum:` (EIP-681: an address with a chain id and a `value` in wei;
-/// calls such as token transfers stay [TextContent]) and Lightning
-/// invoices, which are recognised but not decoded.
+/// calls such as token transfers stay [TextContent]), `nano:` (an address
+/// with an `amount` in raw, `label` and `message`) and Lightning invoices,
+/// which are recognised but not decoded.
 ///
-/// [amount] is always in coins (BTC, ETH, LTC): an Ethereum link's wei are
-/// divided by 10^18 as text, without rounding. The wei as written are in
-/// [value].
+/// [amount] is always in coins (BTC, ETH, LTC, XNO): an Ethereum link's wei
+/// are divided by 10^18 and a Nano link's raw by 10^30, as text, without
+/// rounding. The wei or raw as written are in [value].
 final class CryptoContent extends BarcodeContent {
   /// Creates cryptocurrency content.
   const CryptoContent({
@@ -213,16 +217,17 @@ final class CryptoContent extends BarcodeContent {
 
   /// The amount in coins (`0.0015` BTC, `2.014` ETH), or `null` when the
   /// payer enters it. Kept as text, so nothing is lost to floating point;
-  /// as written for Bitcoin and Litecoin, and for Ethereum the link's
-  /// [value] in ether, without trailing zeros.
+  /// as written for Bitcoin and Litecoin, and for Ethereum and Nano the
+  /// link's [value] in ether or XNO, without trailing zeros.
   final String? amount;
 
-  /// For Ethereum, the EIP-681 `value` in wei as written (`2.014e18`), or
-  /// `null`.
+  /// For Ethereum, the EIP-681 `value` in wei as written (`2.014e18`); for
+  /// Nano, the `amount` in raw (`1000000000000000000000000000000` is
+  /// 1 XNO); or `null`.
   ///
   /// When building, [value] is written as it is if given, else [amount]
-  /// in wei; given both, they must be the same amount. Other networks have
-  /// no [value].
+  /// in wei or raw; given both, they must be the same amount. Other
+  /// networks have no [value].
   final String? value;
 
   /// The payee's name (BIP 21 `label`).
@@ -235,15 +240,16 @@ final class CryptoContent extends BarcodeContent {
   final int? chainId;
 
   /// `bitcoin:address?amount=…&label=…&message=…`,
-  /// `ethereum:address@chainId?value=…` (wei), `lightning:invoice`.
+  /// `ethereum:address@chainId?value=…` (wei),
+  /// `nano:address?amount=…&label=…&message=…` (raw), `lightning:invoice`.
   @override
   String toPayload() => buildCrypto(this);
 
   @override
   List<ContentIssue> validate() => validateCrypto(this);
 
-  /// `bitcoin:…`, `ethereum:…`, `litecoin:…` or `lightning:…`, as
-  /// [toPayload]: wallet apps open it.
+  /// `bitcoin:…`, `ethereum:…`, `litecoin:…`, `nano:…` or `lightning:…`,
+  /// as [toPayload]: wallet apps open it.
   @override
   Uri? get uri => payloadUri(this);
 

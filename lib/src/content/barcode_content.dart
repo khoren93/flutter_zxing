@@ -47,7 +47,7 @@ part 'barcode_content_payments.dart';
 /// | [PaymentContent] | EPC/SEPA (`BCD`), Swiss QR-bill (`SPC`), ГОСТ Р 56042 (`ST0001`), UPI, EMVCo (PIX, PayNow, PromptPay…), SPAYD, PAY by square |
 /// | [OtpContent] | `otpauth://totp/…`, `otpauth://hotp/…` |
 /// | [EsimContent] | `LPA:1$…` |
-/// | [CryptoContent] | `bitcoin:`, `ethereum:`, `litecoin:`, `lightning:`, `lnbc…` |
+/// | [CryptoContent] | `bitcoin:`, `ethereum:`, `litecoin:`, `nano:`, `lightning:`, `lnbc…` |
 /// | [WifiDppContent] | `DPP:` (Wi-Fi Easy Connect) |
 /// | [SmartHomeContent] | `MT:` (Matter), `X-HM://` (HomeKit) |
 /// | [BoardingPassContent] | IATA boarding passes (`M1…`) |
@@ -105,7 +105,7 @@ abstract final class BarcodeContent {
   /// | [PhoneContent] | `tel:`, `facetime:`, `facetime-audio:` |
   /// | [SmsContent] | `sms:number?body=…` (RFC 5724) |
   /// | [GeoContent] | `geo:latitude,longitude?q=…` |
-  /// | [CryptoContent] | `bitcoin:…`, `ethereum:…`, `litecoin:…`, `lightning:…` |
+  /// | [CryptoContent] | `bitcoin:…`, `ethereum:…`, `litecoin:…`, `nano:…`, `lightning:…` |
   /// | [UpiPaymentContent] | `upi://pay?…` |
   /// | [OtpContent] | `otpauth://…` |
   ///
