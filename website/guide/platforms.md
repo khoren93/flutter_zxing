@@ -34,7 +34,7 @@ The `camera` package has no desktop implementations. Add
 
 ```yaml
 dependencies:
-  camera_desktop: ^2.0.0
+  camera_desktop: ">=2.0.0 <4.0.0"
 ```
 
 - **macOS:** add `NSCameraUsageDescription` to `macos/Runner/Info.plist`,
